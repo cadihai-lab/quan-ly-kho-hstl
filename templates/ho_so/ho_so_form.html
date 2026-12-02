@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Thêm hồ sơ{% endblock %}
+{% block content %}
+<h1 class="h5">Thêm hồ sơ vào đợt nộp lưu số {{ dot.pk }} · {{ dot.don_vi.ten }}</h1>
+<p class="small text-muted">Thời hạn bảo quản lấy theo loại hồ sơ trong danh mục đang hiệu lực, không nhập tay. Hồ sơ dày quá 5 cm tách thành nhiều tập; mỗi tập là một dòng.</p>
+<div class="col-lg-8"><form method="post">{% include "_form.html" %}
+<button class="btn btn-success" type="submit">Lưu</button>
+<button class="btn btn-outline-success" type="submit" name="them_tiep" value="1">Lưu và thêm tiếp</button>
+<a class="btn btn-link" href="{% url 'dot_nop_luu_chi_tiet' dot.pk %}">Hủy</a></form></div>
+{% endblock %}

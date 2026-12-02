@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Đợt nộp lưu{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h4 m-0">Đợt nộp lưu</h1>
+  {% if 'ho_so.lap_nop_luu' in quyen %}<a class="btn btn-success" href="{% url 'dot_nop_luu_them' %}">Lập đợt nộp lưu</a>{% endif %}
+</div>
+<form method="get" class="mb-3 col-md-4"><select class="form-select" name="trang_thai" onchange="this.form.submit()"><option value="">Mọi trạng thái</option>
+{% for v, t in ds_trang_thai %}<option value="{{ v }}" {% if v == tt %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></form>
+<div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon"><thead><tr><th>Số</th><th>Đơn vị</th><th>Số hồ sơ</th><th>Trạng thái</th><th class="d-none d-md-table-cell">Ngày lập</th></tr></thead><tbody>
+{% for d in ds %}<tr><td><a href="{% url 'dot_nop_luu_chi_tiet' d.pk %}">{{ d.pk }}</a></td><td>{{ d.don_vi.ten }}</td><td>{{ d.so_ho_so }}</td><td>{{ d.get_trang_thai_display }}</td><td class="d-none d-md-table-cell">{{ d.ngay_tao|date:"d/m/Y" }}</td></tr>
+{% empty %}<tr><td colspan="5" class="text-muted">Chưa có đợt nộp lưu.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

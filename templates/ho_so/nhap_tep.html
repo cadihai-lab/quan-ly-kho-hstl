@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Nhập danh sách hồ sơ{% endblock %}
+{% block content %}
+<h1 class="h5">Nhập danh sách hồ sơ (M04) cho đợt số {{ dot.pk }} · {{ dot.don_vi.ten }}</h1>
+<ul class="small">
+<li>Dòng đầu là tiêu đề cột. Cột bắt buộc: <code>ma</code> (ký hiệu thông tin), <code>ma_loai</code> (số ký hiệu trong danh mục đang hiệu lực), <code>tieu_de</code>, <code>thoi_gian_bat_dau</code>, <code>thoi_gian_ket_thuc</code>, <code>so_to</code>.</li>
+<li>Tùy chọn: <code>hinh_thuc</code> (Giấy/Điện tử), <code>tap_so</code>, <code>tong_so_tap</code>, <code>ghi_chu</code>. Thời hạn lấy theo danh mục, không lấy từ tệp.</li>
+<li>Hệ thống kiểm tra hết tệp; có một lỗi thì không nhập dòng nào.</li></ul>
+{% if loi %}<div class="alert alert-danger"><strong>Không nhập được, {{ loi|length }} lỗi:</strong><ul class="mb-0">{% for l in loi|slice:":50" %}<li>{{ l }}</li>{% endfor %}</ul></div>{% endif %}
+<div class="col-md-6"><form method="post" enctype="multipart/form-data">{% include "_form.html" %}
+<button class="btn btn-success">Kiểm tra và nhập</button> <a class="btn btn-link" href="{% url 'dot_nop_luu_chi_tiet' dot.pk %}">Hủy</a></form></div>
+{% endblock %}

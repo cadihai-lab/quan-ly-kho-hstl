@@ -6,6 +6,19 @@ from apps.tai_khoan.forms import FormBootstrap
 from .models import BangDanhMuc, LoaiHoSo
 
 
+def kiem_tra_tep_pdf(tep):
+    """Chỉ nhận PDF thật (kiểm tra chữ ký tệp), giới hạn dung lượng. Dùng chung cho các bản quét."""
+    if tep and hasattr(tep, "content_type"):
+        if not tep.name.lower().endswith(".pdf"):
+            raise forms.ValidationError("Chỉ nhận tệp PDF.")
+        if tep.read(5) != b"%PDF-":
+            raise forms.ValidationError("Tệp không phải PDF hợp lệ.")
+        tep.seek(0)
+        if tep.size > settings.TEP_TAI_LEN_TOI_DA_MB * 1024 * 1024:
+            raise forms.ValidationError(f"Tệp quá {settings.TEP_TAI_LEN_TOI_DA_MB} MB.")
+    return tep
+
+
 class BangDanhMucForm(FormBootstrap, forms.ModelForm):
     class Meta:
         model = BangDanhMuc
@@ -29,16 +42,7 @@ class BangDanhMucForm(FormBootstrap, forms.ModelForm):
         return " ".join(self.cleaned_data["so_quyet_dinh"].split())
 
     def clean_tep_quyet_dinh(self):
-        tep = self.cleaned_data.get("tep_quyet_dinh")
-        if tep and hasattr(tep, "content_type"):
-            if not tep.name.lower().endswith(".pdf"):
-                raise forms.ValidationError("Chỉ nhận tệp PDF.")
-            if tep.read(5) != b"%PDF-":
-                raise forms.ValidationError("Tệp không phải PDF hợp lệ.")
-            tep.seek(0)
-            if tep.size > settings.TEP_TAI_LEN_TOI_DA_MB * 1024 * 1024:
-                raise forms.ValidationError(f"Tệp quá {settings.TEP_TAI_LEN_TOI_DA_MB} MB.")
-        return tep
+        return kiem_tra_tep_pdf(self.cleaned_data.get("tep_quyet_dinh"))
 
     def clean(self):
         cd = super().clean()

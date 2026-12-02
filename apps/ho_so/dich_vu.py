@@ -1,0 +1,378 @@
+"""Nghiệp vụ nộp lưu (QT 2719 Điều 6) và nhập kho (Điều 11)."""
+import re
+
+from django.core.exceptions import ValidationError
+from django.db import connection, transaction
+from django.db.models import Max, Min
+from django.utils import timezone
+
+from apps.danh_muc.dich_vu import _khong_dau
+from apps.danh_muc.models import BangDanhMuc, LoaiHoSo
+from apps.kho.models import Hop
+from apps.nhat_ky import dich_vu as nhat_ky
+from apps.nhat_ky.middleware import lay_ip, yeu_cau_hien_tai
+from apps.nhat_ky.models import NhatKyHeThong
+from apps.to_chuc.models import DonVi
+
+from .models import DotNhapKho, DotNopLuu, HoSo, nam_cua
+
+KHOA_SO_HO_SO = 734_201_003
+TT = HoSo.TrangThai
+
+
+def _ghi(hanh_dong, nguoi_dung, doi_tuong, mo_ta, **kw):
+    nhat_ky.ghi(hanh_dong, nguoi_dung=nguoi_dung, dia_chi_ip=lay_ip(yeu_cau_hien_tai()),
+                doi_tuong=doi_tuong._meta.label, doi_tuong_id=doi_tuong.pk, mo_ta=mo_ta, **kw)
+
+
+def _khoa_danh_so():
+    with connection.cursor() as c:
+        c.execute("SELECT pg_advisory_xact_lock(%s)", [KHOA_SO_HO_SO])
+
+
+# ---------------- Hồ sơ ----------------
+
+def chuan_bi_ho_so_moi(ho_so):
+    """Hồ sơ mới phải gắn một loại của danh mục đang hiệu lực; thời hạn lấy từ danh mục."""
+    if not ho_so.loai_ho_so_id:
+        raise ValidationError({"loai_ho_so": "Chọn loại hồ sơ theo danh mục đang hiệu lực."})
+    if ho_so.loai_ho_so.bang.trang_thai != BangDanhMuc.TrangThai.HIEU_LUC:
+        raise ValidationError({"loai_ho_so": "Loại hồ sơ không thuộc danh mục đang hiệu lực."})
+    ho_so.gan_thoi_han_tu_danh_muc()
+
+
+@transaction.atomic
+def them_ho_so_vao_dot(ho_so, dot, nguoi_dung):
+    dot = DotNopLuu.objects.select_for_update(of=("self",)).get(pk=dot.pk)
+    if not dot.sua_duoc:
+        raise ValidationError("Đợt nộp lưu đã gửi, không thêm được hồ sơ.")
+    ho_so.don_vi = dot.don_vi
+    ho_so.dot_nop_luu = dot
+    ho_so.trang_thai = TT.NHAP
+    ho_so.nguoi_tao = nguoi_dung
+    chuan_bi_ho_so_moi(ho_so)
+    ho_so.full_clean()
+    ho_so.save()
+    return ho_so
+
+
+@transaction.atomic
+def huy_nhap(ho_so, nguoi_dung):
+    ho_so = HoSo.objects.select_for_update(of=("self",)).get(pk=ho_so.pk)
+    if ho_so.trang_thai != TT.NHAP:
+        raise ValidationError("Chỉ hủy được hồ sơ đang lập trong đợt chưa gửi.")
+    ho_so.trang_thai = TT.HUY_NHAP
+    ho_so.save()
+
+
+# ---------------- Nộp lưu ----------------
+
+@transaction.atomic
+def gui_dot(dot, nguoi_dung):
+    dot = DotNopLuu.objects.select_for_update(of=("self",)).get(pk=dot.pk)
+    if dot.trang_thai != DotNopLuu.TrangThai.NHAP:
+        raise ValidationError("Đợt này không ở trạng thái đang lập.")
+    ds = dot.ho_so.filter(trang_thai=TT.NHAP)
+    if not ds.exists():
+        raise ValidationError("Đợt chưa có hồ sơ nào.")
+    ds.update(trang_thai=TT.CHO_TIEP_NHAN)
+    dot.trang_thai = DotNopLuu.TrangThai.CHO_TIEP_NHAN
+    dot.nguoi_gui = nguoi_dung
+    dot.thoi_diem_gui = timezone.now()
+    dot.save()
+
+
+@transaction.atomic
+def tra_lai_dot(dot, nguoi_dung, ly_do):
+    """Lưu trữ không nhận hồ sơ chưa đầy đủ, chưa biên mục (QT 2719 Điều 6): trả lại để đơn vị hoàn chỉnh."""
+    if not (ly_do or "").strip():
+        raise ValidationError("Phải ghi lý do trả lại.")
+    dot = DotNopLuu.objects.select_for_update(of=("self",)).get(pk=dot.pk)
+    if dot.trang_thai != DotNopLuu.TrangThai.CHO_TIEP_NHAN:
+        raise ValidationError("Chỉ trả lại đợt đang chờ tiếp nhận.")
+    dot.ho_so.filter(trang_thai=TT.CHO_TIEP_NHAN).update(trang_thai=TT.NHAP)
+    dot.trang_thai = DotNopLuu.TrangThai.NHAP
+    dot.ly_do_tra_lai = ly_do.strip()
+    dot.save()
+
+
+def goi_y_so(phong, so_luong):
+    """Gợi ý số quản lý và hồ sơ số tiếp theo, liên tục trong phông."""
+    sql, shs = phong.so_tiep_theo("so_quan_ly"), phong.so_tiep_theo("ho_so_so")
+    return [(sql + i, shs + i) for i in range(so_luong)]
+
+
+@transaction.atomic
+def tiep_nhan_dot(dot, nguoi_dung, phong, danh_so):
+    """danh_so: {ho_so_id: (so_quan_ly, ho_so_so)} do cán bộ lưu trữ xác nhận (gợi ý, sửa được)."""
+    _khoa_danh_so()
+    dot = DotNopLuu.objects.select_for_update(of=("self",)).get(pk=dot.pk)
+    if dot.trang_thai != DotNopLuu.TrangThai.CHO_TIEP_NHAN:
+        raise ValidationError("Đợt này không ở trạng thái chờ tiếp nhận.")
+    if nguoi_dung.pk in {dot.nguoi_lap_id, dot.nguoi_gui_id}:
+        raise ValidationError("Người lập hoặc gửi đợt nộp lưu không được tự tiếp nhận.")
+    if not phong.con_su_dung:
+        raise ValidationError("Phông đã ngừng sử dụng.")
+    ds = list(dot.ho_so.filter(trang_thai=TT.CHO_TIEP_NHAN).select_for_update(of=("self",)))
+    if set(danh_so) != {h.pk for h in ds}:
+        raise ValidationError("Danh sách đánh số không khớp với hồ sơ của đợt.")
+    so_ql = [v[0] for v in danh_so.values()]
+    so_hs = [v[1] for v in danh_so.values()]
+    if any(not isinstance(x, int) or x <= 0 for x in so_ql + so_hs):
+        raise ValidationError("Số quản lý và hồ sơ số phải là số nguyên dương.")
+    if len(set(so_ql)) != len(so_ql) or len(set(so_hs)) != len(so_hs):
+        raise ValidationError("Có số bị lặp trong đợt.")
+    trung_ql = set(phong.ho_so.filter(so_quan_ly__in=so_ql).values_list("so_quan_ly", flat=True))
+    trung_hs = set(phong.ho_so.filter(ho_so_so__in=so_hs).values_list("ho_so_so", flat=True))
+    if trung_ql or trung_hs:
+        raise ValidationError(
+            "Số đã dùng trong phông: " + ", ".join([f"số quản lý {x}" for x in sorted(trung_ql)]
+                                                    + [f"hồ sơ số {x}" for x in sorted(trung_hs)]))
+    for h in ds:
+        h.phong = phong
+        h.so_quan_ly, h.ho_so_so = danh_so[h.pk]
+        h.trang_thai = TT.DA_NOP_LUU
+        h.save()
+    dot.trang_thai = DotNopLuu.TrangThai.DA_TIEP_NHAN
+    dot.nguoi_tiep_nhan = nguoi_dung
+    dot.thoi_diem_tiep_nhan = timezone.now()
+    dot.save()
+
+
+# ---------------- Nhập kho ----------------
+
+@transaction.atomic
+def them_vao_dot_nhap_kho(dot, ds_ho_so):
+    dot = DotNhapKho.objects.select_for_update(of=("self",)).get(pk=dot.pk)
+    if dot.trang_thai != DotNhapKho.TrangThai.NHAP:
+        raise ValidationError("Đợt nhập kho đã xác nhận.")
+    ids = [h.pk for h in ds_ho_so]
+    hop_le = HoSo.objects.select_for_update(of=("self",)).filter(pk__in=ids, trang_thai=TT.DA_NOP_LUU, dot_nhap_kho__isnull=True)
+    if hop_le.count() != len(set(ids)):
+        raise ValidationError("Chỉ thêm được hồ sơ đã nộp lưu, chưa thuộc đợt nhập kho nào.")
+    hop_le.update(dot_nhap_kho=dot)
+
+
+@transaction.atomic
+def bo_khoi_dot_nhap_kho(dot, ho_so):
+    dot = DotNhapKho.objects.select_for_update(of=("self",)).get(pk=dot.pk)
+    if dot.trang_thai != DotNhapKho.TrangThai.NHAP:
+        raise ValidationError("Đợt nhập kho đã xác nhận.")
+    HoSo.objects.filter(pk=ho_so.pk, dot_nhap_kho=dot).update(dot_nhap_kho=None)
+
+
+def cap_nhat_tu_den(hop):
+    """Điền 'Từ hồ sơ số… đến hồ sơ số…' của nhãn M08 theo hồ sơ đang ở trong hộp."""
+    agg = hop.ho_so.filter(trang_thai=TT.TRONG_KHO).aggregate(tu=Min("ho_so_so"), den=Max("ho_so_so"))
+    Hop.objects.filter(pk=hop.pk).update(tu_ho_so=str(agg["tu"] or ""), den_ho_so=str(agg["den"] or ""))
+
+
+@transaction.atomic
+def xac_nhan_nhap_kho(dot, nguoi_dung, xep_hop):
+    """xep_hop: {ho_so_id: Hop}. Chỉ người quản lý kho được giao nhận xác nhận."""
+    dot = DotNhapKho.objects.select_for_update(of=("self",)).get(pk=dot.pk)
+    if dot.trang_thai != DotNhapKho.TrangThai.NHAP:
+        raise ValidationError("Đợt đã nhập kho.")
+    if dot.nguoi_nhan_id != nguoi_dung.pk:
+        raise ValidationError("Chỉ người quản lý kho được ghi trong đợt mới xác nhận nhập kho.")
+    ds = list(dot.ho_so.select_for_update(of=("self",)))
+    if not ds:
+        raise ValidationError("Đợt chưa có hồ sơ.")
+    if set(xep_hop) != {h.pk for h in ds}:
+        raise ValidationError("Phải chọn hộp cho tất cả hồ sơ.")
+    for hop in set(xep_hop.values()):
+        if not hop.con_su_dung:
+            raise ValidationError(f"{hop} đã ngừng sử dụng.")
+    for h in ds:
+        if h.trang_thai != TT.DA_NOP_LUU:
+            raise ValidationError(f"{h} không ở trạng thái đã nộp lưu.")
+        h.hop = xep_hop[h.pk]
+        h.trang_thai = TT.TRONG_KHO
+        h.save()
+    for hop in set(xep_hop.values()):
+        cap_nhat_tu_den(hop)
+    dot.trang_thai = DotNhapKho.TrangThai.DA_NHAP_KHO
+    dot.thoi_diem_nhap_kho = timezone.now()
+    dot.save()
+
+
+# ---------------- Nhập từ tệp (danh sách M04 và dữ liệu cũ) ----------------
+
+# Tên cột chấp nhận (không dấu, chữ thường) -> trường. Có thể bổ sung khi có tệp mẫu của chi nhánh.
+COT_HO_SO = {
+    "ma": "ma", "ma ho so": "ma", "ky hieu thong tin": "ma",
+    "ma_loai": "ma_loai", "ma loai": "ma_loai", "so va ky hieu ho so": "ma_loai", "so ky hieu danh muc": "ma_loai",
+    "tieu_de": "tieu_de", "tieu de": "tieu_de", "tieu de ho so/don vi bao quan": "tieu_de", "tieu de ho so": "tieu_de",
+    "thoi_gian_bat_dau": "bat_dau", "thoi gian bat dau": "bat_dau",
+    "thoi_gian_ket_thuc": "ket_thuc", "thoi gian ket thuc": "ket_thuc",
+    "so_to": "so_to", "so to": "so_to", "so to/so trang": "so_to", "so to/ so trang": "so_to", "so trang": "so_to",
+    "hinh_thuc": "hinh_thuc", "hinh thuc": "hinh_thuc",
+    "ghi_chu": "ghi_chu", "ghi chu": "ghi_chu",
+    "tap_so": "tap_so", "tap so": "tap_so", "tong_so_tap": "tong_so_tap", "tong so tap": "tong_so_tap",
+}
+
+
+def doc_tep_ho_so(tep):
+    from apps.danh_muc.dich_vu import doc_tep
+
+    return doc_tep(tep, cot=COT_HO_SO, bat_buoc=["ma", "tieu_de"])
+
+
+def _so_nguyen(gia_tri, ten, loi, n, bat_buoc=False):
+    g = (gia_tri or "").strip().removesuffix(".0")
+    if not g:
+        if bat_buoc:
+            loi.append(f"Dòng {n}: thiếu {ten}.")
+        return None
+    if not g.isdigit() or int(g) <= 0:
+        loi.append(f"Dòng {n}: {ten} '{gia_tri}' phải là số nguyên dương.")
+        return None
+    return int(g)
+
+
+def kiem_tra_dong_ho_so(ds, *, don_vi):
+    """Danh sách M04 do đơn vị nhập từ tệp. Kiểm tra toàn bộ, không ghi gì. Trả về (HoSo chưa lưu, lỗi)."""
+    loi, ket_qua = [], []
+    loai_hl = {l.ma: l for l in LoaiHoSo.objects.filter(bang__trang_thai=BangDanhMuc.TrangThai.HIEU_LUC)}
+    ma_trong_tep = {}
+    can = ["ma", "tieu_de", "bat_dau", "ket_thuc", "so_to", "ma_loai"]
+    for d in ds:
+        n = d["_dong"]
+        thieu = [k for k in can if not d.get(k)]
+        if thieu:
+            loi.append(f"Dòng {n}: thiếu {', '.join(thieu)}.")
+            continue
+        dv = don_vi
+        h = HoSo(don_vi=dv, ma=d["ma"], tieu_de=d["tieu_de"], thoi_gian_bat_dau=d["bat_dau"],
+                 thoi_gian_ket_thuc=d["ket_thuc"], ghi_chu=d.get("ghi_chu", ""))
+        h.so_to_trang = _so_nguyen(d["so_to"], "số tờ/số trang", loi, n, True)
+        h.tap_so = _so_nguyen(d.get("tap_so"), "tập số", loi, n)
+        h.tong_so_tap = _so_nguyen(d.get("tong_so_tap"), "tổng số tập", loi, n)
+        ht = _khong_dau(d.get("hinh_thuc", ""))
+        h.hinh_thuc = HoSo.HinhThuc.DIEN_TU if ht in {"dien tu", "dien_tu", "dt"} else HoSo.HinhThuc.GIAY
+        ma_loai = d["ma_loai"].removesuffix(".0")
+        h.loai_ho_so = loai_hl.get(ma_loai)
+        if h.loai_ho_so is None:
+            loi.append(f"Dòng {n}: số ký hiệu '{ma_loai}' không có trong danh mục đang hiệu lực.")
+            continue
+        h.gan_thoi_han_tu_danh_muc()
+        khoa_ma = (dv.pk, d["ma"].lower())
+        if khoa_ma in ma_trong_tep:
+            loi.append(f"Dòng {n}: mã hồ sơ '{d['ma']}' trùng dòng {ma_trong_tep[khoa_ma]}.")
+        ma_trong_tep[khoa_ma] = n
+        try:
+            h.full_clean(exclude=["nguoi_tao", "loai_ho_so"])
+        except ValidationError as e:
+            for truong, ds_loi in e.message_dict.items():
+                loi.append(f"Dòng {n}: {truong}: {' '.join(ds_loi)}")
+            continue
+        ket_qua.append(h)
+    if not ket_qua and not loi:
+        loi.append("Tệp không có dòng dữ liệu nào.")
+    return ket_qua, loi
+
+
+@transaction.atomic
+def luu_ho_so_tu_tep(ds_ho_so, nguoi_dung, *, dot, ten_tep=""):
+    dot = DotNopLuu.objects.select_for_update(of=("self",)).get(pk=dot.pk)
+    if not dot.sua_duoc:
+        raise ValidationError("Đợt nộp lưu đã gửi.")
+    for h in ds_ho_so:
+        h.nguoi_tao = nguoi_dung
+        h.dot_nop_luu = dot
+        h.trang_thai = TT.NHAP
+        h.nam_ket_thuc = nam_cua(h.thoi_gian_ket_thuc)
+    HoSo.objects.bulk_create(ds_ho_so)
+    _ghi(NhatKyHeThong.HanhDong.NHAP_DU_LIEU, nguoi_dung, dot, f"Nhập {len(ds_ho_so)} hồ sơ từ tệp {ten_tep}",
+         du_lieu_sau={"so_ho_so": len(ds_ho_so), "tep": ten_tep, "ids": [h.pk for h in ds_ho_so][:500]})
+    return len(ds_ho_so)
+
+
+# ---------------- Sổ quản lý hồ sơ cũ ----------------
+
+def khoa_don_vi_so_cu(gia_tri):
+    from .so_cu import _chu
+
+    return _chu(gia_tri) or "(để trống)"
+
+
+def goi_y_don_vi(chu):
+    """Gợi ý đơn vị cho tên ghi trong sổ cũ, so theo mã hoặc tên đơn vị (không dấu). Người dùng xác nhận."""
+    t = re.sub(r"\(.*?\)", " ", _khong_dau(chu))
+    t = re.sub(r"^(phong|to|bo phan)\s+", "", t.strip()).strip()
+    for dv in DonVi.objects.filter(con_hieu_luc=True):
+        ten = re.sub(r"^(phong|to|bo phan)\s+", "", _khong_dau(dv.ten))
+        if t and t in {_khong_dau(dv.ma), ten}:
+            return dv
+    return None
+
+
+def tom_tat_so_cu(trang):
+    """Số liệu xem trước cho từng trang tính và từng tên đơn vị ghi trong sổ."""
+    from collections import Counter
+
+    from .so_cu import chuyen_dong
+
+    ds_trang, don_vi, vi_du, ly_do = [], Counter(), [], Counter()
+    for ten, v in trang.items():
+        ra_soat = ghi_nhan = 0
+        for d in v["dong"]:
+            don_vi[khoa_don_vi_so_cu(d.get("don_vi"))] += 1
+            _, rs, gn = chuyen_dong(d)
+            ra_soat += bool(rs)
+            ghi_nhan += bool(gn)
+            for x in rs:
+                ly_do[re.sub(r"'.*?'|\(.*?\)|\d+", "…", x)] += 1
+                if len(vi_du) < 40:
+                    vi_du.append((ten, d["_dong"], x))
+        ds_trang.append({"ten": ten, "so_dong": len(v["dong"]), "bo_qua": v["bo_qua"], "ra_soat": ra_soat,
+                         "ghi_nhan": ghi_nhan})
+    return {"trang": ds_trang, "don_vi": sorted(don_vi.items(), key=lambda x: -x[1]), "vi_du": vi_du,
+            "ly_do": ly_do.most_common()}
+
+
+def da_nhap_tep(sha256):
+    return NhatKyHeThong.objects.filter(hanh_dong=NhatKyHeThong.HanhDong.NHAP_DU_LIEU,
+                                        du_lieu_sau__sha256=sha256).exists()
+
+
+@transaction.atomic
+def nhap_so_cu(trang, *, chon_trang, anh_xa, nguoi_dung, ten_tep, sha256):
+    """anh_xa: {tên đơn vị ghi trong sổ: DonVi | None (bỏ qua các dòng đó)}.
+
+    Hồ sơ vào trạng thái 'Đã nộp lưu, chưa vào kho': chưa gắn hộp trong hệ thống, vị trí cũ giữ nguyên văn.
+    """
+    from .so_cu import chuyen_dong
+
+    if da_nhap_tep(sha256):
+        raise ValidationError("Tệp này đã được nhập trước đây (trùng nội dung). Không nhập lại để tránh trùng hồ sơ.")
+    thieu = [k for k in {khoa_don_vi_so_cu(d.get("don_vi")) for t in chon_trang for d in trang[t]["dong"]}
+             if k not in anh_xa]
+    if thieu:
+        raise ValidationError("Chưa chọn đơn vị cho: " + ", ".join(sorted(thieu)))
+    ds, bo_qua, ra_soat = [], 0, 0
+    for ten in chon_trang:
+        for d in trang[ten]["dong"]:
+            dv = anh_xa[khoa_don_vi_so_cu(d.get("don_vi"))]
+            if dv is None:
+                bo_qua += 1
+                continue
+            kq, rs, _ = chuyen_dong(d)
+            nam_kt = kq.pop("nam_ket_thuc")
+            h = HoSo(**kq, don_vi=dv, nguon=HoSo.Nguon.DU_LIEU_CU, trang_thai=TT.DA_NOP_LUU,
+                     hinh_thuc=HoSo.HinhThuc.GIAY, nguoi_tao=nguoi_dung, can_ra_soat="\n".join(rs),
+                     so_cu_nguon=f"{ten_tep[:150]} · {ten} · dòng {d['_dong']}"
+                                 + (f" · STT {d['stt']}" if d.get("stt") not in (None, "") else ""))
+            h.nam_ket_thuc = nam_kt
+            ra_soat += bool(rs)
+            ds.append(h)
+    if not ds:
+        raise ValidationError("Không có dòng nào để nhập.")
+    HoSo.objects.bulk_create(ds, batch_size=500)
+    _ghi(NhatKyHeThong.HanhDong.NHAP_DU_LIEU, nguoi_dung, nguoi_dung,
+         f"Nhập {len(ds)} hồ sơ từ sổ cũ {ten_tep} ({ra_soat} hồ sơ cần rà soát)",
+         du_lieu_sau={"so_ho_so": len(ds), "can_ra_soat": ra_soat, "bo_qua": bo_qua, "tep": ten_tep,
+                      "sha256": sha256, "trang_tinh": sorted(chon_trang),
+                      "id_dau": ds[0].pk, "id_cuoi": ds[-1].pk,
+                      "anh_xa_don_vi": {k: (v.ma if v else None) for k, v in anh_xa.items()}})
+    return len(ds), ra_soat, bo_qua

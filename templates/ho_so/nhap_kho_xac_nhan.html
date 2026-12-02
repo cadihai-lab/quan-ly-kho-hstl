@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Xác nhận nhập kho{% endblock %}
+{% block content %}
+<h1 class="h5">Xếp hộp và xác nhận nhập kho, đợt số {{ dot.pk }}</h1>
+<p class="small text-muted">Chọn hộp cho từng hồ sơ (chỉ hộp đang dùng, trong kho bạn quản lý). Sau khi xác nhận, nhãn M08 của hộp tự cập nhật "Từ hồ sơ số… đến hồ sơ số…".</p>
+<div class="row g-2 mb-2 col-md-6"><div class="col-8"><select id="hop_chung" class="form-select form-select-sm" aria-label="Hộp cho tất cả"><option value="">Chọn một hộp cho tất cả…</option>{% for b in ds_hop %}<option value="{{ b.pk }}">{{ b.ma }} · {{ b.vi_tri.ma }}</option>{% endfor %}</select></div>
+<div class="col-4"><button type="button" class="btn btn-sm btn-outline-secondary w-100" onclick="var v=document.getElementById('hop_chung').value;document.querySelectorAll('.hop').forEach(s=>{if(!s.value)s.value=v})">Điền chỗ trống</button></div></div>
+<form method="post">{% csrf_token %}
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>Phông/Hồ sơ số</th><th>Tiêu đề</th><th style="min-width:11rem">Hộp</th></tr></thead><tbody>
+{% for h in ds %}<tr><td>{{ h.phong.so|default:"–" }}/{{ h.ho_so_so|default:"–" }}</td><td>{{ h.tieu_de|truncatechars:80 }}</td>
+<td><select class="form-select form-select-sm hop" name="hop_{{ h.pk }}" aria-label="Hộp"><option value=""></option>{% for b in ds_hop %}<option value="{{ b.pk }}">{{ b.ma }}</option>{% endfor %}</select></td></tr>{% endfor %}
+</tbody></table></div>
+<button class="btn btn-success">Xác nhận nhập kho</button> <a class="btn btn-link" href="{% url 'nhap_kho_chi_tiet' dot.pk %}">Hủy</a></form>
+{% endblock %}

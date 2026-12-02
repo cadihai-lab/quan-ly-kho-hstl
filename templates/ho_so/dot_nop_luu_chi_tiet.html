@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Đợt nộp lưu {{ dot.pk }}{% endblock %}
+{% block content %}
+<h1 class="h5">Đợt nộp lưu số {{ dot.pk }} · {{ dot.don_vi.ten }}</h1>
+<p class="small mb-2"><span class="badge text-bg-{% if dot.trang_thai == 'DA_TIEP_NHAN' %}success{% elif dot.trang_thai == 'CHO_TIEP_NHAN' %}warning{% else %}secondary{% endif %}">{{ dot.get_trang_thai_display }}</span>
+{% if dot.can_cu %} · Căn cứ: {{ dot.can_cu }}{% endif %}</p>
+{% if dot.ly_do_tra_lai and dot.trang_thai == 'NHAP' %}<div class="alert alert-warning small"><strong>Lưu trữ trả lại:</strong> {{ dot.ly_do_tra_lai }}</div>{% endif %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% if lap %}<a class="btn btn-sm btn-success" href="{% url 'dot_ho_so_them' dot.pk %}">Thêm hồ sơ</a>
+  <a class="btn btn-sm btn-outline-success" href="{% url 'dot_nhap_tep' dot.pk %}">Nhập từ tệp</a>
+  <form method="post" action="{% url 'dot_gui' dot.pk %}">{% csrf_token %}<button class="btn btn-sm btn-primary" {% if not ds %}disabled{% endif %}>Gửi lưu trữ</button></form>{% endif %}
+  {% if tiep_nhan %}<a class="btn btn-sm btn-primary" href="{% url 'dot_tiep_nhan' dot.pk %}">Tiếp nhận và đánh số</a>{% endif %}
+  <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_in' dot.pk 'm04' %}">In M04</a>
+  <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_in' dot.pk 'm05' %}">In M05</a>
+  {% if dot.ban_quet %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'dot_ban_quet_xem' dot.pk %}">Bản quét đã ký</a>{% endif %}
+</div>
+{% if tiep_nhan %}<details class="mb-3"><summary class="small">Trả lại đơn vị</summary>
+<form method="post" action="{% url 'dot_tra_lai' dot.pk %}" class="mt-2 col-md-6">{% csrf_token %}<textarea class="form-control mb-2" name="ly_do" rows="2" required placeholder="Lý do (hồ sơ chưa đầy đủ, chưa biên mục…)"></textarea><button class="btn btn-sm btn-outline-danger">Trả lại</button></form></details>{% endif %}
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>#</th><th>Hồ sơ số</th><th>Mã</th><th>Tiêu đề</th><th class="d-none d-md-table-cell">Thời gian</th><th class="d-none d-md-table-cell">Thời hạn</th><th class="d-none d-md-table-cell">Số tờ</th>{% if lap %}<th></th>{% endif %}</tr></thead><tbody>
+{% for h in ds %}<tr><td>{{ forloop.counter }}</td><td>{{ h.ho_so_so|default:"–" }}</td><td>{{ h.ma }}</td>
+<td><a href="{% url 'ho_so_chi_tiet' h.pk %}">{{ h.tieu_de|truncatechars:100 }}</a>{% if h.so_tap_hien_thi %} ({{ h.so_tap_hien_thi }}){% endif %}<div class="small text-muted d-md-none">{{ h.thoi_han_hien_thi }} · {{ h.so_to_trang }} tờ</div></td>
+<td class="d-none d-md-table-cell small">{{ h.thoi_gian_bat_dau }} – {{ h.thoi_gian_ket_thuc }}</td><td class="d-none d-md-table-cell">{{ h.thoi_han_hien_thi }}</td><td class="d-none d-md-table-cell">{{ h.so_to_trang }}</td>
+{% if lap %}<td><form method="post" action="{% url 'ho_so_huy_nhap' h.pk %}">{% csrf_token %}<button class="btn btn-sm btn-link text-danger p-0">Hủy dòng</button></form></td>{% endif %}</tr>
+{% empty %}<tr><td colspan="8" class="text-muted">Chưa có hồ sơ.</td></tr>{% endfor %}</tbody></table></div>
+{% if tai_ban_quet %}<form method="post" enctype="multipart/form-data" action="{% url 'dot_ban_quet' dot.pk %}" class="col-md-6 mt-3">{% csrf_token %}
+<label class="form-label small">Tải bản quét M04, M05 đã ký (PDF){% if dot.ban_quet %}, thay bản cũ{% endif %}</label>
+<div class="input-group"><input class="form-control" type="file" name="ban_quet" accept="application/pdf" required><button class="btn btn-outline-success">Tải lên</button></div></form>{% endif %}
+{% endblock %}

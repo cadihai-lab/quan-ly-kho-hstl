@@ -12,8 +12,9 @@ hạn được nhập theo quyết định của Giám đốc, có người khá
 | Giai đoạn | Nội dung | Trạng thái |
 |---|---|---|
 | 1. Nền tảng | Đăng nhập, đơn vị, vai trò, phân quyền theo phạm vi, nhật ký hệ thống, sao lưu | Đã gộp |
-| 2. Danh mục và kho | Danh mục hồ sơ và thời hạn bảo quản (phiên bản, ghi nhận ban hành), cây vị trí kho, sức chứa, hộp/cặp, nhãn M08 có QR | **Đang xem xét** |
-| 3–7 | Hồ sơ và nhập kho, tra cứu và khai thác, thời hạn và hủy, số hóa/kiểm kê/điều chuyển, báo cáo | Chưa làm |
+| 2. Danh mục và kho | Danh mục hồ sơ và thời hạn bảo quản (phiên bản, ghi nhận ban hành), cây vị trí kho, sức chứa, hộp/cặp, nhãn M08 có QR | Đã gộp |
+| 3. Hồ sơ và nhập kho | Phông, hồ sơ, đợt nộp lưu (M04, M05), tiếp nhận và đánh số, bàn giao nhập kho (M06, M07), sổ M10, nhập sổ quản lý hồ sơ cũ | **Đang xem xét** |
+| 4–7 | Tra cứu và khai thác, thời hạn và hủy, số hóa/kiểm kê/điều chuyển, báo cáo | Chưa làm |
 
 ## Công nghệ
 
@@ -28,6 +29,7 @@ apps/tai_khoan/    người dùng, vai trò, quyền, phân công; đăng nhập
 apps/nhat_ky/      nhật ký hệ thống chỉ ghi thêm, có chuỗi băm
 apps/danh_muc/     danh mục hồ sơ và thời hạn bảo quản theo quyết định của Giám đốc
 apps/kho/          kho, phòng, giá, kệ, ngăn; hộp/cặp; di chuyển; nhãn M08
+apps/ho_so/        phông, hồ sơ, đợt nộp lưu, đợt nhập kho, nhập sổ cũ (so_cu.py)
 du_lieu/           danh_muc_qd1876.csv (chép từ bản quét QĐ 1876, cần đối chiếu)
 templates/ static/ giao diện
 scripts/           sao_luu.sh, phuc_hoi.sh
@@ -95,6 +97,48 @@ với bản giấy trước khi ghi nhận ban hành.** Lưu ý dòng 211 trong 
 - Nhãn M08 (QT 2719): 120 × 90 mm gồm tên phông, tên kho, tên đơn vị, HỘP SỐ (hoặc CẶP SỐ), từ hồ sơ số, đến hồ sơ
   số; thêm mã QR chứa **chỉ số hộp**. Nhập hoặc quét số hộp vào ô tìm kiếm ở trang Hộp sẽ mở thẳng hộp đó.
 
+## Hồ sơ, nộp lưu và nhập kho (QT 2719 Điều 5, 6, 11)
+
+Luồng nộp lưu (phòng ban tự nhập, lưu trữ kiểm tra):
+1. Cán bộ lập hồ sơ của đơn vị lập **đợt nộp lưu**, thêm từng hồ sơ hoặc nhập từ tệp (.xlsx/.csv). Mỗi hồ sơ phải
+   chọn một loại trong danh mục **đang hiệu lực**; thời hạn bảo quản chép từ danh mục tại thời điểm lập, không nhập
+   tay, danh mục đổi sau này không làm đổi thời hạn hồ sơ đã lập. Ký hiệu thông tin (mã hồ sơ) do người dùng nhập,
+   hệ thống chặn trùng trong đơn vị.
+2. Đơn vị bấm **Gửi lưu trữ**, in M04 (mục lục hồ sơ nộp lưu) và M05 (biên bản giao nhận) để ký.
+3. Cán bộ lưu trữ **tiếp nhận** hoặc **trả lại** (bắt buộc ghi lý do). Khi tiếp nhận, chọn phông; hệ thống gợi ý
+   số quản lý hồ sơ và hồ sơ số tiếp theo, đánh liên tục trong phông; sửa được, hệ thống chặn số trùng.
+   Người lập hoặc người gửi đợt không được tự tiếp nhận.
+4. Bản M04, M05 đã ký được quét thành PDF và tải lên đợt (đề xuất, chờ chi nhánh xác nhận).
+
+Luồng nhập kho: cán bộ lưu trữ lập đợt bàn giao, chọn hồ sơ đã nộp lưu và người quản lý kho nhận; in M06 (bỏ qua
+khi kiêm nhiệm) và M07. **Chỉ người quản lý kho được ghi trong đợt** mới xác nhận: chọn hộp cho từng hồ sơ; hồ sơ
+chuyển sang "Trong kho", nhãn M08 của hộp tự cập nhật từ/đến hồ sơ số, sổ M10 tự ghi.
+
+Không xóa hồ sơ, phông, đợt (ứng dụng chặn và trigger CSDL chặn). Dòng nhập nhầm trong đợt chưa gửi được đánh dấu
+"Đã hủy nháp", vẫn giữ lại.
+
+Bản in M04–M07 bố trí theo các cột của mẫu trong QT 2719; phần chữ của biên bản để chấm cho người ký ghi tay.
+Cần đối chiếu với mẫu giấy trước khi dùng chính thức.
+
+### Nhập sổ quản lý hồ sơ cũ
+
+Trang Hồ sơ › Nhập sổ cũ (quyền `ho_so.nhap_du_lieu_cu`). Đọc tệp .xlsx theo bố cục sổ của chi nhánh: tìm dòng
+tiêu đề cột trên từng trang tính (STT, Ngày tháng nhập, Tài liệu của đơn vị, Hộp/cặp số, Hồ sơ số, Tiêu đề, Ngày
+tháng BĐ - KT, Thời hạn, Ngày công việc kết thúc, Số tờ, Giá số, Ghi chú). Cách viết tiêu đề khác thì thêm vào
+`HO_SO_COT_SO_CU` trong settings, không cần sửa mã.
+
+- Bước xem trước: chọn trang tính, chọn đơn vị trong hệ thống cho từng tên đơn vị ghi trong sổ (hệ thống gợi ý khi
+  khớp mã hoặc tên; có thể "Bỏ qua"), xem thống kê điểm cần rà soát. Chưa ghi gì cho tới khi bấm Nhập.
+- Giữ nguyên văn: thời gian, ngày kết thúc, hộp, hồ sơ số, giá, ghi chú; ghi nguồn "tệp · trang tính · dòng · STT".
+- Chỉ chuyển đổi cách viết rõ ràng: "30 năm", "05 năm", "15.năm", "Vĩnh viễn"; ngày dạng dd/mm/yyyy, mm/yyyy,
+  T1/2023, khoảng "01/01 - 30/01/1996", "11/9/2019 đến 14/5/2020", số sê-ri ngày của Excel.
+- Không đoán: thiếu thời hạn, thời hạn không đọc được, hai cột năm kết thúc mâu thuẫn (để trống năm kết thúc),
+  số tờ có ký tự lạ, ô lỗi công thức… vẫn nhập nhưng gắn **cần rà soát** với lý do. Lọc "Cần rà soát" ở trang Hồ sơ,
+  sửa thời hạn theo bìa hồ sơ thật và xóa ghi chú rà soát khi xong (mọi lần sửa đều ghi nhật ký).
+- Hồ sơ sổ cũ vào trạng thái "Đã nộp lưu, chưa vào kho", chưa có phông/hồ sơ số; xếp hộp qua chức năng Nhập kho.
+- Chặn nhập lại cùng một tệp (so mã băm SHA-256). Tệp tạm ở `media/nhap_tam/` (không phục vụ qua web) bị xóa ngay
+  sau khi nhập hoặc hủy.
+
 ## Nhật ký hệ thống
 
 Ghi: đăng nhập/xuất, đăng nhập sai, tạm khóa, đổi/đặt lại mật khẩu, bị từ chối quyền, mọi lần tạo và sửa
@@ -153,4 +197,7 @@ Tài khoản PostgreSQL cần quyền CREATEDB để tạo CSDL thử. Không d�
 | Nhật ký | ứng dụng chặn sửa/xóa; trigger CSDL chặn UPDATE/DELETE/TRUNCATE; chuỗi băm phát hiện dòng bị sửa và bị xóa; ghi thay đổi trước/sau, không có mật khẩu; ghi đổi quyền vai trò; trang nhật ký cho Kiểm tra kiểm soát |
 | Giao diện | các trang quản trị hiển thị; tạo người dùng bắt đổi mật khẩu; không tạo người dùng ngoài phạm vi |
 | Danh mục | nhận dạng thời hạn; nhập CSV, XLSX; một lỗi thì không nhập dòng nào (trùng mã, ngoài 2–70 năm); thiếu cột; tệp QĐ 1876 kèm theo hợp lệ (256 dòng, 23 nhóm, 52 vĩnh viễn, 2 dòng khác); người không quyền bị 403; người nhập không tự ghi nhận; phải xác nhận đã đối chiếu; khóa sau ban hành ở ứng dụng và CSDL; phiên bản mới thay thế phiên bản cũ; ràng buộc số năm; trang hiển thị và tìm kiếm; chỉ nhận PDF |
+| Nộp lưu | luồng đầy đủ qua giao diện (lập, thêm, chặn trùng mã, gửi, in M04 M05, tiếp nhận với số sửa tay); trả lại phải có lý do; người lập không tự tiếp nhận; chặn trùng số trong phông; hủy nháp giữ dòng; nhập tệp M04 một lỗi thì không nhập; phạm vi xem theo đơn vị; không xóa được ở ứng dụng và CSDL; bản quét chỉ nhận PDF |
+| Nhập kho | luồng đầy đủ (lập đợt, thêm hồ sơ, in M06 M07, chỉ người quản lý kho được ghi trong đợt xác nhận, thiếu hộp thì không nhập, cập nhật từ/đến của hộp, sổ M10); kiêm nhiệm |
+| Sổ cũ | đọc mốc và khoảng thời gian nhiều cách viết; đọc thời hạn, số tờ; đọc tệp giả theo bố cục sổ thật (tiêu đề ở dòng 7–8, cột BĐ-KT gộp 2 ô, thời hạn ghi lệch cột, dòng tiêu đề nhóm); năm mâu thuẫn để trống; nhập qua giao diện với gợi ý và chọn đơn vị, bỏ qua đơn vị; xóa tệp tạm; chặn nhập lại; lọc cần rà soát; sửa thời hạn khi rà soát; quyền |
 | Kho | kho gốc tự tính; cây không vòng, kho là gốc, chặn trùng mã; sức chứa tính cả cấp dưới; di chuyển trong cùng giá đầy vẫn được; vào giá đầy bị chặn, bắt buộc lý do; lịch sử không sửa xóa được; phạm vi theo đơn vị quản lý kho; quét số hộp mở thẳng hộp; nhãn M08 có QR, loại hộp ngoài phạm vi, ghi nhật ký in nhãn; các trang kho; không ngừng vị trí còn hộp |

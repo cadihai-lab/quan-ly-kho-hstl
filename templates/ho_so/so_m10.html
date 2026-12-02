@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Sổ bàn giao nhập kho{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h4 m-0">Sổ bàn giao nhập kho (M10)</h1><button class="btn btn-sm btn-outline-secondary d-print-none" onclick="print()">In</button></div>
+<p class="small text-muted d-print-none">Sổ tự ghi khi người quản lý kho xác nhận nhập kho.</p>
+<div class="table-responsive"><table class="table table-sm table-bordered bg-white"><thead><tr><th>STT</th><th>Ngày</th><th>Người bàn giao</th><th>Số lượng hồ sơ</th><th>Đơn vị</th><th>Ghi chú</th></tr></thead><tbody>
+{% for i, d, dv in dong %}<tr><td>{{ i }}</td><td>{{ d.thoi_diem_nhap_kho|date:"d/m/Y" }}</td><td>{{ d.nguoi_ban_giao.ho_ten|default:d.nguoi_ban_giao.username }}</td><td>{{ d.so_ho_so }}</td><td>{{ dv|join:", " }}</td><td><a class="d-print-none" href="{% url 'nhap_kho_chi_tiet' d.pk %}">Đợt {{ d.pk }}</a> {{ d.ghi_chu }}</td></tr>
+{% empty %}<tr><td colspan="6" class="text-muted">Chưa có lượt nhập kho.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

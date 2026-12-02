@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Tiếp nhận đợt {{ dot.pk }}{% endblock %}
+{% block content %}
+<h1 class="h5">Tiếp nhận đợt nộp lưu số {{ dot.pk }} · {{ dot.don_vi.ten }}</h1>
+<form method="get" class="mb-2 col-md-5"><label class="form-label small">Phông</label><select class="form-select" name="phong" onchange="this.form.submit()">
+{% for p in ds_phong %}<option value="{{ p.pk }}" {% if p == phong %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></form>
+<p class="small text-muted">Số gợi ý là số tiếp theo trong phông {{ phong.so }}. Sửa được; hệ thống chặn số đã dùng.</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="phong" value="{{ phong.pk }}">
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>Tiêu đề</th><th style="width:8rem">Số quản lý</th><th style="width:8rem">Hồ sơ số</th></tr></thead><tbody>
+{% for h, sql, shs in dong %}<tr><td>{{ h.tieu_de|truncatechars:90 }}<div class="small text-muted">{{ h.ma }} · {{ h.thoi_han_hien_thi }}</div></td>
+<td><input class="form-control form-control-sm" inputmode="numeric" name="sql_{{ h.pk }}" value="{{ sql }}" aria-label="Số quản lý"></td>
+<td><input class="form-control form-control-sm" inputmode="numeric" name="shs_{{ h.pk }}" value="{{ shs }}" aria-label="Hồ sơ số"></td></tr>{% endfor %}
+</tbody></table></div>
+<button class="btn btn-success">Xác nhận tiếp nhận</button> <a class="btn btn-link" href="{% url 'dot_nop_luu_chi_tiet' dot.pk %}">Hủy</a></form>
+{% endblock %}
