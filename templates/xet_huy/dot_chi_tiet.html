@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Đợt xét hủy {{ dot.pk }}{% endblock %}
+{% block content %}
+<h1 class="h5">{{ dot }}</h1>
+<p class="small mb-2"><span class="badge text-bg-{% if dot.trang_thai == 'HOAN_TAT' %}success{% elif dot.trang_thai == 'DUNG' %}secondary{% elif qua_han %}danger{% else %}warning{% endif %}">{{ dot.get_trang_thai_display }}</span>
+{% if qua_han %} <strong class="text-danger">Quá hạn hủy: chậm nhất ngày {{ han_huy|date:"d/m/Y" }} (15 ngày kể từ ngày quyết định, QĐ 424 Điều 18).</strong>{% elif han_huy and dot.trang_thai != 'HOAN_TAT' %} Hủy chậm nhất ngày {{ han_huy|date:"d/m/Y" }}.{% endif %}</p>
+{% if dot.trang_thai == 'DUNG' %}<div class="alert alert-secondary small"><strong>Lý do dừng:</strong> {{ dot.ly_do_dung }}</div>{% endif %}
+{% if luu_den %}<div class="alert alert-info small">Hồ sơ về việc hủy tài liệu này phải được bảo quản ít nhất đến năm {{ luu_den }} (QĐ 424 Điều 18 khoản 5). Hệ thống không cho xóa.</div>{% endif %}
+<dl class="row bg-white p-3 rounded small">
+  <dt class="col-sm-4">Năm xét hủy</dt><dd class="col-sm-8">{{ dot.nam_xet }}</dd>
+  <dt class="col-sm-4">Phông (khối)</dt><dd class="col-sm-8">{{ dot.ten_phong_in|default:"Không giới hạn phông" }}</dd>
+  <dt class="col-sm-4">Thẩm định</dt><dd class="col-sm-8">{% if dot.thuoc_doi_tuong_tham_dinh %}Thuộc đối tượng nộp lưu lịch sử: phải có văn bản thẩm định{% if dot.tham_dinh_so %} ({{ dot.tham_dinh_so }}){% endif %}{% else %}Không thuộc đối tượng thẩm định{% endif %}</dd>
+  <dt class="col-sm-4">Người lập</dt><dd class="col-sm-8">{{ dot.nguoi_lap.ho_ten|default:dot.nguoi_lap.username }} · {{ dot.ngay_tao|date:"d/m/Y" }}</dd>
+  {% if dot.qd_hoi_dong_so %}<dt class="col-sm-4">QĐ thành lập Hội đồng</dt><dd class="col-sm-8">{{ dot.qd_hoi_dong_so }}</dd>{% endif %}
+  {% if dot.ngay_hop %}<dt class="col-sm-4">Họp Hội đồng</dt><dd class="col-sm-8">{{ dot.ngay_hop|date:"H:i d/m/Y" }}{% if dot.noi_hop %} · {{ dot.noi_hop }}{% endif %}{% if dot.bieu_quyet %} · nhất trí {{ dot.bieu_quyet }}{% endif %}</dd>{% endif %}
+  {% if dot.qd_huy_so %}<dt class="col-sm-4">Quyết định hủy</dt><dd class="col-sm-8">Số {{ dot.qd_huy_so }} ngày {{ dot.qd_huy_ngay|date:"d/m/Y" }} · {{ dot.qd_huy_nguoi_ky }}</dd>{% endif %}
+  {% if dot.ban_giao_ngay %}<dt class="col-sm-4">Bàn giao để hủy</dt><dd class="col-sm-8">{{ dot.ban_giao_ngay|date:"d/m/Y" }}</dd>{% endif %}
+  {% if dot.huy_ngay %}<dt class="col-sm-4">Đã hủy</dt><dd class="col-sm-8">{{ dot.huy_ngay|date:"d/m/Y" }} · {{ dot.huy_noi }} · {{ dot.huy_phuong_phap }}</dd>{% endif %}
+</dl>
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% if lap and dot.trang_thai == 'LAP_DANH_MUC' %}<a class="btn btn-sm btn-primary" href="{% url 'dot_xet_huy_them_ho_so' dot.pk %}">Thêm hồ sơ</a><a class="btn btn-sm btn-outline-success" href="{% url 'dot_xet_huy_sua' dot.pk %}">Sửa thông tin, thuyết minh M17</a>{% endif %}
+  <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_xet_huy_in' dot.pk 'm16' %}">In M16</a>
+  <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_xet_huy_in' dot.pk 'm17' %}">In M17</a>
+  {% if dot.trang_thai != 'LAP_DANH_MUC' %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_xet_huy_in' dot.pk 'm18' %}">In M18</a>{% endif %}
+  {% if dot.trang_thai == 'DA_HOP' or dot.qd_huy_so %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_xet_huy_in' dot.pk 'm19' %}">In M19{% if not dot.qd_huy_so %} (dự thảo){% endif %}</a>{% endif %}
+  {% if dot.qd_huy_so %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_xet_huy_in' dot.pk 'm20' %}">In M20</a>{% endif %}
+  {% if dot.ban_giao_ngay %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_xet_huy_in' dot.pk 'm21' %}">In M21</a>{% endif %}
+</div>
+
+{% if lap and dot.trang_thai == 'LAP_DANH_MUC' %}<div class="card mb-3"><div class="card-body"><h2 class="h6">Bước 1: lập danh mục và thuyết minh</h2>
+<p class="small text-muted mb-2">In M16, M17; Lãnh đạo lưu trữ hiện hành và cán bộ lưu trữ ký; tải bản quét lên rồi trình người có thẩm quyền (QT 2719 Điều 13 Bước 1).</p>
+<form method="post" action="{% url 'dot_xet_huy_trinh' dot.pk %}">{% csrf_token %}<button class="btn btn-sm btn-success">Trình, chuyển Hội đồng xem xét</button></form></div></div>{% endif %}
+
+{% if lap and dot.trang_thai == 'HOI_DONG' %}<div class="card mb-3"><div class="card-body"><h2 class="h6">Bước 2: Hội đồng xét hủy</h2>
+{% if loi_hoi_dong %}<ul class="small text-danger mb-2">{% for l in loi_hoi_dong %}<li>{{ l }}</li>{% endfor %}</ul>{% endif %}
+<h3 class="h6 small fw-bold">Thành viên (tối thiểu 5 người, QĐ 424 Điều 17)</h3>
+<ul class="small">{% for t in thanh_vien %}<li>{{ t.ho_ten }}, {{ t.chuc_vu }}: {{ t.get_vai_tro_display }} <form class="d-inline" method="post" action="{% url 'dot_xet_huy_thanh_vien_bo' dot.pk t.pk %}">{% csrf_token %}<button class="btn btn-link btn-sm p-0 text-danger">bỏ</button></form></li>{% empty %}<li class="text-muted">Chưa có.</li>{% endfor %}</ul>
+<form method="post" action="{% url 'dot_xet_huy_thanh_vien' dot.pk %}" class="row g-2 mb-3">{% csrf_token %}
+<div class="col-md-4"><input class="form-control form-control-sm" name="ho_ten" placeholder="Họ và tên" required aria-label="Họ và tên"></div>
+<div class="col-md-4"><input class="form-control form-control-sm" name="chuc_vu" placeholder="Chức vụ, đơn vị" required aria-label="Chức vụ"></div>
+<div class="col-8 col-md-3"><select class="form-select form-select-sm" name="vai_tro" aria-label="Vai trò"><option value="CHU_TICH">Chủ tịch Hội đồng</option><option value="UY_VIEN" selected>Ủy viên</option><option value="THU_KY">Thư ký Hội đồng</option></select></div>
+<div class="col-4 col-md-1"><button class="btn btn-sm btn-outline-success w-100">Thêm</button></div></form>
+<h3 class="h6 small fw-bold">Quyết định thành lập và cuộc họp (M18)</h3>
+<form method="post" action="{% url 'dot_xet_huy_hoi_dong' dot.pk %}" class="col-lg-8">{% csrf_token %}{% with form=form_hoi_dong %}{% for f in form %}<div class="mb-2"><label class="form-label small" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% if f.help_text %}<div class="form-text">{{ f.help_text }}</div>{% endif %}</div>{% endfor %}{% endwith %}
+<button class="btn btn-sm btn-outline-success">Lưu thông tin Hội đồng</button></form>
+<p class="small text-muted mt-3 mb-2">Ghi ý kiến Hội đồng và hồ sơ đề nghị giữ lại ở bảng danh mục bên dưới. Sau khi in M18, ký và tải bản quét M18, quyết định thành lập Hội đồng, bấm:</p>
+<form method="post" action="{% url 'dot_xet_huy_ket_qua_hop' dot.pk %}">{% csrf_token %}<button class="btn btn-sm btn-success">Ghi kết quả họp Hội đồng</button></form></div></div>{% endif %}
+
+{% if lap and dot.trang_thai == 'DA_HOP' %}<div class="card mb-3"><div class="card-body"><h2 class="h6">Bước 3, 4: thẩm định và quyết định hủy</h2>
+{% if dot.thuoc_doi_tuong_tham_dinh %}<p class="small">Gửi văn bản đề nghị thẩm định (kèm QĐ thành lập Hội đồng, M16, M17, M18) đến Sở Nội vụ tỉnh; ghi văn bản thẩm định khi nhận được.</p>
+<form method="post" action="{% url 'dot_xet_huy_tham_dinh' dot.pk %}" class="input-group input-group-sm mb-3 col-lg-8">{% csrf_token %}<input class="form-control" name="tham_dinh_so" value="{{ dot.tham_dinh_so }}" placeholder="Số, ngày văn bản thẩm định" aria-label="Văn bản thẩm định"><button class="btn btn-outline-success">Lưu</button></form>{% endif %}
+<p class="small text-muted">In dự thảo M19 để trình Giám đốc ký. Khi đã có quyết định ký, đóng dấu: tải bản quét M19 rồi ghi số, ngày. Từ lúc này hồ sơ bị khóa, không cho mượn.</p>
+<form method="post" action="{% url 'dot_xet_huy_quyet_dinh' dot.pk %}" class="row g-2 col-lg-8">{% csrf_token %}{% for f in form_qd %}<div class="col-md-4"><label class="form-label small" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}</div>{% endfor %}
+<div class="col-12"><button class="btn btn-sm btn-success">Ghi quyết định hủy</button></div></form></div></div>{% endif %}
+
+{% if thuc_hien and dot.trang_thai == 'DA_QUYET_DINH' %}<div class="card mb-3"><div class="card-body"><h2 class="h6">Bàn giao tài liệu để hủy (M20)</h2>
+<p class="small text-muted">Đóng gói, vận chuyển tài liệu đến nơi hủy; in M20, hai bên ký, tải bản quét rồi ghi.</p>
+<form method="post" action="{% url 'dot_xet_huy_ban_giao' dot.pk %}" class="col-lg-8">{% csrf_token %}{% for f in form_ban_giao %}<div class="mb-2"><label class="form-label small" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}</div>{% endfor %}
+<button class="btn btn-sm btn-success">Ghi bàn giao</button></form></div></div>{% endif %}
+
+{% if thuc_hien and dot.trang_thai == 'DA_BAN_GIAO' %}<div class="card mb-3"><div class="card-body"><h2 class="h6">Biên bản hủy (M21)</h2>
+<p class="small text-muted">Hủy toàn bộ, không thể khôi phục (QĐ 424 Điều 18). In M21, các bên ký, tải bản quét rồi ghi. Hồ sơ chuyển "đã tiêu hủy", thông tin vẫn được lưu.</p>
+<form method="post" action="{% url 'dot_xet_huy_da_huy' dot.pk %}" class="col-lg-8">{% csrf_token %}{% for f in form_da_huy %}<div class="mb-2"><label class="form-label small" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}</div>{% endfor %}
+<button class="btn btn-sm btn-danger">Ghi đã hủy tài liệu</button></form></div></div>{% endif %}
+
+<h2 class="h6">Danh mục tài liệu hết thời hạn, trùng lặp ({{ dong|length }} hồ sơ{% if so_giu_lai %}, Hội đồng đề nghị giữ lại {{ so_giu_lai }}{% endif %})</h2>
+{% if lap and dot.trang_thai == 'HOI_DONG' %}<form method="post" action="{% url 'dot_xet_huy_y_kien' dot.pk %}">{% csrf_token %}{% endif %}
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>Hồ sơ</th><th class="d-none d-md-table-cell">Hộp</th><th>Lý do</th><th>Ý kiến Hội đồng</th>{% if lap and dot.trang_thai == 'LAP_DANH_MUC' %}<th></th>{% endif %}</tr></thead><tbody>
+{% for d in dong %}<tr{% if d.giu_lai %} class="table-success"{% elif d.da_huy %} class="table-secondary"{% endif %}><td><a href="{% url 'ho_so_chi_tiet' d.ho_so_id %}">{{ d.ho_so }}</a><div class="small text-muted">{{ d.ho_so.thoi_han_hien_thi }}, kết thúc {{ d.ho_so.nam_ket_thuc|default:"?" }}{% if d.ho_so.don_vi %} · {{ d.ho_so.don_vi.ten }}{% endif %}</div></td>
+<td class="d-none d-md-table-cell">{{ d.ho_so.hop.ma|default:d.ho_so.so_cu_vi_tri|default:"–" }}</td>
+<td class="small">{{ d.get_ly_do_display }}{% if not d.tu_dong %} <span class="badge text-bg-warning">thêm tay</span>{% endif %}{% if d.giai_trinh %}<div class="text-muted">{{ d.giai_trinh }}</div>{% endif %}</td>
+<td class="small">{% if lap and dot.trang_thai == 'HOI_DONG' %}<div class="form-check"><input class="form-check-input" type="checkbox" name="giu_lai" value="{{ d.pk }}" id="g{{ d.pk }}" {% if d.giu_lai %}checked{% endif %}><label class="form-check-label" for="g{{ d.pk }}">Giữ lại</label></div><input class="form-control form-control-sm" name="y_kien_{{ d.pk }}" value="{{ d.y_kien_hoi_dong }}" placeholder="Ý kiến / lý do giữ lại" aria-label="Ý kiến">{% else %}{% if d.giu_lai %}<strong>Giữ lại.</strong> {% endif %}{{ d.y_kien_hoi_dong }}{% if d.da_huy %} <span class="badge text-bg-secondary">đã hủy</span>{% endif %}{% endif %}</td>
+{% if lap and dot.trang_thai == 'LAP_DANH_MUC' %}<td><form method="post" action="{% url 'dot_xet_huy_bo_ra' dot.pk d.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Bỏ ra</button></form></td>{% endif %}</tr>
+{% empty %}<tr><td colspan="5" class="text-muted">Chưa có hồ sơ.</td></tr>{% endfor %}</tbody></table></div>
+{% if lap and dot.trang_thai == 'HOI_DONG' %}<button class="btn btn-sm btn-outline-success mb-3">Lưu ý kiến Hội đồng</button></form>{% endif %}
+
+<h2 class="h6 mt-3">Văn bản trong hồ sơ hủy tài liệu</h2>
+<ul class="small">{% for ma, ten, ds in ds_tep %}{% if ds %}<li>{{ ten }}: {% for t in ds %}<a href="{% url 'dot_xet_huy_tep_xem' dot.pk t.pk %}">{{ t.thoi_diem|date:"d/m/Y H:i" }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</li>{% endif %}{% endfor %}</ul>
+{% if tep_cho_phep %}<form method="post" enctype="multipart/form-data" action="{% url 'dot_xet_huy_tep' dot.pk %}" class="row g-2 col-lg-8 mb-3">{% csrf_token %}
+<div class="col-md-5"><select class="form-select form-select-sm" name="loai" aria-label="Loại văn bản">{% for ma, ten in tep_cho_phep %}<option value="{{ ma }}">{{ ten }}</option>{% endfor %}</select></div>
+<div class="col-md-5"><input class="form-control form-control-sm" type="file" name="tep" accept="application/pdf" required aria-label="Tệp PDF"></div>
+<div class="col-md-2"><button class="btn btn-sm btn-outline-success w-100">Tải lên</button></div></form>{% endif %}
+
+{% if lap and dot.trang_thai == 'LAP_DANH_MUC' or lap and dot.trang_thai == 'HOI_DONG' or lap and dot.trang_thai == 'DA_HOP' %}
+<details class="mb-3"><summary class="small">Dừng đợt (không hủy)</summary><form method="post" action="{% url 'dot_xet_huy_dung' dot.pk %}" class="mt-2 col-md-6">{% csrf_token %}<input class="form-control form-control-sm mb-2" name="ly_do" placeholder="Lý do dừng (bắt buộc)" required aria-label="Lý do"><button class="btn btn-sm btn-outline-danger">Dừng đợt</button></form></details>{% endif %}
+{% endblock %}

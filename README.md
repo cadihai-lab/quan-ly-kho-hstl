@@ -14,8 +14,9 @@ hạn được nhập theo quyết định của Giám đốc, có người khá
 | 1. Nền tảng | Đăng nhập, đơn vị, vai trò, phân quyền theo phạm vi, nhật ký hệ thống, sao lưu | Đã gộp |
 | 2. Danh mục và kho | Danh mục hồ sơ và thời hạn bảo quản (phiên bản, ghi nhận ban hành), cây vị trí kho, sức chứa, hộp/cặp, nhãn M08 có QR | Đã gộp |
 | 3. Hồ sơ và nhập kho | Phông, hồ sơ, đợt nộp lưu (M04, M05), tiếp nhận và đánh số, bàn giao nhập kho (M06, M07), sổ M10, nhập sổ quản lý hồ sơ cũ | Đã gộp |
-| 4. Tra cứu và khai thác | Tra cứu không dấu, nhiều bộ lọc; phiếu yêu cầu M13, kiểm tra, duyệt, giao nhận M14, sổ M12, biên bản M15, bản sao | **Đang xem xét** |
-| 5–7 | Thời hạn và hủy, số hóa/kiểm kê/điều chuyển, báo cáo | Chưa làm |
+| 4. Tra cứu và khai thác | Tra cứu không dấu, nhiều bộ lọc; phiếu yêu cầu M13, kiểm tra, duyệt, giao nhận M14, sổ M12, biên bản M15, bản sao | Đã gộp |
+| 5. Thời hạn và hủy | Danh sách hồ sơ hết thời hạn; đợt xét hủy: danh mục M16, thuyết minh M17, Hội đồng và biên bản M18, thẩm định, quyết định M19, bàn giao M20, biên bản hủy M21 | **Đang xem xét** |
+| 6–7 | Số hóa/kiểm kê/điều chuyển, báo cáo | Chưa làm |
 
 ## Công nghệ
 
@@ -32,6 +33,7 @@ apps/danh_muc/     danh mục hồ sơ và thời hạn bảo quản theo quyế
 apps/kho/          kho, phòng, giá, kệ, ngăn; hộp/cặp; di chuyển; nhãn M08
 apps/ho_so/        phông, hồ sơ, đợt nộp lưu, đợt nhập kho, nhập sổ cũ (so_cu.py), tra cứu
 apps/khai_thac/    phiếu yêu cầu sử dụng tài liệu, giao nhận, sổ M12, biên bản hư hỏng/mất
+apps/xet_huy/      hồ sơ hết thời hạn, đợt xét hủy (M16–M21), hồ sơ về việc hủy
 du_lieu/           danh_muc_qd1876.csv (chép từ bản quét QĐ 1876, cần đối chiếu)
 templates/ static/ giao diện
 scripts/           sao_luu.sh, phuc_hoi.sh
@@ -168,6 +170,39 @@ khoản) mà không cần phiếu; xem phòng khác cần quyền theo phân cô
 Các bản M13, M14, M15 in ra để ký tay, quét PDF tải lên phiếu. Không xóa phiếu, sổ giao nhận, biên bản (ứng dụng và
 trigger CSDL); phiếu chưa kiểm tra chỉ được người lập hủy. Mọi bước đều ghi nhật ký hệ thống.
 
+## Thời hạn bảo quản và xét hủy (QT 2719 Điều 13; QĐ 424 Điều 9, 17, 18)
+
+**Hồ sơ hết thời hạn** (trang Xét hủy → Hồ sơ hết thời hạn): thời hạn tính theo năm, kể từ năm kết thúc công việc
+(QĐ 424 Đ9 k3). Hồ sơ kết thúc năm Y, thời hạn N năm được đưa vào danh sách từ năm Y + N + 1 (chi nhánh xác nhận
+02/12/2026; đổi bằng biến môi trường `HO_SO_HET_HAN_CONG_THEM_NAM`, mặc định 1). Chỉ tính hồ sơ đang ở lưu trữ
+(đã nộp lưu hoặc trong kho). Hồ sơ vĩnh viễn không bao giờ vào danh sách và không thêm được vào danh mục hủy. Hệ
+thống tách riêng ba nhóm không tự xác định được: thời hạn ghi dạng chữ, chưa rõ năm kết thúc (sổ cũ), đang cần rà
+soát; lưu trữ xem xét và thêm tay, bắt buộc giải trình.
+
+**Đợt xét hủy** (một đợt là một "hồ sơ về việc hủy", không xóa được, lưu ít nhất 20 năm kể từ ngày hủy):
+1. **Lập danh mục M16 và thuyết minh M17** (cán bộ lưu trữ): thêm hồ sơ hết hạn (chọn từ danh sách) hoặc thêm tay
+   (trùng lặp, nhóm không tự xác định được; bắt buộc giải trình). Một hồ sơ chỉ nằm trong một đợt đang mở. In M16,
+   M17, ký, tải bản quét rồi **trình**.
+2. **Hội đồng** (tối thiểu 5 người, đúng 1 Chủ tịch, 1 Thư ký; ghi họ tên, chức vụ dạng chữ): ghi số quyết định
+   thành lập, thời gian, địa điểm họp, ý kiến, tỷ lệ nhất trí; ghi ý kiến và **giữ lại** từng hồ sơ (giữ lại phải
+   có lý do). In M18, ký, tải bản quét cùng quyết định thành lập Hội đồng rồi **ghi kết quả họp**. Trong thời gian
+   này hồ sơ vẫn cho mượn; danh mục đã trình thì không sửa hồ sơ.
+3. **Thẩm định**: chỉ khi đợt được đánh dấu "thuộc đối tượng nộp lưu lịch sử" (gửi Sở Nội vụ tỉnh): phải ghi số,
+   ngày và tải văn bản thẩm định trước khi ghi quyết định.
+4. **Quyết định hủy M19**: in dự thảo trình Giám đốc; số, ngày quyết định do người dùng nhập theo bản đã ký (hệ
+   thống không cấp số), tải bản quét. Hồ sơ đang cho mượn phải nhận lại trước. Từ lúc này hồ sơ chuyển "đã có
+   quyết định hủy, chờ tiêu hủy", không cho mượn, không dừng đợt được.
+5. **Bàn giao M20** và **biên bản hủy M21** (cán bộ lưu trữ hoặc người quản lý kho): ghi ngày, các bên, nơi hủy,
+   phương pháp, thành phần; tải bản quét. Hồ sơ chuyển "đã tiêu hủy", thông tin vẫn giữ. Đợt hiện cảnh báo nếu quá
+   15 ngày kể từ ngày quyết định chưa hủy xong (`HUY_HAN_THUC_HIEN_NGAY`).
+
+Đợt có thể **dừng** (bắt buộc lý do) trước khi có quyết định; hồ sơ trong đợt dừng được đưa vào đợt khác. Bản quét
+tải lại thì giữ cả bản cũ. Không xóa đợt, dòng danh mục, thành viên, tệp (ứng dụng và trigger CSDL). Hủy dữ liệu
+số (QĐ 424 Đ33–34) làm ở giai đoạn 6 cùng số hóa, vì hiện hệ thống chưa lưu tệp tài liệu điện tử.
+
+Quyền mặc định (sửa được ở trang Vai trò): `xet_huy.lap` cho Cán bộ lưu trữ; `xet_huy.thuc_hien` (M20, M21) cho Cán
+bộ lưu trữ và Quản lý kho; `xet_huy.xem` thêm cho Lãnh đạo lưu trữ và Kiểm tra kiểm soát.
+
 ## Nhật ký hệ thống
 
 Ghi: đăng nhập/xuất, đăng nhập sai, tạm khóa, đổi/đặt lại mật khẩu, bị từ chối quyền, mọi lần tạo và sửa
@@ -231,4 +266,5 @@ Tài khoản PostgreSQL cần quyền CREATEDB để tạo CSDL thử. Không d�
 | Sổ cũ | đọc mốc và khoảng thời gian nhiều cách viết; đọc thời hạn, số tờ; đọc tệp giả theo bố cục sổ thật (tiêu đề ở dòng 7–8, cột BĐ-KT gộp 2 ô, thời hạn ghi lệch cột, dòng tiêu đề nhóm); năm mâu thuẫn để trống; nhập qua giao diện với gợi ý và chọn đơn vị, bỏ qua đơn vị; xóa tệp tạm; chặn nhập lại; lọc cần rà soát; sửa thời hạn khi rà soát; quyền |
 | Tra cứu | tìm không dấu, nhiều từ; lọc thời hạn, hộp, năm; bỏ qua lọc đơn vị ngoài phạm vi; phòng ban xem hồ sơ phòng mình, không xem phòng khác |
 | Khai thác | luồng đầy đủ qua giao diện (lập, gửi, kiểm tra, duyệt, tra tìm, giao, in M13 M14, sổ M12, nhận lại phải kiểm từng tờ); phải xác nhận lãnh đạo đã duyệt (tải bản quét không bắt buộc) và có hạn sử dụng; ai cũng lập được phiếu; trả lại, không duyệt phải có lý do; tách người lập, kiểm tra, duyệt; không giao hồ sơ đang dùng hoặc chưa vào kho; bản sao hoàn tất ngay; bản sao xác thực cần người ký; quá hạn; biên bản M15; phạm vi xem phiếu và tệp; lập thay người ngoài phải có giấy giới thiệu, giấy tờ tùy thân; không xóa được ở ứng dụng và CSDL; hủy phiếu chỉ người lập |
+| Xét hủy | tính năm hết hạn theo năm kết thúc, đổi được bằng tham số; tách nhóm không tự xác định được; không hủy hồ sơ vĩnh viễn; thêm tay và trùng lặp phải giải trình; một hồ sơ một đợt mở; lọc theo phông; luồng đầy đủ M16–M21 (thiếu bản quét thì chặn, Hội đồng dưới 5 người, giữ lại phải có lý do, ngày quyết định không sau hôm nay); thẩm định bắt buộc khi đánh dấu; hồ sơ đang mượn chặn quyết định; sau quyết định không cho mượn, không dừng; giữ lại toàn bộ thì dừng đợt; không xóa ở ứng dụng và CSDL; luồng qua giao diện và in M16–M21; khóa sửa hồ sơ đã trình; phân quyền |
 | Kho | kho gốc tự tính; cây không vòng, kho là gốc, chặn trùng mã; sức chứa tính cả cấp dưới; di chuyển trong cùng giá đầy vẫn được; vào giá đầy bị chặn, bắt buộc lý do; lịch sử không sửa xóa được; phạm vi theo đơn vị quản lý kho; quét số hộp mở thẳng hộp; nhãn M08 có QR, loại hộp ngoài phạm vi, ghi nhật ký in nhãn; các trang kho; không ngừng vị trí còn hộp |

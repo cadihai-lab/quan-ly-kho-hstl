@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Hồ sơ hết thời hạn bảo quản{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+  <h1 class="h4 m-0">Hồ sơ hết thời hạn bảo quản</h1>
+  <a class="btn btn-outline-secondary" href="{% url 'dot_xet_huy_ds' %}">Các đợt xét hủy</a>
+</div>
+<p class="small text-muted">Thời hạn tính theo năm, kể từ năm kết thúc công việc (QĐ 424 Điều 9). Hồ sơ kết thúc năm Y, thời hạn N năm được đưa vào danh sách từ năm Y + N{% if cong_them %} + {{ cong_them }}{% endif %} (tham số HO_SO_HET_HAN_CONG_THEM_NAM). Không gồm hồ sơ vĩnh viễn và hồ sơ đã có trong một đợt xét hủy chưa kết thúc.</p>
+<div class="d-flex flex-wrap gap-2 mb-3 small">
+  <a class="btn btn-sm {% if not nhom %}btn-success{% else %}btn-outline-success{% endif %}" href="?nam={{ nam }}">Đã hết hạn tính đến năm {{ nam }} ({{ so_het_han }})</a>
+  <a class="btn btn-sm {% if nhom == 'khac' %}btn-warning{% else %}btn-outline-warning{% endif %}" href="?nhom=khac">Thời hạn ghi dạng chữ ({{ so_khac.khac }})</a>
+  <a class="btn btn-sm {% if nhom == 'chua_ro_nam' %}btn-warning{% else %}btn-outline-warning{% endif %}" href="?nhom=chua_ro_nam">Chưa rõ năm kết thúc ({{ so_khac.chua_ro_nam }})</a>
+  <a class="btn btn-sm {% if nhom == 'can_ra_soat' %}btn-warning{% else %}btn-outline-warning{% endif %}" href="?nhom=can_ra_soat">Đang cần rà soát ({{ so_khac.can_ra_soat }})</a>
+</div>
+{% if nhom %}<div class="alert alert-warning small">Hệ thống không tự xác định được các hồ sơ này đã hết hạn hay chưa. Lưu trữ xem xét từng hồ sơ; nếu đưa vào danh mục thì phải ghi giải trình để Hội đồng xem xét.</div>{% endif %}
+<form method="get" class="row g-2 mb-3">{% if nhom %}<input type="hidden" name="nhom" value="{{ nhom }}">{% else %}
+<div class="col-4 col-md-2"><input class="form-control" name="nam" value="{{ nam }}" inputmode="numeric" aria-label="Năm xét"></div>{% endif %}
+<div class="col-8 col-md-4"><select class="form-select" name="don_vi" aria-label="Đơn vị"><option value="">Mọi đơn vị</option>{% for d in ds_don_vi %}<option value="{{ d.pk }}" {% if d.pk|stringformat:"s" == don_vi %}selected{% endif %}>{{ d.ten }}</option>{% endfor %}</select></div>
+<div class="col-8 col-md-4"><select class="form-select" name="phong" aria-label="Phông"><option value="">Mọi phông</option>{% for p in ds_phong %}<option value="{{ p.pk }}" {% if p.pk|stringformat:"s" == phong %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
+<div class="col-4 col-md-2"><button class="btn btn-outline-success w-100">Lọc</button></div></form>
+<div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon"><thead><tr><th>Hồ sơ</th><th class="d-none d-md-table-cell">Đơn vị</th><th>Kết thúc</th><th>Thời hạn</th><th class="d-none d-md-table-cell">Hộp</th></tr></thead><tbody>
+{% for h in trang %}<tr><td><a href="{% url 'ho_so_chi_tiet' h.pk %}">{{ h }}</a>{% if h.can_ra_soat %} <span class="badge text-bg-warning">cần rà soát</span>{% endif %}</td><td class="d-none d-md-table-cell small">{{ h.don_vi.ten }}</td><td>{{ h.nam_ket_thuc|default:"?" }}</td><td class="small">{{ h.thoi_han_hien_thi|default:"–" }}{% if h.nam_het_han %}<div class="text-muted">xét hủy từ {{ h.nam_het_han }}</div>{% endif %}</td><td class="d-none d-md-table-cell">{{ h.hop.ma|default:h.so_cu_vi_tri|default:"–" }}</td></tr>
+{% empty %}<tr><td colspan="5" class="text-muted">Không có hồ sơ.</td></tr>{% endfor %}</tbody></table></div>
+{% include "_phan_trang.html" %}
+{% if lap %}<p class="small">Để lập danh mục hủy (M16): {% for d in dot_mo %}<a href="{% url 'dot_xet_huy_them_ho_so' d.pk %}">thêm vào {{ d }}</a>{% if not forloop.last %}, {% endif %}{% empty %}<a href="{% url 'dot_xet_huy_them' %}">tạo đợt xét hủy</a>{% endfor %}.</p>{% endif %}
+{% endblock %}

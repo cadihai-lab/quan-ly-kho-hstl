@@ -1,0 +1,17 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>M21 Biên bản về việc hủy tài liệu hết thời hạn lưu trữ, trùng lặp</title>{% include "ho_so/_in_dau.html" %}</head><body>
+<div class="huong-dan">Mẫu M21 (QT 2719). Lập 3 bản: đơn vị có tài liệu lưu trữ, đơn vị thực hiện tiêu hủy, lưu trữ hiện hành. Đối chiếu với mẫu giấy trước khi dùng chính thức.</div>
+{% include "khai_thac/_dau_agribank.html" %}
+<h1>Biên bản</h1><p class="phu"><b>Về việc hủy tài liệu hết thời hạn lưu trữ, trùng lặp</b></p>
+<p>Căn cứ Quyết định số {{ dot.qd_huy_so }} ngày {{ dot.qd_huy_ngay|date:"d" }} tháng {{ dot.qd_huy_ngay|date:"m" }} năm {{ dot.qd_huy_ngay|date:"Y" }} của {{ dot.qd_huy_nguoi_ky }} về việc hủy tài liệu hết thời hạn lưu trữ, trùng lặp;</p>
+<p>Hôm nay, vào hồi …… ngày {% if dot.huy_ngay %}{{ dot.huy_ngay|date:"d" }} tháng {{ dot.huy_ngay|date:"m" }} năm {{ dot.huy_ngay|date:"Y" }}{% else %}…… tháng …… năm ……{% endif %}</p>
+<p>Tại (nơi tiêu hủy): {{ dot.huy_noi|default:"……………………………………" }}</p>
+<p>Chúng tôi gồm:</p>
+<p>{% if dot.huy_thanh_phan %}{% for dong in dot.huy_thanh_phan.splitlines %}{{ forloop.counter }}. {{ dong }}<br>{% endfor %}{% else %}1. ………………… Đơn vị ……………<br>2. ………………… Đơn vị ……………<br>3. ………………… Đơn vị ……………<br>4. ………………… Đơn vị ……………<br>5. ………………… Đơn vị ……………{% endif %}</p>
+<p>Đã tiến hành hủy số tài liệu hết giá trị thuộc Phông (khối) {{ dot.ten_phong_in|default:"……" }}</p>
+<p>Số lượng hồ sơ, tài liệu được tiêu hủy: {{ se_huy|length }} hồ sơ</p>
+<p>Phương pháp hủy: {{ dot.huy_phuong_phap|default:"(nghiền bột giấy, cắt nhỏ …) ……………" }}</p>
+<p>Chúng tôi đã hủy hết số hồ sơ, tài liệu ghi trong Danh mục hồ sơ, tài liệu hết thời hạn lưu trữ, trùng lặp theo quy định.</p>
+<p>Biên bản này lập thành 3 bản: đơn vị có tài liệu lưu trữ hủy giữ một bản, đơn vị thực hiện tiêu hủy giữ một bản, lưu trữ hiện hành giữ một bản./.</p>
+<div class="ky"><div><b>ĐẠI DIỆN CƠ QUAN ĐƠN VỊ<br>HỦY TÀI LIỆU</b><i>(Ký, ghi rõ họ tên)</i></div><div><b>ĐẠI DIỆN LƯU TRỮ HIỆN HÀNH</b><i>(Ký, ghi rõ họ tên)</i></div></div>
+<div class="ky"><div><b>ĐẠI DIỆN HỘI ĐỒNG TIÊU HỦY</b><i>(Ký, ghi rõ họ tên)</i></div></div>
+</body></html>

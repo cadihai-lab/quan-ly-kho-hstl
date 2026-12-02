@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Thêm hồ sơ vào danh mục hủy{% endblock %}
+{% block content %}
+<h1 class="h5">Thêm hồ sơ vào danh mục: {{ dot.ten }}</h1>
+<ul class="nav nav-tabs mb-3 small">
+  <li class="nav-item"><a class="nav-link {% if che_do == 'het_han' %}active{% endif %}" href="?">Hết hạn tính đến năm {{ dot.nam_xet }}</a></li>
+  <li class="nav-item"><a class="nav-link {% if che_do == 'tim' %}active{% endif %}" href="?che_do=tim">Tìm và thêm tay</a></li>
+</ul>
+{% if che_do == 'tim' %}
+<p class="small text-muted">Dùng cho hồ sơ trùng lặp, hồ sơ có thời hạn ghi dạng chữ, chưa rõ năm kết thúc hoặc đang cần rà soát. Bắt buộc ghi giải trình. Hồ sơ vĩnh viễn không hiển thị và không được hủy.</p>
+<form method="get" class="row g-2 mb-3"><input type="hidden" name="che_do" value="tim">
+<div class="col-12 col-md-5"><input class="form-control" name="q" value="{{ g.q }}" placeholder="Từ khóa, mã hồ sơ, hồ sơ số" aria-label="Từ khóa"></div>
+<div class="col-6 col-md-2"><input class="form-control" name="hop" value="{{ g.hop }}" placeholder="Số hộp" aria-label="Số hộp"></div>
+<div class="col-6 col-md-3"><select class="form-select" name="thoi_han" aria-label="Thời hạn"><option value="">Mọi thời hạn</option><option value="SO_NAM" {% if g.thoi_han == 'SO_NAM' %}selected{% endif %}>Số năm</option><option value="KHAC" {% if g.thoi_han == 'KHAC' %}selected{% endif %}>Ghi dạng chữ</option></select></div>
+<div class="col-12 col-md-2"><button class="btn btn-outline-success w-100">Tìm</button></div></form>{% endif %}
+<form method="post">{% csrf_token %}
+<p class="small mb-1">{% if co_loc %}{{ tong }} hồ sơ{% if tong > 300 %}, hiển thị 300 đầu tiên{% endif %}{% if dot.phong %} thuộc {{ dot.phong }}{% endif %}.{% endif %}</p>
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th><input class="form-check-input" type="checkbox" onclick="document.querySelectorAll('input[name=ho_so]').forEach(c=>c.checked=this.checked)" aria-label="Chọn tất cả"></th><th>Hồ sơ</th><th>Kết thúc</th><th>Thời hạn</th><th class="d-none d-md-table-cell">Hộp</th></tr></thead><tbody>
+{% for h in ds %}<tr><td><input class="form-check-input" type="checkbox" name="ho_so" value="{{ h.pk }}" aria-label="Chọn"></td><td>{{ h }}{% if h.can_ra_soat %} <span class="badge text-bg-warning">cần rà soát</span>{% endif %}<div class="small text-muted">{{ h.don_vi.ten }}</div></td><td>{{ h.nam_ket_thuc|default:"?" }}</td><td class="small">{{ h.thoi_han_hien_thi|default:"–" }}</td><td class="d-none d-md-table-cell">{{ h.hop.ma|default:h.so_cu_vi_tri|default:"–" }}</td></tr>
+{% empty %}<tr><td colspan="5" class="text-muted">{% if co_loc %}Không có hồ sơ phù hợp.{% else %}Nhập điều kiện tìm.{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<div class="row g-2 col-lg-8">
+<div class="col-md-5"><label class="form-label small" for="ly_do">Lý do hủy</label><select class="form-select" id="ly_do" name="ly_do">{% for k, t in ds_ly_do %}<option value="{{ k }}">{{ t }}</option>{% endfor %}</select></div>
+<div class="col-12"><label class="form-label small" for="gt">Giải trình{% if che_do == 'tim' %} (bắt buộc){% else %} (không bắt buộc với hồ sơ hệ thống đã tính là hết hạn){% endif %}</label><textarea class="form-control" id="gt" name="giai_trinh" rows="2" placeholder="Ví dụ: trùng với hồ sơ số …; thời hạn 'đến khi văn bản hết hiệu lực', văn bản đã hết hiệu lực từ …"></textarea></div>
+<div class="col-12"><button class="btn btn-success">Thêm vào danh mục</button> <a class="btn btn-link" href="{% url 'dot_xet_huy_chi_tiet' dot.pk %}">Quay lại</a></div></div>
+</form>
+{% endblock %}

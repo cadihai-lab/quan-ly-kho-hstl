@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "apps.kho",
     "apps.ho_so",
     "apps.khai_thac",
+    "apps.xet_huy",
 ]
 
 MIDDLEWARE = [
@@ -145,5 +146,12 @@ LOGGING = {
 THOI_HAN_NAM_TOI_THIEU = int(env("THOI_HAN_NAM_TOI_THIEU", "2"))
 THOI_HAN_NAM_TOI_DA = int(env("THOI_HAN_NAM_TOI_DA", "70"))
 # Giới hạn tệp tải lên (MB)
+# Xét hủy (giai đoạn 5). Hồ sơ kết thúc năm Y, thời hạn N năm được đưa vào danh sách hết hạn từ năm
+# Y + N + HO_SO_HET_HAN_CONG_THEM_NAM (chi nhánh xác nhận 02/12/2026: đủ trọn N năm sau năm kết thúc -> 1).
+HO_SO_HET_HAN_CONG_THEM_NAM = int(env("HO_SO_HET_HAN_CONG_THEM_NAM", "1"))
+# QĐ 424 Đ18 k4: hủy chậm nhất 15 ngày kể từ ngày có quyết định; k5b: hồ sơ hủy lưu ít nhất 20 năm.
+HUY_HAN_THUC_HIEN_NGAY = int(env("HUY_HAN_THUC_HIEN_NGAY", "15"))
+HUY_LUU_HO_SO_NAM = int(env("HUY_LUU_HO_SO_NAM", "20"))
+
 TEP_TAI_LEN_TOI_DA_MB = int(env("TEP_TAI_LEN_TOI_DA_MB", "20"))
 DATA_UPLOAD_MAX_MEMORY_SIZE = TEP_TAI_LEN_TOI_DA_MB * 1024 * 1024

@@ -108,6 +108,9 @@ def giao(phieu, nguoi_dung, *, ds_ho_so, so_luong, nguoi_ky_ban_sao="", ghi_chu=
     khoa_hs = list(HoSo.objects.select_for_update(of=("self",)).filter(pk__in=ids))
     if len(khoa_hs) != len(set(ids)):
         raise ValidationError("Có hồ sơ không tồn tại.")
+    da_huy = [h for h in khoa_hs if h.trang_thai in (HoSo.TrangThai.CHO_HUY, HoSo.TrangThai.DA_HUY)]
+    if da_huy:
+        raise ValidationError("Hồ sơ đã có quyết định hủy hoặc đã tiêu hủy: " + "; ".join(str(h) for h in da_huy[:5]))
     if phieu.can_hoan_tra:
         ngoai_kho = [h for h in khoa_hs if h.trang_thai != HoSo.TrangThai.TRONG_KHO]
         if ngoai_kho:
