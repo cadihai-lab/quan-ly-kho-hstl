@@ -42,10 +42,17 @@ if [[ "$TON_TAI" == "1" ]]; then
   echo "CSDL $CSDL_DICH đã tồn tại. Dừng để tránh ghi đè."; exit 1
 fi
 createdb -w -h "$DB_HOST" -p "$DB_PORT" -U "$PG_ADMIN_USER" -O "$DB_USER" "$CSDL_DICH"
-psql -w -h "$DB_HOST" -p "$DB_PORT" -U "$PG_ADMIN_USER" -d "$CSDL_DICH" -qc "CREATE EXTENSION IF NOT EXISTS unaccent; CREATE EXTENSION IF NOT EXISTS pg_trgm;" || true
+# Phần mở rộng (extension) trong bản sao lưu: tài khoản quản trị tạo trước, rồi loại khỏi danh sách phục hồi,
+# vì tài khoản ứng dụng không phải chủ của extension (lỗi "must be owner of extension" khi phục hồi).
+pg_restore -l "$TAM/csdl.dump" > "$TAM/ds_day_du.txt"
+{ grep -oP '^\d+; \d+ \d+ EXTENSION - \K\S+' "$TAM/ds_day_du.txt" || true; } | while read -r ext; do
+  echo "   Tạo extension $ext"
+  psql -w -h "$DB_HOST" -p "$DB_PORT" -U "$PG_ADMIN_USER" -d "$CSDL_DICH" -v ON_ERROR_STOP=1 -qc "CREATE EXTENSION IF NOT EXISTS \"$ext\""
+done
+grep -vE '^[0-9]+; [0-9]+ [0-9]+ (EXTENSION|COMMENT - EXTENSION) ' "$TAM/ds_day_du.txt" > "$TAM/ds_phuc_hoi.txt"
 
 echo "3. Phục hồi dữ liệu"
-PGPASSWORD="${DB_PASSWORD:-}" pg_restore -w -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$CSDL_DICH" --no-owner --exit-on-error "$TAM/csdl.dump"
+PGPASSWORD="${DB_PASSWORD:-}" pg_restore -w -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$CSDL_DICH" --no-owner --exit-on-error -L "$TAM/ds_phuc_hoi.txt" "$TAM/csdl.dump"
 
 if [[ -n "$MEDIA_DICH" && -f "$TAM/media.tar.gz" ]]; then
   echo "4. Giải nén media vào $MEDIA_DICH"

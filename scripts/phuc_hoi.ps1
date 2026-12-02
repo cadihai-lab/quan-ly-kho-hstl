@@ -1,6 +1,6 @@
 ﻿<#
 Phục hồi từ một thư mục sao lưu do sao_luu.ps1 (hoặc sao_luu.sh, không mã hóa) tạo ra. Tương đương phuc_hoi.sh.
-CHƯA KIỂM THỬ TRÊN WINDOWS (viết ngày 02/12/2026); chạy thử theo docs/HUONG_DAN_VAN_HANH.md trước khi dùng thật.
+Đã chạy thử trên Windows 11 (PowerShell 5.1, PostgreSQL 16) ngày 02/12/2026.
 
 Cách dùng (PowerShell):
   .\scripts\phuc_hoi.ps1 -Nguon D:\sao_luu\20261202-224500 -CsdlDich kho_hstl_phuc_hoi [-MediaDich C:\kho-hstl-phuc-hoi]
@@ -29,6 +29,16 @@ function Doc-Env($tep) {
     }
 }
 function Lay($ten, $macDinh) { $v = [Environment]::GetEnvironmentVariable($ten); if ($v) { $v } else { $macDinh } }
+function Tim-PgBin($daDat) {
+    # Bộ cài EDB không thêm PostgreSQL vào PATH: tự tìm C:\Program Files\PostgreSQL\<phiên bản>\bin
+    if ($daDat) { return $daDat }
+    if (Get-Command "pg_dump.exe" -ErrorAction SilentlyContinue) { return "" }
+    $ds = Get-ChildItem -Directory "$env:ProgramFiles\PostgreSQL" -ErrorAction SilentlyContinue |
+        Where-Object { Test-Path (Join-Path $_.FullName "bin\pg_dump.exe") } |
+        Sort-Object { [int]($_.Name -replace '\D', '') } -Descending
+    if ($ds) { return (Join-Path $ds[0].FullName "bin") }
+    throw "Không tìm thấy pg_dump.exe. Đặt PG_BIN là thư mục bin của PostgreSQL."
+}
 function Chay($exe, $thamSo) {
     & $exe @thamSo
     if ($LASTEXITCODE -ne 0) { throw "$exe trả về mã lỗi $LASTEXITCODE" }
@@ -37,7 +47,7 @@ function Chay($exe, $thamSo) {
 Doc-Env (Join-Path $DuAn ".env")
 $DbUser = Lay "DB_USER" "kho_hstl_app"; $DbHost = Lay "DB_HOST" "127.0.0.1"; $DbPort = Lay "DB_PORT" "5432"
 $Admin = Lay "PG_ADMIN_USER" "postgres"
-$PgBin = Lay "PG_BIN" ""
+$PgBin = Tim-PgBin (Lay "PG_BIN" "")
 function Exe($ten) { if ($PgBin) { Join-Path $PgBin "$ten.exe" } else { "$ten.exe" } }
 $Python = Lay "PYTHON" (Join-Path $DuAn "venv\Scripts\python.exe")
 
@@ -58,15 +68,32 @@ $tonTai = & (Exe "psql") -w -h $DbHost -p $DbPort -U $Admin -d postgres -Atc "SE
 if ($LASTEXITCODE -ne 0) { throw "Không kết nối được PostgreSQL bằng $Admin. Đặt PG_ADMIN_PASSWORD hoặc pgpass.conf." }
 if ("$tonTai".Trim() -eq "1") { throw "CSDL $CsdlDich đã tồn tại. Dừng để tránh ghi đè." }
 Chay (Exe "createdb") @("-w", "-h", $DbHost, "-p", $DbPort, "-U", $Admin, "-O", $DbUser, $CsdlDich)
-& (Exe "psql") -w -h $DbHost -p $DbPort -U $Admin -d $CsdlDich -qc "CREATE EXTENSION IF NOT EXISTS unaccent; CREATE EXTENSION IF NOT EXISTS pg_trgm;"
+
+# Phần mở rộng (extension) trong bản sao lưu: tài khoản quản trị tạo trước, rồi loại khỏi danh sách phục hồi,
+# vì tài khoản ứng dụng không phải chủ của extension (lỗi "must be owner of extension" khi phục hồi).
+$DsDayDu = & (Exe "pg_restore") -l $Dump
+if ($LASTEXITCODE -ne 0) { throw "Không đọc được danh sách trong csdl.dump" }
+foreach ($dong in $DsDayDu) {
+    if ($dong -match '^\d+; \d+ \d+ EXTENSION - (\S+)') {
+        Write-Output "   Tạo extension $($Matches[1])"
+        Chay (Exe "psql") @("-w", "-h", $DbHost, "-p", $DbPort, "-U", $Admin, "-d", $CsdlDich, "-v", "ON_ERROR_STOP=1",
+                           "-qc", "CREATE EXTENSION IF NOT EXISTS `"$($Matches[1])`"")
+    }
+}
+$DsPhucHoi = Join-Path $env:TEMP "kho_hstl_ds_phuc_hoi_$PID.txt"
+$DsDayDu | Where-Object { $_ -notmatch '^\d+; \d+ \d+ (EXTENSION|COMMENT - EXTENSION) ' } |
+    Set-Content -Encoding ascii $DsPhucHoi  # pg_restore -L chỉ dùng số thứ tự đầu dòng
 
 Write-Output "3. Phục hồi dữ liệu"
 $env:PGPASSWORD = Lay "DB_PASSWORD" ""
-Chay (Exe "pg_restore") @("-w", "-h", $DbHost, "-p", $DbPort, "-U", $DbUser, "-d", $CsdlDich, "--no-owner",
-                         "--exit-on-error", $Dump)
+try {
+    Chay (Exe "pg_restore") @("-w", "-h", $DbHost, "-p", $DbPort, "-U", $DbUser, "-d", $CsdlDich, "--no-owner",
+                             "--exit-on-error", "-L", $DsPhucHoi, $Dump)
+} finally { Remove-Item -ErrorAction SilentlyContinue $DsPhucHoi }
 
 $TarMedia = Join-Path $Nguon "media.tar.gz"
 if ($MediaDich -and (Test-Path $TarMedia)) {
+    # Tệp nén chứa thư mục media: giải nén vào X tạo ra X\media\...
     Write-Output "4. Giải nén media vào $MediaDich"
     New-Item -ItemType Directory -Force -Path $MediaDich | Out-Null
     Chay "tar.exe" @("-C", $MediaDich, "-xzf", $TarMedia)
