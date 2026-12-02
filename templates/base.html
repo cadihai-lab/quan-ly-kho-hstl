@@ -24,6 +24,7 @@
         {% if 'kiem_ke.thuc_hien' in quyen or 'kiem_ke.xem' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'kiem_ke_ds' %}">Kiểm kê</a></li>{% endif %}
         {% if 'dieu_chuyen.lap' in quyen or 'dieu_chuyen.xac_nhan' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'dieu_chuyen_ds' %}">Điều chuyển</a></li>{% endif %}
         {% if 'xet_huy.lap' in quyen or 'xet_huy.thuc_hien' in quyen or 'xet_huy.xem' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'dot_xet_huy_ds' %}">Xét hủy</a></li>{% endif %}
+        {% if 'bao_cao.xem' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'bao_cao_thong_ke' %}">Thống kê</a></li>{% endif %}
         {% if 'danh_muc.xem' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'danh_muc_ds' %}">Danh mục hồ sơ</a></li>{% endif %}
         {% if 'kho.xem' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'kho_ds' %}">Kho</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'hop_ds' %}">Hộp</a></li>{% endif %}
