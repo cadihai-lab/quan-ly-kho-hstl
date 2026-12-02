@@ -47,8 +47,11 @@ class PhieuYeuCau(models.Model):
     han_tra = models.DateField("Thời gian sử dụng đến ngày", null=True, blank=True,
                                help_text="Bắt buộc khi đọc tại chỗ hoặc mang ra khỏi phòng, kho (QT 2719 Đ12 B1).")
     ghi_chu = models.TextField("Ghi chú", blank=True)
-    van_ban_de_nghi = models.FileField("Văn bản/Tờ trình đã được người có thẩm quyền duyệt (PDF)",
-                                       upload_to="khai_thac/de_nghi/")
+    da_duyet_van_ban = models.BooleanField(
+        "Văn bản/Tờ trình đề nghị đã được lãnh đạo duyệt", default=False,
+        help_text="Người lập xác nhận trước khi gửi (QT 2719 Đ12 B1). Không bắt buộc tải bản quét.")
+    van_ban_de_nghi = models.FileField("Bản quét Văn bản/Tờ trình (PDF, không bắt buộc)",
+                                       upload_to="khai_thac/de_nghi/", blank=True)
     so_van_ban = models.CharField("Số, ngày Văn bản/Tờ trình", max_length=150, blank=True)
     ho_so = models.ManyToManyField("ho_so.HoSo", verbose_name="Hồ sơ giao", blank=True, related_name="phieu_khai_thac")
     # Xử lý

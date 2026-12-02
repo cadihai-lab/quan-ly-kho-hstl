@@ -172,8 +172,9 @@ class NopLuuTest(CoSo):
         self.assertEqual(self.client.post(reverse("dot_gui", args=[dot.pk])).status_code, 404)
         self.client.force_login(self.lap_th)
         self.assertContains(self.client.get(reverse("ho_so_ds")), "Hồ sơ thử 0")
+        # nhân viên cùng phòng, không có vai trò hồ sơ: vẫn xem được hồ sơ của phòng mình (xác nhận 02/12/2026)
         self.client.force_login(self.nsd)
-        self.assertEqual(self.client.get(reverse("ho_so_ds")).status_code, 403)
+        self.assertContains(self.client.get(reverse("ho_so_ds")), "Hồ sơ thử 0")
 
     def test_khong_xoa_duoc(self):
         dot = self.dot_co_ho_so(1)

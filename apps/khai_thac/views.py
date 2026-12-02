@@ -19,11 +19,15 @@ TT = PhieuYeuCau.TrangThai
 
 
 class QK:
-    LAP = "khai_thac.lap_phieu"
     LAP_THAY = "khai_thac.lap_phieu_thay"
     GIAO_NHAN = "khai_thac.giao_nhan"
     DUYET = "khai_thac.phe_duyet"
     XEM_TAT_CA = "khai_thac.xem_tat_ca"
+
+
+def _lap_duoc(u):
+    """Chi nhánh xác nhận 02/12/2026: ai mượn cũng được; người có tài khoản gắn đơn vị tự lập phiếu cho mình."""
+    return bool(u.don_vi_id) or co_quyen(u, QK.LAP_THAY)
 
 
 def _xem_tat_ca(u):
@@ -67,7 +71,7 @@ def _loi(request, e):
 @_dang_nhap
 def phieu_ds(request):
     u = request.user
-    if not (co_quyen(u, QK.LAP) or co_quyen(u, QK.LAP_THAY) or _xem_tat_ca(u)):
+    if not (_lap_duoc(u) or _xem_tat_ca(u)):
         return tu_choi(request, "Thiếu quyền khai thác tài liệu")
     qs = phieu_trong_pham_vi(u).select_related("don_vi")
     loc = request.GET.get("loc", "")
@@ -87,13 +91,13 @@ def phieu_ds(request):
         "trang": trang, "loc": loc, "ds_trang_thai": TT.choices, "tham_so": f"loc={loc}" if loc else "",
         "so_qua_han": dich_vu.qua_han().filter(pk__in=phieu_trong_pham_vi(u).values("pk")).count(),
         "hom_nay": timezone.localdate(), "xem_tat_ca": _xem_tat_ca(u),
-        "lap": co_quyen(u, QK.LAP) or co_quyen(u, QK.LAP_THAY)})
+        "lap": _lap_duoc(u)})
 
 
 def _form_phieu(request, phieu):
     u = request.user
     lap_thay = co_quyen(u, QK.LAP_THAY)
-    if not (lap_thay or co_quyen(u, QK.LAP)):
+    if not _lap_duoc(u):
         return None, tu_choi(request, "Thiếu quyền lập phiếu yêu cầu")
     if phieu is None and not lap_thay and not u.don_vi_id:
         messages.error(request, "Tài khoản chưa gắn đơn vị công tác; liên hệ quản trị.")

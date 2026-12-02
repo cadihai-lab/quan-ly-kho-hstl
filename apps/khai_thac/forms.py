@@ -11,7 +11,7 @@ class PhieuForm(FormBootstrap, forms.ModelForm):
     class Meta:
         model = PhieuYeuCau
         fields = ["ben_ngoai", "ho_ten", "chuc_vu", "don_vi", "co_quan", "giay_gioi_thieu", "giay_to_tuy_than",
-                  "hinh_thuc", "muc_dich", "noi_dung", "so_luong", "han_tra", "so_van_ban", "van_ban_de_nghi",
+                  "hinh_thuc", "muc_dich", "noi_dung", "so_luong", "han_tra", "so_van_ban", "da_duyet_van_ban", "van_ban_de_nghi",
                   "ghi_chu"]
         widgets = {"muc_dich": forms.Textarea(attrs={"rows": 2}), "noi_dung": forms.Textarea(attrs={"rows": 3}),
                    "ghi_chu": forms.Textarea(attrs={"rows": 2}),
@@ -20,7 +20,6 @@ class PhieuForm(FormBootstrap, forms.ModelForm):
     def __init__(self, *args, lap_thay=False, nguoi_dung=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.lap_thay = lap_thay
-        self.fields["van_ban_de_nghi"].required = True
         self.fields["don_vi"].queryset = DonVi.objects.filter(con_hieu_luc=True).order_by("ma")
         if not lap_thay:
             # Người dùng tự lập cho mình: họ tên, đơn vị lấy theo tài khoản.

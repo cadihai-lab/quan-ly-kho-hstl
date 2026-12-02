@@ -17,10 +17,10 @@
     </button>
     <div class="collapse navbar-collapse" id="menu">
       <ul class="navbar-nav me-auto">
-        {% if 'ho_so.xem_tat_ca' in quyen or 'ho_so.xem_don_vi' in quyen or 'ho_so.lap_nop_luu' in quyen or 'ho_so.tiep_nhan' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'ho_so_ds' %}">Hồ sơ</a></li>
+        {% if user.don_vi_id or 'ho_so.xem_tat_ca' in quyen or 'ho_so.xem_don_vi' in quyen or 'ho_so.lap_nop_luu' in quyen or 'ho_so.tiep_nhan' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'ho_so_ds' %}">Hồ sơ</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'dot_nop_luu_ds' %}">Nộp lưu</a></li>{% endif %}
         {% if 'ho_so.tiep_nhan' in quyen or 'kho.nhap_kho' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'nhap_kho_ds' %}">Nhập kho</a></li>{% endif %}
-        {% if 'khai_thac.lap_phieu' in quyen or 'khai_thac.lap_phieu_thay' in quyen or 'khai_thac.xem_tat_ca' in quyen or 'khai_thac.giao_nhan' in quyen or 'khai_thac.phe_duyet' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'phieu_ds' %}">Khai thác</a></li>{% endif %}
+        {% if user.don_vi_id or 'khai_thac.lap_phieu_thay' in quyen or 'khai_thac.xem_tat_ca' in quyen or 'khai_thac.giao_nhan' in quyen or 'khai_thac.phe_duyet' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'phieu_ds' %}">Khai thác</a></li>{% endif %}
         {% if 'danh_muc.xem' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'danh_muc_ds' %}">Danh mục hồ sơ</a></li>{% endif %}
         {% if 'kho.xem' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'kho_ds' %}">Kho</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'hop_ds' %}">Hộp</a></li>{% endif %}

@@ -32,8 +32,8 @@ def gui(phieu, nguoi_dung):
         raise ValidationError("Phiếu không ở trạng thái đang lập.")
     if phieu.nguoi_lap_id != nguoi_dung.pk:
         raise ValidationError("Chỉ người lập phiếu được gửi.")
-    if not phieu.van_ban_de_nghi:
-        raise ValidationError("Phải tải Văn bản/Tờ trình đã được người có thẩm quyền duyệt.")
+    if not phieu.da_duyet_van_ban:
+        raise ValidationError("Xác nhận Văn bản/Tờ trình đề nghị đã được lãnh đạo duyệt trước khi gửi.")
     phieu.full_clean()
     phieu.trang_thai = TT.CHO_KIEM_TRA
     phieu.thoi_diem_gui = timezone.now()

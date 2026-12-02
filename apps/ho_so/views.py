@@ -32,7 +32,8 @@ class QH:
 def _pham_vi_xem(user):
     """None = toàn chi nhánh; ngược lại tập id đơn vị được xem hồ sơ."""
     pcs = list(phan_cong_hieu_luc(user))
-    tap = set()
+    # Chi nhánh xác nhận 02/12/2026: phòng ban xem thông tin hồ sơ của phòng mình (theo đơn vị của tài khoản).
+    tap = {user.don_vi_id} if user.don_vi_id else set()
     for ma in (QH.XEM_TAT_CA, QH.XEM_DON_VI, QH.LAP, QH.TIEP_NHAN):
         pv = _pham_vi_cua(pcs, ma)
         if pv is None:
@@ -42,7 +43,7 @@ def _pham_vi_xem(user):
 
 
 def _co_the_xem(user):
-    return any(co_quyen(user, m) for m in (QH.XEM_TAT_CA, QH.XEM_DON_VI, QH.LAP, QH.TIEP_NHAN))
+    return bool(user.don_vi_id) or any(co_quyen(user, m) for m in (QH.XEM_TAT_CA, QH.XEM_DON_VI, QH.LAP, QH.TIEP_NHAN))
 
 
 def ho_so_trong_pham_vi(user):

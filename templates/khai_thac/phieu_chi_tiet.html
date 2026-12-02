@@ -10,7 +10,7 @@
   <dt class="col-sm-4">Hình thức</dt><dd class="col-sm-8">{{ p.get_hinh_thuc_display }} · số lượng {{ p.so_luong }}{% if p.han_tra %} · đến {{ p.han_tra|date:"d/m/Y" }}{% endif %}</dd>
   <dt class="col-sm-4">Mục đích</dt><dd class="col-sm-8">{{ p.muc_dich|linebreaksbr }}</dd>
   <dt class="col-sm-4">Hồ sơ, tài liệu yêu cầu</dt><dd class="col-sm-8">{{ p.noi_dung|linebreaksbr }}</dd>
-  <dt class="col-sm-4">Văn bản/Tờ trình</dt><dd class="col-sm-8">{{ p.so_van_ban|default:"" }} {% if p.van_ban_de_nghi %}<a href="{% url 'tep_xem' p.pk 'de_nghi' %}">Xem PDF</a>{% endif %}</dd>
+  <dt class="col-sm-4">Văn bản/Tờ trình</dt><dd class="col-sm-8">{% if p.da_duyet_van_ban %}<span class="badge text-bg-success">Lãnh đạo đã duyệt</span>{% else %}<span class="badge text-bg-secondary">Chưa xác nhận lãnh đạo duyệt</span>{% endif %} {{ p.so_van_ban|default:"" }} {% if p.van_ban_de_nghi %}<a href="{% url 'tep_xem' p.pk 'de_nghi' %}">Xem PDF</a>{% endif %}</dd>
   <dt class="col-sm-4">Người lập</dt><dd class="col-sm-8">{{ p.nguoi_lap.ho_ten|default:p.nguoi_lap.username }} · {{ p.ngay_tao|date:"d/m/Y H:i" }}</dd>
   {% if p.nguoi_kiem_tra %}<dt class="col-sm-4">Người quản lý kho kiểm tra</dt><dd class="col-sm-8">{{ p.nguoi_kiem_tra.ho_ten|default:p.nguoi_kiem_tra.username }} · {{ p.thoi_diem_kiem_tra|date:"d/m/Y H:i" }}</dd>{% endif %}
   {% if p.nguoi_duyet %}<dt class="col-sm-4">Người duyệt</dt><dd class="col-sm-8">{{ p.nguoi_duyet.ho_ten|default:p.nguoi_duyet.username }} · {{ p.thoi_diem_duyet|date:"d/m/Y H:i" }}</dd>{% endif %}

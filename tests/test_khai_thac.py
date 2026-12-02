@@ -48,7 +48,7 @@ class KhaiThacCoSo(CoSo):
     def phieu(self, hinh_thuc="MANG_RA", **kw):
         d = dict(nguoi_lap=self.nguoi_dung, nguoi_su_dung=self.nguoi_dung, ho_ten="NGUOIDUNG", don_vi=self.kt,
                  hinh_thuc=hinh_thuc, muc_dich="Đối chiếu số liệu", noi_dung="Hồ sơ thử 0", so_luong=1,
-                 han_tra=timezone.localdate() + datetime.timedelta(days=3), van_ban_de_nghi=pdf())
+                 han_tra=timezone.localdate() + datetime.timedelta(days=3), da_duyet_van_ban=True)
         d.update(kw)
         return PhieuYeuCau.objects.create(**d)
 
@@ -72,6 +72,16 @@ class TraCuuTest(KhaiThacCoSo):
         r = self.client.get(reverse("ho_so_ds"), {"nam_tu": "2026"})
         self.assertEqual(r.context["trang"].paginator.count, 0)
 
+    def test_phong_ban_xem_ho_so_cua_phong_minh(self):
+        # nhân viên không có quyền hồ sơ nào nhưng thuộc phòng Tổng hợp
+        self.client.force_login(self.nsd)
+        r = self.client.get(reverse("ho_so_ds"))
+        self.assertEqual(r.context["trang"].paginator.count, 2)
+        self.assertEqual(self.client.get(reverse("ho_so_chi_tiet", args=[self.hs[0].pk])).status_code, 200)
+        self.client.force_login(self.nguoi_dung)  # thuộc phòng Kế toán
+        self.assertEqual(self.client.get(reverse("ho_so_ds")).context["trang"].paginator.count, 0)
+        self.assertEqual(self.client.get(reverse("ho_so_chi_tiet", args=[self.hs[0].pk])).status_code, 404)
+
     def test_loc_don_vi_ngoai_pham_vi_bi_bo_qua(self):
         self.client.force_login(self.lap_kt)
         r = self.client.get(reverse("ho_so_ds"), {"don_vi": self.th.pk})
@@ -85,7 +95,7 @@ class LuongKhaiThacTest(KhaiThacCoSo):
         han = (timezone.localdate() + datetime.timedelta(days=5)).isoformat()
         r = c.post(reverse("phieu_them"), {"hinh_thuc": "MANG_RA", "chuc_vu": "Chuyên viên", "muc_dich": "Thanh tra",
                                            "noi_dung": "Báo cáo năm 2025", "so_luong": 2, "han_tra": han,
-                                           "van_ban_de_nghi": pdf()})
+                                           "da_duyet_van_ban": "on"})
         p = PhieuYeuCau.objects.get()
         self.assertRedirects(r, reverse("phieu_chi_tiet", args=[p.pk]))
         self.assertEqual((p.ho_ten, p.don_vi, p.nguoi_su_dung), ("NGUOIDUNG", self.kt, self.nguoi_dung))
@@ -118,21 +128,33 @@ class LuongKhaiThacTest(KhaiThacCoSo):
         self.assertEqual(p.trang_thai, TT.HOAN_TAT)
         self.assertEqual(p.giao_nhan.nguoi_nhan_lai, self.ql_kho)
 
-    def test_phai_co_van_ban_de_nghi(self):
+    def test_phai_xac_nhan_lanh_dao_da_duyet(self):
         self.client.force_login(self.nguoi_dung)
         r = self.client.post(reverse("phieu_them"), {"hinh_thuc": "TAI_CHO", "muc_dich": "x", "noi_dung": "y",
-                                                     "so_luong": 1, "han_tra": "2026-12-31"})
-        self.assertEqual(r.status_code, 200)
-        r = self.client.post(reverse("phieu_them"), {"hinh_thuc": "TAI_CHO", "muc_dich": "x", "noi_dung": "y",
-                                                     "so_luong": 1, "van_ban_de_nghi": pdf()})
+                                                     "so_luong": 1})
         self.assertContains(r, "Ghi thời gian sử dụng")  # đọc tại chỗ phải có hạn
-        r = self.client.post(reverse("phieu_them"), {"hinh_thuc": "BAN_SAO", "muc_dich": "x", "noi_dung": "y",
-                                                     "so_luong": 1, "van_ban_de_nghi": pdf("a.pdf")})
-        self.assertEqual(r.status_code, 302)
-        r = self.client.post(reverse("phieu_them"), {"hinh_thuc": "BAN_SAO", "muc_dich": "x", "noi_dung": "y",
-                                                     "so_luong": 1,
-                                                     "van_ban_de_nghi": SimpleUploadedFile("a.pdf", b"khong pdf")})
+        self.client.post(reverse("phieu_them"), {"hinh_thuc": "BAN_SAO", "muc_dich": "x", "noi_dung": "y",
+                                                 "so_luong": 1})
+        p = PhieuYeuCau.objects.get()
+        self.assertFalse(p.van_ban_de_nghi)  # không bắt buộc tải lên
+        with self.assertRaisesMessage(ValidationError, "lãnh đạo duyệt"):
+            kt.gui(p, self.nguoi_dung)
+        p.da_duyet_van_ban = True
+        p.save()
+        kt.gui(p, self.nguoi_dung)
+        # tải bản quét nếu có thì vẫn chỉ nhận PDF
+        self.client.post(reverse("phieu_them"), {"hinh_thuc": "BAN_SAO", "muc_dich": "x", "noi_dung": "y",
+                                                 "so_luong": 1,
+                                                 "van_ban_de_nghi": SimpleUploadedFile("a.pdf", b"khong pdf")})
         self.assertEqual(PhieuYeuCau.objects.count(), 1)
+
+    def test_ai_cung_lap_phieu_duoc(self):
+        # nhân viên thuộc đơn vị, không có vai trò khai thác nào
+        self.client.force_login(self.nsd)
+        self.assertEqual(self.client.get(reverse("phieu_them")).status_code, 200)
+        self.client.post(reverse("phieu_them"), {"hinh_thuc": "BAN_SAO", "muc_dich": "x", "noi_dung": "y",
+                                                 "so_luong": 1, "da_duyet_van_ban": "on"})
+        self.assertEqual(PhieuYeuCau.objects.get().nguoi_su_dung, self.nsd)
 
     def test_tra_lai_va_tu_choi_phai_co_ly_do(self):
         p = self.phieu()
@@ -208,7 +230,7 @@ class LuongKhaiThacTest(KhaiThacCoSo):
             kt.lap_bien_ban(p.giao_nhan, self.ql_kho, loai="MAT", ho_ten="X", ngay=datetime.date(2026, 12, 2), dong=[])
 
     def test_pham_vi_xem_phieu(self):
-        p = self.phieu()
+        p = self.phieu(van_ban_de_nghi=pdf())
         self.client.force_login(self.lap_th)
         self.assertEqual(self.client.get(reverse("phieu_chi_tiet", args=[p.pk])).status_code, 404)
         self.client.force_login(self.nguoi_dung)
@@ -220,11 +242,10 @@ class LuongKhaiThacTest(KhaiThacCoSo):
         self.client.force_login(self.luu_tru)
         du_lieu = {"ben_ngoai": "on", "ho_ten": "Cán bộ cơ quan thử", "chuc_vu": "Thanh tra viên",
                    "co_quan": "Cơ quan nhà nước thử", "hinh_thuc": "TAI_CHO", "muc_dich": "Thanh tra",
-                   "noi_dung": "Hồ sơ thử", "so_luong": 1, "han_tra": "2026-12-31", "van_ban_de_nghi": pdf()}
+                   "noi_dung": "Hồ sơ thử", "so_luong": 1, "han_tra": "2026-12-31", "da_duyet_van_ban": "on"}
         r = self.client.post(reverse("phieu_them"), du_lieu)
         self.assertContains(r, "giấy giới thiệu")
-        du_lieu.update(giay_gioi_thieu="Công văn số 1/THU", giay_to_tuy_than="CCCD số 000000000000",
-                       van_ban_de_nghi=pdf())
+        du_lieu.update(giay_gioi_thieu="Công văn số 1/THU", giay_to_tuy_than="CCCD số 000000000000")
         self.assertEqual(self.client.post(reverse("phieu_them"), du_lieu).status_code, 302)
         p = PhieuYeuCau.objects.get()
         self.assertTrue(p.ben_ngoai)
