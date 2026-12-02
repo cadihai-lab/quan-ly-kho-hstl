@@ -1,0 +1,19 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>M17 Bản thuyết minh tài liệu hết thời hạn lưu trữ, trùng lặp</title>{% include "ho_so/_in_dau.html" %}</head><body>
+<div class="huong-dan">Mẫu M17 (QT 2719). Nội dung lấy từ phần "Thuyết minh" của đợt; số lượng giữ lại và hết hạn, trùng lặp do hệ thống đếm theo danh mục. Đối chiếu với mẫu giấy trước khi dùng chính thức.</div>
+{% include "khai_thac/_dau_agribank.html" %}
+{% include "xet_huy/_ngay.html" %}
+<h1>Bản thuyết minh tài liệu<br>hết thời hạn lưu trữ, trùng lặp</h1>
+<p class="phu"><b>Phông (khối) {{ dot.ten_phong_in|default:"……………………" }}</b></p>
+<p><b>I. Tóm tắt tình hình khối tài liệu hết thời hạn lưu trữ, trùng lặp</b></p>
+<p>1. Sự hình thành khối tài liệu hết thời hạn lưu trữ, trùng lặp: {{ dot.tm_hinh_thanh|linebreaksbr|default:"……………" }}</p>
+<p>2. Số lượng tài liệu:<br>- Tổng số tài liệu đưa ra xác định lại giá trị: {{ dot.tm_tong_so_xac_dinh|default:"……………" }}<br>
+- Tổng số tài liệu giấy đưa ra chỉnh lý: {{ dot.tm_tong_so_chinh_ly|default:"……………" }}<br>
+- Tài liệu giữ lại bảo quản: {{ giu_lai|length }} hồ sơ<br>
+- Tài liệu hết thời hạn lưu trữ, trùng lặp: {{ se_huy|length }} hồ sơ</p>
+<p>3. Thời gian: {{ dot.tm_thoi_gian|default:"……………" }}</p>
+<p><b>II. Tóm tắt thành phần và nội dung chủ yếu của tài liệu hết thời hạn lưu trữ, trùng lặp</b></p>
+<p>1. Nhóm tài liệu hết thời hạn lưu trữ: {{ dot.tm_nhom_het_han|linebreaksbr|default:"……………" }}</p>
+<p>2. Nhóm tài liệu trùng lặp: {{ dot.tm_nhom_trung_lap|linebreaksbr|default:"……………" }}</p>
+<p>3. Các nhóm tài liệu khác (nếu có): {{ dot.tm_nhom_khac|linebreaksbr|default:"……………" }}</p>
+<div class="ky"><div></div><div><b>LÃNH ĐẠO ĐƠN VỊ<br>LƯU TRỮ HIỆN HÀNH</b><i>(Chức vụ, ký và ghi rõ họ tên)</i></div></div>
+</body></html>

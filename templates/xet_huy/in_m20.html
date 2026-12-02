@@ -1,0 +1,17 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>M20 Biên bản bàn giao tài liệu hết thời hạn lưu trữ, trùng lặp</title>{% include "ho_so/_in_dau.html" %}</head><body>
+<div class="huong-dan">Mẫu M20 (QT 2719). Lập 02 bản. Đối chiếu với mẫu giấy trước khi dùng chính thức.</div>
+{% include "khai_thac/_dau_agribank.html" %}
+{% include "xet_huy/_ngay.html" %}
+<h1>Biên bản bàn giao tài liệu<br>hết thời hạn lưu trữ, trùng lặp</h1>
+<p>Căn cứ Quyết định số {{ dot.qd_huy_so }} ngày {{ dot.qd_huy_ngay|date:"d" }} tháng {{ dot.qd_huy_ngay|date:"m" }} năm {{ dot.qd_huy_ngay|date:"Y" }} của {{ dot.qd_huy_nguoi_ky }}</p>
+<p>Hôm nay, vào hồi …… ngày {% if dot.ban_giao_ngay %}{{ dot.ban_giao_ngay|date:"d" }} tháng {{ dot.ban_giao_ngay|date:"m" }} năm {{ dot.ban_giao_ngay|date:"Y" }}{% else %}…… tháng …… năm ……{% endif %}</p>
+<p>Tại: ……………………………………</p>
+<p>Chúng tôi gồm:</p>
+<p><b>BÊN GIAO</b>: Lưu trữ hiện hành<br>{{ dot.ban_giao_ben_giao|linebreaksbr|default:"Ông (Bà): ……………… Chức vụ: ………………<br>Ông (Bà): ……………… Chức vụ: ………………" }}</p>
+<p><b>BÊN NHẬN</b>: Đại diện Hội đồng xét hủy tài liệu lưu trữ<br>{{ dot.ban_giao_ben_nhan|linebreaksbr|default:"Ông (Bà): ……………… Chức vụ: ………………<br>Ông (Bà): ……………… Chức vụ: ………………" }}</p>
+<p>Cùng tiến hành giao và nhận khối tài liệu để tiêu hủy như sau:<br>- Tên Phông (khối) tài liệu: {{ dot.ten_phong_in|default:"……………" }}<br>- Số lượng: {{ se_huy|length }} hồ sơ</p>
+<p>Theo Danh mục hồ sơ, tài liệu hết thời hạn lưu trữ, trùng lặp đính kèm.</p>
+<p>Hai bên đã giao và nhận đầy đủ số lượng tài liệu hết giá trị ghi trong Danh mục.</p>
+<p>Biên bản này lập thành 02 (hai) bản, Bên giao giữ 01 (một) bản, bên nhận giữ 01 (một) bản, có giá trị pháp lý như nhau.</p>
+<div class="ky"><div><b>ĐẠI DIỆN BÊN GIAO</b><i>(Ký, ghi họ tên)</i></div><div><b>ĐẠI DIỆN BÊN NHẬN</b><i>(Ký, ghi họ tên)</i></div></div>
+</body></html>

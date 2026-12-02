@@ -1,0 +1,14 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>M19 Quyết định hủy tài liệu hết thời hạn lưu trữ, trùng lặp</title>{% include "ho_so/_in_dau.html" %}</head><body>
+<div class="huong-dan">Mẫu M19 (QT 2719). {% if not dot.qd_huy_so %}Bản DỰ THẢO để trình người có thẩm quyền: số quyết định do văn thư cấp khi ký, hệ thống không tự cấp.{% else %}Đã ghi quyết định số {{ dot.qd_huy_so }}.{% endif %} Đối chiếu với mẫu giấy trước khi dùng chính thức.</div>
+{% include "khai_thac/_dau_agribank.html" %}
+<p>Số: {{ dot.qd_huy_so|default:"……………" }}</p>
+<p style="text-align:right"><i>……………, {% if dot.qd_huy_ngay %}ngày {{ dot.qd_huy_ngay|date:"d" }} tháng {{ dot.qd_huy_ngay|date:"m" }} năm {{ dot.qd_huy_ngay|date:"Y" }}{% else %}ngày …… tháng …… năm ……{% endif %}</i></p>
+<h1>Quyết định</h1><p class="phu"><b>Về việc hủy tài liệu hết thời hạn lưu trữ, trùng lặp</b><br><b>(THẨM QUYỀN BAN HÀNH)</b></p>
+<p>Căn cứ ……………………;</p>
+<p>Theo đề nghị của Chủ tịch Hội đồng xác định giá trị hồ sơ, tài liệu.</p>
+<p class="phu"><b>QUYẾT ĐỊNH</b></p>
+<p><b>Điều 1.</b> Hủy {{ se_huy|length }} tập hồ sơ, tài liệu hết giá trị thuộc Phông (khối) {{ dot.ten_phong_in|default:"……" }} (kèm theo Danh mục hồ sơ, tài liệu hết thời hạn lưu trữ, trùng lặp).</p>
+<p><b>Điều 2.</b> Giao Lưu trữ hiện hành thực hiện việc tiêu hủy hồ sơ, tài liệu theo đúng quy định pháp luật.</p>
+<p><b>Điều 3.</b> Chủ tịch Hội đồng xét hủy tài liệu lưu trữ và Lưu trữ hiện hành chịu trách nhiệm thi hành Quyết định này./.</p>
+<div class="ky"><div style="text-align:left"><b><i>Nơi nhận:</i></b><span style="font-size:10pt">- Như Điều 3;<br>- Lưu: …</span></div><div><b>QUYỀN HẠN, CHỨC VỤ NGƯỜI KÝ</b><i>(Họ tên, Chữ ký, đóng dấu)</i>{{ dot.qd_huy_nguoi_ky }}</div></div>
+</body></html>

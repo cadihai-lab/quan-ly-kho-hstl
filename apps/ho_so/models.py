@@ -140,6 +140,8 @@ class HoSo(models.Model):
         CHO_TIEP_NHAN = "CHO_TIEP_NHAN", "Chờ lưu trữ tiếp nhận"
         DA_NOP_LUU = "DA_NOP_LUU", "Đã nộp lưu, chưa vào kho"
         TRONG_KHO = "TRONG_KHO", "Trong kho"
+        CHO_HUY = "CHO_HUY", "Đã có quyết định hủy, chờ tiêu hủy"
+        DA_HUY = "DA_HUY", "Đã tiêu hủy"
         HUY_NHAP = "HUY_NHAP", "Đã hủy nháp"
 
     class HinhThuc(models.TextChoices):
@@ -212,6 +214,19 @@ class HoSo(models.Model):
                                    condition=~Q(trang_thai="TRONG_KHO") | Q(hop__isnull=False)),
         ]
         indexes = [models.Index(fields=["don_vi", "ma"])]
+
+    @property
+    def nam_het_han(self):
+        """Năm đầu tiên hồ sơ được đưa vào danh sách xét hủy; None nếu hệ thống không tự tính được.
+
+        QĐ 424 Đ9 k3: thời hạn tính theo năm kể từ năm kết thúc công việc. Cách tính năm đủ hạn do chi nhánh
+        xác nhận 02/12/2026 (settings.HO_SO_HET_HAN_CONG_THEM_NAM, mặc định 1: kết thúc 2015, 10 năm -> 2026).
+        """
+        from django.conf import settings as st
+
+        if self.thoi_han_loai != "SO_NAM" or not self.thoi_han_so_nam or not self.nam_ket_thuc or self.can_ra_soat:
+            return None
+        return self.nam_ket_thuc + self.thoi_han_so_nam + st.HO_SO_HET_HAN_CONG_THEM_NAM
 
     def __str__(self):
         so = f"số {self.ho_so_so}" if self.ho_so_so else self.ma

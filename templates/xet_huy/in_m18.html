@@ -1,0 +1,19 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>M18 Biên bản họp Hội đồng xét hủy tài liệu lưu trữ</title>{% include "ho_so/_in_dau.html" %}</head><body>
+<div class="huong-dan">Mẫu M18 (QT 2719). In sau khi đã ghi thành viên, thời gian họp và ý kiến. Đối chiếu với mẫu giấy trước khi dùng chính thức.</div>
+<div class="dau"><div><b>NGÂN HÀNG NÔNG NGHIỆP</b><b>VÀ PHÁT TRIỂN NÔNG THÔN VIỆT NAM</b><b><u>HỘI ĐỒNG XÉT HỦY TÀI LIỆU LƯU TRỮ</u></b></div><div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><b><u>Độc lập - Tự do - Hạnh phúc</u></b></div></div>
+{% include "xet_huy/_ngay.html" %}
+<h1>Biên bản</h1><p class="phu"><b>Họp Hội đồng xét hủy tài liệu lưu trữ</b></p>
+<p>Căn cứ {{ dot.can_cu_hop|default:dot.qd_hoi_dong_so|default:"……………" }};</p>
+<p>Hôm nay, vào hồi {% if dot.ngay_hop %}{{ dot.ngay_hop|date:"H" }} giờ {{ dot.ngay_hop|date:"i" }} ngày {{ dot.ngay_hop|date:"d" }} tháng {{ dot.ngay_hop|date:"m" }} năm {{ dot.ngay_hop|date:"Y" }}{% else %}… giờ … ngày … tháng … năm …{% endif %}</p>
+<p>Tại {{ dot.noi_hop|default:"……………………………………" }}</p>
+<p>Hội đồng xét hủy tài liệu lưu trữ gồm có:</p>
+<ul>{% for t in thanh_vien %}<li>{{ t.ho_ten }}, {{ t.chuc_vu }}: {{ t.get_vai_tro_display }}</li>{% empty %}<li>……………………</li>{% endfor %}</ul>
+<p>Qua nghiên cứu, xem xét, đối chiếu Danh mục hồ sơ, tài liệu hết thời hạn lưu trữ, trùng lặp của Phông (khối) {{ dot.ten_phong_in|default:"……" }} và kiểm tra thực tế, các thành viên trong Hội đồng có ý kiến như sau:</p>
+<p>{{ dot.y_kien_hop|linebreaksbr|default:"……………………………………" }}</p>
+<p>Sau khi thảo luận, Hội đồng thống nhất:</p>
+<p>1. Đề nghị giữ lại những tập hồ sơ, tài liệu số: {% for d in giu_lai %}{% if d.ho_so.ho_so_so %}{{ d.ho_so.ho_so_so }}{% else %}{{ d.ho_so.ma }}{% endif %} ({{ d.y_kien_hoi_dong }}){% if not forloop.last %}; {% endif %}{% empty %}không có{% endfor %}.</p>
+<p>2. Đề nghị (người có thẩm quyền) ……………… xem xét, quyết định cho phép tiêu hủy tài liệu theo Danh mục đính kèm ({{ se_huy|length }} hồ sơ).</p>
+<p>Hội đồng thông qua biên bản cuộc họp, với ý kiến nhất trí {{ dot.bieu_quyet|default:"…/…" }}.</p>
+<p>Cuộc họp kết thúc vào hồi ……h …… ngày ……/……/……</p>
+<div class="ky"><div><b>THƯ KÝ</b><i>(Ký, ghi rõ họ tên)</i></div><div><b>CÁC THÀNH VIÊN</b><i>(Ký, ghi rõ họ tên)</i></div><div><b>CHỦ TỊCH HỘI ĐỒNG</b><i>(Ký, ghi rõ họ tên)</i></div></div>
+</body></html>

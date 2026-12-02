@@ -6,6 +6,7 @@
   <h1 class="h5 m-0">{{ hs.tieu_de }}</h1>
   {% if sua_duoc %}<a class="btn btn-sm btn-outline-success" href="{% url 'ho_so_sua' hs.pk %}">Sửa</a>{% endif %}
 </div>
+{% for d in xet_huy %}<div class="alert alert-{% if d.da_huy %}secondary{% else %}warning{% endif %} small">{% if d.da_huy %}Đã tiêu hủy{% else %}Có trong danh mục xét hủy{% endif %} theo <a href="{% url 'dot_xet_huy_chi_tiet' d.dot_id %}">{{ d.dot }}</a> ({{ d.dot.get_trang_thai_display|lower }}){% if d.giu_lai %}: Hội đồng đề nghị giữ lại{% endif %}.</div>{% endfor %}
 {% if dang_dung %}<div class="alert alert-info small">Đang được sử dụng theo phiếu yêu cầu số {{ dang_dung.pk }} ({{ dang_dung.get_hinh_thuc_display|lower }}){% if dang_dung.han_tra %}, hạn trả {{ dang_dung.han_tra|date:"d/m/Y" }}{% endif %}.</div>{% endif %}
 {% if hs.can_ra_soat %}<div class="alert alert-warning"><strong>Cần rà soát:</strong><ul class="mb-0">{% for d in hs.can_ra_soat.splitlines %}<li>{{ d }}</li>{% endfor %}</ul></div>{% endif %}
 <dl class="row bg-white p-3 rounded small">
@@ -13,7 +14,7 @@
   <dt class="col-sm-4">Đơn vị</dt><dd class="col-sm-8">{{ hs.don_vi.ten }}</dd>
   <dt class="col-sm-4">Ký hiệu thông tin</dt><dd class="col-sm-8">{{ hs.ma|default:"–" }}</dd>
   <dt class="col-sm-4">Loại theo danh mục</dt><dd class="col-sm-8">{% if hs.loai_ho_so %}{{ hs.loai_ho_so.ma }} · {{ hs.loai_ho_so.ten }} (QĐ {{ hs.loai_ho_so.bang.so_quyet_dinh }}){% else %}–{% endif %}</dd>
-  <dt class="col-sm-4">Thời hạn bảo quản</dt><dd class="col-sm-8">{{ hs.thoi_han_hien_thi|default:"Chưa có" }}</dd>
+  <dt class="col-sm-4">Thời hạn bảo quản</dt><dd class="col-sm-8">{{ hs.thoi_han_hien_thi|default:"Chưa có" }}{% if hs.nam_het_han %} · được xét hủy từ năm {{ hs.nam_het_han }}{% endif %}</dd>
   <dt class="col-sm-4">Thời gian</dt><dd class="col-sm-8">{{ hs.thoi_gian_bat_dau|default:"?" }} – {{ hs.thoi_gian_ket_thuc|default:"?" }}{% if hs.nam_ket_thuc %} (năm kết thúc {{ hs.nam_ket_thuc }}){% endif %}</dd>
   <dt class="col-sm-4">Số tờ/số trang</dt><dd class="col-sm-8">{{ hs.so_to_trang|default:"–" }} · {{ hs.get_hinh_thuc_display }}{% if hs.so_tap_hien_thi %} · {{ hs.so_tap_hien_thi }}{% endif %}</dd>
   <dt class="col-sm-4">Phông / số quản lý / hồ sơ số</dt><dd class="col-sm-8">{{ hs.phong.so|default:"–" }} / {{ hs.so_quan_ly|default:"–" }} / {{ hs.ho_so_so|default:"–" }}</dd>

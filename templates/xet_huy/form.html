@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ tieu_de }}{% endblock %}
+{% block content %}
+<h1 class="h5">{{ tieu_de }}</h1>
+<p class="small text-muted">Phần "Thuyết minh" là nội dung mẫu M17 (QT 2719 Điều 13 Bước 1); có thể bổ sung trước khi trình Hội đồng. Đánh dấu "thuộc đối tượng nộp lưu lịch sử" nếu phải gửi Sở Nội vụ thẩm định (Bước 3).</p>
+<div class="col-lg-8"><form method="post">{% include "_form.html" %}
+<button class="btn btn-success" type="submit">Lưu</button> <a class="btn btn-link" href="javascript:history.back()">Hủy</a></form></div>
+{% endblock %}

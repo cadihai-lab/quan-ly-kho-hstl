@@ -145,14 +145,22 @@ def ho_so_chi_tiet(request, pk):
         lich_su = hs.phieu_khai_thac.select_related("giao_nhan").order_by("-id")
     dang_dung = hs.phieu_khai_thac.filter(trang_thai=PhieuYeuCau.TrangThai.DANG_SU_DUNG,
                                           hinh_thuc__in=["TAI_CHO", "MANG_RA"]).first()
+    xet_huy = hs.dong_xet_huy.filter(con_trong_danh_muc=True).select_related("dot").order_by("-id")
     return render(request, "ho_so/ho_so_chi_tiet.html", {"hs": hs, "sua_duoc": _sua_duoc(u, hs),
-                                                         "lich_su": lich_su, "dang_dung": dang_dung})
+                                                         "lich_su": lich_su, "dang_dung": dang_dung,
+                                                         "xet_huy": xet_huy})
 
 
 def _sua_duoc(user, hs):
     if hs.trang_thai == TT.NHAP:
         return co_quyen(user, QH.LAP, hs.don_vi_id)
     if hs.trang_thai in (TT.DA_NOP_LUU, TT.TRONG_KHO, TT.CHO_TIEP_NHAN):
+        from apps.xet_huy.models import DotXetHuy
+
+        # Danh mục đã trình Hội đồng thì không sửa hồ sơ trong danh mục nữa.
+        if hs.dong_xet_huy.filter(con_trong_danh_muc=True, dot__trang_thai__in=[
+                DotXetHuy.TrangThai.HOI_DONG, DotXetHuy.TrangThai.DA_HOP]).exists():
+            return False
         return co_quyen(user, QH.TIEP_NHAN)
     return False
 
