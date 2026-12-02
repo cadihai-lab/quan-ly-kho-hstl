@@ -190,6 +190,8 @@ class HoSo(models.Model):
     so_cu_vi_tri = models.CharField("Hộp/cặp, giá (sổ cũ)", max_length=200, blank=True)
     so_cu_ngay_nhap = models.DateField("Ngày nhập kho (sổ cũ)", null=True, blank=True)
     so_cu_nguon = models.CharField("Nguồn (tệp, trang tính, dòng)", max_length=300, blank=True)
+    # Chuỗi không dấu, chữ thường để tìm "bao cao" ra "Báo cáo". Tự tính khi lưu.
+    tim_kiem = models.TextField(editable=False, default="")
     can_ra_soat = models.TextField("Điểm cần rà soát", blank=True,
                                    help_text="Còn nội dung nghĩa là hồ sơ cần cán bộ lưu trữ kiểm tra lại.")
     nguoi_tao = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
@@ -241,7 +243,13 @@ class HoSo(models.Model):
         if self.tap_so and self.tong_so_tap and self.tap_so > self.tong_so_tap:
             raise ValidationError({"tap_so": "Tập số lớn hơn tổng số tập."})
 
+    def tinh_tim_kiem(self):
+        from apps.danh_muc.dich_vu import _khong_dau
+
+        self.tim_kiem = " ".join(_khong_dau(x) for x in (self.ma, self.tieu_de, self.ghi_chu) if x)
+
     def save(self, *args, **kwargs):
+        self.tinh_tim_kiem()
         if self.thoi_gian_ket_thuc or self.nguon != self.Nguon.DU_LIEU_CU:
             self.nam_ket_thuc = nam_cua(self.thoi_gian_ket_thuc)
         super().save(*args, **kwargs)

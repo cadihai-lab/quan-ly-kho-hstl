@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Khai thác tài liệu{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h4 m-0">Phiếu yêu cầu sử dụng tài liệu</h1>
+  <div class="d-flex gap-2">{% if lap %}<a class="btn btn-success" href="{% url 'phieu_them' %}">Lập phiếu</a>{% endif %}
+  {% if xem_tat_ca %}<a class="btn btn-outline-secondary" href="{% url 'so_m12' %}">Sổ M12</a>{% endif %}</div>
+</div>
+<div class="d-flex flex-wrap gap-2 mb-3 small">
+  <a class="btn btn-sm {% if not loc %}btn-success{% else %}btn-outline-success{% endif %}" href="?">Tất cả</a>
+  {% if 'khai_thac.giao_nhan' in quyen or 'khai_thac.phe_duyet' in quyen %}<a class="btn btn-sm {% if loc == 'can_xu_ly' %}btn-success{% else %}btn-outline-success{% endif %}" href="?loc=can_xu_ly">Cần tôi xử lý</a>{% endif %}
+  <a class="btn btn-sm {% if loc == 'qua_han' %}btn-danger{% else %}btn-outline-danger{% endif %}" href="?loc=qua_han">Quá hạn trả ({{ so_qua_han }})</a>
+  <form method="get"><select class="form-select form-select-sm" name="loc" onchange="this.form.submit()" aria-label="Trạng thái"><option value="">Theo trạng thái…</option>{% for k, t in ds_trang_thai %}<option value="{{ k }}" {% if k == loc %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></form>
+</div>
+<div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon"><thead><tr><th>Số</th><th>Người sử dụng</th><th class="d-none d-md-table-cell">Hình thức</th><th>Trạng thái</th><th class="d-none d-md-table-cell">Hạn trả</th></tr></thead><tbody>
+{% for p in trang %}<tr><td><a href="{% url 'phieu_chi_tiet' p.pk %}">{{ p.pk }}</a></td><td>{{ p.ho_ten }}<div class="small text-muted">{{ p.ten_don_vi }}</div></td>
+<td class="d-none d-md-table-cell small">{{ p.get_hinh_thuc_display }}</td>
+<td class="small">{{ p.get_trang_thai_display }}{% if p.trang_thai == 'DANG_SU_DUNG' and p.han_tra and p.han_tra < hom_nay %} <span class="badge text-bg-danger">quá hạn</span>{% endif %}</td>
+<td class="d-none d-md-table-cell">{{ p.han_tra|date:"d/m/Y"|default:"–" }}</td></tr>
+{% empty %}<tr><td colspan="5" class="text-muted">Không có phiếu.</td></tr>{% endfor %}</tbody></table></div>
+{% include "_phan_trang.html" %}
+{% endblock %}

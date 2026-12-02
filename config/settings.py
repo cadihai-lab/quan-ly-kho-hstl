@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "apps.danh_muc",
     "apps.kho",
     "apps.ho_so",
+    "apps.khai_thac",
 ]
 
 MIDDLEWARE = [

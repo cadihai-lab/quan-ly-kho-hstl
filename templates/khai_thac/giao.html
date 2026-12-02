@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Giao tài liệu{% endblock %}
+{% block content %}
+<h1 class="h5">Tra tìm và giao tài liệu, phiếu số {{ p.pk }}</h1>
+<div class="alert alert-light small"><strong>Yêu cầu:</strong> {{ p.noi_dung|linebreaksbr }}<br>{{ p.get_hinh_thuc_display }} · số lượng {{ p.so_luong }}{% if p.han_tra %} · đến {{ p.han_tra|date:"d/m/Y" }}{% endif %}</div>
+<form method="get" class="row g-2 mb-3">{% for i in chon %}<input type="hidden" name="chon" value="{{ i }}">{% endfor %}
+<div class="col-12 col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Từ khóa, mã hồ sơ, hồ sơ số" aria-label="Từ khóa"></div>
+<div class="col-8 col-md-3"><input class="form-control" name="hop" value="{{ hop }}" placeholder="Số hộp (quét QR)" aria-label="Số hộp"></div>
+<div class="col-4 col-md-3"><button class="btn btn-outline-success w-100">Tìm</button></div></form>
+<form method="post">{% csrf_token %}
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th></th><th>Hồ sơ</th><th>Hộp</th><th>Trạng thái</th></tr></thead><tbody>
+{% for h in da_chon %}<tr class="table-success"><td><input class="form-check-input" type="checkbox" name="ho_so" value="{{ h.pk }}" checked aria-label="Chọn"></td><td>{{ h }}</td><td>{{ h.hop.ma|default:"–" }}</td><td class="small">{{ h.get_trang_thai_display }}</td></tr>{% endfor %}
+{% for h in ket_qua %}{% if h.pk not in chon %}<tr><td><input class="form-check-input" type="checkbox" name="ho_so" value="{{ h.pk }}" {% if h.pk in dang_dung %}disabled{% endif %} aria-label="Chọn"></td><td>{{ h }}<div class="small text-muted">{{ h.don_vi.ten }}</div></td><td>{{ h.hop.ma|default:"–" }}</td><td class="small">{% if h.pk in dang_dung %}<span class="text-danger">Đang được sử dụng</span>{% else %}{{ h.get_trang_thai_display }}{% endif %}</td></tr>{% endif %}{% endfor %}
+{% if not da_chon and not ket_qua %}<tr><td colspan="4" class="text-muted">{% if co_loc %}Không tìm thấy.{% else %}Tìm hồ sơ theo yêu cầu.{% endif %}</td></tr>{% endif %}
+</tbody></table></div>
+<div class="row g-2 col-lg-8">
+<div class="col-4"><label class="form-label small" for="so_luong">Số lượng giao</label><input class="form-control" id="so_luong" name="so_luong" inputmode="numeric" value="{{ p.so_luong }}" required></div>
+{% if p.hinh_thuc == 'BAN_SAO_XAC_THUC' %}<div class="col-8"><label class="form-label small" for="ky">Họ tên, chức vụ người ký bản sao có xác thực</label><input class="form-control" id="ky" name="nguoi_ky_ban_sao" required></div>{% endif %}
+<div class="col-12"><input class="form-control" name="ghi_chu" placeholder="Ghi chú" aria-label="Ghi chú"></div>
+<div class="col-12"><button class="btn btn-success" name="giao" value="1">Giao tài liệu, ghi sổ M12</button> <a class="btn btn-link" href="{% url 'phieu_chi_tiet' p.pk %}">Hủy</a></div></div>
+</form>
+{% endblock %}

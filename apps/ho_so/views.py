@@ -72,33 +72,80 @@ def _yeu_cau_xem(view):
 
 # ---------------- Hồ sơ ----------------
 
+LOC_THOI_HAN = [("VINH_VIEN", "Vĩnh viễn"), ("SO_NAM", "Có thời hạn (số năm)"), ("KHAC", "Khác / chưa có")]
+
+
+def loc_ho_so(qs, g, pham_vi_don_vi):
+    """Áp bộ lọc tra cứu từ tham số GET. Trả về (queryset, dict giá trị đã nhận)."""
+    from apps.danh_muc.dich_vu import _khong_dau
+
+    v = {k: (g.get(k) or "").strip() for k in ("q", "trang_thai", "ra_soat", "don_vi", "nam_tu", "nam_den",
+                                              "thoi_han", "loai", "hop", "phong", "hinh_thuc", "nguon")}
+    for tu in _khong_dau(v["q"]).split():
+        dk = Q(tim_kiem__contains=tu) | Q(loai_ho_so__ma=tu)
+        if tu.isdigit():
+            dk |= Q(ho_so_so=int(tu))
+        qs = qs.filter(dk)
+    if v["trang_thai"] in TT.values:
+        qs = qs.filter(trang_thai=v["trang_thai"])
+    if v["ra_soat"]:
+        qs = qs.exclude(can_ra_soat="")
+    if v["don_vi"].isdigit() and (pham_vi_don_vi is None or int(v["don_vi"]) in pham_vi_don_vi):
+        qs = qs.filter(don_vi_id=int(v["don_vi"]))
+    if v["nam_tu"].isdigit():
+        qs = qs.filter(nam_ket_thuc__gte=int(v["nam_tu"]))
+    if v["nam_den"].isdigit():
+        qs = qs.filter(nam_ket_thuc__lte=int(v["nam_den"]))
+    if v["thoi_han"] in ("VINH_VIEN", "SO_NAM", "KHAC"):
+        qs = qs.filter(thoi_han_loai=v["thoi_han"])
+    if v["loai"]:
+        qs = qs.filter(loai_ho_so__ma=v["loai"])
+    if v["hop"]:
+        qs = qs.filter(hop__ma__iexact=v["hop"])
+    if v["phong"]:
+        qs = qs.filter(phong__so__iexact=v["phong"])
+    if v["hinh_thuc"] in HoSo.HinhThuc.values:
+        qs = qs.filter(hinh_thuc=v["hinh_thuc"])
+    if v["nguon"] in HoSo.Nguon.values:
+        qs = qs.filter(nguon=v["nguon"])
+    return qs, v
+
+
 @_yeu_cau_xem
 def ho_so_ds(request):
+    from urllib.parse import urlencode
+
+    from apps.to_chuc.models import DonVi
+
+    pv = _pham_vi_xem(request.user)
     qs = ho_so_trong_pham_vi(request.user).select_related("don_vi", "phong", "hop", "loai_ho_so")
-    q = request.GET.get("q", "").strip()
-    if q:
-        dk = Q(tieu_de__icontains=q) | Q(ma__icontains=q) | Q(loai_ho_so__ma=q)
-        if q.isdigit():
-            dk |= Q(ho_so_so=int(q))
-        qs = qs.filter(dk)
-    tt = request.GET.get("trang_thai", "")
-    if tt in TT.values:
-        qs = qs.filter(trang_thai=tt)
-    ra_soat = request.GET.get("ra_soat", "")
-    if ra_soat:
-        qs = qs.exclude(can_ra_soat="")
+    qs, v = loc_ho_so(qs, request.GET, pv)
+    ds_don_vi = DonVi.objects.all() if pv is None else DonVi.objects.filter(pk__in=pv)
+    nang_cao = any(v[k] for k in ("don_vi", "nam_tu", "nam_den", "thoi_han", "loai", "hop", "phong", "hinh_thuc",
+                                  "nguon"))
     trang = Paginator(qs, 50).get_page(request.GET.get("trang"))
     return render(request, "ho_so/ho_so_ds.html", {
-        "trang": trang, "q": q, "tt": tt, "ds_trang_thai": [c for c in TT.choices if c[0] != TT.HUY_NHAP],
-        "ra_soat": ra_soat,
-        "tham_so": "&".join(f"{k}={v}" for k, v in (("q", q), ("trang_thai", tt), ("ra_soat", ra_soat)) if v)})
+        "trang": trang, "v": v, "nang_cao": nang_cao,
+        "ds_trang_thai": [c for c in TT.choices if c[0] != TT.HUY_NHAP],
+        "ds_don_vi": ds_don_vi.order_by("ma"), "ds_thoi_han": LOC_THOI_HAN,
+        "ds_hinh_thuc": HoSo.HinhThuc.choices, "ds_nguon": HoSo.Nguon.choices,
+        "tham_so": urlencode({k: x for k, x in v.items() if x})})
 
 
 @_yeu_cau_xem
 def ho_so_chi_tiet(request, pk):
     hs = get_object_or_404(ho_so_trong_pham_vi(request.user).select_related(
         "don_vi", "phong", "hop__vi_tri", "loai_ho_so__bang", "dot_nop_luu", "dot_nhap_kho"), pk=pk)
-    return render(request, "ho_so/ho_so_chi_tiet.html", {"hs": hs, "sua_duoc": _sua_duoc(request.user, hs)})
+    from apps.khai_thac.models import PhieuYeuCau
+
+    u = request.user
+    lich_su = []
+    if any(co_quyen(u, m) for m in ("khai_thac.xem_tat_ca", "khai_thac.giao_nhan", "khai_thac.phe_duyet")):
+        lich_su = hs.phieu_khai_thac.select_related("giao_nhan").order_by("-id")
+    dang_dung = hs.phieu_khai_thac.filter(trang_thai=PhieuYeuCau.TrangThai.DANG_SU_DUNG,
+                                          hinh_thuc__in=["TAI_CHO", "MANG_RA"]).first()
+    return render(request, "ho_so/ho_so_chi_tiet.html", {"hs": hs, "sua_duoc": _sua_duoc(u, hs),
+                                                         "lich_su": lich_su, "dang_dung": dang_dung})
 
 
 def _sua_duoc(user, hs):
