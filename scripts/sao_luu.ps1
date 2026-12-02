@@ -48,7 +48,14 @@ $Dich2 = Lay "SAO_LUU_DICH_2" ""
 $GiuNgay = [int](Lay "SAO_LUU_GIU_NGAY" "0")
 $env:PGPASSWORD = Lay "DB_PASSWORD" ""
 
-# Hai lần chạy trong cùng một giây: thêm hậu tố để không ghi chồng
+# Mỗi lúc chỉ một lần sao lưu chạy (khóa toàn máy). Lần chạy sau chờ tối đa 30 phút.
+# Hệ điều hành tự nhả khóa nếu lần chạy trước bị tắt ngang (AbandonedMutexException: vẫn coi là đã lấy được khóa).
+$Khoa = New-Object System.Threading.Mutex($false, "Global\KhoHstlSaoLuu")
+try { $coKhoa = $Khoa.WaitOne([TimeSpan]::FromMinutes(30)) }
+catch [System.Threading.AbandonedMutexException] { $coKhoa = $true }
+if (-not $coKhoa) { Write-Output "Có lần sao lưu khác đang chạy quá 30 phút, dừng."; exit 1 }
+
+# Phòng hờ: hai lần chạy trong cùng một giây thì thêm hậu tố để không ghi chồng
 New-Item -ItemType Directory -Force -Path $Goc | Out-Null
 $GocTen = Get-Date -Format "yyyyMMdd-HHmmss"; $ThoiDiem = $GocTen; $n = 1
 while ($true) {
@@ -113,9 +120,11 @@ try {
             ForEach-Object { Remove-Item -Recurse -Force $_.FullName; Ghi "Đã xóa bản cũ $($_.FullName)" }
     }
     Ghi "Hoàn tất sao lưu $ThoiDiem"
+    $Khoa.ReleaseMutex()
 } catch {
     Ghi "LỖI: sao lưu $ThoiDiem thất bại: $_"
     # Xóa thư mục dở dang để không để lại csdl.dump rỗng trông như bản sao lưu
     Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $Dich
+    $Khoa.ReleaseMutex()
     exit 1
 }
