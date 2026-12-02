@@ -1,0 +1,12 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>M06 Biên bản bàn giao nhập kho</title>{% include "ho_so/_in_dau.html" %}</head><body>
+<div class="huong-dan">Mẫu M06 (QT 2719): Biên bản bàn giao hồ sơ, tài liệu nhập kho. Không cần khi cán bộ lưu trữ kiêm người quản lý kho. Đối chiếu với mẫu giấy trước khi dùng chính thức.</div>
+<div class="dau"><div><b>BỘ PHẬN LƯU TRỮ</b></div><div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><b>Độc lập - Tự do - Hạnh phúc</b></div></div>
+<h1>Biên bản bàn giao hồ sơ, tài liệu nhập kho</h1>
+<p>Hôm nay, ngày ...... tháng ...... năm ......, tại <span class="cham"></span></p>
+<p><b>Bên giao:</b> {{ dot.nguoi_ban_giao.ho_ten|default:dot.nguoi_ban_giao.username }}, cán bộ lưu trữ.</p>
+<p><b>Bên nhận:</b> {{ dot.nguoi_nhan.ho_ten|default:dot.nguoi_nhan.username }}, người quản lý kho.</p>
+<p>1. Số lượng: {{ tk.tong }} hồ sơ ({{ tk.vinh_vien }} vĩnh viễn, {{ tk.co_thoi_han }} có thời hạn), tổng {{ tk.tong_to }} tờ/trang; của đơn vị: {{ don_vi|join:", " }}.</p>
+<p>2. Tình trạng hồ sơ, tài liệu: {% if dot.tinh_trang %}{{ dot.tinh_trang }}{% else %}<span class="cham"></span>{% endif %}</p>
+<p>3. Kèm theo: Mục lục hồ sơ nhập kho (mẫu M07).</p>
+<div class="ky"><div><b>BÊN GIAO</b><i>(Ký, ghi rõ họ tên)</i></div><div><b>BÊN NHẬN</b><i>(Ký, ghi rõ họ tên)</i></div></div>
+</body></html>

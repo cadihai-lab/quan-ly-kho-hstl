@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Nhập sổ cũ{% endblock %}
+{% block content %}
+<h1 class="h4">Nhập sổ quản lý hồ sơ/tài liệu cũ</h1>
+<ul class="small">
+<li>Tải tệp Excel (.xlsx) của sổ. Hệ thống tìm dòng tiêu đề cột ("Tiêu đề hồ sơ/đơn vị bảo quản", "Thời hạn"…) trên từng trang tính.</li>
+<li>Bước sau sẽ cho xem trước, chọn trang tính và chọn đơn vị trong hệ thống cho từng tên đơn vị ghi trong sổ. Chưa ghi gì cho tới khi bấm "Nhập".</li>
+<li>Thời hạn, thời gian, hộp, giá được giữ nguyên văn. Dòng ghi không rõ (thiếu thời hạn, hai cột ngày mâu thuẫn…) vẫn được nhập nhưng gắn nhãn <span class="badge text-bg-warning">cần rà soát</span>; hệ thống không tự đoán.</li>
+<li>Tệp chứa thông tin khách hàng: chỉ tải trên máy chủ của chi nhánh. Tệp tạm bị xóa ngay sau khi nhập hoặc hủy.</li></ul>
+<div class="col-md-6"><form method="post" enctype="multipart/form-data">{% include "_form.html" %}<button class="btn btn-success">Tải lên và xem trước</button></form></div>
+{% endblock %}

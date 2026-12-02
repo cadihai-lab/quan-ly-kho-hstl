@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Hồ sơ{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+  <h1 class="h5 m-0">{{ hs.tieu_de }}</h1>
+  {% if sua_duoc %}<a class="btn btn-sm btn-outline-success" href="{% url 'ho_so_sua' hs.pk %}">Sửa</a>{% endif %}
+</div>
+{% if hs.can_ra_soat %}<div class="alert alert-warning"><strong>Cần rà soát:</strong><ul class="mb-0">{% for d in hs.can_ra_soat.splitlines %}<li>{{ d }}</li>{% endfor %}</ul></div>{% endif %}
+<dl class="row bg-white p-3 rounded small">
+  <dt class="col-sm-4">Trạng thái</dt><dd class="col-sm-8">{{ hs.get_trang_thai_display }} · {{ hs.get_nguon_display }}</dd>
+  <dt class="col-sm-4">Đơn vị</dt><dd class="col-sm-8">{{ hs.don_vi.ten }}</dd>
+  <dt class="col-sm-4">Ký hiệu thông tin</dt><dd class="col-sm-8">{{ hs.ma|default:"–" }}</dd>
+  <dt class="col-sm-4">Loại theo danh mục</dt><dd class="col-sm-8">{% if hs.loai_ho_so %}{{ hs.loai_ho_so.ma }} · {{ hs.loai_ho_so.ten }} (QĐ {{ hs.loai_ho_so.bang.so_quyet_dinh }}){% else %}–{% endif %}</dd>
+  <dt class="col-sm-4">Thời hạn bảo quản</dt><dd class="col-sm-8">{{ hs.thoi_han_hien_thi|default:"Chưa có" }}</dd>
+  <dt class="col-sm-4">Thời gian</dt><dd class="col-sm-8">{{ hs.thoi_gian_bat_dau|default:"?" }} – {{ hs.thoi_gian_ket_thuc|default:"?" }}{% if hs.nam_ket_thuc %} (năm kết thúc {{ hs.nam_ket_thuc }}){% endif %}</dd>
+  <dt class="col-sm-4">Số tờ/số trang</dt><dd class="col-sm-8">{{ hs.so_to_trang|default:"–" }} · {{ hs.get_hinh_thuc_display }}{% if hs.so_tap_hien_thi %} · {{ hs.so_tap_hien_thi }}{% endif %}</dd>
+  <dt class="col-sm-4">Phông / số quản lý / hồ sơ số</dt><dd class="col-sm-8">{{ hs.phong.so|default:"–" }} / {{ hs.so_quan_ly|default:"–" }} / {{ hs.ho_so_so|default:"–" }}</dd>
+  <dt class="col-sm-4">Hộp</dt><dd class="col-sm-8">{% if hs.hop %}<a href="{% url 'hop_chi_tiet' hs.hop.pk %}">{{ hs.hop.ma }}</a> · {{ hs.hop.vi_tri.ma }}{% else %}–{% endif %}</dd>
+  {% if hs.dot_nop_luu %}<dt class="col-sm-4">Đợt nộp lưu</dt><dd class="col-sm-8"><a href="{% url 'dot_nop_luu_chi_tiet' hs.dot_nop_luu.pk %}">Số {{ hs.dot_nop_luu.pk }}</a></dd>{% endif %}
+  {% if hs.dot_nhap_kho %}<dt class="col-sm-4">Đợt nhập kho</dt><dd class="col-sm-8"><a href="{% url 'nhap_kho_chi_tiet' hs.dot_nhap_kho.pk %}">Số {{ hs.dot_nhap_kho.pk }}</a></dd>{% endif %}
+  {% if hs.ghi_chu %}<dt class="col-sm-4">Ghi chú</dt><dd class="col-sm-8">{{ hs.ghi_chu|linebreaksbr }}</dd>{% endif %}
+</dl>
+{% if hs.nguon == 'DU_LIEU_CU' %}
+<h2 class="h6">Nguyên văn sổ cũ</h2>
+<dl class="row bg-white p-3 rounded small">
+  <dt class="col-sm-4">Ngày tháng BĐ - KT</dt><dd class="col-sm-8">{{ hs.so_cu_thoi_gian|default:"–" }}</dd>
+  <dt class="col-sm-4">Ngày công việc kết thúc</dt><dd class="col-sm-8">{{ hs.so_cu_ngay_ket_thuc|default:"–" }}</dd>
+  <dt class="col-sm-4">Hộp, giá</dt><dd class="col-sm-8">{{ hs.so_cu_vi_tri|default:"–" }}</dd>
+  <dt class="col-sm-4">Ngày nhập</dt><dd class="col-sm-8">{{ hs.so_cu_ngay_nhap|date:"d/m/Y"|default:"–" }}</dd>
+  <dt class="col-sm-4">Nguồn</dt><dd class="col-sm-8">{{ hs.so_cu_nguon }}</dd>
+</dl>{% endif %}
+{% endblock %}

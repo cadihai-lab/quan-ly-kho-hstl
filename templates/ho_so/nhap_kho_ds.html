@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Nhập kho{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h4 m-0">Đợt bàn giao nhập kho</h1>
+  <div class="d-flex gap-2">{% if 'ho_so.tiep_nhan' in quyen %}<a class="btn btn-success" href="{% url 'nhap_kho_them' %}">Lập đợt</a>{% endif %}
+  <a class="btn btn-outline-secondary" href="{% url 'so_m10' %}">Sổ M10</a></div>
+</div>
+<div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon"><thead><tr><th>Số</th><th>Bàn giao</th><th>Nhận</th><th>Số hồ sơ</th><th>Trạng thái</th></tr></thead><tbody>
+{% for d in ds %}<tr><td><a href="{% url 'nhap_kho_chi_tiet' d.pk %}">{{ d.pk }}</a></td><td>{{ d.nguoi_ban_giao.ho_ten|default:d.nguoi_ban_giao.username }}</td><td>{{ d.nguoi_nhan.ho_ten|default:d.nguoi_nhan.username }}</td><td>{{ d.so_ho_so }}</td><td>{{ d.get_trang_thai_display }}</td></tr>
+{% empty %}<tr><td colspan="5" class="text-muted">Chưa có đợt.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

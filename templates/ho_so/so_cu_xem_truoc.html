@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Xem trước sổ cũ{% endblock %}
+{% block content %}
+<h1 class="h5">Xem trước: {{ phien.ten }}</h1>
+<form method="post">{% csrf_token %}
+<h2 class="h6 mt-3">1. Trang tính</h2>
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>Nhập</th><th>Trang tính</th><th>Dòng hồ sơ</th><th>Cần rà soát</th><th class="d-none d-md-table-cell">Dòng bỏ qua (không có tiêu đề hồ sơ)</th></tr></thead><tbody>
+{% for t in tt.trang %}<tr><td><input class="form-check-input" type="checkbox" name="trang_{{ t.ten }}" value="1" {% if t.ten in chon_trang %}checked{% endif %} aria-label="Nhập {{ t.ten }}"></td><td>{{ t.ten }}{% if t.ghi_nhan %}<div class="small text-muted">{{ t.ghi_nhan }} dòng ghi thời hạn lệch cột, đã đọc đúng cột</div>{% endif %}</td><td>{{ t.so_dong }}</td><td>{{ t.ra_soat }}</td><td class="d-none d-md-table-cell">{{ t.bo_qua }}</td></tr>{% endfor %}
+</tbody></table></div>
+<h2 class="h6 mt-3">2. Đơn vị</h2>
+<p class="small text-muted">Chọn đơn vị trong hệ thống ứng với tên ghi trong sổ. Gợi ý sẵn khi tên khớp mã hoặc tên đơn vị; hãy kiểm tra lại. Chọn "Bỏ qua" để không nhập các dòng đó.</p>
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>Tên trong sổ</th><th>Số dòng</th><th style="min-width:14rem">Đơn vị trong hệ thống</th></tr></thead><tbody>
+{% for i, ten, so, chon in dong_dv %}<tr><td>{{ ten }}</td><td>{{ so }}</td><td><select class="form-select form-select-sm" name="dv_{{ i }}" aria-label="Đơn vị cho {{ ten }}"><option value="">Chọn…</option><option value="bo_qua" {% if chon == 'bo_qua' %}selected{% endif %}>Bỏ qua</option>
+{% for d in ds_don_vi %}<option value="{{ d.pk }}" {% if chon == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.ma }} · {{ d.ten }}</option>{% endfor %}</select></td></tr>{% endfor %}
+</tbody></table></div>
+<h2 class="h6 mt-3">3. Điểm cần rà soát</h2>
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>Loại</th><th>Số lần</th></tr></thead><tbody>
+{% for l, n in tt.ly_do %}<tr><td class="small">{{ l }}</td><td>{{ n }}</td></tr>{% empty %}<tr><td colspan="2" class="text-muted">Không có.</td></tr>{% endfor %}</tbody></table></div>
+{% if tt.vi_du %}<details class="mb-3"><summary class="small">Ví dụ ({{ tt.vi_du|length }} dòng đầu)</summary><ul class="small">{% for t, d, x in tt.vi_du %}<li>{{ t }}, dòng {{ d }}: {{ x }}</li>{% endfor %}</ul></details>{% endif %}
+<p class="small">Hồ sơ nhập vào ở trạng thái "Đã nộp lưu, chưa vào kho", chưa có phông/hồ sơ số. Sau đó xếp hộp qua chức năng Nhập kho.</p>
+<button class="btn btn-success" name="nhap" value="1">Nhập</button> <a class="btn btn-link" href="?huy=1">Hủy, xóa tệp tạm</a>
+</form>
+{% endblock %}

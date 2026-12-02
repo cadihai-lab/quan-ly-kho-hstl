@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Đợt nhập kho {{ dot.pk }}{% endblock %}
+{% block content %}
+<h1 class="h5">Đợt bàn giao nhập kho số {{ dot.pk }}</h1>
+<p class="small">{{ dot.get_trang_thai_display }} · Bàn giao: {{ dot.nguoi_ban_giao.ho_ten|default:dot.nguoi_ban_giao.username }} · Nhận: {{ dot.nguoi_nhan.ho_ten|default:dot.nguoi_nhan.username }}
+{% if dot.kiem_nhiem %}<span class="badge text-bg-info">kiêm nhiệm, không cần M06</span>{% endif %}{% if dot.tinh_trang %} · Tình trạng: {{ dot.tinh_trang }}{% endif %}</p>
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% if xac_nhan and ds %}<a class="btn btn-sm btn-primary" href="{% url 'nhap_kho_xac_nhan' dot.pk %}">Xếp hộp và xác nhận nhập kho</a>{% endif %}
+  {% if not dot.kiem_nhiem %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'nhap_kho_in' dot.pk 'm06' %}">In M06</a>{% endif %}
+  <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'nhap_kho_in' dot.pk 'm07' %}">In M07</a>
+  {% if dot.ban_quet %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'nhap_kho_ban_quet_xem' dot.pk %}">Bản quét đã ký</a>{% endif %}
+</div>
+<form method="post">{% csrf_token %}
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>Phông/Hồ sơ số</th><th>Tiêu đề</th><th class="d-none d-md-table-cell">Đơn vị</th><th>Hộp</th>{% if sua %}<th></th>{% endif %}</tr></thead><tbody>
+{% for h in ds %}<tr><td>{{ h.phong.so|default:"–" }}/{{ h.ho_so_so|default:"–" }}</td><td><a href="{% url 'ho_so_chi_tiet' h.pk %}">{{ h.tieu_de|truncatechars:90 }}</a></td><td class="d-none d-md-table-cell">{{ h.don_vi.ten }}</td><td>{{ h.hop.ma|default:"–" }}</td>
+{% if sua %}<td><button class="btn btn-sm btn-link text-danger p-0" name="bo" value="{{ h.pk }}">Bỏ</button></td>{% endif %}</tr>
+{% empty %}<tr><td colspan="5" class="text-muted">Chưa có hồ sơ.</td></tr>{% endfor %}</tbody></table></div></form>
+{% if sua %}<h2 class="h6 mt-3">Hồ sơ đã nộp lưu, chưa vào kho</h2>
+<form method="post">{% csrf_token %}
+<div class="table-responsive" style="max-height:50vh"><table class="table table-sm bg-white bang-gon"><thead><tr><th><input type="checkbox" class="form-check-input" onclick="document.querySelectorAll('.chon').forEach(c=>c.checked=this.checked)" aria-label="Chọn tất cả"></th><th>Phông/Hồ sơ số</th><th>Tiêu đề</th><th class="d-none d-md-table-cell">Đơn vị</th></tr></thead><tbody>
+{% for h in cho %}<tr><td><input class="form-check-input chon" type="checkbox" name="ho_so" value="{{ h.pk }}" aria-label="Chọn"></td><td>{{ h.phong.so|default:"–" }}/{{ h.ho_so_so|default:"–" }}</td><td>{{ h.tieu_de|truncatechars:90 }}</td><td class="d-none d-md-table-cell">{{ h.don_vi.ten }}</td></tr>
+{% empty %}<tr><td colspan="4" class="text-muted">Không có hồ sơ chờ.</td></tr>{% endfor %}</tbody></table></div>
+{% if cho %}<button class="btn btn-sm btn-success" name="them" value="1">Thêm vào đợt</button>{% endif %}</form>{% endif %}
+<form method="post" enctype="multipart/form-data" action="{% url 'nhap_kho_ban_quet' dot.pk %}" class="col-md-6 mt-3">{% csrf_token %}
+<label class="form-label small">Tải bản quét M06, M07 đã ký (PDF)</label>
+<div class="input-group"><input class="form-control" type="file" name="ban_quet" accept="application/pdf" required><button class="btn btn-outline-success">Tải lên</button></div></form>
+{% endblock %}

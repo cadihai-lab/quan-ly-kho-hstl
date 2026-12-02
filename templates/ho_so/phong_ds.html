@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Phông lưu trữ{% endblock %}
+{% block content %}
+<h1 class="h4">Phông lưu trữ</h1>
+<p class="small text-muted">Số quản lý hồ sơ và hồ sơ số đánh liên tục trong mỗi phông. Hệ thống gợi ý số tiếp theo khi tiếp nhận; cán bộ lưu trữ sửa được và hệ thống chặn trùng.</p>
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>Phông số</th><th>Tên</th><th>Số hồ sơ</th><th></th></tr></thead><tbody>
+{% for p in ds %}<tr><td>{{ p.so }}</td><td>{{ p.ten }}{% if not p.con_su_dung %} <span class="badge text-bg-secondary">ngừng</span>{% endif %}</td><td>{{ p.so_ho_so }}</td><td><a href="{% url 'phong_sua' p.pk %}">Sửa</a></td></tr>
+{% empty %}<tr><td colspan="4" class="text-muted">Chưa có phông.</td></tr>{% endfor %}</tbody></table></div>
+<h2 class="h6 mt-3">Thêm phông</h2>
+<div class="col-md-6"><form method="post">{% include "_form.html" %}<button class="btn btn-success">Thêm</button></form></div>
+{% endblock %}

@@ -44,8 +44,10 @@ def phan_tich_thoi_han(chu):
     return LoaiHoSo.LoaiThoiHan.KHAC, None
 
 
-def doc_tep(tep):
+def doc_tep(tep, cot=None, bat_buoc=None):
     """Đọc tệp .csv (UTF-8) hoặc .xlsx thành danh sách dict theo tên cột chuẩn."""
+    cot = COT if cot is None else cot
+    bat_buoc = BAT_BUOC if bat_buoc is None else bat_buoc
     ten = (getattr(tep, "name", "") or "").lower()
     if ten.endswith(".xlsx"):
         from openpyxl import load_workbook
@@ -63,8 +65,8 @@ def doc_tep(tep):
         raise ValidationError("Chỉ nhận tệp .xlsx hoặc .csv.")
     if not dong:
         raise ValidationError("Tệp trống.")
-    tieu_de = [COT.get(_khong_dau(c)) for c in dong[0]]
-    thieu = [c for c in BAT_BUOC if c not in tieu_de]
+    tieu_de = [cot.get(_khong_dau(c)) for c in dong[0]]
+    thieu = [c for c in bat_buoc if c not in tieu_de]
     if thieu:
         raise ValidationError(f"Thiếu cột: {', '.join(thieu)}. Dòng đầu phải là tiêu đề cột.")
     ket_qua = []
