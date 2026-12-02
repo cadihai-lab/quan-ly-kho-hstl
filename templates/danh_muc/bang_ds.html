@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Danh mục hồ sơ{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h4 m-0">Danh mục hồ sơ, tài liệu và thời hạn bảo quản</h1>
+  {% if 'danh_muc.quan_ly' in quyen %}<a class="btn btn-success" href="{% url 'danh_muc_them' %}">Thêm danh mục theo quyết định</a>{% endif %}
+</div>
+<div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon">
+<thead><tr><th>Quyết định</th><th>Ngày</th><th>Hiệu lực từ</th><th>Số dòng</th><th>Trạng thái</th><th>Thay thế</th></tr></thead><tbody>
+{% for b in ds %}<tr>
+<td><a href="{% url 'danh_muc_chi_tiet' b.pk %}">{{ b.so_quyet_dinh }}</a></td><td>{{ b.ngay_quyet_dinh|date:"d/m/Y" }}</td>
+<td>{{ b.hieu_luc_tu|date:"d/m/Y" }}</td><td>{{ b.so_dong }}</td>
+<td>{% if b.trang_thai == 'HIEU_LUC' %}<span class="badge bg-success">{% elif b.trang_thai == 'NHAP' %}<span class="badge bg-warning text-dark">{% else %}<span class="badge bg-secondary">{% endif %}{{ b.get_trang_thai_display }}</span></td>
+<td>{{ b.thay_the.so_quyet_dinh|default:"" }}</td></tr>
+{% empty %}<tr><td colspan="6" class="text-muted">Chưa có danh mục. Hệ thống không tự đặt thời hạn bảo quản; cần nhập theo quyết định của Giám đốc.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

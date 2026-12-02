@@ -70,5 +70,6 @@ def dang_ky(model):
 
 
 def dang_ky_mac_dinh():
-    for nhan in ["to_chuc.DonVi", "tai_khoan.NguoiDung", "tai_khoan.VaiTro", "tai_khoan.PhanCong"]:
+    for nhan in ["to_chuc.DonVi", "tai_khoan.NguoiDung", "tai_khoan.VaiTro", "tai_khoan.PhanCong",
+                 "danh_muc.BangDanhMuc", "danh_muc.LoaiHoSo", "kho.ViTri", "kho.Hop"]:
         dang_ky(apps.get_model(nhan))

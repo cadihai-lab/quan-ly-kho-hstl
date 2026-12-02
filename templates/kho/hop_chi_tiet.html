@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ hop }}{% endblock %}
+{% block content %}
+<h1 class="h4">{{ hop }}</h1>
+<p class="mb-1">Vị trí: <a href="{% url 'vi_tri_chi_tiet' hop.vi_tri_id %}">{{ hop.vi_tri.duong_dan }}</a> ({{ hop.vi_tri.ma }})</p>
+<p class="mb-1">Đơn vị: {{ hop.don_vi.ten }} · Từ hồ sơ số {{ hop.tu_ho_so|default:"…" }} đến hồ sơ số {{ hop.den_ho_so|default:"…" }}</p>
+{% if hop.ghi_chu %}<p class="mb-1">{{ hop.ghi_chu }}</p>{% endif %}
+{% if not hop.con_su_dung %}<p><span class="badge bg-secondary">Ngừng sử dụng</span></p>{% endif %}
+{% if co_quyen_hop %}
+<div class="d-flex flex-wrap gap-2 my-3">
+  <a class="btn btn-sm btn-outline-secondary" href="{% url 'hop_sua' hop.pk %}">Sửa</a>
+  <a class="btn btn-sm btn-outline-primary" target="_blank" href="{% url 'hop_nhan' %}?id={{ hop.pk }}">In nhãn M08</a>
+</div>
+<div class="card mb-3"><div class="card-header">Di chuyển hộp</div><div class="card-body">
+<form method="post" action="{% url 'hop_di_chuyen' hop.pk %}" class="col-md-8">{% include "_form.html" with form=form_di_chuyen %}
+<button class="btn btn-sm btn-success">Di chuyển</button></form></div></div>{% endif %}
+<h2 class="h6">Lịch sử vị trí</h2>
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon">
+<thead><tr><th>Thời điểm</th><th>Từ</th><th>Đến</th><th>Lý do</th><th>Người thực hiện</th></tr></thead><tbody>
+{% for d in lich_su %}<tr><td class="text-nowrap">{{ d.thoi_diem|date:"H:i d/m/Y" }}</td><td>{{ d.tu_vi_tri.ma|default:"—" }}</td><td>{{ d.den_vi_tri.ma }}</td>
+<td>{{ d.ly_do }}</td><td>{{ d.nguoi_thuc_hien.ho_ten }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

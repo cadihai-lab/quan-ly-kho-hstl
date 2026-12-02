@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ bang.so_quyet_dinh }}{% endblock %}
+{% block content %}
+<h1 class="h4">Danh mục theo QĐ {{ bang.so_quyet_dinh }}</h1>
+<p class="mb-1">Ngày {{ bang.ngay_quyet_dinh|date:"d/m/Y" }} · Người ký: {{ bang.nguoi_ky }} · Hiệu lực từ {{ bang.hieu_luc_tu|date:"d/m/Y" }}
+{% if bang.thay_the %} · Thay thế QĐ {{ bang.thay_the.so_quyet_dinh }}{% endif %}</p>
+{% if bang.trich_yeu %}<p class="mb-1">{{ bang.trich_yeu }}</p>{% endif %}
+<p>Trạng thái: <strong>{{ bang.get_trang_thai_display }}</strong>
+{% if bang.nguoi_ghi_nhan %} · ghi nhận bởi {{ bang.nguoi_ghi_nhan.ho_ten }} lúc {{ bang.thoi_diem_ghi_nhan|date:"H:i d/m/Y" }}{% endif %}
+{% if bang.nguoi_nhap_cuoi %} · nhập liệu lần cuối: {{ bang.nguoi_nhap_cuoi.ho_ten }}{% endif %}</p>
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% if bang.tep_quyet_dinh %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'danh_muc_tep' bang.pk %}">Xem bản quét quyết định</a>{% endif %}
+  <a class="btn btn-sm btn-outline-secondary" href="{% url 'danh_muc_xuat_csv' bang.pk %}">Xuất CSV</a>
+  {% if co_quyen_sua %}
+  <a class="btn btn-sm btn-outline-secondary" href="{% url 'danh_muc_sua' bang.pk %}">Sửa thông tin quyết định</a>
+  <a class="btn btn-sm btn-outline-success" href="{% url 'danh_muc_nhap_tep' bang.pk %}">Nhập tệp</a>{% endif %}
+</div>
+{% if co_quyen_ghi_nhan %}
+<div class="card border-warning mb-3"><div class="card-body">
+  <form method="post" action="{% url 'danh_muc_ghi_nhan' bang.pk %}">{% csrf_token %}
+    <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="da_doi_chieu" value="1" id="dc" required>
+      <label class="form-check-label" for="dc">Tôi đã đối chiếu từng dòng với quyết định bản giấy đã được Giám đốc ký ban hành.</label></div>
+    <button class="btn btn-warning btn-sm">Ghi nhận ban hành (khóa danh mục)</button>
+  </form>
+</div></div>{% endif %}
+<p class="small">{% for t in thong_ke %}{% if t.loai_thoi_han == 'VINH_VIEN' %}Vĩnh viễn{% elif t.loai_thoi_han == 'SO_NAM' %}Có thời hạn{% else %}Khác{% endif %}: {{ t.n }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-12 col-md-6"><input class="form-control" name="q" value="{{ tu_khoa }}" placeholder="Tìm theo số ký hiệu hoặc tên loại hồ sơ"></div>
+  <div class="col-8 col-md-3"><select class="form-select" name="thoi_han" aria-label="Loại thời hạn"><option value="">Mọi thời hạn</option>
+    {% for ma, ten in loai_thoi_han %}<option value="{{ ma }}" {% if loc == ma %}selected{% endif %}>{{ ten }}</option>{% endfor %}</select></div>
+  <div class="col-4 col-md-2"><button class="btn btn-secondary w-100">Lọc</button></div>
+</form>
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon">
+<thead><tr><th>STT</th><th>Số, ký hiệu</th><th class="ten-dai">Tên loại hồ sơ, tài liệu</th><th class="d-none d-md-table-cell">Thời hạn bảo quản</th><th class="d-none d-md-table-cell">Ghi chú</th>{% if co_quyen_sua %}<th></th>{% endif %}</tr></thead><tbody>
+{% regroup ds by nhom as theo_nhom %}
+{% for n in theo_nhom %}<tr class="table-light"><td colspan="{% if co_quyen_sua %}6{% else %}5{% endif %}"><strong>{{ n.grouper.ten }}</strong></td></tr>
+{% for r in n.list %}<tr><td>{{ r.stt }}</td><td>{{ r.ma }}</td><td>{{ r.ten }}
+<div class="d-md-none mt-1"><strong>Thời hạn: {{ r.thoi_han_hien_thi }}</strong>{% if r.ghi_chu %} · {{ r.ghi_chu }}{% endif %}</div></td>
+<td class="thoi-han d-none d-md-table-cell">{{ r.thoi_han_hien_thi }}{% if r.loai_thoi_han == 'KHAC' %} <span class="badge bg-info text-dark">xem xét riêng</span>{% endif %}</td><td class="d-none d-md-table-cell">{{ r.ghi_chu }}</td>
+{% if co_quyen_sua %}<td><a class="btn btn-sm btn-outline-secondary" href="{% url 'danh_muc_loai_sua' r.pk %}">Sửa</a></td>{% endif %}</tr>{% endfor %}
+{% empty %}<tr><td colspan="6" class="text-muted">Không có dòng nào.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}
