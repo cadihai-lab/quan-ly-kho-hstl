@@ -16,7 +16,7 @@ hạn được nhập theo quyết định của Giám đốc, có người khá
 | 3. Hồ sơ và nhập kho | Phông, hồ sơ, đợt nộp lưu (M04, M05), tiếp nhận và đánh số, bàn giao nhập kho (M06, M07), sổ M10, nhập sổ quản lý hồ sơ cũ | Đã gộp |
 | 4. Tra cứu và khai thác | Tra cứu không dấu, nhiều bộ lọc; phiếu yêu cầu M13, kiểm tra, duyệt, giao nhận M14, sổ M12, biên bản M15, bản sao | Đã gộp |
 | 5. Thời hạn và hủy | Danh sách hồ sơ hết thời hạn; đợt xét hủy: danh mục M16, thuyết minh M17, Hội đồng và biên bản M18, thẩm định, quyết định M19, bàn giao M20, biên bản hủy M21 | Đã gộp |
-| 6. Kiểm kê, điều chuyển | Kiểm kê kho theo hộp (quét QR), thiếu/thừa/hư hỏng, biên bản; điều chuyển hồ sơ sang đơn vị kế thừa khi tổ chức lại | **Đang xem xét** |
+| 6. Kiểm kê, điều chuyển | Kiểm kê kho theo hộp (quét QR), thiếu/thừa/hư hỏng, biên bản; điều chuyển hồ sơ sang đơn vị khác, sang hộp ở kho khác, ra kho/chi nhánh khác | **Đang xem xét** |
 | 7 | Báo cáo | Chưa làm |
 | Mở rộng | Số hóa (tạm hoãn đến khi có hạ tầng; bản nháp chưa kiểm thử ở nhánh `mo-rong-so-hoa`) | Hoãn |
 
@@ -37,7 +37,7 @@ apps/ho_so/        phông, hồ sơ, đợt nộp lưu, đợt nhập kho, nhậ
 apps/khai_thac/    phiếu yêu cầu sử dụng tài liệu, giao nhận, sổ M12, biên bản hư hỏng/mất
 apps/xet_huy/      hồ sơ hết thời hạn, đợt xét hủy (M16–M21), hồ sơ về việc hủy
 apps/kiem_ke/      đợt kiểm kê kho, kết quả từng hộp, biên bản
-apps/dieu_chuyen/  điều chuyển hồ sơ giữa đơn vị khi tổ chức lại
+apps/dieu_chuyen/  điều chuyển hồ sơ (sang đơn vị, hộp ở kho khác, ra ngoài chi nhánh)
 du_lieu/           danh_muc_qd1876.csv (chép từ bản quét QĐ 1876, cần đối chiếu)
 templates/ static/ giao diện
 scripts/           sao_luu.sh, phuc_hoi.sh
@@ -202,7 +202,7 @@ soát; lưu trữ xem xét và thêm tay, bắt buộc giải trình.
 
 Đợt có thể **dừng** (bắt buộc lý do) trước khi có quyết định; hồ sơ trong đợt dừng được đưa vào đợt khác. Bản quét
 tải lại thì giữ cả bản cũ. Không xóa đợt, dòng danh mục, thành viên, tệp (ứng dụng và trigger CSDL). Hủy dữ liệu
-số (QĐ 424 Đ33–34) làm ở giai đoạn 6 cùng số hóa, vì hiện hệ thống chưa lưu tệp tài liệu điện tử.
+số (QĐ 424 Đ33–34) làm cùng phần số hóa (đã hoãn), vì hiện hệ thống chưa lưu tệp tài liệu điện tử.
 
 Quyền mặc định (sửa được ở trang Vai trò): `xet_huy.lap` cho Cán bộ lưu trữ; `xet_huy.thuc_hien` (M20, M21) cho Cán
 bộ lưu trữ và Quản lý kho; `xet_huy.xem` thêm cho Lãnh đạo lưu trữ và Kiểm tra kiểm soát.
@@ -210,7 +210,7 @@ bộ lưu trữ và Quản lý kho; `xet_huy.xem` thêm cho Lãnh đạo lưu tr
 ## Kiểm kê kho (QĐ 424 Điều 10)
 
 QT 2719 và QĐ 424 chỉ quy định kiểm tra định kỳ, đột xuất kho và hồ sơ, không có quy trình hay mẫu biên bản kiểm
-kê. Cách làm dưới đây là đề xuất (02/12/2026), chờ chi nhánh xác nhận hoặc cung cấp mẫu riêng.
+kê. Cách làm dưới đây đã được chi nhánh xác nhận (02/12/2026); biên bản theo mẫu tự do, có thể chỉnh khi có mẫu riêng.
 
 1. **Lập đợt** (người quản lý kho, cán bộ lưu trữ): chọn phạm vi (kho, phòng, giá…). Hệ thống chụp lại danh sách hộp
    đang sử dụng trong phạm vi và hồ sơ ghi trong từng hộp (trong kho hoặc chờ tiêu hủy); hồ sơ đang cho mượn được
@@ -224,16 +224,25 @@ kê. Cách làm dưới đây là đề xuất (02/12/2026), chờ chi nhánh x�
 Kiểm kê **chỉ ghi nhận**: không tự sửa trạng thái, vị trí hồ sơ; chênh lệch được xử lý bằng các chức năng sẵn có
 (di chuyển hộp, sửa hồ sơ) theo ý kiến lãnh đạo. Không xóa đợt và kết quả kiểm kê.
 
-## Điều chuyển hồ sơ giữa đơn vị (QĐ 424 Điều 35–37)
+## Điều chuyển hồ sơ
 
-Đề xuất (02/12/2026), chờ chi nhánh xác nhận. Dùng khi đơn vị kết thúc hoạt động, chia, tách, sáp nhập, điều chỉnh
-chức năng. Di chuyển hộp trong kho đã có ở trang Hộp.
+Chi nhánh xác nhận (02/12/2026) ba trường hợp:
 
-1. Cán bộ lưu trữ lập đợt: trường hợp, căn cứ (quyết định), đơn vị giao, đơn vị nhận; chọn hồ sơ của đơn vị giao
-   đang ở lưu trữ (hoặc thêm tất cả); gửi.
-2. Lãnh đạo lưu trữ (khác người lập) xác nhận hoặc trả lại (bắt buộc lý do). Khi xác nhận, hồ sơ chuyển sang đơn vị
-   nhận; đơn vị cũ ghi lại trên từng dòng và trong nhật ký. Chặn nếu đơn vị nhận đã có hồ sơ cùng mã.
-3. In biên bản bàn giao (mẫu tự do), ký, tải bản quét.
+| Loại | Dùng khi | Khi Lãnh đạo lưu trữ xác nhận |
+|---|---|---|
+| (a) Chuyển hộp trong kho | đổi vị trí nguyên hộp | đã có ở trang Hộp → Di chuyển (giai đoạn 2) |
+| (b) Sang đơn vị khác | kết thúc hoạt động, chia, tách, sáp nhập (QĐ 424 Điều 35–37) | hồ sơ đổi đơn vị; chặn nếu đơn vị nhận đã có hồ sơ cùng mã |
+| (c1) Sang hộp ở kho khác | sắp xếp lại giữa các kho trong chi nhánh | hồ sơ đổi hộp; hộp đích phải đang sử dụng |
+| (c2) Ra kho, chi nhánh khác | giao nơi khác quản lý | hồ sơ chuyển trạng thái "Đã chuyển ra kho, chi nhánh khác": vẫn tra cứu được, không cho mượn, không điều chuyển tiếp |
+
+1. Cán bộ lưu trữ lập đợt: loại, trường hợp, căn cứ, nguồn (đơn vị hoặc hộp) và đích (đơn vị, hộp hoặc nơi nhận);
+   chọn hồ sơ (hoặc thêm tất cả); gửi.
+2. Lãnh đạo lưu trữ (khác người lập) xác nhận hoặc trả lại (bắt buộc lý do). Với (c1), (c2) hồ sơ đang cho mượn phải
+   nhận lại trước. Đơn vị cũ, hộp cũ, trạng thái cũ ghi trên từng dòng và trong nhật ký.
+3. In biên bản bàn giao (mẫu tự do, QĐ 424 không có mẫu), ký, tải bản quét.
+
+Giả định chưa xác nhận: (c2) không ghi số lượng hồ sơ ra khỏi sức chứa kho vì sức chứa tính theo hộp; hộp rỗng sau khi
+chuyển vẫn giữ đến khi quản lý kho đánh dấu ngừng sử dụng.
 
 ## Nhật ký hệ thống
 
@@ -300,5 +309,5 @@ Tài khoản PostgreSQL cần quyền CREATEDB để tạo CSDL thử. Không d�
 | Khai thác | luồng đầy đủ qua giao diện (lập, gửi, kiểm tra, duyệt, tra tìm, giao, in M13 M14, sổ M12, nhận lại phải kiểm từng tờ); phải xác nhận lãnh đạo đã duyệt (tải bản quét không bắt buộc) và có hạn sử dụng; ai cũng lập được phiếu; trả lại, không duyệt phải có lý do; tách người lập, kiểm tra, duyệt; không giao hồ sơ đang dùng hoặc chưa vào kho; bản sao hoàn tất ngay; bản sao xác thực cần người ký; quá hạn; biên bản M15; phạm vi xem phiếu và tệp; lập thay người ngoài phải có giấy giới thiệu, giấy tờ tùy thân; không xóa được ở ứng dụng và CSDL; hủy phiếu chỉ người lập |
 | Xét hủy | tính năm hết hạn theo năm kết thúc, đổi được bằng tham số; tách nhóm không tự xác định được; không hủy hồ sơ vĩnh viễn; thêm tay và trùng lặp phải giải trình; một hồ sơ một đợt mở; lọc theo phông; luồng đầy đủ M16–M21 (thiếu bản quét thì chặn, Hội đồng dưới 5 người, giữ lại phải có lý do, ngày quyết định không sau hôm nay); thẩm định bắt buộc khi đánh dấu; hồ sơ đang mượn chặn quyết định; sau quyết định không cho mượn, không dừng; giữ lại toàn bộ thì dừng đợt; không xóa ở ứng dụng và CSDL; luồng qua giao diện và in M16–M21; khóa sửa hồ sơ đã trình; phân quyền |
 | Kiểm kê | chụp danh sách hộp gồm vị trí con; một hộp một đợt mở; phạm vi không có hộp; bắt buộc ghi đủ kết quả, hư hỏng phải ghi tình trạng; tách thiếu do đang mượn; hồ sơ thừa (trong hệ thống ở hộp khác, hoặc mô tả), chặn trùng; không tìm thấy hộp; sai vị trí; kết thúc phải kiểm đủ hộp, có thành phần; không đổi dữ liệu hồ sơ; dừng phải có lý do; không xóa ở ứng dụng và CSDL; luồng giao diện với quét mã hộp, biên bản; phân quyền |
-| Điều chuyển | luồng lập, gửi, trả lại có lý do, xác nhận; người lập không tự xác nhận; hồ sơ chuyển đơn vị, giữ đơn vị cũ; một hồ sơ một đợt mở; không nhận hồ sơ đơn vị khác; chặn trùng mã ở đơn vị nhận; không hủy sau khi chuyển; không xóa; giao diện, biên bản, phân quyền |
+| Điều chuyển | luồng lập, gửi, trả lại có lý do, xác nhận; người lập không tự xác nhận; hồ sơ chuyển đơn vị, giữ đơn vị cũ; một hồ sơ một đợt mở; không nhận hồ sơ đơn vị khác; chặn trùng mã ở đơn vị nhận; không hủy sau khi chuyển; không xóa; giao diện, biên bản, phân quyền; chuyển sang hộp kho khác (chặn hồ sơ đang mượn, ghi hộp cũ); chuyển ra chi nhánh khác (trạng thái mới, không còn ứng viên, không cho mượn); form bỏ trường không thuộc loại |
 | Kho | kho gốc tự tính; cây không vòng, kho là gốc, chặn trùng mã; sức chứa tính cả cấp dưới; di chuyển trong cùng giá đầy vẫn được; vào giá đầy bị chặn, bắt buộc lý do; lịch sử không sửa xóa được; phạm vi theo đơn vị quản lý kho; quét số hộp mở thẳng hộp; nhãn M08 có QR, loại hộp ngoài phạm vi, ghi nhật ký in nhãn; các trang kho; không ngừng vị trí còn hộp |

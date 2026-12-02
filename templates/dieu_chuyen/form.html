@@ -2,7 +2,10 @@
 {% block title %}{{ tieu_de }}{% endblock %}
 {% block content %}
 <h1 class="h5">{{ tieu_de }}</h1>
-<p class="small text-muted">Khi đơn vị kết thúc hoạt động hoặc tổ chức lại, hồ sơ lưu trữ được bàn giao cho đơn vị kế thừa (QĐ 424 Điều 35–37). Ghi căn cứ là quyết định tổ chức lại.</p>
+<div class="small text-muted mb-2">Chọn loại điều chuyển rồi điền các trường tương ứng:
+<ul class="mb-1"><li><b>Sang đơn vị khác</b> (sáp nhập, chia tách, QĐ 424 Điều 35–37): chọn đơn vị có hồ sơ và đơn vị nhận; căn cứ là quyết định tổ chức lại.</li>
+<li><b>Sang hộp ở kho khác</b>: chọn hộp nguồn và hộp đích. Chuyển nguyên hộp sang vị trí khác thì dùng Hộp → Di chuyển.</li>
+<li><b>Ra kho, chi nhánh khác</b>: chọn đơn vị có hồ sơ và ghi nơi nhận; hồ sơ được đánh dấu đã chuyển đi, vẫn giữ thông tin.</li></ul></div>
 <div class="col-lg-8"><form method="post">{% include "_form.html" %}
 <button class="btn btn-success" type="submit">Lập đợt</button> <a class="btn btn-link" href="{% url 'dieu_chuyen_ds' %}">Hủy</a></form></div>
 {% endblock %}

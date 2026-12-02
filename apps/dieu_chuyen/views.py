@@ -9,6 +9,7 @@ from django.views.decorators.http import require_POST
 
 from apps.danh_muc.forms import kiem_tra_tep_pdf
 from apps.ho_so.models import HoSo
+from apps.kho.models import Hop
 from apps.tai_khoan.forms import FormBootstrap
 from apps.tai_khoan.phan_quyen import co_quyen, tu_choi
 from apps.to_chuc.models import DonVi
@@ -17,6 +18,7 @@ from . import dich_vu
 from .models import DotDieuChuyen
 
 TT = DotDieuChuyen.TrangThai
+L = DotDieuChuyen.Loai
 
 
 class QD:
@@ -49,13 +51,29 @@ xac_nhan_q = _yeu_cau(lambda u: co_quyen(u, QD.XAC_NHAN), "Thiếu quyền xác 
 class DotForm(FormBootstrap, forms.ModelForm):
     class Meta:
         model = DotDieuChuyen
-        fields = ["truong_hop", "can_cu", "tu_don_vi", "den_don_vi", "ghi_chu"]
+        fields = ["loai", "truong_hop", "can_cu", "tu_don_vi", "den_don_vi", "tu_hop", "den_hop", "noi_nhan",
+                  "ghi_chu"]
         widgets = {"ghi_chu": forms.Textarea(attrs={"rows": 2})}
+        help_texts = {"den_don_vi": "Chỉ dùng khi chuyển sang đơn vị khác.",
+                      "tu_hop": "Chỉ dùng khi chuyển sang hộp ở kho khác.",
+                      "noi_nhan": "Chỉ dùng khi chuyển ra kho, chi nhánh khác: ghi tên, địa chỉ nơi nhận."}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["tu_don_vi"].queryset = DonVi.objects.order_by("ma")
         self.fields["den_don_vi"].queryset = DonVi.objects.filter(con_hieu_luc=True).order_by("ma")
+        self.fields["tu_hop"].queryset = Hop.objects.select_related("vi_tri").order_by("ma")
+        self.fields["den_hop"].queryset = Hop.objects.filter(con_su_dung=True).select_related("vi_tri").order_by("ma")
+
+    def clean(self):
+        d = super().clean()
+        # Bỏ các trường không thuộc loại đã chọn để không lưu nhầm
+        bo = {L.DON_VI: ("tu_hop", "den_hop", "noi_nhan"), L.HOP: ("tu_don_vi", "den_don_vi", "noi_nhan"),
+              L.NGOAI: ("den_don_vi", "tu_hop", "den_hop")}.get(d.get("loai"), ())
+        for f in bo:
+            d[f] = "" if f == "noi_nhan" else None
+            setattr(self.instance, f, d[f])
+        return d
 
 
 def _loi(request, e):
@@ -69,8 +87,8 @@ def _ten_chi_nhanh():
 
 @xem
 def dot_ds(request):
-    return render(request, "dieu_chuyen/dot_ds.html", {
-        "ds": DotDieuChuyen.objects.select_related("tu_don_vi", "den_don_vi"), "lap": co_quyen(request.user, QD.LAP)})
+    ds = DotDieuChuyen.objects.select_related("tu_don_vi", "den_don_vi", "tu_hop", "den_hop")
+    return render(request, "dieu_chuyen/dot_ds.html", {"ds": ds, "lap": co_quyen(request.user, QD.LAP)})
 
 
 @lap
@@ -87,8 +105,8 @@ def dot_them(request):
 
 @xem
 def dot_chi_tiet(request, pk):
-    dot = get_object_or_404(DotDieuChuyen.objects.select_related("tu_don_vi", "den_don_vi", "nguoi_lap",
-                                                                 "nguoi_xac_nhan"), pk=pk)
+    dot = get_object_or_404(DotDieuChuyen.objects.select_related(
+        "tu_don_vi", "den_don_vi", "tu_hop", "den_hop", "nguoi_lap", "nguoi_xac_nhan"), pk=pk)
     u = request.user
     if request.method == "POST":
         if not co_quyen(u, QD.LAP):
@@ -105,7 +123,7 @@ def dot_chi_tiet(request, pk):
         else:
             messages.success(request, f"Đã thêm {n} hồ sơ.")
         return redirect("dieu_chuyen_chi_tiet", pk=pk)
-    dong = dot.dong.filter(con_trong_dot=True).select_related("ho_so__hop", "ho_so__phong")
+    dong = dot.dong.filter(con_trong_dot=True).select_related("ho_so__hop", "ho_so__phong", "hop_cu")
     return render(request, "dieu_chuyen/dot_chi_tiet.html", {
         "dot": dot, "dong": dong, "lap": co_quyen(u, QD.LAP),
         "xac_nhan": co_quyen(u, QD.XAC_NHAN) and u.pk != dot.nguoi_lap_id,
@@ -150,7 +168,7 @@ def dot_gui(request, dot):
 def dot_xac_nhan(request, dot):
     dong_y = request.POST.get("ket_qua") == "dong_y"
     dich_vu.xac_nhan(dot, request.user, dong_y=dong_y, ly_do=request.POST.get("ly_do", ""))
-    return "Đã điều chuyển hồ sơ sang đơn vị nhận." if dong_y else "Đã trả lại người lập."
+    return f"Đã điều chuyển hồ sơ sang {dot.den}." if dong_y else "Đã trả lại người lập."
 
 
 @_hanh_dong(lap)
@@ -183,7 +201,7 @@ def tep_xem(request, pk):
 
 @xem
 def bien_ban(request, pk):
-    dot = get_object_or_404(DotDieuChuyen.objects.select_related("tu_don_vi", "den_don_vi"), pk=pk)
+    dot = get_object_or_404(DotDieuChuyen.objects.select_related("tu_don_vi", "den_don_vi", "tu_hop", "den_hop"), pk=pk)
     return render(request, "dieu_chuyen/bien_ban.html", {
-        "dot": dot, "dong": dot.dong.filter(con_trong_dot=True).select_related("ho_so__hop", "ho_so__phong"),
+        "dot": dot, "dong": dot.dong.filter(con_trong_dot=True).select_related("ho_so__hop", "ho_so__phong", "hop_cu"),
         "ten_don_vi": _ten_chi_nhanh()})

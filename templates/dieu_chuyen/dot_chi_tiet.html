@@ -2,9 +2,11 @@
 {% block title %}Điều chuyển {{ dot.pk }}{% endblock %}
 {% block content %}
 <h1 class="h5">{{ dot }}</h1>
-<p class="small mb-2"><span class="badge text-bg-{% if dot.trang_thai == 'DA_DIEU_CHUYEN' %}success{% elif dot.trang_thai == 'HUY' %}secondary{% else %}warning{% endif %}">{{ dot.get_trang_thai_display }}</span> {{ dot.get_truong_hop_display }} · Căn cứ: {{ dot.can_cu }}</p>
+<p class="small mb-2"><span class="badge text-bg-{% if dot.trang_thai == 'DA_DIEU_CHUYEN' %}success{% elif dot.trang_thai == 'HUY' %}secondary{% else %}warning{% endif %}">{{ dot.get_trang_thai_display }}</span> {{ dot.get_loai_display }} · {{ dot.get_truong_hop_display }} · Căn cứ: {{ dot.can_cu }}</p>
+{% if dot.loai != 'DON_VI' and dot.trang_thai != 'DA_DIEU_CHUYEN' %}<div class="alert alert-info small">Hồ sơ đang cho mượn phải nhận lại trước khi xác nhận.{% if dot.loai == 'NGOAI' %} Sau khi xác nhận, hồ sơ chuyển trạng thái "Đã chuyển ra kho, chi nhánh khác", không cho mượn nữa nhưng vẫn giữ thông tin để tra cứu.{% endif %}</div>{% endif %}
 {% if dot.ly_do %}<div class="alert alert-warning small">{{ dot.ly_do }}</div>{% endif %}
 <dl class="row bg-white p-3 rounded small">
+<dt class="col-sm-4">Từ</dt><dd class="col-sm-8">{{ dot.tu }}</dd><dt class="col-sm-4">Đến</dt><dd class="col-sm-8">{{ dot.den }}</dd>
 <dt class="col-sm-4">Người lập</dt><dd class="col-sm-8">{{ dot.nguoi_lap.ho_ten|default:dot.nguoi_lap.username }} · {{ dot.ngay_tao|date:"d/m/Y" }}</dd>
 {% if dot.nguoi_xac_nhan %}<dt class="col-sm-4">Xác nhận</dt><dd class="col-sm-8">{{ dot.nguoi_xac_nhan.ho_ten|default:dot.nguoi_xac_nhan.username }} · {{ dot.thoi_diem_xac_nhan|date:"d/m/Y H:i" }}</dd>{% endif %}
 {% if dot.ghi_chu %}<dt class="col-sm-4">Ghi chú</dt><dd class="col-sm-8">{{ dot.ghi_chu|linebreaksbr }}</dd>{% endif %}
@@ -16,12 +18,12 @@
 </div>
 {% if xac_nhan and dot.trang_thai == 'CHO_XAC_NHAN' %}<div class="card mb-3"><div class="card-body"><h2 class="h6">Xác nhận điều chuyển (Lãnh đạo lưu trữ)</h2>
 <form method="post" action="{% url 'dieu_chuyen_xac_nhan' dot.pk %}">{% csrf_token %}<input class="form-control form-control-sm mb-2" name="ly_do" placeholder="Lý do (bắt buộc khi trả lại)" aria-label="Lý do">
-<button class="btn btn-sm btn-success" name="ket_qua" value="dong_y">Xác nhận, chuyển {{ dong|length }} hồ sơ sang {{ dot.den_don_vi.ten }}</button> <button class="btn btn-sm btn-outline-danger" name="ket_qua" value="tra_lai">Trả lại</button></form></div></div>{% endif %}
+<button class="btn btn-sm btn-success" name="ket_qua" value="dong_y">Xác nhận, chuyển {{ dong|length }} hồ sơ sang {{ dot.den }}</button> <button class="btn btn-sm btn-outline-danger" name="ket_qua" value="tra_lai">Trả lại</button></form></div></div>{% endif %}
 <h2 class="h6">Hồ sơ điều chuyển ({{ dong|length }})</h2>
 <div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>Hồ sơ</th><th class="d-none d-md-table-cell">Hộp</th>{% if lap and dot.trang_thai == 'NHAP' %}<th></th>{% endif %}</tr></thead><tbody>
 {% for d in dong %}<tr><td><a href="{% url 'ho_so_chi_tiet' d.ho_so_id %}">{{ d.ho_so }}</a></td><td class="d-none d-md-table-cell">{{ d.ho_so.hop.ma|default:d.ho_so.so_cu_vi_tri|default:"–" }}</td>{% if lap and dot.trang_thai == 'NHAP' %}<td><form method="post" action="{% url 'dieu_chuyen_bo_ra' dot.pk d.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Bỏ ra</button></form></td>{% endif %}</tr>
 {% empty %}<tr><td colspan="3" class="text-muted">Chưa có hồ sơ.</td></tr>{% endfor %}</tbody></table></div>
-{% if lap and dot.trang_thai == 'NHAP' %}<div class="card mb-3"><div class="card-body"><h2 class="h6">Chọn hồ sơ của {{ dot.tu_don_vi.ten }} ({{ so_ung_vien }} hồ sơ đang ở lưu trữ)</h2>
+{% if lap and dot.trang_thai == 'NHAP' %}<div class="card mb-3"><div class="card-body"><h2 class="h6">Chọn hồ sơ của {{ dot.tu }} ({{ so_ung_vien }} hồ sơ được chuyển)</h2>
 <form method="post" class="mb-2">{% csrf_token %}<input type="hidden" name="tat_ca" value="1"><button class="btn btn-sm btn-outline-primary">Thêm tất cả {{ so_ung_vien }} hồ sơ</button></form>
 <form method="post">{% csrf_token %}<div class="table-responsive" style="max-height:24rem"><table class="table table-sm bang-gon"><tbody>
 {% for h in ung_vien %}<tr><td><input class="form-check-input" type="checkbox" name="ho_so" value="{{ h.pk }}" aria-label="Chọn"></td><td>{{ h }}</td><td class="small">{{ h.hop.ma|default:"" }}</td></tr>{% empty %}<tr><td class="text-muted">Không còn hồ sơ.</td></tr>{% endfor %}</tbody></table></div>

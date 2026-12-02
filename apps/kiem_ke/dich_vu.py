@@ -1,4 +1,4 @@
-"""Nghiệp vụ kiểm kê kho (QĐ 424 Đ10). Phương án đề xuất 02/12/2026, chờ chi nhánh xác nhận hoặc cung cấp mẫu.
+"""Nghiệp vụ kiểm kê kho (QĐ 424 Đ10). Chi nhánh xác nhận cách làm 02/12/2026; biên bản theo mẫu tự do.
 
 Kiểm kê chỉ ghi nhận; không tự đổi trạng thái, vị trí hồ sơ.
 """
