@@ -1,0 +1,16 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Biên bản bàn giao hồ sơ, tài liệu</title>{% include "ho_so/_in_dau.html" %}</head><body>
+<div class="huong-dan">Mẫu tự do: QĐ 424 Điều 35–37 không kèm mẫu biên bản. Nếu chi nhánh có mẫu riêng, cung cấp để chỉnh lại.</div>
+{% include "khai_thac/_dau_agribank.html" %}
+<p style="text-align:right"><i>……………, ngày …… tháng …… năm ……</i></p>
+<h1>Biên bản bàn giao hồ sơ, tài liệu lưu trữ</h1>
+<p>Căn cứ {{ dot.can_cu }};</p>
+<p>Loại: {{ dot.get_loai_display }}. Trường hợp: {{ dot.get_truong_hop_display }}.</p>
+<p><b>Bên giao:</b> {% if dot.loai == 'HOP' %}{{ ten_don_vi }} (hộp {{ dot.tu_hop }}){% else %}{{ dot.tu_don_vi.ten }}{% endif %}<br>Ông (Bà): …………………………… Chức vụ: ……………………</p>
+<p><b>Bên nhận:</b> {% if dot.loai == 'HOP' %}{{ ten_don_vi }} (hộp {{ dot.den_hop }}){% else %}{{ dot.den }}{% endif %}<br>Ông (Bà): …………………………… Chức vụ: ……………………</p>
+<p>Hai bên thống nhất bàn giao {{ dong|length }} hồ sơ theo danh mục dưới đây:</p>
+<table class="in"><thead><tr><th>STT</th><th>Phông / hồ sơ số</th><th>Tiêu đề hồ sơ</th><th>Thời hạn</th><th>Hộp cũ</th></tr></thead><tbody>
+{% for d in dong %}<tr><td class="giua">{{ forloop.counter }}</td><td class="giua">{% if d.ho_so.phong %}{{ d.ho_so.phong.so }} / {% endif %}{{ d.ho_so.ho_so_so|default:d.ho_so.ma }}</td><td>{{ d.ho_so.tieu_de }}</td><td>{{ d.ho_so.thoi_han_hien_thi }}</td><td class="giua">{{ d.hop_cu.ma|default:d.ho_so.so_cu_vi_tri }}</td></tr>{% endfor %}</tbody></table>
+<p>Biên bản lập thành 02 bản, mỗi bên giữ 01 bản.</p>
+<div class="ky"><div><b>ĐẠI DIỆN BÊN GIAO</b><i>(Ký, ghi rõ họ tên)</i></div><div><b>ĐẠI DIỆN BÊN NHẬN</b><i>(Ký, ghi rõ họ tên)</i></div></div>
+<div class="ky"><div><b>LÃNH ĐẠO ĐƠN VỊ<br>LƯU TRỮ HIỆN HÀNH</b><i>(Ký, ghi rõ họ tên)</i></div></div>
+</body></html>

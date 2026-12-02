@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ tieu_de }}{% endblock %}
+{% block content %}
+<h1 class="h5">{{ tieu_de }}</h1>
+<p class="small text-muted">Khi lập đợt, hệ thống chụp lại danh sách hộp trong phạm vi và hồ sơ ghi trong từng hộp để đối chiếu. Kiểm kê chỉ ghi nhận kết quả, không tự sửa dữ liệu hồ sơ.</p>
+<div class="col-lg-8"><form method="post">{% include "_form.html" %}
+<button class="btn btn-success" type="submit">Lập đợt</button> <a class="btn btn-link" href="{% url 'kiem_ke_ds' %}">Hủy</a></form></div>
+{% endblock %}

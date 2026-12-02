@@ -50,6 +50,8 @@ INSTALLED_APPS = [
     "apps.ho_so",
     "apps.khai_thac",
     "apps.xet_huy",
+    "apps.kiem_ke",
+    "apps.dieu_chuyen",
 ]
 
 MIDDLEWARE = [

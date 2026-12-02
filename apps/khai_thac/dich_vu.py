@@ -111,6 +111,9 @@ def giao(phieu, nguoi_dung, *, ds_ho_so, so_luong, nguoi_ky_ban_sao="", ghi_chu=
     da_huy = [h for h in khoa_hs if h.trang_thai in (HoSo.TrangThai.CHO_HUY, HoSo.TrangThai.DA_HUY)]
     if da_huy:
         raise ValidationError("Hồ sơ đã có quyết định hủy hoặc đã tiêu hủy: " + "; ".join(str(h) for h in da_huy[:5]))
+    di = [h for h in khoa_hs if h.trang_thai == HoSo.TrangThai.DA_CHUYEN_DI]
+    if di:
+        raise ValidationError("Hồ sơ đã chuyển ra kho, chi nhánh khác: " + "; ".join(str(h) for h in di[:5]))
     if phieu.can_hoan_tra:
         ngoai_kho = [h for h in khoa_hs if h.trang_thai != HoSo.TrangThai.TRONG_KHO]
         if ngoai_kho:

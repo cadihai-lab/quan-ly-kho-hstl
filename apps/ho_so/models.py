@@ -142,6 +142,7 @@ class HoSo(models.Model):
         TRONG_KHO = "TRONG_KHO", "Trong kho"
         CHO_HUY = "CHO_HUY", "Đã có quyết định hủy, chờ tiêu hủy"
         DA_HUY = "DA_HUY", "Đã tiêu hủy"
+        DA_CHUYEN_DI = "DA_CHUYEN_DI", "Đã chuyển ra kho, chi nhánh khác"
         HUY_NHAP = "HUY_NHAP", "Đã hủy nháp"
 
     class HinhThuc(models.TextChoices):
