@@ -1,6 +1,6 @@
 ﻿<#
 Sao lưu CSDL PostgreSQL và thư mục tệp (media) của Kho HSTL trên Windows. Tương đương scripts/sao_luu.sh.
-CHƯA KIỂM THỬ TRÊN WINDOWS (viết ngày 02/12/2026); chạy thử theo docs/HUONG_DAN_VAN_HANH.md trước khi dùng thật.
+Đã chạy thử trên Windows 11 (PowerShell 5.1, PostgreSQL 16) ngày 02/12/2026.
 
 Mỗi lần chạy tạo thư mục <SAO_LUU_DIR>\<yyyyMMdd-HHmmss>\ gồm:
   csdl.dump      bản sao lưu đầy đủ CSDL (pg_dump định dạng custom)

@@ -5,8 +5,8 @@ Tài liệu này dành cho người cài đặt (quản trị hệ thống) và 
 
 > Phạm vi đã kiểm thử: máy Linux (Ubuntu), Python 3.13, PostgreSQL 16, trình duyệt Chromium khổ máy tính và
 > điện thoại (390 px); chạy ứng dụng bằng Waitress sau proxy (giả lập trên Linux). Windows:
-> đã chạy thử trên máy Windows 11 (chip ARM) của chi nhánh ngày 02/12/2026: cài đặt, Waitress, sao lưu, phục hồi,
-> kiểm tra cấu hình Caddy đạt. Chưa chạy Caddy thật, chưa thử Task Scheduler và truy cập từ điện thoại.
+> đã chạy thử trên máy Windows 11 (chip ARM) của chi nhánh ngày 02/12/2026: cài đặt, Waitress, sao lưu (kể cả nhiều
+> lần chạy cùng lúc, tắt ngang giữa chừng), phục hồi, kiểm tra cấu hình Caddy đạt. Chưa chạy Caddy thật, chưa thử Task Scheduler và truy cập từ điện thoại.
 > Chưa thử với máy in nhãn thật và chưa quét QR bằng điện thoại thật.
 
 ## 1. Cài đặt máy chủ
@@ -184,6 +184,9 @@ Mỗi lần chạy tạo thư mục `<ngày-giờ>` chứa:
 - `csdl.dump`: toàn bộ CSDL;
 - `media.tar.gz`: tệp đính kèm và bản quét;
 - `SHA256SUMS`: mã băm để kiểm tra.
+
+Thư mục không có `SHA256SUMS` là bản dở dang (máy tắt ngang khi đang sao lưu): không dùng, có thể xóa; kịch bản phục
+hồi cũng từ chối thư mục đó. Mỗi lúc chỉ một lần sao lưu chạy; lần sau tự chờ lần trước xong.
 
 Nếu có `SAO_LUU_DICH_2`, kịch bản chép sang nơi thứ hai rồi kiểm tra lại mã băm. Nếu có
 `SAO_LUU_GPG_NGUOI_NHAN`, bản sao lưu được mã hóa bằng GPG; khóa giải mã phải cất giữ riêng.

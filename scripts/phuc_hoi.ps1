@@ -1,6 +1,6 @@
 ﻿<#
 Phục hồi từ một thư mục sao lưu do sao_luu.ps1 (hoặc sao_luu.sh, không mã hóa) tạo ra. Tương đương phuc_hoi.sh.
-CHƯA KIỂM THỬ TRÊN WINDOWS (viết ngày 02/12/2026); chạy thử theo docs/HUONG_DAN_VAN_HANH.md trước khi dùng thật.
+Đã chạy thử trên Windows 11 (PowerShell 5.1, PostgreSQL 16) ngày 02/12/2026.
 
 Cách dùng (PowerShell):
   .\scripts\phuc_hoi.ps1 -Nguon D:\sao_luu\20261202-224500 -CsdlDich kho_hstl_phuc_hoi [-MediaDich C:\kho-hstl-phuc-hoi]
