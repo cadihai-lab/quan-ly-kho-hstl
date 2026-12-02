@@ -4,8 +4,9 @@ Hệ thống quản lý kho lưu trữ hồ sơ, tài liệu (Kho HSTL) — Agri
 Tài liệu này dành cho người cài đặt (quản trị hệ thống) và người dùng nghiệp vụ. Chi tiết kỹ thuật xem `README.md`.
 
 > Phạm vi đã kiểm thử: máy Linux (Ubuntu), Python 3.13, PostgreSQL 16, trình duyệt Chromium khổ máy tính và
-> điện thoại (390 px); chạy ứng dụng bằng Waitress sau proxy (giả lập trên Linux). **Chưa thử trên Windows**:
-> các kịch bản `.ps1`, Caddy và Task Scheduler ở mục 1.3 viết theo tài liệu, cần chạy thử trên máy thật.
+> điện thoại (390 px); chạy ứng dụng bằng Waitress sau proxy (giả lập trên Linux). Windows:
+> đã chạy thử trên máy Windows 11 (chip ARM) của chi nhánh ngày 02/12/2026: cài đặt, Waitress, sao lưu, phục hồi,
+> kiểm tra cấu hình Caddy đạt. Chưa chạy Caddy thật, chưa thử Task Scheduler và truy cập từ điện thoại.
 > Chưa thử với máy in nhãn thật và chưa quét QR bằng điện thoại thật.
 
 ## 1. Cài đặt máy chủ
@@ -43,53 +44,65 @@ Mô hình chạy:
 Gunicorn không chạy trên Windows, vì vậy dùng Waitress thay thế. Ứng dụng bắt buộc dùng HTTPS khi
 `DJANGO_DEBUG=0`: nếu truy cập bằng http thì không đăng nhập được.
 
-1. **Cài phần mềm** (bản 64-bit, tải từ trang chính thức):
-   - Python 3.12 trở lên, chọn "Add python.exe to PATH".
-   - PostgreSQL 16 (bộ cài của EDB). Ghi lại mật khẩu tài khoản `postgres`.
-   - Caddy cho Windows (một tệp `caddy.exe`).
-   - Git, hoặc tải mã nguồn dạng zip từ GitHub.
-2. **Đặt mã nguồn** tại `C:\kho-hstl`. Mở PowerShell tại thư mục đó:
+1. **Cài phần mềm** (bản 64-bit). Có thể dùng `winget` cho Python, Git, Caddy:
+   `winget install -e --id Python.Python.3.12`, `Git.Git`, `CaddyServer.Caddy`.
+   - **Máy chip ARM** (Settings → System → About → "System type" ghi "ARM-based processor"): phải dùng Python bản
+     **x64** (`winget install -e --id Python.Python.3.12 --architecture x64`). Thư viện kết nối PostgreSQL
+     (psycopg) chưa có bản cho Python ARM nên cài thư viện sẽ lỗi; bản x64 chạy bằng giả lập của Windows.
+   - PostgreSQL 16: tải bộ cài Windows x86-64 của EDB **bằng trình duyệt** (trang tải chặn winget, lỗi 403).
+     Giữ cổng 5432. Đặt mật khẩu **mạnh** cho tài khoản `postgres` (không dùng kiểu 123456), không dấu tiếng Việt.
+2. **Lưu mật khẩu `postgres` vào pgpass** để các kịch bản sao lưu, phục hồi chạy không cần hỏi mật khẩu.
+   Mở Notepad bằng lệnh PowerShell `notepad "$env:APPDATA\postgresql\pgpass.conf"` (tạo thư mục `postgresql` trước
+   nếu chưa có: `mkdir "$env:APPDATA\postgresql"`), gõ 2 dòng, thay MAT_KHAU bằng mật khẩu (có `:` hoặc `\` thì
+   thêm `\` phía trước), lưu lại:
+   ```
+   127.0.0.1:5432:*:postgres:MAT_KHAU
+   localhost:5432:*:postgres:MAT_KHAU
+   ```
+   Kiểm tra: `& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -w -h 127.0.0.1 -U postgres -d postgres -c "select 1"`
+   phải in ra 1. Tệp này nằm trong hồ sơ người dùng Windows: tác vụ sao lưu phải chạy bằng chính tài khoản đó.
+3. **Đặt mã nguồn** tại `C:\kho-hstl` (`git clone`). Mở PowerShell tại thư mục đó. Dùng đường dẫn đầy đủ tới
+   `python.exe` vì lệnh `py` có thể chưa có (đường dẫn thường là
+   `$env:LOCALAPPDATA\Programs\Python\Python312\python.exe`):
    ```powershell
-   py -m venv venv
+   & "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" -m venv venv
    .\venv\Scripts\pip install -r requirements.txt
    copy .env.example .env    # rồi sửa .env như mục 1.2 bước 2
    ```
    Trong `.env` đặt `MEDIA_ROOT=C:\kho-hstl\media` và `DJANGO_ALLOWED_HOSTS` là tên máy mà người dùng gõ vào trình duyệt.
-3. **Tạo CSDL**: mở "SQL Shell (psql)" bằng tài khoản `postgres`, rồi chạy:
+4. **Tạo CSDL**: mở "SQL Shell (psql)" bằng tài khoản `postgres`, rồi chạy (ứng dụng không cần extension nào):
    ```sql
    CREATE ROLE kho_hstl_app LOGIN PASSWORD 'mat-khau-manh';
    CREATE DATABASE kho_hstl OWNER kho_hstl_app;
-   \c kho_hstl
-   CREATE EXTENSION IF NOT EXISTS unaccent;
-   CREATE EXTENSION IF NOT EXISTS pg_trgm;
    ```
+   Ghi mật khẩu này vào `DB_PASSWORD` trong `.env`.
    Sau đó chạy trong PowerShell:
    ```powershell
    .\venv\Scripts\python manage.py migrate
    .\venv\Scripts\python manage.py collectstatic --noinput
    .\venv\Scripts\python manage.py tao_quan_tri --ten-dang-nhap quantri --ho-ten "Quản trị hệ thống" --ma-don-vi CN-KH --ten-don-vi "Agribank Chi nhánh Khánh Hòa"
    ```
-4. **Chạy ứng dụng**: `.\venv\Scripts\python scripts\chay_ung_dung.py`.
-5. **HTTPS bằng Caddy**:
+5. **Chạy ứng dụng**: `.\venv\Scripts\python scripts\chay_ung_dung.py`.
+6. **HTTPS bằng Caddy**:
    - Chép `deploy\windows\Caddyfile` ra cạnh `caddy.exe`. Sửa tên máy và đường dẫn `staticfiles`.
    - Chạy `caddy run --config Caddyfile`.
    - Với `tls internal`, Caddy tự cấp chứng chỉ nội bộ. Mỗi máy trạm và điện thoại phải cài chứng chỉ gốc của Caddy
      một lần (Caddy lưu tệp `root.crt` trong `%AppData%\Caddy\pki\authorities\local`), nếu không trình duyệt sẽ
      cảnh báo. Nếu CNTT chi nhánh cấp chứng chỉ thì dùng chứng chỉ đó.
-6. **Tự chạy khi bật máy**: tạo 2 tác vụ trong Task Scheduler.
+7. **Tự chạy khi bật máy**: tạo 2 tác vụ trong Task Scheduler.
    - Mỗi tác vụ chọn "At startup", "Run whether user is logged on or not" và "Run with highest privileges".
    - Tác vụ ứng dụng: chạy `C:\kho-hstl\venv\Scripts\python.exe` với tham số `scripts\chay_ung_dung.py`,
      "Start in" là `C:\kho-hstl`.
    - Tác vụ Caddy: chạy `caddy.exe` với tham số `run --config Caddyfile`.
    - Bỏ chọn "Stop the task if it runs longer than…" ở cả hai tác vụ.
-7. **Tường lửa Windows**: chỉ mở cổng 443 (Caddy). Không mở 8000 (Waitress) và 5432 (PostgreSQL) ra ngoài.
-8. **Không cho máy ngủ**: trong Power settings, đặt "Sleep: Never" khi cắm điện. Nếu máy ngủ thì hệ thống ngừng.
-9. **Sao lưu**: tạo tác vụ hằng ngày, chạy
+8. **Tường lửa Windows**: chỉ mở cổng 443 (Caddy). Không mở 8000 (Waitress) và 5432 (PostgreSQL) ra ngoài.
+9. **Không cho máy ngủ**: trong Power settings, đặt "Sleep: Never" khi cắm điện. Nếu máy ngủ thì hệ thống ngừng.
+10. **Sao lưu**: tạo tác vụ hằng ngày, chạy
    `powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\kho-hstl\scripts\sao_luu.ps1`.
    - Đặt biến `SAO_LUU_DIR`, `SAO_LUU_DICH_2` trong `.env`. Nơi thứ hai phải là ổ khác hoặc ổ mạng.
-   - Nếu `pg_dump` không có trong PATH, đặt `PG_BIN=C:\Program Files\PostgreSQL\16\bin`.
+   - Kịch bản tự tìm `pg_dump` trong `C:\Program Files\PostgreSQL\<phiên bản>\bin`; chỉ đặt `PG_BIN` nếu cài chỗ khác.
    - Bật BitLocker cho các ổ chứa bản sao lưu.
-10. **Chạy thử phục hồi** một lần trước khi nhập dữ liệu thật (mục 5.2, bản PowerShell).
+11. **Chạy thử phục hồi** một lần trước khi nhập dữ liệu thật (mục 5.2, bản PowerShell).
 
 Nhật ký hệ thống ghi đúng địa chỉ IP của người dùng: Waitress chỉ tin tiêu đề `X-Forwarded-For` do Caddy
 gửi từ chính máy chủ.
@@ -188,17 +201,20 @@ Kịch bản phục hồi luôn tạo **CSDL mới**, không ghi đè CSDL đang
 PG_ADMIN_USER=postgres scripts/phuc_hoi.sh /srv/sao_luu/20261202-224500 kho_hstl_phuc_hoi --media /srv/kho-hstl
 ```
 
+Mật khẩu tài khoản quản trị PostgreSQL lấy từ pgpass (Linux: `~/.pgpass`; Windows:
+`%APPDATA%\postgresql\pgpass.conf`, mục 1.3 bước 2). Với `--media X` (Windows: `-MediaDich X`), tệp đính kèm được
+giải nén vào `X/media/...`; đặt `MEDIA_ROOT` theo đường dẫn đó khi chuyển sang CSDL mới.
+
 Kịch bản làm lần lượt:
 1. Kiểm tra mã băm.
-2. Tạo CSDL mới.
-3. Nạp dữ liệu và giải nén tệp đính kèm.
+2. Tạo CSDL mới; nếu bản sao lưu có extension thì tài khoản quản trị tạo trước.
+3. Nạp dữ liệu bằng tài khoản ứng dụng, giải nén tệp đính kèm.
 4. Kiểm tra toàn vẹn chuỗi băm nhật ký trên CSDL mới.
 
 Khi đã kiểm tra đủ, đổi `DB_NAME` trong `.env` sang CSDL mới rồi khởi động lại ứng dụng.
 
 Trên Windows:
 ```powershell
-$env:PG_ADMIN_PASSWORD = "<mật khẩu postgres>"
 .\scripts\phuc_hoi.ps1 -Nguon D:\sao_luu\20261202-224500 -CsdlDich kho_hstl_phuc_hoi -MediaDich C:\kho-hstl-phuc-hoi
 ```
 
@@ -218,6 +234,8 @@ Mật khẩu của `PG_ADMIN_USER` khai báo trong `~/.pgpass` hoặc biến `PG
 | Hiện tượng | Xử lý |
 |---|---|
 | Quên mật khẩu | Quản trị: Người dùng → Đặt lại mật khẩu. Người dùng phải đổi mật khẩu ngay khi đăng nhập. |
+| Sao lưu, phục hồi báo "Không kết nối được PostgreSQL" hoặc "password authentication failed" | Tệp pgpass thiếu hoặc sai mật khẩu (mục 1.3 bước 2). |
+| Cài thư viện Python báo lỗi psycopg trên máy chip ARM | Dùng Python bản x64 (mục 1.3 bước 1). |
 | Bị khóa do sai mật khẩu | Chờ 15 phút, hoặc liên hệ quản trị. |
 | Báo "Thiếu quyền …" | Quản trị kiểm tra phân công vai trò. Lần bị từ chối được ghi nhật ký. |
 | Không thấy hồ sơ của đơn vị khác | Đúng phân quyền: người dùng chỉ thấy hồ sơ đơn vị mình. |

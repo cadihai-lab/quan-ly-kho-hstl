@@ -31,14 +31,21 @@ fi
 export PGPASSWORD="${DB_PASSWORD:-}"
 
 THOI_DIEM="$(date +%Y%m%d-%H%M%S)"
+# Hai lần chạy trong cùng một giây: thêm hậu tố để không ghi chồng (mkdir không -p là thao tác nguyên tử)
+umask 077
+mkdir -p "$SAO_LUU_DIR"
+GOC="$THOI_DIEM"; n=1
+until mkdir "$SAO_LUU_DIR/$THOI_DIEM" 2>/dev/null; do
+  n=$((n + 1)); THOI_DIEM="$GOC-$n"
+  [[ $n -le 50 ]] || { echo "Không tạo được thư mục sao lưu trong $SAO_LUU_DIR"; exit 1; }
+done
 DICH="$SAO_LUU_DIR/$THOI_DIEM"
 NHAT_KY="$SAO_LUU_DIR/sao_luu.log"
-mkdir -p "$DICH"
-umask 077
 
 ghi() { echo "$(date '+%F %T') $*" | tee -a "$NHAT_KY"; }
-loi() { ghi "LỖI: $*"; exit 1; }
-trap 'ghi "LỖI: sao lưu $THOI_DIEM thất bại ở dòng $LINENO"' ERR
+loi() { ghi "LỖI: $*"; rm -rf -- "$DICH"; exit 1; }
+# Thất bại: ghi nhật ký và xóa thư mục dở dang (tránh để lại csdl.dump rỗng trông như bản sao lưu)
+trap 'ghi "LỖI: sao lưu $THOI_DIEM thất bại ở dòng $LINENO"; rm -rf -- "$DICH"' ERR
 
 ghi "Bắt đầu sao lưu $THOI_DIEM vào $DICH"
 pg_dump -w -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -Fc -Z 6 -f "$DICH/csdl.dump"
