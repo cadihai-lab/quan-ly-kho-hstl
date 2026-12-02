@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Kiểm tra nhật ký{% endblock %}
+{% block content %}
+<h1 class="h4">Kiểm tra toàn vẹn nhật ký</h1>
+{% if hop_le %}<div class="alert alert-success">Toàn vẹn: {{ so_dong }} dòng, chuỗi băm khớp.</div>
+{% else %}<div class="alert alert-danger">Phát hiện sai lệch trong {{ so_dong }} dòng. Báo ngay lãnh đạo đơn vị lưu trữ và bộ phận tin học.</div>
+<ul>{% for l in loi %}<li>{{ l }}</li>{% endfor %}</ul>{% endif %}
+<a class="btn btn-secondary" href="{% url 'nhat_ky_ds' %}">Về nhật ký</a>
+{% endblock %}

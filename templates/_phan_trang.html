@@ -1,0 +1,7 @@
+{% if trang.paginator.num_pages > 1 %}
+<nav><ul class="pagination pagination-sm">
+{% if trang.has_previous %}<li class="page-item"><a class="page-link" href="?{{ tham_so }}{% if tham_so %}&{% endif %}trang={{ trang.previous_page_number }}">Trước</a></li>{% endif %}
+<li class="page-item disabled"><span class="page-link">Trang {{ trang.number }}/{{ trang.paginator.num_pages }}</span></li>
+{% if trang.has_next %}<li class="page-item"><a class="page-link" href="?{{ tham_so }}{% if tham_so %}&{% endif %}trang={{ trang.next_page_number }}">Sau</a></li>{% endif %}
+</ul></nav>
+{% endif %}

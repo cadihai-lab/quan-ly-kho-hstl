@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Trang chủ{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Xin chào, {{ user.ho_ten|default:user.username }}</h1>
+<div class="card">
+  <div class="card-header">Vai trò đang được giao</div>
+  <ul class="list-group list-group-flush">
+    {% for pc in phan_cong %}
+    <li class="list-group-item">{{ pc.vai_tro.ten }} <span class="text-muted small">· {% if pc.don_vi_pham_vi %}{{ pc.don_vi_pham_vi.ten }}{% else %}toàn chi nhánh{% endif %}</span></li>
+    {% empty %}
+    <li class="list-group-item text-muted">Chưa được giao vai trò nào. Liên hệ quản trị hệ thống.</li>
+    {% endfor %}
+  </ul>
+</div>
+<p class="text-muted small mt-3">Giai đoạn 1: nền tảng. Các chức năng hồ sơ, kho, khai thác sẽ có ở các giai đoạn sau.</p>
+{% endblock %}

@@ -1,0 +1,138 @@
+"""Cấu hình hệ thống quản lý kho lưu trữ HSTL.
+
+Mọi giá trị phụ thuộc môi trường đọc từ biến môi trường (xem .env.example).
+"""
+import os
+from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def _doc_file_env(path: Path) -> None:
+    """Nạp tệp .env đơn giản (KHOA=GIA_TRI) nếu có, không ghi đè biến đã đặt."""
+    if not path.exists():
+        return
+    for dong in path.read_text(encoding="utf-8").splitlines():
+        dong = dong.strip()
+        if not dong or dong.startswith("#") or "=" not in dong:
+            continue
+        khoa, gia_tri = dong.split("=", 1)
+        os.environ.setdefault(khoa.strip(), gia_tri.strip())
+
+
+_doc_file_env(BASE_DIR / ".env")
+
+
+def env(khoa, mac_dinh=None, bat_buoc=False):
+    gia_tri = os.environ.get(khoa, mac_dinh)
+    if bat_buoc and not gia_tri:
+        raise ImproperlyConfigured(f"Thiếu biến môi trường {khoa}")
+    return gia_tri
+
+
+DEBUG = env("DJANGO_DEBUG", "0") == "1"
+SECRET_KEY = env("DJANGO_SECRET_KEY", "chi-dung-khi-phat-trien" if DEBUG else None, bat_buoc=True)
+ALLOWED_HOSTS = [h.strip() for h in env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
+
+INSTALLED_APPS = [
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "apps.to_chuc",
+    "apps.tai_khoan",
+    "apps.nhat_ky",
+]
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "apps.nhat_ky.middleware.NguCanhYeuCauMiddleware",
+    "apps.tai_khoan.middleware.BatBuocDoiMatKhauMiddleware",
+]
+
+ROOT_URLCONF = "config.urls"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+                "apps.tai_khoan.context_processors.quyen_nguoi_dung",
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = "config.wsgi.application"
+
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": env("DB_NAME", "kho_hstl"),
+        "USER": env("DB_USER", "kho_hstl_app"),
+        "PASSWORD": env("DB_PASSWORD", ""),
+        "HOST": env("DB_HOST", "127.0.0.1"),
+        "PORT": env("DB_PORT", "5432"),
+        "ATOMIC_REQUESTS": True,
+    }
+}
+
+AUTH_USER_MODEL = "tai_khoan.NguoiDung"
+LOGIN_URL = "dang_nhap"
+LOGIN_REDIRECT_URL = "trang_chu"
+LOGOUT_REDIRECT_URL = "dang_nhap"
+
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 10}},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+LANGUAGE_CODE = "vi"
+TIME_ZONE = "Asia/Ho_Chi_Minh"
+USE_I18N = True
+USE_TZ = True
+
+STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
+MEDIA_ROOT = Path(env("MEDIA_ROOT", str(BASE_DIR / "media")))
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Bảo mật phiên đăng nhập
+PHUT_HET_PHIEN = int(env("PHUT_HET_PHIEN", "30"))
+SESSION_COOKIE_AGE = PHUT_HET_PHIEN * 60
+SESSION_SAVE_EVERY_REQUEST = True
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = "DENY"
+
+# Khóa tài khoản khi đăng nhập sai nhiều lần
+SO_LAN_SAI_TOI_DA = int(env("SO_LAN_SAI_TOI_DA", "5"))
+PHUT_KHOA_TAI_KHOAN = int(env("PHUT_KHOA_TAI_KHOAN", "15"))
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "root": {"handlers": ["console"], "level": "WARNING"},
+}

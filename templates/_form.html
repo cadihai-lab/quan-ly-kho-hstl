@@ -1,0 +1,14 @@
+{% csrf_token %}
+{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+{% for f in form %}
+<div class="mb-3{% if f.field.widget.input_type == 'checkbox' %} form-check{% endif %}">
+  {% if f.field.widget.input_type == 'checkbox' %}
+    {{ f }} <label class="form-check-label" for="{{ f.id_for_label }}">{{ f.label }}</label>
+  {% else %}
+    <label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %} *{% endif %}</label>
+    {{ f }}
+  {% endif %}
+  {% if f.help_text %}<div class="form-text">{{ f.help_text }}</div>{% endif %}
+  {% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+</div>
+{% endfor %}

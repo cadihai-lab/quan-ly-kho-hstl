@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Không có quyền{% endblock %}
+{% block content %}
+<h1 class="h4">Không có quyền truy cập</h1>
+<p>Tài khoản của anh/chị chưa được giao quyền cho chức năng này. Lần truy cập đã được ghi vào nhật ký.</p>
+<a href="{% url 'trang_chu' %}" class="btn btn-secondary">Về trang chủ</a>
+{% endblock %}

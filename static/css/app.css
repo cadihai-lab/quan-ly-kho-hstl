@@ -1,0 +1,9 @@
+body { background: #f5f6f8; }
+.navbar-brand { font-weight: 600; }
+.bang-gon td, .bang-gon th { vertical-align: middle; }
+.thut-le-1 { padding-left: 1.5rem !important; }
+.thut-le-2 { padding-left: 3rem !important; }
+.thut-le-3 { padding-left: 4.5rem !important; }
+.thut-le-4 { padding-left: 6rem !important; }
+.json-nho { font-size: .8rem; white-space: pre-wrap; word-break: break-word; max-width: 28rem; }
+@media (max-width: 576px) { .container { padding-left: 16px; padding-right: 16px; } }

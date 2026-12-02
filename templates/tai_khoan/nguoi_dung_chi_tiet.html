@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ nd.username }}{% endblock %}
+{% block content %}
+<h1 class="h4">{{ nd.ho_ten }} <span class="text-muted">({{ nd.username }})</span></h1>
+<p class="mb-1">Đơn vị: {{ nd.don_vi.ten|default:"(chưa có)" }} · Chức vụ: {{ nd.chuc_vu|default:"(chưa có)" }}</p>
+<p>Trạng thái: {% if nd.is_active %}Hoạt động{% else %}<strong>Đã khóa</strong>{% endif %}{% if nd.dang_bi_tam_khoa %} · tạm khóa đến {{ nd.khoa_den|date:"H:i d/m/Y" }}{% endif %}</p>
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'nguoi_dung_sua' nd.pk %}">Sửa thông tin</a>
+  <form method="post" action="{% url 'nguoi_dung_khoa' nd.pk %}">{% csrf_token %}
+    <button class="btn btn-sm {% if nd.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">{% if nd.is_active %}Khóa tài khoản{% else %}Mở khóa tài khoản{% endif %}</button>
+  </form>
+</div>
+<div class="row g-3">
+<div class="col-lg-7">
+  <div class="card"><div class="card-header d-flex justify-content-between align-items-center">Phân công vai trò
+    {% if 'he_thong.quan_ly_vai_tro' in quyen and nd.pk != user.pk %}<a class="btn btn-sm btn-success" href="{% url 'phan_cong_them' nd.pk %}">Giao vai trò</a>{% endif %}</div>
+  <div class="table-responsive"><table class="table table-sm m-0 bang-gon">
+    <thead><tr><th>Vai trò</th><th>Phạm vi</th><th>Thời hạn</th><th></th></tr></thead>
+    <tbody>{% for pc in phan_cong %}
+    <tr class="{% if not pc.con_hieu_luc %}text-muted{% endif %}"><td>{{ pc.vai_tro.ten }}</td>
+      <td>{% if pc.don_vi_pham_vi %}{{ pc.don_vi_pham_vi.ten }}{% if pc.bao_gom_don_vi_con %} (gồm cấp dưới){% endif %}{% else %}Toàn chi nhánh{% endif %}</td>
+      <td>{{ pc.tu_ngay|date:"d/m/Y" }} – {% if pc.thoi_diem_ket_thuc %}kết thúc {{ pc.thoi_diem_ket_thuc|date:"d/m/Y" }}{% else %}{{ pc.den_ngay|date:"d/m/Y"|default:"không thời hạn" }}{% endif %}</td>
+      <td>{% if pc.thoi_diem_ket_thuc is None and 'he_thong.quan_ly_vai_tro' in quyen and nd.pk != user.pk %}
+        <form method="post" action="{% url 'phan_cong_ket_thuc' pc.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Kết thúc</button></form>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="4" class="text-muted">Chưa có vai trò.</td></tr>{% endfor %}</tbody>
+  </table></div></div>
+</div>
+<div class="col-lg-5">
+  <div class="card"><div class="card-header">Đặt mật khẩu tạm</div><div class="card-body">
+    <form method="post" action="{% url 'nguoi_dung_dat_lai_mat_khau' nd.pk %}">{% include "_form.html" with form=form_mat_khau %}
+      <button class="btn btn-warning btn-sm" type="submit">Đặt mật khẩu tạm</button></form>
+  </div></div>
+</div>
+</div>
+{% endblock %}
