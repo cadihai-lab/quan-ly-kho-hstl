@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Hồ sơ{% if lich_su %}<h2 class="h6">Lịch sử khai thác</h2><ul class="small">{% for p in lich_su %}<li><a href="{% url 'phieu_chi_tiet' p.pk %}">Phiếu {{ p.pk }}</a> · {{ p.ho_ten }} · {{ p.get_hinh_thuc_display }} · {{ p.get_trang_thai_display }}</li>{% endfor %}</ul>{% endif %}
-{% endblock %}
+{% block title %}Hồ sơ{% endblock %}
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
   <h1 class="h5 m-0">{{ hs.tieu_de }}</h1>
   {% if sua_duoc %}<a class="btn btn-sm btn-outline-success" href="{% url 'ho_so_sua' hs.pk %}">Sửa</a>{% endif %}
 </div>
+{% if xem_so_hoa and so_ban_so_hoa or xem_so_hoa and 'so_hoa.tai_len' in quyen %}<p class="small"><a class="btn btn-sm btn-outline-success" href="{% url 'ho_so_so_hoa' hs.pk %}">Bản số hóa ({{ so_ban_so_hoa }})</a></p>{% endif %}
 {% for d in xet_huy %}<div class="alert alert-{% if d.da_huy %}secondary{% else %}warning{% endif %} small">{% if d.da_huy %}Đã tiêu hủy{% else %}Có trong danh mục xét hủy{% endif %} theo <a href="{% url 'dot_xet_huy_chi_tiet' d.dot_id %}">{{ d.dot }}</a> ({{ d.dot.get_trang_thai_display|lower }}){% if d.giu_lai %}: Hội đồng đề nghị giữ lại{% endif %}.</div>{% endfor %}
 {% if dang_dung %}<div class="alert alert-info small">Đang được sử dụng theo phiếu yêu cầu số {{ dang_dung.pk }} ({{ dang_dung.get_hinh_thuc_display|lower }}){% if dang_dung.han_tra %}, hạn trả {{ dang_dung.han_tra|date:"d/m/Y" }}{% endif %}.</div>{% endif %}
 {% if hs.can_ra_soat %}<div class="alert alert-warning"><strong>Cần rà soát:</strong><ul class="mb-0">{% for d in hs.can_ra_soat.splitlines %}<li>{{ d }}</li>{% endfor %}</ul></div>{% endif %}
@@ -17,6 +17,7 @@
   <dt class="col-sm-4">Thời hạn bảo quản</dt><dd class="col-sm-8">{{ hs.thoi_han_hien_thi|default:"Chưa có" }}{% if hs.nam_het_han %} · được xét hủy từ năm {{ hs.nam_het_han }}{% endif %}</dd>
   <dt class="col-sm-4">Thời gian</dt><dd class="col-sm-8">{{ hs.thoi_gian_bat_dau|default:"?" }} – {{ hs.thoi_gian_ket_thuc|default:"?" }}{% if hs.nam_ket_thuc %} (năm kết thúc {{ hs.nam_ket_thuc }}){% endif %}</dd>
   <dt class="col-sm-4">Số tờ/số trang</dt><dd class="col-sm-8">{{ hs.so_to_trang|default:"–" }} · {{ hs.get_hinh_thuc_display }}{% if hs.so_tap_hien_thi %} · {{ hs.so_tap_hien_thi }}{% endif %}</dd>
+  {% if hs.noi_luu_dien_tu %}<dt class="col-sm-4">Bản gốc điện tử</dt><dd class="col-sm-8">{{ hs.noi_luu_dien_tu }}</dd>{% endif %}
   <dt class="col-sm-4">Phông / số quản lý / hồ sơ số</dt><dd class="col-sm-8">{{ hs.phong.so|default:"–" }} / {{ hs.so_quan_ly|default:"–" }} / {{ hs.ho_so_so|default:"–" }}</dd>
   <dt class="col-sm-4">Hộp</dt><dd class="col-sm-8">{% if hs.hop %}<a href="{% url 'hop_chi_tiet' hs.hop.pk %}">{{ hs.hop.ma }}</a> · {{ hs.hop.vi_tri.ma }}{% else %}–{% endif %}</dd>
   {% if hs.dot_nop_luu %}<dt class="col-sm-4">Đợt nộp lưu</dt><dd class="col-sm-8"><a href="{% url 'dot_nop_luu_chi_tiet' hs.dot_nop_luu.pk %}">Số {{ hs.dot_nop_luu.pk }}</a></dd>{% endif %}

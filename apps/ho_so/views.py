@@ -145,10 +145,15 @@ def ho_so_chi_tiet(request, pk):
         lich_su = hs.phieu_khai_thac.select_related("giao_nhan").order_by("-id")
     dang_dung = hs.phieu_khai_thac.filter(trang_thai=PhieuYeuCau.TrangThai.DANG_SU_DUNG,
                                           hinh_thuc__in=["TAI_CHO", "MANG_RA"]).first()
+    from apps.so_hoa.dich_vu import xem_duoc as xem_so_hoa
+
     xet_huy = hs.dong_xet_huy.filter(con_trong_danh_muc=True).select_related("dot").order_by("-id")
     return render(request, "ho_so/ho_so_chi_tiet.html", {"hs": hs, "sua_duoc": _sua_duoc(u, hs),
                                                          "lich_su": lich_su, "dang_dung": dang_dung,
-                                                         "xet_huy": xet_huy})
+                                                         "xet_huy": xet_huy,
+                                                         "xem_so_hoa": xem_so_hoa(u, hs),
+                                                         "so_ban_so_hoa": hs.tep_so_hoa.filter(
+                                                             con_hieu_luc=True).count()})
 
 
 def _sua_duoc(user, hs):

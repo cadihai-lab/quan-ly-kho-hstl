@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "apps.ho_so",
     "apps.khai_thac",
     "apps.xet_huy",
+    "apps.so_hoa",
 ]
 
 MIDDLEWARE = [
@@ -152,6 +153,11 @@ HO_SO_HET_HAN_CONG_THEM_NAM = int(env("HO_SO_HET_HAN_CONG_THEM_NAM", "1"))
 # QĐ 424 Đ18 k4: hủy chậm nhất 15 ngày kể từ ngày có quyết định; k5b: hồ sơ hủy lưu ít nhất 20 năm.
 HUY_HAN_THUC_HIEN_NGAY = int(env("HUY_HAN_THUC_HIEN_NGAY", "15"))
 HUY_LUU_HO_SO_NAM = int(env("HUY_LUU_HO_SO_NAM", "20"))
+
+# Số hóa (giai đoạn 6): phòng ban xem bản số hóa hồ sơ của phòng mình (đề xuất 02/12/2026, chờ chi nhánh xác nhận).
+SO_HOA_PHONG_XEM_HO_SO_CUA_MINH = env("SO_HOA_PHONG_XEM_HO_SO_CUA_MINH", "1") == "1"
+# Bản quét màu nhiều trang thường lớn hơn bản quét biên bản; giới hạn riêng cho tệp số hóa.
+SO_HOA_TOI_DA_MB = int(env("SO_HOA_TOI_DA_MB", "200"))
 
 TEP_TAI_LEN_TOI_DA_MB = int(env("TEP_TAI_LEN_TOI_DA_MB", "20"))
 DATA_UPLOAD_MAX_MEMORY_SIZE = TEP_TAI_LEN_TOI_DA_MB * 1024 * 1024

@@ -11,6 +11,7 @@ urlpatterns = [
     path("ho-so/", include("apps.ho_so.urls")),
     path("khai-thac/", include("apps.khai_thac.urls")),
     path("xet-huy/", include("apps.xet_huy.urls")),
+    path("so-hoa/", include("apps.so_hoa.urls")),
     path("nhat-ky/", include("apps.nhat_ky.urls")),
 ]
 # Không bật Django admin: mọi thao tác dữ liệu phải đi qua màn hình có kiểm tra quyền và ghi nhật ký.

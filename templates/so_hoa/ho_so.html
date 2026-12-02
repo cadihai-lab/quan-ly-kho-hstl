@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Bản số hóa{% endblock %}
+{% block content %}
+<h1 class="h5">Bản số hóa: <a href="{% url 'ho_so_chi_tiet' hs.pk %}">{{ hs }}</a></h1>
+<div class="alert alert-warning small">Chưa ký số: bản số hóa chỉ dùng để tra cứu, không thay thế bản gốc (QĐ 424 Điều 22).{% if not tai_ve %} Chỉ xem trên màn hình, không sao chép, chia sẻ ra ngoài.{% endif %} Mỗi lần mở đều ghi nhật ký.</div>
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>STT</th><th>Tệp</th><th class="d-none d-md-table-cell">Trang · dpi</th><th class="d-none d-md-table-cell">Tải lên</th></tr></thead><tbody>
+{% for t in ds %}<tr><td>{{ t.stt }}</td><td><a target="_blank" href="{% url 'so_hoa_tep' t.pk %}">{{ t.ten_tep }}</a>{% if tai_ve %} · <a href="{% url 'so_hoa_tep' t.pk %}?tai_ve=1">tải về</a>{% endif %}{% if t.trich_yeu %}<div class="small text-muted">{{ t.trich_yeu }}</div>{% endif %}</td>
+<td class="d-none d-md-table-cell small">{{ t.so_trang|default:"–" }} · {{ t.do_phan_giai|default:"–" }} · {{ t.kich_thuoc|filesizeformat }}</td><td class="d-none d-md-table-cell small">{{ t.nguoi_tai.ho_ten|default:t.nguoi_tai.username }} · {{ t.thoi_diem|date:"d/m/Y" }}</td></tr>
+{% empty %}<tr><td colspan="4" class="text-muted">Hồ sơ chưa được số hóa.</td></tr>{% endfor %}</tbody></table></div>
+{% if cu and tai_ve %}<details class="mb-3 small"><summary>Bản đã thay thế ({{ cu|length }})</summary><ul>{% for t in cu %}<li><a target="_blank" href="{% url 'so_hoa_tep' t.pk %}">{{ t.ten_tep }}</a> · {{ t.thoi_diem|date:"d/m/Y H:i" }} · SHA-256 {{ t.sha256|slice:":12" }}…</li>{% endfor %}</ul></details>{% endif %}
+{% if tai_len %}<div class="card"><div class="card-body"><h2 class="h6">Tải bản số hóa</h2>
+<p class="small text-muted">Yêu cầu (QĐ 424 Điều 23): PDF/A hai lớp (có lớp chữ nhận dạng), ảnh màu, tối thiểu 200 dpi (bản đồ, bản vẽ 300 dpi). Hệ thống chỉ kiểm tra được tệp là PDF; độ phân giải và PDF/A do người quét bảo đảm. Tên tệp tự đặt theo "mã hồ sơ.số thứ tự".</p>
+<form method="post" enctype="multipart/form-data" class="col-lg-8">{% include "_form.html" %}<button class="btn btn-success">Tải lên</button></form></div></div>{% endif %}
+{% endblock %}

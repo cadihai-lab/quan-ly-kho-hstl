@@ -20,7 +20,7 @@ class HoSoForm(FormBootstrap, forms.ModelForm):
     class Meta:
         model = HoSo
         fields = ["loai_ho_so", "ma", "tieu_de", "ngay_mo", "thoi_gian_bat_dau", "thoi_gian_ket_thuc", "hinh_thuc",
-                  "so_to_trang", "tap_so", "tong_so_tap", "ghi_chu"]
+                  "so_to_trang", "noi_luu_dien_tu", "tap_so", "tong_so_tap", "ghi_chu"]
         widgets = {"tieu_de": forms.Textarea(attrs={"rows": 3}),
                    "ngay_mo": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
                    "thoi_gian_bat_dau": forms.TextInput(attrs={"placeholder": "15/03/2024, 03/2024 hoặc 2024"}),

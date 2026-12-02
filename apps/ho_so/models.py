@@ -167,6 +167,10 @@ class HoSo(models.Model):
     nam_ket_thuc = models.PositiveSmallIntegerField(editable=False, null=True)
     hinh_thuc = models.CharField("Hình thức", max_length=10, choices=HinhThuc.choices, default=HinhThuc.GIAY)
     so_to_trang = models.PositiveIntegerField("Số tờ (giấy) / số trang (điện tử)", null=True, blank=True)
+    noi_luu_dien_tu = models.CharField(
+        "Nơi lưu bản gốc điện tử", max_length=500, blank=True,
+        help_text="Hồ sơ điện tử: tên hệ thống và mã hồ sơ/tài liệu trên hệ thống quản lý hồ sơ của Agribank "
+                  "(QT 2719 Đ14). Chương trình này không lưu bản gốc điện tử.")
     tap_so = models.PositiveSmallIntegerField("Tập số", null=True, blank=True,
                                               help_text="Hồ sơ dày quá 5 cm tách thành nhiều tập (QT 2719 Điều 5).")
     tong_so_tap = models.PositiveSmallIntegerField("Tổng số tập", null=True, blank=True)

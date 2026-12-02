@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Số hóa{% endblock %}
+{% block content %}
+<h1 class="h4">Tiến độ số hóa hồ sơ giấy</h1>
+<p class="small text-muted">Tính trên hồ sơ giấy đang ở lưu trữ (đã nộp lưu hoặc trong kho). Ưu tiên số hóa hồ sơ vĩnh viễn (QĐ 424 Điều 22); không bắt buộc số hóa toàn bộ (QT 2719 Điều 14).</p>
+<div class="row g-2 mb-3">{% for d in dong %}<div class="col-12 col-md-4"><div class="card"><div class="card-body py-2"><div class="small text-muted">{{ d.ten }}</div><div class="h5 m-0">{{ d.da }} / {{ d.tong }}</div><div class="progress mt-1" role="progressbar" aria-label="{{ d.ten }}" aria-valuenow="{{ d.pt }}" aria-valuemin="0" aria-valuemax="100" style="height:6px"><div class="progress-bar bg-success" style="width: {{ d.pt }}%"></div></div></div></div></div>{% endfor %}</div>
+<h2 class="h6">Chờ số hóa, theo thứ tự ưu tiên</h2>
+<div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon"><thead><tr><th>Hồ sơ</th><th>Thời hạn</th><th class="d-none d-md-table-cell">Hộp</th></tr></thead><tbody>
+{% for h in trang %}<tr><td><a href="{% url 'ho_so_so_hoa' h.pk %}">{{ h }}</a><div class="small text-muted">{{ h.don_vi.ten }}</div></td><td class="small">{{ h.thoi_han_hien_thi|default:"–" }}</td><td class="d-none d-md-table-cell">{{ h.hop.ma|default:h.so_cu_vi_tri|default:"–" }}</td></tr>
+{% empty %}<tr><td colspan="3" class="text-muted">Không còn hồ sơ chờ số hóa.</td></tr>{% endfor %}</tbody></table></div>
+{% include "_phan_trang.html" %}
+{% endblock %}
