@@ -1,0 +1,22 @@
+# Caddy làm cổng HTTPS phía trước ứng dụng (Waitress chạy ở 127.0.0.1:8000).
+# Thay kho-hstl.noibo bằng tên máy hoặc địa chỉ mà điện thoại, máy trạm dùng để truy cập.
+# "tls internal": Caddy tự cấp chứng chỉ nội bộ; thiết bị truy cập phải cài chứng chỉ gốc của Caddy
+# (xem docs/HUONG_DAN_VAN_HANH.md). Nếu CNTT chi nhánh cấp chứng chỉ, thay bằng: tls <tệp .crt> <tệp .key>
+kho-hstl.noibo {
+	tls internal
+
+	# Tệp tĩnh (giao diện) lấy từ thư mục collectstatic
+	handle_path /static/* {
+		root * C:\kho-hstl\staticfiles
+		file_server
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	# Giới hạn kích thước tệp tải lên: lớn hơn TEP_TAI_LEN_TOI_DA_MB (mặc định 20) một chút
+	request_body {
+		max_size 25MB
+	}
+}

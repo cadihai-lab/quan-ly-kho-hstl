@@ -41,7 +41,9 @@ apps/dieu_chuyen/  điều chuyển hồ sơ (sang đơn vị, hộp ở kho kh�
 apps/bao_cao/      thống kê chung, xuất Excel (chỉ đọc)
 du_lieu/           danh_muc_qd1876.csv (chép từ bản quét QĐ 1876, cần đối chiếu)
 templates/ static/ giao diện
-scripts/           sao_luu.sh, phuc_hoi.sh
+scripts/           sao_luu.sh, phuc_hoi.sh (Linux); sao_luu.ps1, phuc_hoi.ps1 (Windows); chay_ung_dung.py (Waitress)
+deploy/windows/    Caddyfile (cổng HTTPS trên Windows)
+docs/              hướng dẫn cài đặt, vận hành, sao lưu, phục hồi
 tests/             kiểm thử tự động
 ```
 
@@ -275,7 +277,8 @@ Chống sửa xóa bằng 3 lớp:
 
 ## Triển khai thật (lưu ý)
 
-- `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` ngẫu nhiên dài, chạy sau HTTPS (Nginx + Gunicorn), `collectstatic`.
+- `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` ngẫu nhiên dài, chạy sau HTTPS (Linux: Nginx + Gunicorn; Windows 11: Caddy +
+  Waitress, xem `docs/HUONG_DAN_VAN_HANH.md` mục 1.3), `collectstatic`.
 - **Tách 2 tài khoản PostgreSQL**: một tài khoản chủ sở hữu bảng chỉ dùng khi chạy `migrate`; ứng dụng chạy
   bằng tài khoản chỉ có SELECT/INSERT/UPDATE (không DELETE trên bảng nhật ký, không là chủ bảng), để không
   tắt được trigger. Kịch bản phân quyền cụ thể sẽ làm khi chi nhánh xác nhận hạ tầng máy chủ.

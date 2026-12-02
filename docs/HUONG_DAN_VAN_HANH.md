@@ -4,20 +4,20 @@ Hệ thống quản lý kho lưu trữ hồ sơ, tài liệu (Kho HSTL) — Agri
 Tài liệu này dành cho người cài đặt (quản trị hệ thống) và người dùng nghiệp vụ. Chi tiết kỹ thuật xem `README.md`.
 
 > Phạm vi đã kiểm thử: máy Linux (Ubuntu), Python 3.13, PostgreSQL 16, trình duyệt Chromium khổ máy tính và
-> điện thoại (390 px). **Chưa thử** trên Windows, chưa thử với máy in nhãn thật và chưa quét QR bằng điện thoại thật.
+> điện thoại (390 px); chạy ứng dụng bằng Waitress sau proxy (giả lập trên Linux). **Chưa thử trên Windows**:
+> các kịch bản `.ps1`, Caddy và Task Scheduler ở mục 1.3 viết theo tài liệu, cần chạy thử trên máy thật.
+> Chưa thử với máy in nhãn thật và chưa quét QR bằng điện thoại thật.
 
 ## 1. Cài đặt máy chủ
 
 ### 1.1. Yêu cầu
 
-- Máy chạy Linux (khuyến nghị Ubuntu LTS). Nếu máy chủ tạm là máy Windows: Django và PostgreSQL chạy được trên
-  Windows, nhưng hai kịch bản `scripts/sao_luu.sh`, `scripts/phuc_hoi.sh` viết cho bash, cần chạy qua WSL2.
-  Cách này **chưa kiểm thử**.
+- Máy chủ tạm của chi nhánh là Windows 11: làm theo mục 1.3. Máy Linux: làm theo mục 1.2.
 - Python 3.12 trở lên, PostgreSQL 16 trở lên, ổ đĩa thứ hai (hoặc máy khác) để chứa bản sao lưu thứ hai.
 - Đọc mục "Triển khai thật (lưu ý)" trong README trước khi đưa dữ liệu thật vào, nhất là các rủi ro khi đặt máy
   chủ trên máy tính cá nhân và khi mở truy cập từ điện thoại ngoài mạng nội bộ.
 
-### 1.2. Các bước
+### 1.2. Các bước (Linux)
 
 1. Tải mã nguồn, tạo môi trường Python, cài gói: theo mục "Cài đặt (máy phát triển)" trong README.
 2. Tạo tệp `.env` từ `.env.example`:
@@ -31,6 +31,68 @@ Tài liệu này dành cho người cài đặt (quản trị hệ thống) và 
 6. Đặt lịch sao lưu (mục 4) và **chạy thử phục hồi một lần** (mục 5) trước khi nhập dữ liệu thật.
 
 Không chạy `tao_du_lieu_thu` trên máy dùng thật: lệnh này chỉ tạo dữ liệu giả để thử.
+
+### 1.3. Cài trên Windows 11 (máy chủ tạm)
+
+Mô hình chạy:
+- PostgreSQL chạy như dịch vụ Windows.
+- Ứng dụng chạy bằng Waitress, chỉ nghe ở `127.0.0.1:8000`.
+- Caddy làm cổng HTTPS duy nhất cho máy trạm và điện thoại.
+- Sao lưu bằng PowerShell, đặt lịch bằng Task Scheduler.
+
+Gunicorn không chạy trên Windows, vì vậy dùng Waitress thay thế. Ứng dụng bắt buộc dùng HTTPS khi
+`DJANGO_DEBUG=0`: nếu truy cập bằng http thì không đăng nhập được.
+
+1. **Cài phần mềm** (bản 64-bit, tải từ trang chính thức):
+   - Python 3.12 trở lên, chọn "Add python.exe to PATH".
+   - PostgreSQL 16 (bộ cài của EDB). Ghi lại mật khẩu tài khoản `postgres`.
+   - Caddy cho Windows (một tệp `caddy.exe`).
+   - Git, hoặc tải mã nguồn dạng zip từ GitHub.
+2. **Đặt mã nguồn** tại `C:\kho-hstl`. Mở PowerShell tại thư mục đó:
+   ```powershell
+   py -m venv venv
+   .\venv\Scripts\pip install -r requirements.txt
+   copy .env.example .env    # rồi sửa .env như mục 1.2 bước 2
+   ```
+   Trong `.env` đặt `MEDIA_ROOT=C:\kho-hstl\media` và `DJANGO_ALLOWED_HOSTS` là tên máy mà người dùng gõ vào trình duyệt.
+3. **Tạo CSDL**: mở "SQL Shell (psql)" bằng tài khoản `postgres`, rồi chạy:
+   ```sql
+   CREATE ROLE kho_hstl_app LOGIN PASSWORD 'mat-khau-manh';
+   CREATE DATABASE kho_hstl OWNER kho_hstl_app;
+   \c kho_hstl
+   CREATE EXTENSION IF NOT EXISTS unaccent;
+   CREATE EXTENSION IF NOT EXISTS pg_trgm;
+   ```
+   Sau đó chạy trong PowerShell:
+   ```powershell
+   .\venv\Scripts\python manage.py migrate
+   .\venv\Scripts\python manage.py collectstatic --noinput
+   .\venv\Scripts\python manage.py tao_quan_tri --ten-dang-nhap quantri --ho-ten "Quản trị hệ thống" --ma-don-vi CN-KH --ten-don-vi "Agribank Chi nhánh Khánh Hòa"
+   ```
+4. **Chạy ứng dụng**: `.\venv\Scripts\python scripts\chay_ung_dung.py`.
+5. **HTTPS bằng Caddy**:
+   - Chép `deploy\windows\Caddyfile` ra cạnh `caddy.exe`. Sửa tên máy và đường dẫn `staticfiles`.
+   - Chạy `caddy run --config Caddyfile`.
+   - Với `tls internal`, Caddy tự cấp chứng chỉ nội bộ. Mỗi máy trạm và điện thoại phải cài chứng chỉ gốc của Caddy
+     một lần (Caddy lưu tệp `root.crt` trong `%AppData%\Caddy\pki\authorities\local`), nếu không trình duyệt sẽ
+     cảnh báo. Nếu CNTT chi nhánh cấp chứng chỉ thì dùng chứng chỉ đó.
+6. **Tự chạy khi bật máy**: tạo 2 tác vụ trong Task Scheduler.
+   - Mỗi tác vụ chọn "At startup", "Run whether user is logged on or not" và "Run with highest privileges".
+   - Tác vụ ứng dụng: chạy `C:\kho-hstl\venv\Scripts\python.exe` với tham số `scripts\chay_ung_dung.py`,
+     "Start in" là `C:\kho-hstl`.
+   - Tác vụ Caddy: chạy `caddy.exe` với tham số `run --config Caddyfile`.
+   - Bỏ chọn "Stop the task if it runs longer than…" ở cả hai tác vụ.
+7. **Tường lửa Windows**: chỉ mở cổng 443 (Caddy). Không mở 8000 (Waitress) và 5432 (PostgreSQL) ra ngoài.
+8. **Không cho máy ngủ**: trong Power settings, đặt "Sleep: Never" khi cắm điện. Nếu máy ngủ thì hệ thống ngừng.
+9. **Sao lưu**: tạo tác vụ hằng ngày, chạy
+   `powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\kho-hstl\scripts\sao_luu.ps1`.
+   - Đặt biến `SAO_LUU_DIR`, `SAO_LUU_DICH_2` trong `.env`. Nơi thứ hai phải là ổ khác hoặc ổ mạng.
+   - Nếu `pg_dump` không có trong PATH, đặt `PG_BIN=C:\Program Files\PostgreSQL\16\bin`.
+   - Bật BitLocker cho các ổ chứa bản sao lưu.
+10. **Chạy thử phục hồi** một lần trước khi nhập dữ liệu thật (mục 5.2, bản PowerShell).
+
+Nhật ký hệ thống ghi đúng địa chỉ IP của người dùng: Waitress chỉ tin tiêu đề `X-Forwarded-For` do Caddy
+gửi từ chính máy chủ.
 
 ## 2. Khai báo ban đầu (quản trị và lưu trữ)
 
@@ -86,7 +148,7 @@ còn ở bước lập. Mọi thao tác tạo, sửa, xuất dữ liệu đều 
 
 | Tần suất | Việc | Người làm |
 |---|---|---|
-| Hằng ngày | Sao lưu tự động (cron chạy `scripts/sao_luu.sh`); xem `sao_luu.log` có dòng "Hoàn tất" | Quản trị |
+| Hằng ngày | Sao lưu tự động (Task Scheduler chạy `sao_luu.ps1`, hoặc cron chạy `sao_luu.sh`); xem `sao_luu.log` có dòng "Hoàn tất" | Quản trị |
 | Hằng tháng | Kiểm tra bản sao lưu thứ hai tồn tại và đúng mã băm | Quản trị |
 | Hằng quý | Chạy thử phục hồi vào CSDL tạm (mục 5), lập biên bản | Quản trị |
 | Hằng quý | Trang Nhật ký → "Kiểm tra toàn vẹn" | Quản trị |
@@ -115,6 +177,9 @@ Nếu có `SAO_LUU_DICH_2`, kịch bản chép sang nơi thứ hai rồi kiểm 
 
 Ví dụ lịch cron, chạy 22h30 hằng ngày: `30 22 * * * /srv/kho-hstl/scripts/sao_luu.sh`.
 
+Trên Windows: `powershell -ExecutionPolicy Bypass -File scripts\sao_luu.ps1`, dùng cùng các biến trên. Bản
+Windows không có mã hóa GPG, thay bằng BitLocker. Tệp `SHA256SUMS` cùng định dạng với bản Linux.
+
 ### 5.2. Phục hồi
 
 Kịch bản phục hồi luôn tạo **CSDL mới**, không ghi đè CSDL đang chạy:
@@ -130,6 +195,12 @@ Kịch bản làm lần lượt:
 4. Kiểm tra toàn vẹn chuỗi băm nhật ký trên CSDL mới.
 
 Khi đã kiểm tra đủ, đổi `DB_NAME` trong `.env` sang CSDL mới rồi khởi động lại ứng dụng.
+
+Trên Windows:
+```powershell
+$env:PG_ADMIN_PASSWORD = "<mật khẩu postgres>"
+.\scripts\phuc_hoi.ps1 -Nguon D:\sao_luu\20261202-224500 -CsdlDich kho_hstl_phuc_hoi -MediaDich C:\kho-hstl-phuc-hoi
+```
 
 Mật khẩu của `PG_ADMIN_USER` khai báo trong `~/.pgpass` hoặc biến `PGPASSWORD`. Kịch bản không hỏi mật khẩu,
 để không bị treo khi chạy tự động. Thiếu mật khẩu thì kịch bản dừng và báo lỗi.
