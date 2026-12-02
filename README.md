@@ -16,8 +16,8 @@ hạn được nhập theo quyết định của Giám đốc, có người khá
 | 3. Hồ sơ và nhập kho | Phông, hồ sơ, đợt nộp lưu (M04, M05), tiếp nhận và đánh số, bàn giao nhập kho (M06, M07), sổ M10, nhập sổ quản lý hồ sơ cũ | Đã gộp |
 | 4. Tra cứu và khai thác | Tra cứu không dấu, nhiều bộ lọc; phiếu yêu cầu M13, kiểm tra, duyệt, giao nhận M14, sổ M12, biên bản M15, bản sao | Đã gộp |
 | 5. Thời hạn và hủy | Danh sách hồ sơ hết thời hạn; đợt xét hủy: danh mục M16, thuyết minh M17, Hội đồng và biên bản M18, thẩm định, quyết định M19, bàn giao M20, biên bản hủy M21 | Đã gộp |
-| 6. Kiểm kê, điều chuyển | Kiểm kê kho theo hộp (quét QR), thiếu/thừa/hư hỏng, biên bản; điều chuyển hồ sơ sang đơn vị khác, sang hộp ở kho khác, ra kho/chi nhánh khác | **Đang xem xét** |
-| 7 | Báo cáo | Chưa làm |
+| 6. Kiểm kê, điều chuyển | Kiểm kê kho theo hộp (quét QR), thiếu/thừa/hư hỏng, biên bản; điều chuyển hồ sơ sang đơn vị khác, sang hộp ở kho khác, ra kho/chi nhánh khác | Đã gộp |
+| 7. Báo cáo | Thống kê chung theo đơn vị, năm, kho và hoạt động trong kỳ, xuất Excel; hướng dẫn vận hành (`docs/HUONG_DAN_VAN_HANH.md`) | **Đang xem xét** |
 | Mở rộng | Số hóa (tạm hoãn đến khi có hạ tầng; bản nháp chưa kiểm thử ở nhánh `mo-rong-so-hoa`) | Hoãn |
 
 ## Công nghệ
@@ -38,13 +38,19 @@ apps/khai_thac/    phiếu yêu cầu sử dụng tài liệu, giao nhận, sổ
 apps/xet_huy/      hồ sơ hết thời hạn, đợt xét hủy (M16–M21), hồ sơ về việc hủy
 apps/kiem_ke/      đợt kiểm kê kho, kết quả từng hộp, biên bản
 apps/dieu_chuyen/  điều chuyển hồ sơ (sang đơn vị, hộp ở kho khác, ra ngoài chi nhánh)
+apps/bao_cao/      thống kê chung, xuất Excel (chỉ đọc)
 du_lieu/           danh_muc_qd1876.csv (chép từ bản quét QĐ 1876, cần đối chiếu)
 templates/ static/ giao diện
-scripts/           sao_luu.sh, phuc_hoi.sh
+scripts/           sao_luu.sh, phuc_hoi.sh (Linux); sao_luu.ps1, phuc_hoi.ps1 (Windows); chay_ung_dung.py (Waitress)
+deploy/windows/    Caddyfile (cổng HTTPS trên Windows)
+docs/              hướng dẫn cài đặt, vận hành, sao lưu, phục hồi
 tests/             kiểm thử tự động
 ```
 
 ## Cài đặt (máy phát triển)
+
+Hướng dẫn cài đặt máy chủ, vận hành theo vai trò, việc định kỳ, sao lưu, phục hồi và sự cố thường gặp:
+[docs/HUONG_DAN_VAN_HANH.md](docs/HUONG_DAN_VAN_HANH.md).
 
 ```bash
 python3 -m venv venv && . venv/bin/activate
@@ -244,6 +250,20 @@ Chi nhánh xác nhận (02/12/2026) ba trường hợp:
 Giả định chưa xác nhận: (c2) không ghi số lượng hồ sơ ra khỏi sức chứa kho vì sức chứa tính theo hộp; hộp rỗng sau khi
 chuyển vẫn giữ đến khi quản lý kho đánh dấu ngừng sử dụng.
 
+## Thống kê
+
+Trang Thống kê (quyền `bao_cao.xem`: Cán bộ lưu trữ, Quản lý kho, Lãnh đạo lưu trữ, Kiểm tra kiểm soát) lấy số liệu
+trực tiếp từ hệ thống, lọc theo kỳ (mặc định từ 01/01 năm nay) và đơn vị, xuất Excel 4 trang tính:
+
+- Hồ sơ đang quản lý (đã nộp lưu, trong kho, chờ tiêu hủy) theo đơn vị: vĩnh viễn, có thời hạn, khác; giấy, điện tử;
+  chưa vào kho; chờ tiêu hủy; số tờ/trang.
+- Theo năm kết thúc. Sức chứa từng kho (hộp đang dùng so với sức chứa khai báo).
+- Hoạt động trong kỳ: tiếp nhận nộp lưu, nhập kho, nhập dữ liệu cũ, khai thác theo hình thức, xét hủy, kiểm kê
+  (thiếu, hư hỏng, thừa), điều chuyển theo loại. Hiện tại: hồ sơ hết hạn chưa xét hủy, phiếu quá hạn trả.
+
+Mỗi lần xuất Excel ghi nhật ký. Chi nhánh dùng trang này làm báo cáo thống kê (02/12/2026). Nếu sau này có mẫu báo
+cáo định kỳ bắt buộc, sẽ ánh xạ số liệu vào mẫu đó, không tự đặt chỉ tiêu.
+
 ## Nhật ký hệ thống
 
 Ghi: đăng nhập/xuất, đăng nhập sai, tạm khóa, đổi/đặt lại mật khẩu, bị từ chối quyền, mọi lần tạo và sửa
@@ -257,7 +277,8 @@ Chống sửa xóa bằng 3 lớp:
 
 ## Triển khai thật (lưu ý)
 
-- `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` ngẫu nhiên dài, chạy sau HTTPS (Nginx + Gunicorn), `collectstatic`.
+- `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` ngẫu nhiên dài, chạy sau HTTPS (Linux: Nginx + Gunicorn; Windows 11: Caddy +
+  Waitress, xem `docs/HUONG_DAN_VAN_HANH.md` mục 1.3), `collectstatic`.
 - **Tách 2 tài khoản PostgreSQL**: một tài khoản chủ sở hữu bảng chỉ dùng khi chạy `migrate`; ứng dụng chạy
   bằng tài khoản chỉ có SELECT/INSERT/UPDATE (không DELETE trên bảng nhật ký, không là chủ bảng), để không
   tắt được trigger. Kịch bản phân quyền cụ thể sẽ làm khi chi nhánh xác nhận hạ tầng máy chủ.
@@ -278,7 +299,8 @@ QĐ 424 (Đ27–29) yêu cầu 2 bản sao lưu độc lập, sao lưu hằng ng
 # Sao lưu: CSDL + media + SHA256SUMS; tùy chọn mã hóa GPG và chép sang nơi thứ hai
 SAO_LUU_DIR=/srv/sao_luu SAO_LUU_DICH_2=/mnt/o_thu_hai SAO_LUU_GIU_NGAY=400 scripts/sao_luu.sh
 
-# Phục hồi vào CSDL MỚI (không ghi đè CSDL đang chạy), rồi tự kiểm tra chuỗi băm nhật ký
+# Phục hồi vào CSDL MỚI (không ghi đè CSDL đang chạy), rồi tự kiểm tra chuỗi băm nhật ký.
+# Mật khẩu PG_ADMIN_USER lấy từ ~/.pgpass hoặc PGPASSWORD; kịch bản không hỏi mật khẩu (tránh treo).
 PG_ADMIN_USER=postgres scripts/phuc_hoi.sh /srv/sao_luu/20261202-031410 kho_hstl_phuc_hoi --media /srv/kho-hstl
 ```
 
@@ -293,6 +315,7 @@ python manage.py test tests
 ```
 
 Tài khoản PostgreSQL cần quyền CREATEDB để tạo CSDL thử. Không dùng TransactionTestCase vì bảng nhật ký chặn TRUNCATE.
+Nên chạy thêm `python manage.py test --shuffle` (đảo thứ tự) để phát hiện ca phụ thuộc thứ tự hoặc thời gian.
 
 | Nhóm | Ca kiểm thử |
 |---|---|
@@ -310,4 +333,5 @@ Tài khoản PostgreSQL cần quyền CREATEDB để tạo CSDL thử. Không d�
 | Xét hủy | tính năm hết hạn theo năm kết thúc, đổi được bằng tham số; tách nhóm không tự xác định được; không hủy hồ sơ vĩnh viễn; thêm tay và trùng lặp phải giải trình; một hồ sơ một đợt mở; lọc theo phông; luồng đầy đủ M16–M21 (thiếu bản quét thì chặn, Hội đồng dưới 5 người, giữ lại phải có lý do, ngày quyết định không sau hôm nay); thẩm định bắt buộc khi đánh dấu; hồ sơ đang mượn chặn quyết định; sau quyết định không cho mượn, không dừng; giữ lại toàn bộ thì dừng đợt; không xóa ở ứng dụng và CSDL; luồng qua giao diện và in M16–M21; khóa sửa hồ sơ đã trình; phân quyền |
 | Kiểm kê | chụp danh sách hộp gồm vị trí con; một hộp một đợt mở; phạm vi không có hộp; bắt buộc ghi đủ kết quả, hư hỏng phải ghi tình trạng; tách thiếu do đang mượn; hồ sơ thừa (trong hệ thống ở hộp khác, hoặc mô tả), chặn trùng; không tìm thấy hộp; sai vị trí; kết thúc phải kiểm đủ hộp, có thành phần; không đổi dữ liệu hồ sơ; dừng phải có lý do; không xóa ở ứng dụng và CSDL; luồng giao diện với quét mã hộp, biên bản; phân quyền |
 | Điều chuyển | luồng lập, gửi, trả lại có lý do, xác nhận; người lập không tự xác nhận; hồ sơ chuyển đơn vị, giữ đơn vị cũ; một hồ sơ một đợt mở; không nhận hồ sơ đơn vị khác; chặn trùng mã ở đơn vị nhận; không hủy sau khi chuyển; không xóa; giao diện, biên bản, phân quyền; chuyển sang hộp kho khác (chặn hồ sơ đang mượn, ghi hộp cũ); chuyển ra chi nhánh khác (trạng thái mới, không còn ứng viên, không cho mượn); form bỏ trường không thuộc loại |
+| Thống kê | tồn theo đơn vị, thời hạn, năm; không tính hồ sơ đã chuyển đi; lọc đơn vị; sức chứa kho; khai thác, điều chuyển trong kỳ (tính cho đơn vị cũ); kỳ không có hoạt động; kiểm tra ngày; xuất Excel 4 trang tính, ghi nhật ký; phân quyền |
 | Kho | kho gốc tự tính; cây không vòng, kho là gốc, chặn trùng mã; sức chứa tính cả cấp dưới; di chuyển trong cùng giá đầy vẫn được; vào giá đầy bị chặn, bắt buộc lý do; lịch sử không sửa xóa được; phạm vi theo đơn vị quản lý kho; quét số hộp mở thẳng hộp; nhãn M08 có QR, loại hộp ngoài phạm vi, ghi nhật ký in nhãn; các trang kho; không ngừng vị trí còn hộp |

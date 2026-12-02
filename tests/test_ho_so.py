@@ -3,6 +3,7 @@
 Dữ liệu thử đều tự đặt (đơn vị, tiêu đề hồ sơ giả), không dùng dữ liệu khách hàng thật.
 """
 import datetime
+import functools
 import io
 from pathlib import Path
 
@@ -238,8 +239,13 @@ class NhapKhoTest(CoSo):
         self.assertTrue(dot.kiem_nhiem)
 
 
+@functools.cache
 def tao_so_cu():
-    """Tệp giả theo bố cục sổ quản lý hồ sơ của chi nhánh: 3 dòng tiêu đề, tiêu đề cột ở dòng 7, dòng 8 đánh số."""
+    """Tệp giả theo bố cục sổ quản lý hồ sơ của chi nhánh: 3 dòng tiêu đề, tiêu đề cột ở dòng 7, dòng 8 đánh số.
+
+    Tạo một lần rồi dùng lại: openpyxl ghi thời điểm lưu vào tệp, nên hai lần tạo cách nhau qua mốc giây cho
+    nội dung (SHA-256) khác nhau. Trước đây điều này làm ca "nhập lại cùng tệp bị chặn" thỉnh thoảng hỏng.
+    """
     from openpyxl import Workbook
 
     wb = Workbook()

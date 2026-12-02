@@ -34,14 +34,18 @@ done
 [[ -f "$TAM/csdl.dump" ]] || { echo "Không có csdl.dump"; exit 1; }
 
 echo "2. Tạo CSDL mới $CSDL_DICH (chủ sở hữu $DB_USER)"
-if psql -h "$DB_HOST" -p "$DB_PORT" -U "$PG_ADMIN_USER" -Atc "SELECT 1 FROM pg_database WHERE datname='$CSDL_DICH'" | grep -q 1; then
+# -w: không hỏi mật khẩu (tránh treo khi chạy bằng cron); mật khẩu lấy từ ~/.pgpass hoặc PGPASSWORD.
+TON_TAI="$(psql -w -h "$DB_HOST" -p "$DB_PORT" -U "$PG_ADMIN_USER" -d postgres -Atc \
+  "SELECT 1 FROM pg_database WHERE datname='$CSDL_DICH'")" || {
+  echo "Không kết nối được PostgreSQL bằng $PG_ADMIN_USER. Khai báo mật khẩu trong ~/.pgpass hoặc PGPASSWORD."; exit 1; }
+if [[ "$TON_TAI" == "1" ]]; then
   echo "CSDL $CSDL_DICH đã tồn tại. Dừng để tránh ghi đè."; exit 1
 fi
-createdb -h "$DB_HOST" -p "$DB_PORT" -U "$PG_ADMIN_USER" -O "$DB_USER" "$CSDL_DICH"
-psql -h "$DB_HOST" -p "$DB_PORT" -U "$PG_ADMIN_USER" -d "$CSDL_DICH" -qc "CREATE EXTENSION IF NOT EXISTS unaccent; CREATE EXTENSION IF NOT EXISTS pg_trgm;" || true
+createdb -w -h "$DB_HOST" -p "$DB_PORT" -U "$PG_ADMIN_USER" -O "$DB_USER" "$CSDL_DICH"
+psql -w -h "$DB_HOST" -p "$DB_PORT" -U "$PG_ADMIN_USER" -d "$CSDL_DICH" -qc "CREATE EXTENSION IF NOT EXISTS unaccent; CREATE EXTENSION IF NOT EXISTS pg_trgm;" || true
 
 echo "3. Phục hồi dữ liệu"
-PGPASSWORD="${DB_PASSWORD:-}" pg_restore -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$CSDL_DICH" --no-owner --exit-on-error "$TAM/csdl.dump"
+PGPASSWORD="${DB_PASSWORD:-}" pg_restore -w -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$CSDL_DICH" --no-owner --exit-on-error "$TAM/csdl.dump"
 
 if [[ -n "$MEDIA_DICH" && -f "$TAM/media.tar.gz" ]]; then
   echo "4. Giải nén media vào $MEDIA_DICH"

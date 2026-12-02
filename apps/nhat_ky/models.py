@@ -35,6 +35,7 @@ class NhatKyHeThong(models.Model):
         GHI_NHAN_BAN_HANH = "GHI_NHAN_BAN_HANH", "Ghi nhận ban hành"
         DI_CHUYEN = "DI_CHUYEN", "Di chuyển"
         IN_NHAN = "IN_NHAN", "In nhãn"
+        XUAT_DU_LIEU = "XUAT_DU_LIEU", "Xuất dữ liệu"
 
     thoi_gian = models.DateTimeField("Thời gian", db_index=True)
     nguoi_dung = models.ForeignKey(
