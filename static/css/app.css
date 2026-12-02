@@ -7,3 +7,5 @@ body { background: #f5f6f8; }
 .thut-le-4 { padding-left: 6rem !important; }
 .json-nho { font-size: .8rem; white-space: pre-wrap; word-break: break-word; max-width: 28rem; }
 @media (max-width: 576px) { .container { padding-left: 16px; padding-right: 16px; } }
+.ten-dai { min-width: 18rem; }
+.thoi-han { white-space: nowrap; }

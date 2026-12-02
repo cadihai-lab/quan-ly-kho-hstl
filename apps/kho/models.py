@@ -1,0 +1,171 @@
+"""Kho lưu trữ: cây vị trí (Kho > Phòng > Giá > Kệ > Ngăn) và hộp/cặp tài liệu.
+
+Mã vị trí, mã hộp do người dùng nhập (chi nhánh chưa có quy ước); hệ thống chỉ chặn trùng.
+Sức chứa tính theo số hộp. Không xóa vị trí, hộp: chỉ ngừng sử dụng.
+"""
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.db import models
+
+
+class ViTri(models.Model):
+    class Loai(models.TextChoices):
+        KHO = "KHO", "Kho"
+        PHONG = "PHONG", "Phòng"
+        GIA = "GIA", "Giá"
+        KE = "KE", "Kệ"
+        NGAN = "NGAN", "Ngăn"
+
+    ma = models.CharField("Mã vị trí", max_length=50, unique=True)
+    ten = models.CharField("Tên", max_length=200)
+    loai = models.CharField("Loại", max_length=10, choices=Loai.choices)
+    vi_tri_cha = models.ForeignKey("self", verbose_name="Thuộc", null=True, blank=True, on_delete=models.PROTECT,
+                                   related_name="vi_tri_con")
+    kho = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT, related_name="+",
+                            editable=False, help_text="Kho gốc (tự tính).")
+    don_vi_quan_ly = models.ForeignKey("to_chuc.DonVi", verbose_name="Đơn vị quản lý kho", null=True, blank=True,
+                                       on_delete=models.PROTECT, help_text="Chỉ nhập ở cấp Kho.")
+    ten_phong = models.CharField("Tên phông lưu trữ", max_length=255, blank=True,
+                                 help_text="Chỉ nhập ở cấp Kho; in trên nhãn hộp M08.")
+    suc_chua_hop = models.PositiveIntegerField("Sức chứa (số hộp)", null=True, blank=True,
+                                               help_text="Để trống nếu không giới hạn ở cấp này.")
+    con_su_dung = models.BooleanField("Đang sử dụng", default=True)
+    ghi_chu = models.CharField("Ghi chú", max_length=500, blank=True)
+    ngay_tao = models.DateTimeField(auto_now_add=True)
+    ngay_cap_nhat = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Vị trí kho"
+        verbose_name_plural = "Vị trí kho"
+        ordering = ["ma"]
+        default_permissions = ()
+
+    def __str__(self):
+        return f"{self.get_loai_display()} {self.ten} ({self.ma})"
+
+    def ds_to_tien(self):
+        ds, nut, da_qua = [], self.vi_tri_cha, set()
+        while nut is not None and nut.pk not in da_qua:
+            da_qua.add(nut.pk)
+            ds.append(nut)
+            nut = nut.vi_tri_cha
+        return ds
+
+    def ds_id_hau_due(self):
+        ket_qua, bien = set(), [self.pk]
+        while bien:
+            con = list(ViTri.objects.filter(vi_tri_cha_id__in=bien).values_list("id", flat=True))
+            con = [i for i in con if i not in ket_qua]
+            ket_qua.update(con)
+            bien = con
+        return ket_qua
+
+    @property
+    def duong_dan(self):
+        return " › ".join(v.ten for v in reversed([self, *self.ds_to_tien()]))
+
+    def so_hop(self):
+        return Hop.objects.filter(con_su_dung=True, vi_tri_id__in={self.pk} | self.ds_id_hau_due()).count()
+
+    def clean(self):
+        super().clean()
+        self.ma = (self.ma or "").strip().upper()
+        if ViTri.objects.filter(ma__iexact=self.ma).exclude(pk=self.pk).exists():
+            raise ValidationError({"ma": "Mã vị trí đã tồn tại."})
+        if self.loai == self.Loai.KHO:
+            if self.vi_tri_cha_id:
+                raise ValidationError({"vi_tri_cha": "Kho là cấp cao nhất, không thuộc vị trí nào."})
+        else:
+            if not self.vi_tri_cha_id:
+                raise ValidationError({"vi_tri_cha": "Phải chọn vị trí cấp trên."})
+            if self.don_vi_quan_ly_id or self.ten_phong:
+                raise ValidationError("Đơn vị quản lý và tên phông chỉ nhập ở cấp Kho.")
+            if self.pk and (self.vi_tri_cha_id == self.pk or self.vi_tri_cha_id in self.ds_id_hau_due()):
+                raise ValidationError({"vi_tri_cha": "Không thể đặt vị trí vào chính nó hoặc cấp dưới của nó."})
+            cha = self.vi_tri_cha
+            if not cha.con_su_dung and self.con_su_dung:
+                raise ValidationError({"vi_tri_cha": "Vị trí cấp trên đã ngừng sử dụng."})
+        if self.suc_chua_hop is not None and self.pk:
+            dang_co = self.so_hop()
+            if self.suc_chua_hop < dang_co:
+                raise ValidationError({"suc_chua_hop": f"Đang có {dang_co} hộp, sức chứa không được nhỏ hơn."})
+
+    def save(self, *args, **kwargs):
+        to_tien = self.ds_to_tien()
+        self.kho = to_tien[-1] if to_tien else None
+        super().save(*args, **kwargs)
+        if self.kho_id is None:
+            ViTri.objects.filter(pk__in=self.ds_id_hau_due()).update(kho=self)
+        else:
+            ViTri.objects.filter(pk__in=self.ds_id_hau_due()).update(kho=self.kho_id)
+
+    @property
+    def kho_goc(self):
+        return self if self.kho_id is None else self.kho
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("Không được xóa vị trí kho. Hãy chuyển sang ngừng sử dụng.")
+
+
+class Hop(models.Model):
+    class Loai(models.TextChoices):
+        HOP = "HOP", "Hộp"
+        CAP = "CAP", "Cặp"
+
+    ma = models.CharField("Số hộp/cặp", max_length=50, unique=True)
+    loai = models.CharField("Loại dụng cụ", max_length=5, choices=Loai.choices, default=Loai.HOP,
+                            help_text="QT 2719 mẫu M08: dùng cặp thì nhãn ghi CẶP SỐ.")
+    vi_tri = models.ForeignKey(ViTri, verbose_name="Vị trí", on_delete=models.PROTECT, related_name="hop")
+    don_vi = models.ForeignKey("to_chuc.DonVi", verbose_name="Đơn vị có tài liệu", on_delete=models.PROTECT,
+                               help_text="Tên đơn vị in trên nhãn M08.")
+    tu_ho_so = models.CharField("Từ hồ sơ số", max_length=50, blank=True)
+    den_ho_so = models.CharField("Đến hồ sơ số", max_length=50, blank=True)
+    ghi_chu = models.CharField("Ghi chú", max_length=500, blank=True)
+    con_su_dung = models.BooleanField("Đang sử dụng", default=True)
+    nguoi_tao = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
+                                  null=True, blank=True)
+    ngay_tao = models.DateTimeField(auto_now_add=True)
+    ngay_cap_nhat = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Hộp/cặp tài liệu"
+        verbose_name_plural = "Hộp/cặp tài liệu"
+        ordering = ["ma"]
+        default_permissions = ()
+
+    def __str__(self):
+        return f"{self.get_loai_display()} số {self.ma}"
+
+    def clean(self):
+        super().clean()
+        self.ma = (self.ma or "").strip().upper()
+        if Hop.objects.filter(ma__iexact=self.ma).exclude(pk=self.pk).exists():
+            raise ValidationError({"ma": "Số hộp đã tồn tại."})
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("Không được xóa hộp. Hãy chuyển sang ngừng sử dụng.")
+
+
+class DiChuyenHop(models.Model):
+    """Lịch sử đặt và di chuyển hộp. Chỉ ghi thêm."""
+
+    hop = models.ForeignKey(Hop, on_delete=models.PROTECT, related_name="lich_su")
+    tu_vi_tri = models.ForeignKey(ViTri, on_delete=models.PROTECT, related_name="+", null=True, blank=True)
+    den_vi_tri = models.ForeignKey(ViTri, on_delete=models.PROTECT, related_name="+")
+    ly_do = models.CharField("Lý do", max_length=500)
+    nguoi_thuc_hien = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    thoi_diem = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Di chuyển hộp"
+        verbose_name_plural = "Di chuyển hộp"
+        ordering = ["-thoi_diem", "-id"]
+        default_permissions = ()
+
+    def save(self, *args, **kwargs):
+        if self.pk:
+            raise ValidationError("Lịch sử di chuyển không sửa được.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("Lịch sử di chuyển không xóa được.")

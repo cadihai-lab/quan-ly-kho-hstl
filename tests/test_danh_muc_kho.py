@@ -1,0 +1,342 @@
+"""Kiểm thử giai đoạn 2: danh mục hồ sơ, thời hạn bảo quản, kho, hộp, nhãn M08."""
+import io
+from datetime import date
+from pathlib import Path
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import DatabaseError, connection, transaction
+from django.test import TestCase
+from django.urls import reverse
+
+from apps.danh_muc import dich_vu as dm
+from apps.danh_muc.models import BangDanhMuc, LoaiHoSo
+from apps.kho import dich_vu as kho
+from apps.kho.models import DiChuyenHop, Hop, ViTri
+from apps.nhat_ky.models import NhatKyHeThong
+from apps.tai_khoan.models import NguoiDung, PhanCong, VaiTro
+from apps.to_chuc.models import DonVi
+
+MK = "MatKhauThu@2026"
+TEP_1876 = Path(settings.BASE_DIR) / "du_lieu" / "danh_muc_qd1876.csv"
+
+
+def tep_csv(noi_dung, ten="dm.csv"):
+    return SimpleUploadedFile(ten, ("﻿" + noi_dung).encode("utf-8"), content_type="text/csv")
+
+
+CSV_MAU = """stt,ma,nhom,ten,thoi_han
+1,101,Nhóm A,Loại một,Vĩnh viễn
+2,102,Nhóm A,Loại hai,05 năm
+3,201,Nhóm B,Loại ba,Đến khi văn bản hết hiệu lực thi hành
+"""
+
+
+class CoSo(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.cn = DonVi.objects.create(ma="CN", ten="Chi nhánh thử", loai="CHI_NHANH")
+        cls.th = DonVi.objects.create(ma="TH", ten="Phòng Tổng hợp", loai="PHONG", don_vi_cha=cls.cn)
+        cls.kt = DonVi.objects.create(ma="KT", ten="Phòng Kế toán", loai="PHONG", don_vi_cha=cls.cn)
+        cls.luu_tru = cls.tao("luutru", "CAN_BO_LUU_TRU")
+        cls.lanh_dao = cls.tao("lanhdao", "LANH_DAO_LUU_TRU")
+        cls.ql_kho = cls.tao("qlkho", "QUAN_LY_KHO", pham_vi=cls.th)
+        cls.ql_kho_kt = cls.tao("qlkhokt", "QUAN_LY_KHO", pham_vi=cls.kt)
+        cls.nsd = cls.tao("nsd", "NGUOI_SU_DUNG")
+
+    @classmethod
+    def tao(cls, ten, vai_tro, pham_vi=None):
+        u = NguoiDung(username=ten, ho_ten=ten.upper(), don_vi=cls.th, bat_buoc_doi_mat_khau=False)
+        u.set_password(MK)
+        u.save()
+        PhanCong.objects.create(nguoi_dung=u, vai_tro=VaiTro.objects.get(ma=vai_tro), don_vi_pham_vi=pham_vi)
+        return u
+
+    def tao_bang(self, so="1/QĐ-THU", nguoi=None, thay_the=None):
+        return BangDanhMuc.objects.create(so_quyet_dinh=so, ngay_quyet_dinh=date(2026, 7, 20), nguoi_ky="Giám đốc",
+                                          hieu_luc_tu=date(2026, 7, 20), nguoi_tao=nguoi or self.luu_tru,
+                                          thay_the=thay_the)
+
+
+class PhanTichThoiHanTest(TestCase):
+    def test_nhan_dang(self):
+        V, N, K = LoaiHoSo.LoaiThoiHan.VINH_VIEN, LoaiHoSo.LoaiThoiHan.SO_NAM, LoaiHoSo.LoaiThoiHan.KHAC
+        self.assertEqual(dm.phan_tich_thoi_han("Vĩnh viễn"), (V, None))
+        self.assertEqual(dm.phan_tich_thoi_han("Vĩnh viễn."), (V, None))
+        self.assertEqual(dm.phan_tich_thoi_han("05 năm"), (N, 5))
+        self.assertEqual(dm.phan_tich_thoi_han("70 năm"), (N, 70))
+        self.assertEqual(dm.phan_tich_thoi_han("Lưu trữ dữ liệu giám sát tối thiểu 90 ngày"), (K, None))
+
+
+class NhapDanhMucTest(CoSo):
+    def test_nhap_csv_hop_le(self):
+        bang = self.tao_bang()
+        self.client.force_login(self.luu_tru)
+        r = self.client.post(reverse("danh_muc_nhap_tep", args=[bang.pk]), {"tep": tep_csv(CSV_MAU)})
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(bang.loai_ho_so.count(), 3)
+        self.assertEqual(bang.nhom.count(), 2)
+        r3 = bang.loai_ho_so.get(ma="201")
+        self.assertEqual(r3.loai_thoi_han, "KHAC")
+        self.assertEqual(r3.thoi_han_nguyen_van, "Đến khi văn bản hết hiệu lực thi hành")
+        self.assertTrue(NhatKyHeThong.objects.filter(hanh_dong="NHAP_DU_LIEU", doi_tuong_id=str(bang.pk)).exists())
+
+    def test_mot_loi_thi_khong_nhap_dong_nao(self):
+        bang = self.tao_bang()
+        self.client.force_login(self.luu_tru)
+        xau = CSV_MAU + "4,102,Nhóm B,Trùng mã,10 năm\n5,301,Nhóm B,Quá hạn,80 năm\n6,302,Nhóm B,Ngắn,1 năm\n"
+        r = self.client.post(reverse("danh_muc_nhap_tep", args=[bang.pk]), {"tep": tep_csv(xau)})
+        self.assertEqual(r.status_code, 200)
+        loi = " ".join(r.context["loi"])
+        self.assertIn("trùng", loi)
+        self.assertIn("80 năm", loi)
+        self.assertIn("1 năm", loi)
+        self.assertEqual(bang.loai_ho_so.count(), 0)
+
+    def test_thieu_cot(self):
+        with self.assertRaises(ValidationError):
+            dm.doc_tep(tep_csv("stt,ma,ten\n1,101,x\n"))
+
+    def test_nhap_xlsx(self):
+        from openpyxl import Workbook
+
+        wb = Workbook()
+        ws = wb.active
+        ws.append(["STT", "Số và ký hiệu hồ sơ", "Nhóm", "Tên loại hồ sơ, tài liệu", "Thời hạn bảo quản"])
+        ws.append([1, 101, "Nhóm A", "Loại một", "Vĩnh viễn"])
+        ws.append([2, 102, "Nhóm A", "Loại hai", "20 năm"])
+        buf = io.BytesIO()
+        wb.save(buf)
+        ds, loi = dm.kiem_tra_dong(dm.doc_tep(SimpleUploadedFile("dm.xlsx", buf.getvalue())))
+        self.assertEqual(loi, [])
+        self.assertEqual([d["ma"] for d in ds], ["101", "102"])
+        self.assertEqual(ds[1]["so_nam"], 20)
+
+    def test_tep_qd_1876_kem_theo_hop_le(self):
+        """Tệp chép từ QĐ 1876 phải nhập được: 256 dòng, 23 nhóm, không lỗi."""
+        with open(TEP_1876, "rb") as f:
+            ds, loi = dm.kiem_tra_dong(dm.doc_tep(SimpleUploadedFile("qd1876.csv", f.read())))
+        self.assertEqual(loi, [])
+        self.assertEqual(len(ds), 256)
+        self.assertEqual(len({d["nhom"] for d in ds}), 23)
+        self.assertEqual(sum(d["loai"] == "VINH_VIEN" for d in ds), 52)
+        self.assertEqual({d["ma"] for d in ds if d["loai"] == "KHAC"}, {"101", "1513"})
+
+    def test_nguoi_khong_quyen_khong_nhap_duoc(self):
+        bang = self.tao_bang()
+        self.client.force_login(self.nsd)
+        r = self.client.post(reverse("danh_muc_nhap_tep", args=[bang.pk]), {"tep": tep_csv(CSV_MAU)})
+        self.assertEqual(r.status_code, 403)
+
+
+class BanHanhTest(CoSo):
+    def nhap(self, bang, nguoi=None):
+        ds, loi = dm.kiem_tra_dong(dm.doc_tep(tep_csv(CSV_MAU)))
+        dm.nhap_vao_bang(bang, ds, nguoi or self.luu_tru)
+
+    def test_nguoi_nhap_khong_tu_ghi_nhan(self):
+        bang = self.tao_bang(nguoi=self.lanh_dao)
+        self.nhap(bang)
+        with self.assertRaises(ValidationError):
+            dm.ghi_nhan_ban_hanh(bang, self.lanh_dao)
+
+    def test_ghi_nhan_qua_giao_dien_can_xac_nhan_doi_chieu(self):
+        bang = self.tao_bang()
+        self.nhap(bang)
+        self.client.force_login(self.lanh_dao)
+        self.client.post(reverse("danh_muc_ghi_nhan", args=[bang.pk]))
+        bang.refresh_from_db()
+        self.assertEqual(bang.trang_thai, "NHAP")
+        self.client.post(reverse("danh_muc_ghi_nhan", args=[bang.pk]), {"da_doi_chieu": "1"})
+        bang.refresh_from_db()
+        self.assertEqual(bang.trang_thai, "HIEU_LUC")
+        self.assertEqual(bang.nguoi_ghi_nhan, self.lanh_dao)
+
+    def test_khoa_sau_ban_hanh_o_ung_dung_va_csdl(self):
+        bang = self.tao_bang()
+        self.nhap(bang)
+        dm.ghi_nhan_ban_hanh(bang, self.lanh_dao)
+        dong = bang.loai_ho_so.first()
+        dong.ten = "sửa"
+        with self.assertRaises(ValidationError):
+            dong.save()
+        for sql in ("UPDATE danh_muc_loaihoso SET so_nam = 3 WHERE bang_id = %s",
+                    "DELETE FROM danh_muc_loaihoso WHERE bang_id = %s",
+                    "UPDATE danh_muc_bangdanhmuc SET nguoi_ky = 'khác' WHERE id = %s",
+                    "DELETE FROM danh_muc_bangdanhmuc WHERE id = %s"):
+            with self.subTest(sql=sql), self.assertRaises(DatabaseError), transaction.atomic():
+                with connection.cursor() as c:
+                    c.execute(sql, [bang.pk])
+        with self.assertRaises(ValidationError):
+            dm.nhap_vao_bang(bang, [], self.luu_tru)
+        self.client.force_login(self.luu_tru)
+        r = self.client.get(reverse("danh_muc_loai_sua", args=[dong.pk]))
+        self.assertEqual(r.status_code, 302)
+
+    def test_phien_ban_moi_thay_the_phien_ban_cu(self):
+        cu = self.tao_bang("1/QĐ-CU")
+        self.nhap(cu)
+        dm.ghi_nhan_ban_hanh(cu, self.lanh_dao)
+        moi = self.tao_bang("2/QĐ-MOI")
+        self.nhap(moi)
+        with self.assertRaises(ValidationError):  # chưa chọn thay thế
+            dm.ghi_nhan_ban_hanh(moi, self.lanh_dao)
+        BangDanhMuc.objects.filter(pk=moi.pk).update(thay_the=cu)
+        moi.refresh_from_db()
+        dm.ghi_nhan_ban_hanh(moi, self.lanh_dao)
+        cu.refresh_from_db()
+        self.assertEqual(cu.trang_thai, "HET_HIEU_LUC")
+        self.assertEqual(cu.loai_ho_so.count(), 3)  # dòng cũ vẫn còn cho hồ sơ đã gắn
+        self.assertEqual(set(dm.loai_ho_so_hieu_luc().values_list("bang_id", flat=True)), {moi.pk})
+
+    def test_rang_buoc_so_nam(self):
+        bang = self.tao_bang()
+        self.nhap(bang)
+        d = bang.loai_ho_so.get(ma="102")
+        d.so_nam = 80
+        with self.assertRaises(ValidationError):
+            d.full_clean()
+        with self.assertRaises(DatabaseError), transaction.atomic():
+            LoaiHoSo.objects.filter(pk=d.pk).update(loai_thoi_han="VINH_VIEN")  # còn so_nam → vi phạm CHECK
+
+    def test_trang_danh_muc_hien_thi(self):
+        bang = self.tao_bang()
+        self.nhap(bang)
+        self.client.force_login(self.nsd)  # người sử dụng chỉ có quyền xem? -> không
+        self.assertEqual(self.client.get(reverse("danh_muc_ds")).status_code, 403)
+        self.client.force_login(self.luu_tru)
+        for ten, args in [("danh_muc_ds", []), ("danh_muc_chi_tiet", [bang.pk]), ("danh_muc_them", []),
+                          ("danh_muc_sua", [bang.pk]), ("danh_muc_nhap_tep", [bang.pk]),
+                          ("danh_muc_xuat_csv", [bang.pk])]:
+            with self.subTest(ten=ten):
+                self.assertEqual(self.client.get(reverse(ten, args=args)).status_code, 200)
+        r = self.client.get(reverse("danh_muc_chi_tiet", args=[bang.pk]), {"q": "hai"})
+        self.assertEqual([x.ma for x in r.context["ds"]], ["102"])
+
+    def test_tai_len_ban_quet_chi_nhan_pdf(self):
+        self.client.force_login(self.luu_tru)
+        du_lieu = {"so_quyet_dinh": "9/QĐ", "ngay_quyet_dinh": "2026-07-20", "nguoi_ky": "GĐ",
+                   "hieu_luc_tu": "2026-07-20"}
+        r = self.client.post(reverse("danh_muc_them"),
+                             {**du_lieu, "tep_quyet_dinh": SimpleUploadedFile("a.pdf", b"khong phai pdf")})
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(BangDanhMuc.objects.filter(so_quyet_dinh="9/QĐ").exists())
+
+
+class KhoTest(CoSo):
+    def setUp(self):
+        self.kho = ViTri(ma="K1", ten="Kho 1", loai="KHO", don_vi_quan_ly=self.th, ten_phong="Phông thử")
+        self.kho.full_clean()
+        self.kho.save()
+        self.gia = ViTri.objects.create(ma="K1-G1", ten="Giá 1", loai="GIA", vi_tri_cha=self.kho, suc_chua_hop=2)
+        self.ngan1 = ViTri.objects.create(ma="K1-G1-N1", ten="Ngăn 1", loai="NGAN", vi_tri_cha=self.gia)
+        self.ngan2 = ViTri.objects.create(ma="K1-G1-N2", ten="Ngăn 2", loai="NGAN", vi_tri_cha=self.gia)
+        self.kho2 = ViTri.objects.create(ma="K2", ten="Kho 2", loai="KHO", don_vi_quan_ly=self.kt)
+        self.ngan_k2 = ViTri.objects.create(ma="K2-N1", ten="Ngăn K2", loai="NGAN", vi_tri_cha=self.kho2)
+
+    def hop(self, ma, vi_tri):
+        return kho.tao_hop(Hop(ma=ma, vi_tri=vi_tri, don_vi=self.th), self.ql_kho)
+
+    def test_kho_goc_tu_tinh(self):
+        self.assertEqual(self.ngan1.kho_id, self.kho.pk)
+        self.assertIsNone(self.kho.kho_id)
+
+    def test_cay_khong_vong_va_kho_la_goc(self):
+        self.gia.vi_tri_cha = self.ngan1
+        with self.assertRaises(ValidationError):
+            self.gia.full_clean()
+        v = ViTri(ma="X", ten="X", loai="GIA")
+        with self.assertRaises(ValidationError):
+            v.full_clean()
+        v = ViTri(ma="k1", ten="Trùng", loai="KHO", don_vi_quan_ly=self.th)
+        with self.assertRaises(ValidationError):  # trùng mã không phân biệt hoa thường
+            v.full_clean()
+
+    def test_suc_chua_tinh_ca_cap_duoi(self):
+        self.hop("H1", self.ngan1)
+        self.hop("H2", self.ngan2)
+        with self.assertRaises(ValidationError):
+            self.hop("H3", self.ngan1)
+        self.assertEqual(self.gia.so_hop(), 2)
+
+    def test_di_chuyen_trong_cung_gia_khi_gia_day(self):
+        h1 = self.hop("H1", self.ngan1)
+        self.hop("H2", self.ngan1)
+        kho.di_chuyen_hop(h1, self.ngan2, "Sắp xếp lại", self.ql_kho)  # cùng giá: không tăng số hộp của giá
+        h1.refresh_from_db()
+        self.assertEqual(h1.vi_tri, self.ngan2)
+        self.assertEqual(h1.lich_su.count(), 2)
+        self.assertTrue(NhatKyHeThong.objects.filter(hanh_dong="DI_CHUYEN", doi_tuong_id=str(h1.pk)).exists())
+
+    def test_di_chuyen_vao_gia_day_bi_chan_va_can_ly_do(self):
+        self.hop("H1", self.ngan1)
+        self.hop("H2", self.ngan1)
+        h3 = self.hop("H3", self.ngan_k2)
+        with self.assertRaises(ValidationError):
+            kho.di_chuyen_hop(h3, self.ngan2, "Chuyển", self.ql_kho)
+        with self.assertRaises(ValidationError):
+            kho.di_chuyen_hop(h3, self.kho2, "  ", self.ql_kho)
+
+    def test_lich_su_khong_sua_xoa_duoc(self):
+        h1 = self.hop("H1", self.ngan1)
+        d = h1.lich_su.first()
+        with self.assertRaises(ValidationError):
+            d.save()
+        for sql in ("UPDATE kho_dichuyenhop SET ly_do='x' WHERE id=%s", "DELETE FROM kho_dichuyenhop WHERE id=%s",
+                    "DELETE FROM kho_hop WHERE id=%s"):
+            with self.subTest(sql=sql), self.assertRaises(DatabaseError), transaction.atomic():
+                with connection.cursor() as c:
+                    c.execute(sql, [d.pk if "dichuyen" in sql else h1.pk])
+        with self.assertRaises(ValidationError):
+            h1.delete()
+
+    def test_pham_vi_kho_theo_don_vi_quan_ly(self):
+        self.client.force_login(self.ql_kho)  # phạm vi Phòng Tổng hợp
+        r = self.client.get(reverse("kho_ds"))
+        ma = {v.ma for v, _, _ in r.context["cay"]}
+        self.assertIn("K1", ma)
+        self.assertNotIn("K2", ma)
+        self.assertEqual(self.client.get(reverse("vi_tri_chi_tiet", args=[self.kho2.pk])).status_code, 403)
+        self.assertEqual(self.client.get(reverse("vi_tri_chi_tiet", args=[self.kho.pk])).status_code, 200)
+
+    def test_quet_qr_mo_thang_hop(self):
+        h1 = self.hop("H1", self.ngan1)
+        self.client.force_login(self.ql_kho)
+        r = self.client.get(reverse("hop_ds"), {"q": "h1"})
+        self.assertRedirects(r, reverse("hop_chi_tiet", args=[h1.pk]))
+
+    def test_nhan_m08(self):
+        h1 = self.hop("H1", self.ngan1)
+        h_kt = kho.tao_hop(Hop(ma="HKT", vi_tri=self.ngan_k2, don_vi=self.kt), self.ql_kho_kt)
+        self.client.force_login(self.ql_kho)
+        r = self.client.get(reverse("hop_nhan"), {"id": [h1.pk, h_kt.pk]})
+        self.assertContains(r, "HỘP SỐ")
+        self.assertContains(r, "Phông thử")
+        self.assertContains(r, "<svg")
+        self.assertEqual(len(r.context["nhan"]), 1)  # hộp kho ngoài phạm vi bị loại
+        self.assertTrue(NhatKyHeThong.objects.filter(hanh_dong="IN_NHAN").exists())
+
+    def test_giao_dien_kho(self):
+        h1 = self.hop("H1", self.ngan1)
+        self.client.force_login(self.ql_kho)
+        for ten, args in [("kho_ds", []), ("vi_tri_them", []), ("vi_tri_sua", [self.gia.pk]), ("hop_ds", []),
+                          ("hop_them", []), ("hop_chi_tiet", [h1.pk]), ("hop_sua", [h1.pk])]:
+            with self.subTest(ten=ten):
+                self.assertEqual(self.client.get(reverse(ten, args=args)).status_code, 200)
+        r = self.client.post(reverse("hop_them"), {"loai": "HOP", "ma": "h9", "vi_tri": self.ngan2.pk,
+                                                   "don_vi": self.th.pk})
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(Hop.objects.filter(ma="H9").exists())
+        r = self.client.post(reverse("hop_di_chuyen", args=[h1.pk]), {"den_vi_tri": self.ngan2.pk, "ly_do": "x"})
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(DiChuyenHop.objects.filter(hop=h1).count(), 2)
+
+    def test_khong_ngung_vi_tri_con_hop(self):
+        self.hop("H1", self.ngan1)
+        self.client.force_login(self.ql_kho)
+        r = self.client.post(reverse("vi_tri_sua", args=[self.ngan1.pk]), {
+            "loai": "NGAN", "ma": "K1-G1-N1", "ten": "Ngăn 1", "vi_tri_cha": self.gia.pk})
+        self.assertEqual(r.status_code, 200)
+        self.ngan1.refresh_from_db()
+        self.assertTrue(self.ngan1.con_su_dung)

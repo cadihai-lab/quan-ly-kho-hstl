@@ -94,8 +94,9 @@ class PhanQuyenTest(CoSo):
         self.assertFalse(co_quyen(self.qt_p1, Q_.QUAN_LY_NGUOI_DUNG, self.p2))
         self.assertTrue(co_quyen(self.qt, Q_.QUAN_LY_NGUOI_DUNG, self.p2))
 
-    def test_quan_tri_khong_mac_dinh_xem_nhat_ky(self):
-        self.assertFalse(co_quyen(self.qt, Q_.XEM_NHAT_KY))
+    def test_quan_tri_duoc_xem_nhat_ky(self):
+        # Chi nhánh xác nhận 02/12/2026: Quản trị hệ thống được xem nhật ký.
+        self.assertTrue(co_quyen(self.qt, Q_.XEM_NHAT_KY))
 
     def test_ngoai_pham_vi_bi_tu_choi_va_ghi_nhat_ky(self):
         self.client.force_login(self.qt_p1)

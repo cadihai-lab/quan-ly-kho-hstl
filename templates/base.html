@@ -17,6 +17,9 @@
     </button>
     <div class="collapse navbar-collapse" id="menu">
       <ul class="navbar-nav me-auto">
+        {% if 'danh_muc.xem' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'danh_muc_ds' %}">Danh mục hồ sơ</a></li>{% endif %}
+        {% if 'kho.xem' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'kho_ds' %}">Kho</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'hop_ds' %}">Hộp</a></li>{% endif %}
         {% if 'he_thong.quan_ly_don_vi' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'don_vi_ds' %}">Đơn vị</a></li>{% endif %}
         {% if 'he_thong.quan_ly_nguoi_dung' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'nguoi_dung_ds' %}">Người dùng</a></li>{% endif %}
         {% if 'he_thong.quan_ly_vai_tro' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'vai_tro_ds' %}">Vai trò</a></li>{% endif %}

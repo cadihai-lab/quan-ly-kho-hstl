@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Nhãn hộp M08</title>
+<style>
+  @page { size: A4; margin: 10mm; }
+  body { font-family: "Times New Roman", serif; margin: 0; }
+  .huong-dan { font-family: system-ui, sans-serif; padding: 12px; background: #fff8e1; }
+  @media print { .huong-dan { display: none; } }
+  .trang { display: flex; flex-wrap: wrap; gap: 6mm; }
+  /* QT 2719 mẫu M08: hình chữ nhật, dài 120 mm, rộng 90 mm */
+  .nhan { width: 90mm; height: 120mm; box-sizing: border-box; border: 1.2mm double #000; padding: 6mm 5mm;
+          display: flex; flex-direction: column; align-items: center; text-align: center; page-break-inside: avoid; }
+  .tieu-de { font-weight: bold; font-size: 11pt; line-height: 1.35; text-transform: uppercase; }
+  .so { margin-top: 8mm; font-weight: bold; font-size: 13pt; }
+  .so-gia-tri { font-size: 22pt; font-weight: bold; margin-top: 2mm; }
+  .qr { margin-top: 4mm; } .qr svg { width: 28mm; height: 28mm; }
+  .tu-den { margin-top: auto; align-self: flex-start; text-align: left; font-weight: bold; font-size: 11pt; line-height: 1.6; }
+</style></head>
+<body>
+<div class="huong-dan">Mẫu M08 (QT 2719/QTr-NHNo-VP): nhãn 120 × 90 mm, có thêm mã QR chứa số hộp. Bấm Ctrl+P để in; chọn tỷ lệ 100%.
+{% if not nhan %}<strong>Chưa chọn hộp nào hoặc hộp ngoài phạm vi.</strong>{% endif %}</div>
+<div class="trang">
+{% for n in nhan %}
+<div class="nhan">
+  <div class="tieu-de">{{ n.kho.ten_phong|default:"TÊN PHÔNG" }}<br>{{ n.kho.ten }}<br>{{ n.hop.don_vi.ten }}</div>
+  <div class="so">{% if n.hop.loai == 'CAP' %}CẶP SỐ{% else %}HỘP SỐ{% endif %}</div>
+  <div class="so-gia-tri">{{ n.hop.ma }}</div>
+  <div class="qr">{{ n.qr }}</div>
+  <div class="tu-den">Từ hồ sơ số: {{ n.hop.tu_ho_so|default:"………………" }}<br>Đến hồ sơ số: {{ n.hop.den_ho_so|default:"………………" }}</div>
+</div>
+{% endfor %}
+</div>
+</body></html>

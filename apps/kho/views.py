@@ -1,0 +1,217 @@
+import segno
+from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
+from django.db.models import Count, Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.safestring import mark_safe
+from django.views.decorators.http import require_POST
+
+from apps.nhat_ky import dich_vu as nhat_ky
+from apps.nhat_ky.middleware import lay_ip
+from apps.nhat_ky.models import NhatKyHeThong
+from apps.tai_khoan.phan_quyen import co_quyen, don_vi_trong_pham_vi, tu_choi, yeu_cau_quyen
+
+from . import dich_vu
+from .forms import DiChuyenForm, HopForm, ViTriForm
+from .models import Hop, ViTri
+
+
+class QK:
+    XEM = "kho.xem"
+    VI_TRI = "kho.quan_ly_vi_tri"
+    HOP = "kho.quan_ly_hop"
+
+
+def _trong_pham_vi(request, ma_quyen, vi_tri):
+    if not dich_vu.vi_tri_trong_pham_vi(request.user, ma_quyen).filter(pk=vi_tri.pk).exists():
+        return tu_choi(request, "Vị trí thuộc kho ngoài phạm vi được giao")
+    return None
+
+
+@yeu_cau_quyen(QK.XEM)
+def kho_ds(request):
+    qs = dich_vu.vi_tri_trong_pham_vi(request.user, QK.XEM).annotate(
+        hop_truc_tiep=Count("hop", filter=Q(hop__con_su_dung=True)))
+    theo_cha = {}
+    for v in qs.order_by("ma"):
+        theo_cha.setdefault(v.vi_tri_cha_id, []).append(v)
+    tat_ca = {v.pk for ds in theo_cha.values() for v in ds}
+    # tổng số hộp theo cây
+    tong = {}
+
+    def dem(v):
+        tong[v.pk] = v.hop_truc_tiep + sum(dem(c) for c in theo_cha.get(v.pk, []))
+        return tong[v.pk]
+
+    goc = [v for k, ds in theo_cha.items() if k is None or k not in tat_ca for v in ds]
+    cay = []
+
+    def duyet(v, sau):
+        cay.append((v, sau))
+        for c in theo_cha.get(v.pk, []):
+            duyet(c, sau + 1)
+
+    for g in goc:
+        dem(g)
+        duyet(g, 0)
+    return render(request, "kho/kho_ds.html", {"cay": [(v, min(s, 4), tong[v.pk]) for v, s in cay],
+                                               "co_quyen_sua": co_quyen(request.user, QK.VI_TRI)})
+
+
+@yeu_cau_quyen(QK.XEM)
+def vi_tri_chi_tiet(request, pk):
+    vt = get_object_or_404(ViTri, pk=pk)
+    if (r := _trong_pham_vi(request, QK.XEM, vt)) is not None:
+        return r
+    return render(request, "kho/vi_tri_chi_tiet.html", {
+        "vt": vt, "con": vt.vi_tri_con.order_by("ma"), "hop": vt.hop.select_related("don_vi").order_by("ma"),
+        "so_hop": vt.so_hop(), "co_quyen_sua": co_quyen(request.user, QK.VI_TRI),
+        "co_quyen_hop": co_quyen(request.user, QK.HOP),
+    })
+
+
+@yeu_cau_quyen(QK.VI_TRI)
+def vi_tri_them(request):
+    pham_vi = dich_vu.vi_tri_trong_pham_vi(request.user, QK.VI_TRI)
+    ban_dau = {}
+    if cha := request.GET.get("cha"):
+        cha_obj = pham_vi.filter(pk=cha).first()
+        if cha_obj:
+            thu_tu = list(ViTri.Loai.values)
+            i = thu_tu.index(cha_obj.loai)
+            ban_dau = {"vi_tri_cha": cha_obj.pk, "loai": thu_tu[min(i + 1, len(thu_tu) - 1)]}
+    else:
+        ban_dau = {"loai": ViTri.Loai.KHO}
+    form = ViTriForm(request.POST or None, initial=ban_dau, vi_tri_cho_phep=pham_vi,
+                     don_vi_cho_phep=don_vi_trong_pham_vi(request.user, QK.VI_TRI))
+    if request.method == "POST" and form.is_valid():
+        vt = form.save()
+        messages.success(request, f"Đã thêm {vt}.")
+        return redirect("vi_tri_chi_tiet", pk=vt.pk)
+    return render(request, "kho/form.html", {"form": form, "tieu_de": "Thêm vị trí kho"})
+
+
+@yeu_cau_quyen(QK.VI_TRI)
+def vi_tri_sua(request, pk):
+    vt = get_object_or_404(ViTri, pk=pk)
+    if (r := _trong_pham_vi(request, QK.VI_TRI, vt)) is not None:
+        return r
+    form = ViTriForm(request.POST or None, instance=vt,
+                     vi_tri_cho_phep=dich_vu.vi_tri_trong_pham_vi(request.user, QK.VI_TRI),
+                     don_vi_cho_phep=don_vi_trong_pham_vi(request.user, QK.VI_TRI))
+    if request.method == "POST" and form.is_valid():
+        if not form.cleaned_data["con_su_dung"] and vt.so_hop():
+            form.add_error("con_su_dung", "Còn hộp trong vị trí này. Hãy chuyển hộp đi trước.")
+        else:
+            form.save()
+            messages.success(request, "Đã lưu.")
+            return redirect("vi_tri_chi_tiet", pk=vt.pk)
+    return render(request, "kho/form.html", {"form": form, "tieu_de": f"Sửa {vt}"})
+
+
+@yeu_cau_quyen(QK.XEM)
+def hop_ds(request):
+    vt = dich_vu.vi_tri_trong_pham_vi(request.user, QK.XEM)
+    qs = Hop.objects.filter(vi_tri__in=vt).select_related("vi_tri", "don_vi")
+    tu_khoa = request.GET.get("q", "").strip()
+    if tu_khoa:
+        qs = qs.filter(Q(ma__icontains=tu_khoa) | Q(ghi_chu__icontains=tu_khoa) | Q(vi_tri__ma__icontains=tu_khoa))
+    if request.GET.get("ngung") != "1":
+        qs = qs.filter(con_su_dung=True)
+    # Quét QR (chỉ chứa số hộp) rồi tìm đúng 1 kết quả thì mở luôn hộp đó.
+    if tu_khoa and (dung := qs.filter(ma__iexact=tu_khoa).first()):
+        return redirect("hop_chi_tiet", pk=dung.pk)
+    trang = Paginator(qs, 50).get_page(request.GET.get("trang"))
+    return render(request, "kho/hop_ds.html", {"trang": trang, "tu_khoa": tu_khoa,
+                                               "tham_so": f"q={tu_khoa}" if tu_khoa else "",
+                                               "co_quyen_hop": co_quyen(request.user, QK.HOP)})
+
+
+def _hop_trong_pham_vi(request, ma_quyen, hop):
+    return _trong_pham_vi(request, ma_quyen, hop.vi_tri)
+
+
+@yeu_cau_quyen(QK.XEM)
+def hop_chi_tiet(request, pk):
+    hop = get_object_or_404(Hop.objects.select_related("vi_tri", "don_vi"), pk=pk)
+    if (r := _hop_trong_pham_vi(request, QK.XEM, hop)) is not None:
+        return r
+    return render(request, "kho/hop_chi_tiet.html", {
+        "hop": hop, "lich_su": hop.lich_su.select_related("tu_vi_tri", "den_vi_tri", "nguoi_thuc_hien"),
+        "co_quyen_hop": co_quyen(request.user, QK.HOP),
+        "form_di_chuyen": DiChuyenForm(vi_tri_cho_phep=dich_vu.vi_tri_trong_pham_vi(request.user, QK.HOP)),
+    })
+
+
+@yeu_cau_quyen(QK.HOP)
+def hop_them(request):
+    pham_vi = dich_vu.vi_tri_trong_pham_vi(request.user, QK.HOP)
+    form = HopForm(request.POST or None, initial={"vi_tri": request.GET.get("vi_tri")}, vi_tri_cho_phep=pham_vi)
+    if request.method == "POST" and form.is_valid():
+        try:
+            hop = dich_vu.tao_hop(form.save(commit=False), request.user)
+        except ValidationError as e:
+            form.add_error("vi_tri", e)
+        else:
+            messages.success(request, f"Đã thêm {hop}.")
+            return redirect("hop_chi_tiet", pk=hop.pk)
+    return render(request, "kho/form.html", {"form": form, "tieu_de": "Thêm hộp/cặp"})
+
+
+@yeu_cau_quyen(QK.HOP)
+def hop_sua(request, pk):
+    hop = get_object_or_404(Hop, pk=pk)
+    if (r := _hop_trong_pham_vi(request, QK.HOP, hop)) is not None:
+        return r
+    dang_dung = hop.con_su_dung
+    form = HopForm(request.POST or None, instance=hop)
+    if request.method == "POST" and form.is_valid():
+        if form.cleaned_data["con_su_dung"] and not dang_dung:
+            try:
+                dich_vu.kiem_tra_suc_chua(hop.vi_tri)
+            except ValidationError as e:
+                form.add_error("con_su_dung", e)
+                return render(request, "kho/form.html", {"form": form, "tieu_de": f"Sửa {hop}"})
+        form.save()
+        messages.success(request, "Đã lưu.")
+        return redirect("hop_chi_tiet", pk=hop.pk)
+    return render(request, "kho/form.html", {"form": form, "tieu_de": f"Sửa {hop}"})
+
+
+@require_POST
+@yeu_cau_quyen(QK.HOP)
+def hop_di_chuyen(request, pk):
+    hop = get_object_or_404(Hop, pk=pk)
+    if (r := _hop_trong_pham_vi(request, QK.HOP, hop)) is not None:
+        return r
+    form = DiChuyenForm(request.POST, vi_tri_cho_phep=dich_vu.vi_tri_trong_pham_vi(request.user, QK.HOP))
+    if form.is_valid():
+        try:
+            dich_vu.di_chuyen_hop(hop, form.cleaned_data["den_vi_tri"], form.cleaned_data["ly_do"], request.user)
+        except ValidationError as e:
+            messages.error(request, " ".join(e.messages))
+        else:
+            messages.success(request, "Đã di chuyển hộp.")
+    else:
+        for loi in form.errors.values():
+            messages.error(request, " ".join(loi))
+    return redirect("hop_chi_tiet", pk=hop.pk)
+
+
+@yeu_cau_quyen(QK.HOP)
+def hop_nhan(request):
+    """Trang in nhãn M08 (QT 2719): 120 x 90 mm, thêm mã QR chứa số hộp."""
+    ids = [int(i) for i in request.GET.getlist("id") if i.isdigit()][:200]
+    pham_vi = dich_vu.vi_tri_trong_pham_vi(request.user, QK.HOP)
+    ds = list(Hop.objects.filter(pk__in=ids, vi_tri__in=pham_vi).select_related("vi_tri__kho", "vi_tri", "don_vi"))
+    nhan = []
+    for h in ds:
+        kho = h.vi_tri.kho_goc
+        # QR thường (không dùng Micro QR: camera điện thoại phần lớn không đọc được Micro QR).
+        qr = segno.make_qr(h.ma, error="m").svg_inline(omitsize=True, border=4)
+        nhan.append({"hop": h, "kho": kho, "qr": mark_safe(qr)})
+    if ds:
+        nhat_ky.ghi(NhatKyHeThong.HanhDong.IN_NHAN, nguoi_dung=request.user, dia_chi_ip=lay_ip(request),
+                    doi_tuong="kho.Hop", mo_ta=f"In nhãn M08 cho {len(ds)} hộp: " + ", ".join(h.ma for h in ds)[:500])
+    return render(request, "kho/nhan_m08.html", {"nhan": nhan})

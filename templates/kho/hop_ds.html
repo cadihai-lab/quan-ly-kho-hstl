@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Hộp tài liệu{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h4 m-0">Hộp/cặp tài liệu</h1>
+  {% if co_quyen_hop %}<a class="btn btn-success" href="{% url 'hop_them' %}">Thêm hộp</a>{% endif %}
+</div>
+<form class="mb-3" method="get"><input class="form-control" name="q" value="{{ tu_khoa }}" placeholder="Nhập hoặc quét mã QR số hộp, mã vị trí" autofocus></form>
+<form method="get" action="{% url 'hop_nhan' %}" target="_blank">
+<div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon">
+<thead><tr>{% if co_quyen_hop %}<th></th>{% endif %}<th>Số hộp</th><th>Vị trí</th><th>Đơn vị</th><th>Từ – đến hồ sơ số</th></tr></thead><tbody>
+{% for h in trang %}<tr>{% if co_quyen_hop %}<td><input type="checkbox" class="form-check-input" name="id" value="{{ h.pk }}" aria-label="Chọn in nhãn {{ h.ma }}"></td>{% endif %}
+<td><a href="{% url 'hop_chi_tiet' h.pk %}">{{ h }}</a></td><td>{{ h.vi_tri.ma }}</td><td>{{ h.don_vi.ten }}</td>
+<td>{{ h.tu_ho_so }}{% if h.den_ho_so %} – {{ h.den_ho_so }}{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5" class="text-muted">Không có hộp.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if co_quyen_hop and trang.object_list %}<button class="btn btn-sm btn-outline-primary">In nhãn M08 các hộp đã chọn</button>{% endif %}
+</form>
+{% include "_phan_trang.html" %}
+{% endblock %}

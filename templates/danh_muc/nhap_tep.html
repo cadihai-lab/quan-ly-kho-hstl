@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Nhập tệp danh mục{% endblock %}
+{% block content %}
+<h1 class="h4">Nhập tệp cho danh mục QĐ {{ bang.so_quyet_dinh }}</h1>
+<p>Nội dung tệp sẽ <strong>thay toàn bộ</strong> các dòng hiện có của bản nháp này. Hệ thống kiểm tra hết tệp; có một lỗi thì không nhập dòng nào.</p>
+<ul class="small">
+  <li>Cột bắt buộc: <code>stt</code>, <code>ma</code> (số và ký hiệu), <code>nhom</code>, <code>ten</code>, <code>thoi_han</code>; tùy chọn <code>ghi_chu</code>.</li>
+  <li>Thời hạn ghi "Vĩnh viễn" hoặc "N năm" (từ 2 đến 70 năm theo QĐ 424 Điều 9). Ghi khác (ví dụ "Đến khi văn bản hết hiệu lực thi hành") được giữ nguyên văn và đánh dấu xem xét riêng.</li>
+</ul>
+{% if loi %}<div class="alert alert-danger"><strong>Không nhập được, {{ loi|length }} lỗi:</strong><ul class="mb-0">{% for l in loi|slice:":50" %}<li>{{ l }}</li>{% endfor %}</ul>{% if loi|length > 50 %}<div>…</div>{% endif %}</div>{% endif %}
+<div class="col-md-6"><form method="post" enctype="multipart/form-data">{% include "_form.html" %}
+<button class="btn btn-success" type="submit">Kiểm tra và nhập</button> <a class="btn btn-link" href="{% url 'danh_muc_chi_tiet' bang.pk %}">Hủy</a></form></div>
+{% endblock %}

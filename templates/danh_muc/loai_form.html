@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Sửa dòng {{ loai.ma }}{% endblock %}
+{% block content %}
+<h1 class="h4">Sửa dòng {{ loai.ma }} (bản nháp)</h1>
+<div class="col-md-7"><form method="post">{% include "_form.html" %}
+<button class="btn btn-success" type="submit">Lưu</button> <a class="btn btn-link" href="{% url 'danh_muc_chi_tiet' loai.bang_id %}">Hủy</a></form></div>
+{% endblock %}

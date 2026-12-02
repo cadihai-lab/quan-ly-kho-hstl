@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Kho lưu trữ{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h4 m-0">Kho lưu trữ</h1>
+  {% if co_quyen_sua %}<a class="btn btn-success" href="{% url 'vi_tri_them' %}">Thêm kho</a>{% endif %}
+</div>
+<div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon">
+<thead><tr><th>Vị trí</th><th>Mã</th><th>Loại</th><th class="text-end">Số hộp</th><th class="text-end">Sức chứa</th><th>Trạng thái</th></tr></thead><tbody>
+{% for v, sau, tong in cay %}<tr class="{% if not v.con_su_dung %}text-muted{% endif %}">
+<td class="thut-le-{{ sau }}"><a href="{% url 'vi_tri_chi_tiet' v.pk %}">{{ v.ten }}</a></td><td>{{ v.ma }}</td><td>{{ v.get_loai_display }}</td>
+<td class="text-end">{{ tong }}</td>
+<td class="text-end">{% if v.suc_chua_hop is not None %}{{ v.suc_chua_hop }}{% if tong >= v.suc_chua_hop %} <span class="badge bg-danger">đầy</span>{% endif %}{% endif %}</td>
+<td>{% if v.con_su_dung %}Đang dùng{% else %}Ngừng{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="text-muted">Chưa có kho nào trong phạm vi của anh/chị.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

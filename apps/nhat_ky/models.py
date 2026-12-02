@@ -31,6 +31,10 @@ class NhatKyHeThong(models.Model):
         XEM = "XEM", "Xem"
         TU_CHOI = "TU_CHOI", "Bị từ chối truy cập"
         KIEM_TRA_NHAT_KY = "KIEM_TRA_NHAT_KY", "Kiểm tra toàn vẹn nhật ký"
+        NHAP_DU_LIEU = "NHAP_DU_LIEU", "Nhập dữ liệu từ tệp"
+        GHI_NHAN_BAN_HANH = "GHI_NHAN_BAN_HANH", "Ghi nhận ban hành"
+        DI_CHUYEN = "DI_CHUYEN", "Di chuyển"
+        IN_NHAN = "IN_NHAN", "In nhãn"
 
     thoi_gian = models.DateTimeField("Thời gian", db_index=True)
     nguoi_dung = models.ForeignKey(

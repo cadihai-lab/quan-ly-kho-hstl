@@ -45,6 +45,8 @@ INSTALLED_APPS = [
     "apps.to_chuc",
     "apps.tai_khoan",
     "apps.nhat_ky",
+    "apps.danh_muc",
+    "apps.kho",
 ]
 
 MIDDLEWARE = [
@@ -136,3 +138,10 @@ LOGGING = {
     "handlers": {"console": {"class": "logging.StreamHandler"}},
     "root": {"handlers": ["console"], "level": "WARNING"},
 }
+
+# Thời hạn bảo quản có thời hạn: từ 2 đến 70 năm (QĐ 424/QyĐ-HĐTV-VP Điều 9)
+THOI_HAN_NAM_TOI_THIEU = int(env("THOI_HAN_NAM_TOI_THIEU", "2"))
+THOI_HAN_NAM_TOI_DA = int(env("THOI_HAN_NAM_TOI_DA", "70"))
+# Giới hạn tệp tải lên (MB)
+TEP_TAI_LEN_TOI_DA_MB = int(env("TEP_TAI_LEN_TOI_DA_MB", "20"))
+DATA_UPLOAD_MAX_MEMORY_SIZE = TEP_TAI_LEN_TOI_DA_MB * 1024 * 1024
