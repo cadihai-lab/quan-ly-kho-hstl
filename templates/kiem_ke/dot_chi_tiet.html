@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Kiểm kê {{ dot.pk }}{% endblock %}
+{% block content %}
+<h1 class="h5">{{ dot }}</h1>
+<p class="small mb-2"><span class="badge text-bg-{% if dot.trang_thai == 'HOAN_TAT' %}success{% elif dot.trang_thai == 'DUNG' %}secondary{% else %}warning{% endif %}">{{ dot.get_trang_thai_display }}</span> {{ dot.get_loai_display }} · {{ dot.pham_vi }} · lập {{ dot.ngay_tao|date:"d/m/Y" }}{% if dot.can_cu %} · {{ dot.can_cu }}{% endif %}</p>
+{% if dot.ly_do_dung %}<div class="alert alert-secondary small">Lý do dừng: {{ dot.ly_do_dung }}</div>{% endif %}
+<div class="row g-2 mb-3 small">
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2">Hộp đã kiểm<div class="h5 m-0">{{ th.hop_da_kiem }}/{{ th.so_hop }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2">Hồ sơ theo hệ thống<div class="h5 m-0">{{ th.theo_so }}</div>có {{ th.co }}, hư hỏng {{ th.hu_hong }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2 text-danger">Thiếu<div class="h5 m-0">{{ th.thieu }}</div>{% if th.thieu_dang_muon %}<span class="text-muted">+ {{ th.thieu_dang_muon }} đang cho mượn</span>{% endif %}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2">Thừa<div class="h5 m-0">{{ th.thua }}</div></div></div></div>
+</div>
+<div class="d-flex flex-wrap gap-2 mb-3">
+{% if thuc_hien and dot.trang_thai == 'DANG_KIEM' %}<form method="get" class="d-flex gap-1"><input class="form-control form-control-sm" name="hop" placeholder="Số hộp (quét QR nhãn)" aria-label="Số hộp" autofocus><button class="btn btn-sm btn-primary">Kiểm hộp</button></form>{% endif %}
+<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'kiem_ke_bien_ban' dot.pk %}">In biên bản kiểm kê</a>
+</div>
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>Hộp</th><th class="d-none d-md-table-cell">Vị trí (hệ thống)</th><th>Kết quả</th></tr></thead><tbody>
+{% for hk in ds_hop %}<tr{% if hk.khong_tim_thay or hk.sai_vi_tri %} class="table-warning"{% elif hk.da_kiem %} class="table-success"{% endif %}><td>{% if thuc_hien and dot.trang_thai == 'DANG_KIEM' %}<a href="{% url 'kiem_ke_hop' dot.pk hk.pk %}">{{ hk.hop.ma }}</a>{% else %}<a href="{% url 'kiem_ke_hop' dot.pk hk.pk %}">{{ hk.hop.ma }}</a>{% endif %}</td><td class="d-none d-md-table-cell small">{{ hk.vi_tri }}</td>
+<td class="small">{% if hk.khong_tim_thay %}Không tìm thấy hộp{% elif hk.da_kiem %}Đã kiểm{% if hk.sai_vi_tri %}, thực tế ở {{ hk.sai_vi_tri }}{% endif %} · {{ hk.nguoi_kiem.ho_ten|default:hk.nguoi_kiem.username }}{% else %}Chưa kiểm{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% if chenh_lech %}<h2 class="h6">Chênh lệch cần xử lý</h2><ul class="small">{% for d in chenh_lech %}<li><b>{{ d.get_ket_qua_display }}</b> · hộp {{ d.hop_kiem_ke.hop.ma }}: {% if d.ho_so %}<a href="{% url 'ho_so_chi_tiet' d.ho_so_id %}">{{ d.ho_so }}</a>{% if not d.theo_he_thong and d.ho_so.hop %} (hệ thống ghi ở hộp {{ d.ho_so.hop.ma }}){% endif %}{% else %}{{ d.mo_ta }}{% endif %}{% if d.ghi_chu %} · {{ d.ghi_chu }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% if thuc_hien and dot.trang_thai == 'DANG_KIEM' %}
+<div class="card mb-3"><div class="card-body"><h2 class="h6">Kết thúc đợt</h2><form method="post" action="{% url 'kiem_ke_ket_thuc' dot.pk %}" class="col-lg-8">{% csrf_token %}
+<label class="form-label small" for="tp">Thành phần tham gia (mỗi dòng: họ tên - chức vụ)</label><textarea class="form-control mb-2" id="tp" name="thanh_phan" rows="3" required>{{ dot.thanh_phan }}</textarea>
+<label class="form-label small" for="kl">Nhận xét, kiến nghị</label><textarea class="form-control mb-2" id="kl" name="ket_luan" rows="3">{{ dot.ket_luan }}</textarea>
+<button class="btn btn-sm btn-success">Kết thúc kiểm kê</button></form></div></div>
+<details class="mb-3"><summary class="small">Dừng đợt</summary><form method="post" action="{% url 'kiem_ke_dung' dot.pk %}" class="mt-2 col-md-6">{% csrf_token %}<input class="form-control form-control-sm mb-2" name="ly_do" placeholder="Lý do dừng (bắt buộc)" required aria-label="Lý do"><button class="btn btn-sm btn-outline-danger">Dừng đợt</button></form></details>{% endif %}
+{% if dot.ket_luan and dot.trang_thai != 'DANG_KIEM' %}<div class="alert alert-light small"><strong>Nhận xét, kiến nghị:</strong> {{ dot.ket_luan|linebreaksbr }}</div>{% endif %}
+{% endblock %}
