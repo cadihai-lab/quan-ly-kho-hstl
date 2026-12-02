@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Người dùng{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h4 m-0">Người dùng</h1>
+  <a class="btn btn-success" href="{% url 'nguoi_dung_them' %}">Thêm người dùng</a>
+</div>
+<form class="mb-3" method="get"><input class="form-control" name="q" value="{{ tu_khoa }}" placeholder="Tìm theo tên đăng nhập hoặc họ tên"></form>
+<div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon">
+<thead><tr><th>Tên đăng nhập</th><th>Họ tên</th><th>Đơn vị</th><th>Trạng thái</th></tr></thead>
+<tbody>
+{% for nd in trang %}
+<tr><td><a href="{% url 'nguoi_dung_chi_tiet' nd.pk %}">{{ nd.username }}</a></td><td>{{ nd.ho_ten }}</td><td>{{ nd.don_vi.ten|default:"" }}</td>
+<td>{% if not nd.is_active %}<span class="badge bg-secondary">Đã khóa</span>{% elif nd.dang_bi_tam_khoa %}<span class="badge bg-warning text-dark">Tạm khóa</span>{% else %}<span class="badge bg-success">Hoạt động</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="4" class="text-muted">Không có người dùng.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include "_phan_trang.html" %}
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Đổi mật khẩu{% endblock %}
+{% block content %}
+<h1 class="h4">Đổi mật khẩu</h1>
+{% if user.bat_buoc_doi_mat_khau %}<div class="alert alert-warning">Anh/chị đang dùng mật khẩu tạm, cần đổi trước khi tiếp tục.</div>{% endif %}
+<div class="col-md-6"><form method="post">{% include "_form.html" %}<button class="btn btn-success" type="submit">Lưu</button></form></div>
+{% endblock %}

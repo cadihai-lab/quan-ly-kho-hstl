@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Sửa vai trò{% endblock %}
+{% block content %}
+<h1 class="h4">Sửa vai trò: {{ vt.ten }}</h1>
+<div class="col-md-8"><form method="post">{% csrf_token %}
+{{ form.non_field_errors }}
+<div class="mb-3"><label class="form-label">Tên</label>{{ form.ten }}</div>
+<div class="mb-3"><label class="form-label">Mô tả</label>{{ form.mo_ta }}</div>
+<div class="mb-3"><label class="form-label">Quyền</label>
+{% for cb in form.quyen %}<div class="form-check">{{ cb.tag }} <label class="form-check-label" for="{{ cb.id_for_label }}">{{ cb.choice_label }}</label></div>{% endfor %}</div>
+<button class="btn btn-success" type="submit">Lưu</button> <a class="btn btn-link" href="{% url 'vai_tro_ds' %}">Hủy</a>
+</form></div>
+{% endblock %}

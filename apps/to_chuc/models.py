@@ -1,0 +1,63 @@
+from django.core.exceptions import ValidationError
+from django.db import models
+
+
+class DonVi(models.Model):
+    """Đơn vị, bộ phận trong chi nhánh (phòng, phòng giao dịch, tổ...).
+
+    Không xóa đơn vị: khi đơn vị giải thể hoặc sáp nhập, đặt con_hieu_luc = False
+    để giữ nguyên liên kết với hồ sơ đã nộp (QĐ 424 Đ35: không phân tán phông).
+    """
+
+    class Loai(models.TextChoices):
+        CHI_NHANH = "CHI_NHANH", "Chi nhánh"
+        PHONG = "PHONG", "Phòng"
+        PHONG_GIAO_DICH = "PGD", "Phòng giao dịch"
+        TO = "TO", "Tổ"
+        KHAC = "KHAC", "Khác"
+
+    ma = models.CharField("Mã đơn vị", max_length=20, unique=True)
+    ten = models.CharField("Tên đơn vị", max_length=255)
+    loai = models.CharField("Loại", max_length=20, choices=Loai.choices, default=Loai.PHONG)
+    don_vi_cha = models.ForeignKey(
+        "self",
+        verbose_name="Đơn vị cấp trên",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="don_vi_con",
+    )
+    thu_tu = models.PositiveIntegerField("Thứ tự hiển thị", default=0)
+    con_hieu_luc = models.BooleanField("Còn hoạt động", default=True)
+    ngay_tao = models.DateTimeField(auto_now_add=True)
+    ngay_cap_nhat = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Đơn vị"
+        verbose_name_plural = "Đơn vị"
+        ordering = ["thu_tu", "ma"]
+        default_permissions = ()
+
+    def __str__(self):
+        return f"{self.ma} - {self.ten}"
+
+    def clean(self):
+        super().clean()
+        self.ma = (self.ma or "").strip().upper()
+        if self.pk and self.don_vi_cha_id:
+            if self.don_vi_cha_id == self.pk or self.don_vi_cha_id in self.ds_id_hau_due():
+                raise ValidationError({"don_vi_cha": "Không được chọn chính đơn vị này hoặc đơn vị cấp dưới làm cấp trên."})
+
+    def ds_id_hau_due(self):
+        """Trả về tập id của mọi đơn vị cấp dưới (không gồm chính nó)."""
+        ket_qua = set()
+        dang_xet = [self.pk]
+        while dang_xet:
+            con = list(DonVi.objects.filter(don_vi_cha_id__in=dang_xet).values_list("id", flat=True))
+            con = [i for i in con if i not in ket_qua]
+            ket_qua.update(con)
+            dang_xet = con
+        return ket_qua
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("Không được xóa đơn vị. Hãy chuyển sang trạng thái ngừng hoạt động.")

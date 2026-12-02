@@ -1,0 +1,42 @@
+{% load static %}<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Quản lý kho lưu trữ{% endblock %} · Kho HSTL</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-success mb-3">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'trang_chu' %}">Kho HSTL</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Mở menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto">
+        {% if 'he_thong.quan_ly_don_vi' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'don_vi_ds' %}">Đơn vị</a></li>{% endif %}
+        {% if 'he_thong.quan_ly_nguoi_dung' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'nguoi_dung_ds' %}">Người dùng</a></li>{% endif %}
+        {% if 'he_thong.quan_ly_vai_tro' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'vai_tro_ds' %}">Vai trò</a></li>{% endif %}
+        {% if 'he_thong.xem_nhat_ky' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'nhat_ky_ds' %}">Nhật ký</a></li>{% endif %}
+      </ul>
+      <span class="navbar-text text-white me-3 small">{{ user.ho_ten|default:user.username }}</span>
+      <a class="btn btn-sm btn-outline-light me-2" href="{% url 'doi_mat_khau' %}">Đổi mật khẩu</a>
+      <form method="post" action="{% url 'dang_xuat' %}" class="d-inline">{% csrf_token %}
+        <button class="btn btn-sm btn-light" type="submit">Đăng xuất</button>
+      </form>
+    </div>
+  </div>
+</nav>
+{% endif %}
+<main class="container pb-5">
+  {% for m in messages %}
+  <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags|default:'info' }}{% endif %}" role="alert">{{ m }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>

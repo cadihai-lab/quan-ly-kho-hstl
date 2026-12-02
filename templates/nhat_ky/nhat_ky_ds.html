@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Nhật ký hệ thống{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h4 m-0">Nhật ký hệ thống</h1>
+  <a class="btn btn-outline-success" href="{% url 'nhat_ky_kiem_tra' %}">Kiểm tra toàn vẹn</a>
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-6 col-md-2"><input type="date" class="form-control" name="tu" value="{{ loc.tu }}" aria-label="Từ ngày"></div>
+  <div class="col-6 col-md-2"><input type="date" class="form-control" name="den" value="{{ loc.den }}" aria-label="Đến ngày"></div>
+  <div class="col-12 col-md-3"><select class="form-select" name="hanh_dong" aria-label="Hành động"><option value="">Mọi hành động</option>
+    {% for ma, ten in hanh_dong %}<option value="{{ ma }}" {% if loc.hanh_dong == ma %}selected{% endif %}>{{ ten }}</option>{% endfor %}</select></div>
+  <div class="col-12 col-md-3"><input class="form-control" name="ten_dang_nhap" value="{{ loc.ten_dang_nhap }}" placeholder="Tên đăng nhập"></div>
+  <div class="col-12 col-md-2"><button class="btn btn-secondary w-100">Lọc</button></div>
+</form>
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon">
+<thead><tr><th>Thời gian</th><th>Người dùng</th><th>IP</th><th>Hành động</th><th>Đối tượng</th><th>Nội dung</th></tr></thead><tbody>
+{% for d in trang %}<tr><td class="text-nowrap">{{ d.thoi_gian|date:"d/m/Y H:i:s" }}</td><td>{{ d.ten_dang_nhap }}</td><td>{{ d.dia_chi_ip|default:"" }}</td>
+<td>{{ d.get_hanh_dong_display }}</td><td class="small">{{ d.doi_tuong }} {{ d.doi_tuong_id }}</td>
+<td class="small">{{ d.mo_ta }}{% if d.du_lieu_sau %}<details><summary>Chi tiết</summary>
+<div class="json-nho">Trước: {{ d.du_lieu_truoc|default:"—" }}
+Sau: {{ d.du_lieu_sau }}</div></details>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="text-muted">Không có dòng nào.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include "_phan_trang.html" %}
+{% endblock %}

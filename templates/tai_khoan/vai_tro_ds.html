@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Vai trò{% endblock %}
+{% block content %}
+<h1 class="h4">Vai trò và quyền</h1>
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon">
+<thead><tr><th>Vai trò</th><th>Căn cứ</th><th>Quyền</th><th></th></tr></thead><tbody>
+{% for vt in vai_tro %}<tr><td><strong>{{ vt.ten }}</strong><div class="small text-muted">{{ vt.mo_ta }}</div></td><td class="small">{{ vt.nguon }}</td>
+<td class="small">{% for q in vt.quyen.all %}{{ q.ten }}{% if not forloop.last %}; {% endif %}{% empty %}<span class="text-muted">(chưa có, bổ sung ở giai đoạn sau)</span>{% endfor %}</td>
+<td><a class="btn btn-sm btn-outline-secondary" href="{% url 'vai_tro_sua' vt.pk %}">Sửa</a></td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}
