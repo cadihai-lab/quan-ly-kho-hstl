@@ -41,7 +41,7 @@ loi() { ghi "LỖI: $*"; exit 1; }
 trap 'ghi "LỖI: sao lưu $THOI_DIEM thất bại ở dòng $LINENO"' ERR
 
 ghi "Bắt đầu sao lưu $THOI_DIEM vào $DICH"
-pg_dump -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -Fc -Z 6 -f "$DICH/csdl.dump"
+pg_dump -w -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -Fc -Z 6 -f "$DICH/csdl.dump"
 pg_restore -l "$DICH/csdl.dump" > /dev/null || loi "tệp csdl.dump không đọc được"
 
 if [[ -d "$MEDIA_ROOT" ]]; then

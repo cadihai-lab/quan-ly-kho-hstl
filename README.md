@@ -17,7 +17,7 @@ hạn được nhập theo quyết định của Giám đốc, có người khá
 | 4. Tra cứu và khai thác | Tra cứu không dấu, nhiều bộ lọc; phiếu yêu cầu M13, kiểm tra, duyệt, giao nhận M14, sổ M12, biên bản M15, bản sao | Đã gộp |
 | 5. Thời hạn và hủy | Danh sách hồ sơ hết thời hạn; đợt xét hủy: danh mục M16, thuyết minh M17, Hội đồng và biên bản M18, thẩm định, quyết định M19, bàn giao M20, biên bản hủy M21 | Đã gộp |
 | 6. Kiểm kê, điều chuyển | Kiểm kê kho theo hộp (quét QR), thiếu/thừa/hư hỏng, biên bản; điều chuyển hồ sơ sang đơn vị khác, sang hộp ở kho khác, ra kho/chi nhánh khác | Đã gộp |
-| 7. Báo cáo | Thống kê chung theo đơn vị, năm, kho và hoạt động trong kỳ, xuất Excel; mẫu báo cáo định kỳ chờ chi nhánh cung cấp | **Đang làm** |
+| 7. Báo cáo | Thống kê chung theo đơn vị, năm, kho và hoạt động trong kỳ, xuất Excel; hướng dẫn vận hành (`docs/HUONG_DAN_VAN_HANH.md`) | **Đang xem xét** |
 | Mở rộng | Số hóa (tạm hoãn đến khi có hạ tầng; bản nháp chưa kiểm thử ở nhánh `mo-rong-so-hoa`) | Hoãn |
 
 ## Công nghệ
@@ -46,6 +46,9 @@ tests/             kiểm thử tự động
 ```
 
 ## Cài đặt (máy phát triển)
+
+Hướng dẫn cài đặt máy chủ, vận hành theo vai trò, việc định kỳ, sao lưu, phục hồi và sự cố thường gặp:
+[docs/HUONG_DAN_VAN_HANH.md](docs/HUONG_DAN_VAN_HANH.md).
 
 ```bash
 python3 -m venv venv && . venv/bin/activate
@@ -256,8 +259,8 @@ trực tiếp từ hệ thống, lọc theo kỳ (mặc định từ 01/01 năm 
 - Hoạt động trong kỳ: tiếp nhận nộp lưu, nhập kho, nhập dữ liệu cũ, khai thác theo hình thức, xét hủy, kiểm kê
   (thiếu, hư hỏng, thừa), điều chuyển theo loại. Hiện tại: hồ sơ hết hạn chưa xét hủy, phiếu quá hạn trả.
 
-Mỗi lần xuất Excel ghi nhật ký. Đây **chưa phải mẫu báo cáo định kỳ**: chi nhánh chưa cung cấp mẫu, kỳ báo cáo,
-nơi nhận. Khi có mẫu sẽ ánh xạ số liệu vào mẫu đó, không tự đặt chỉ tiêu.
+Mỗi lần xuất Excel ghi nhật ký. Chi nhánh dùng trang này làm báo cáo thống kê (02/12/2026). Nếu sau này có mẫu báo
+cáo định kỳ bắt buộc, sẽ ánh xạ số liệu vào mẫu đó, không tự đặt chỉ tiêu.
 
 ## Nhật ký hệ thống
 
@@ -293,7 +296,8 @@ QĐ 424 (Đ27–29) yêu cầu 2 bản sao lưu độc lập, sao lưu hằng ng
 # Sao lưu: CSDL + media + SHA256SUMS; tùy chọn mã hóa GPG và chép sang nơi thứ hai
 SAO_LUU_DIR=/srv/sao_luu SAO_LUU_DICH_2=/mnt/o_thu_hai SAO_LUU_GIU_NGAY=400 scripts/sao_luu.sh
 
-# Phục hồi vào CSDL MỚI (không ghi đè CSDL đang chạy), rồi tự kiểm tra chuỗi băm nhật ký
+# Phục hồi vào CSDL MỚI (không ghi đè CSDL đang chạy), rồi tự kiểm tra chuỗi băm nhật ký.
+# Mật khẩu PG_ADMIN_USER lấy từ ~/.pgpass hoặc PGPASSWORD; kịch bản không hỏi mật khẩu (tránh treo).
 PG_ADMIN_USER=postgres scripts/phuc_hoi.sh /srv/sao_luu/20261202-031410 kho_hstl_phuc_hoi --media /srv/kho-hstl
 ```
 

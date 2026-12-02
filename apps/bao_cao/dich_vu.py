@@ -1,7 +1,7 @@
 """Số liệu thống kê chung, lấy trực tiếp từ dữ liệu hệ thống (chỉ đọc).
 
-Chưa phải mẫu báo cáo định kỳ: chi nhánh chưa cung cấp mẫu, kỳ báo cáo, nơi nhận (02/12/2026).
-Khi có mẫu, ánh xạ các số liệu dưới đây vào mẫu đó; không tự đặt chỉ tiêu mới.
+Chi nhánh dùng trang này làm báo cáo thống kê (02/12/2026). Nếu sau này có mẫu báo cáo định kỳ bắt buộc,
+ánh xạ các số liệu dưới đây vào mẫu đó; không tự đặt chỉ tiêu mới.
 """
 from django.db.models import Count, Q, Sum
 

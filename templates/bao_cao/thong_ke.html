@@ -2,7 +2,7 @@
 {% block title %}Thống kê{% endblock %}
 {% block content %}
 <h1 class="h4">Thống kê lưu trữ</h1>
-<div class="alert alert-info small">Số liệu chung lấy trực tiếp từ hệ thống. Chưa phải mẫu báo cáo định kỳ: khi chi nhánh cung cấp mẫu, số liệu sẽ được đưa vào đúng mẫu.</div>
+<p class="small text-muted">Số liệu lấy trực tiếp từ hệ thống tại thời điểm xem.</p>
 <form method="get" class="row g-2 align-items-end mb-3">
   {% for f in form %}<div class="col-6 col-md-3"><label class="form-label small" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}</div>{% endfor %}
   <div class="col-12 col-md-3 d-flex gap-2"><button class="btn btn-primary">Xem</button>{% if sl %}<button class="btn btn-outline-success" name="xuat" value="excel">Xuất Excel</button>{% endif %}</div>
