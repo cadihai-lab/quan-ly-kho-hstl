@@ -22,6 +22,7 @@
         {% if 'ho_so.tiep_nhan' in quyen or 'kho.nhap_kho' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'nhap_kho_ds' %}">Nhập kho</a></li>{% endif %}
         {% if user.don_vi_id or 'khai_thac.lap_phieu_thay' in quyen or 'khai_thac.xem_tat_ca' in quyen or 'khai_thac.giao_nhan' in quyen or 'khai_thac.phe_duyet' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'phieu_ds' %}">Khai thác</a></li>{% endif %}
         {% if 'kiem_ke.thuc_hien' in quyen or 'kiem_ke.xem' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'kiem_ke_ds' %}">Kiểm kê</a></li>{% endif %}
+        {% if 'dieu_chuyen.lap' in quyen or 'dieu_chuyen.xac_nhan' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'dieu_chuyen_ds' %}">Điều chuyển</a></li>{% endif %}
         {% if 'xet_huy.lap' in quyen or 'xet_huy.thuc_hien' in quyen or 'xet_huy.xem' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'dot_xet_huy_ds' %}">Xét hủy</a></li>{% endif %}
         {% if 'danh_muc.xem' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'danh_muc_ds' %}">Danh mục hồ sơ</a></li>{% endif %}
         {% if 'kho.xem' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'kho_ds' %}">Kho</a></li>
