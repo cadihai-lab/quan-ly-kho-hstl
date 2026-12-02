@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Phiếu {{ p.pk }}{% endblock %}
+{% block content %}
+<h1 class="h5">Phiếu yêu cầu sử dụng tài liệu số {{ p.pk }}</h1>
+<p class="small mb-2"><span class="badge text-bg-{% if p.trang_thai == 'HOAN_TAT' %}success{% elif p.trang_thai == 'TU_CHOI' or p.trang_thai == 'DA_HUY' %}secondary{% elif qua_han %}danger{% else %}warning{% endif %}">{{ p.get_trang_thai_display }}</span>{% if qua_han %} <strong class="text-danger">Quá hạn trả từ {{ p.han_tra|date:"d/m/Y" }}: người quản lý kho báo cáo, xin ý kiến Lãnh đạo lưu trữ.</strong>{% endif %}</p>
+{% if p.y_kien %}<div class="alert alert-{% if p.trang_thai == 'TRA_LAI' or p.trang_thai == 'TU_CHOI' %}warning{% else %}light{% endif %} small"><strong>Ý kiến:</strong> {{ p.y_kien }}</div>{% endif %}
+<dl class="row bg-white p-3 rounded small">
+  <dt class="col-sm-4">Người sử dụng</dt><dd class="col-sm-8">{{ p.ho_ten }}{% if p.chuc_vu %}, {{ p.chuc_vu }}{% endif %} · {{ p.ten_don_vi }}{% if p.ben_ngoai %} <span class="badge text-bg-info">ngoài Agribank</span>{% endif %}</dd>
+  {% if p.ben_ngoai %}<dt class="col-sm-4">Giấy giới thiệu / công văn</dt><dd class="col-sm-8">{{ p.giay_gioi_thieu }}</dd><dt class="col-sm-4">Giấy tờ tùy thân</dt><dd class="col-sm-8">{{ p.giay_to_tuy_than }}</dd>{% endif %}
+  <dt class="col-sm-4">Hình thức</dt><dd class="col-sm-8">{{ p.get_hinh_thuc_display }} · số lượng {{ p.so_luong }}{% if p.han_tra %} · đến {{ p.han_tra|date:"d/m/Y" }}{% endif %}</dd>
+  <dt class="col-sm-4">Mục đích</dt><dd class="col-sm-8">{{ p.muc_dich|linebreaksbr }}</dd>
+  <dt class="col-sm-4">Hồ sơ, tài liệu yêu cầu</dt><dd class="col-sm-8">{{ p.noi_dung|linebreaksbr }}</dd>
+  <dt class="col-sm-4">Văn bản/Tờ trình</dt><dd class="col-sm-8">{% if p.da_duyet_van_ban %}<span class="badge text-bg-success">Lãnh đạo đã duyệt</span>{% else %}<span class="badge text-bg-secondary">Chưa xác nhận lãnh đạo duyệt</span>{% endif %} {{ p.so_van_ban|default:"" }} {% if p.van_ban_de_nghi %}<a href="{% url 'tep_xem' p.pk 'de_nghi' %}">Xem PDF</a>{% endif %}</dd>
+  <dt class="col-sm-4">Người lập</dt><dd class="col-sm-8">{{ p.nguoi_lap.ho_ten|default:p.nguoi_lap.username }} · {{ p.ngay_tao|date:"d/m/Y H:i" }}</dd>
+  {% if p.nguoi_kiem_tra %}<dt class="col-sm-4">Người quản lý kho kiểm tra</dt><dd class="col-sm-8">{{ p.nguoi_kiem_tra.ho_ten|default:p.nguoi_kiem_tra.username }} · {{ p.thoi_diem_kiem_tra|date:"d/m/Y H:i" }}</dd>{% endif %}
+  {% if p.nguoi_duyet %}<dt class="col-sm-4">Người duyệt</dt><dd class="col-sm-8">{{ p.nguoi_duyet.ho_ten|default:p.nguoi_duyet.username }} · {{ p.thoi_diem_duyet|date:"d/m/Y H:i" }}</dd>{% endif %}
+  {% if p.ghi_chu %}<dt class="col-sm-4">Ghi chú</dt><dd class="col-sm-8">{{ p.ghi_chu|linebreaksbr }}</dd>{% endif %}
+</dl>
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% if la_nguoi_lap and p.sua_duoc %}<a class="btn btn-sm btn-outline-success" href="{% url 'phieu_sua' p.pk %}">Sửa</a>
+  <form method="post" action="{% url 'phieu_gui' p.pk %}">{% csrf_token %}<button class="btn btn-sm btn-primary">Gửi người quản lý kho</button></form>{% endif %}
+  {% if p.trang_thai != 'NHAP' and p.trang_thai != 'DA_HUY' %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'phieu_in' p.pk 'm13' %}">In M13</a>{% endif %}
+  {% if p.ban_quet %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'tep_xem' p.pk 'm13' %}">M13 đã ký</a>{% endif %}
+  {% if gn %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'phieu_in' p.pk 'm14' %}">In M14</a>{% if gn.ban_quet %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'tep_xem' p.pk 'm14' %}">M14 đã ký</a>{% endif %}{% endif %}
+  {% if giao_nhan and p.trang_thai == 'DA_DUYET' %}<a class="btn btn-sm btn-primary" href="{% url 'phieu_giao' p.pk %}">Tra tìm và giao tài liệu</a>{% endif %}
+  {% if giao_nhan and gn %}<a class="btn btn-sm btn-outline-danger" href="{% url 'bien_ban_them' p.pk %}">Lập biên bản hư hỏng/mất (M15)</a>{% endif %}
+</div>
+{% if la_nguoi_lap and p.trang_thai == 'NHAP' or la_nguoi_lap and p.trang_thai == 'TRA_LAI' or la_nguoi_lap and p.trang_thai == 'CHO_KIEM_TRA' %}
+<details class="mb-3"><summary class="small">Hủy phiếu</summary><form method="post" action="{% url 'phieu_huy' p.pk %}" class="mt-2 col-md-6">{% csrf_token %}<input class="form-control form-control-sm mb-2" name="ly_do" placeholder="Lý do (không bắt buộc)"><button class="btn btn-sm btn-outline-danger">Hủy phiếu</button></form></details>{% endif %}
+{% if kiem_tra %}<div class="card mb-3"><div class="card-body"><h2 class="h6">Kiểm tra phiếu (người quản lý kho)</h2>
+<p class="small text-muted">Đối chiếu phiếu với Văn bản/Tờ trình đã được duyệt; với người ngoài đơn vị, kiểm tra giấy giới thiệu và giấy tờ tùy thân (QĐ 424 Điều 14).</p>
+<form method="post" action="{% url 'phieu_kiem_tra' p.pk %}">{% csrf_token %}<textarea class="form-control mb-2" name="y_kien" rows="2" placeholder="Ý kiến (bắt buộc khi trả lại)"></textarea>
+<button class="btn btn-sm btn-success" name="ket_qua" value="dat">Đạt, trình Lãnh đạo duyệt</button> <button class="btn btn-sm btn-outline-danger" name="ket_qua" value="tra_lai">Trả lại để bổ sung</button></form></div></div>{% endif %}
+{% if duyet %}<div class="card mb-3"><div class="card-body"><h2 class="h6">Duyệt phiếu (Lãnh đạo lưu trữ)</h2>
+<form method="post" action="{% url 'phieu_duyet' p.pk %}">{% csrf_token %}<textarea class="form-control mb-2" name="y_kien" rows="2" placeholder="Ý kiến (bắt buộc khi không duyệt)"></textarea>
+<button class="btn btn-sm btn-success" name="ket_qua" value="dong_y">Duyệt</button> <button class="btn btn-sm btn-outline-danger" name="ket_qua" value="khong">Không duyệt</button></form></div></div>{% endif %}
+{% if ds_ho_so %}<h2 class="h6">Hồ sơ đã giao</h2><ul class="small">{% for h in ds_ho_so %}<li><a href="{% url 'ho_so_chi_tiet' h.pk %}">{{ h }}</a>{% if h.hop %} · hộp {{ h.hop.ma }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% if gn %}<dl class="row bg-white p-3 rounded small">
+  <dt class="col-sm-4">Giao</dt><dd class="col-sm-8">{{ gn.thoi_gian_giao|date:"d/m/Y H:i" }} · {{ gn.so_luong }} · {{ gn.nguoi_giao.ho_ten|default:gn.nguoi_giao.username }}{% if gn.nguoi_ky_ban_sao %} · ký bản sao: {{ gn.nguoi_ky_ban_sao }}{% endif %}</dd>
+  {% if gn.thoi_gian_tra %}<dt class="col-sm-4">Hoàn trả</dt><dd class="col-sm-8">{{ gn.thoi_gian_tra|date:"d/m/Y H:i" }} · {{ gn.nguoi_tra }} · {{ gn.tinh_trang_tra }}</dd>{% endif %}
+</dl>{% endif %}
+{% if giao_nhan and p.trang_thai == 'DANG_SU_DUNG' %}<div class="card mb-3"><div class="card-body"><h2 class="h6">Nhận lại tài liệu</h2>
+<form method="post" action="{% url 'phieu_nhan_lai' p.pk %}" class="row g-2">{% csrf_token %}
+<div class="col-md-6"><input class="form-control form-control-sm" name="nguoi_tra" value="{{ p.ho_ten }}" placeholder="Họ tên người trả" required aria-label="Họ tên người trả"></div>
+<div class="col-md-6"><input class="form-control form-control-sm" name="chuc_vu_tra" value="{{ p.chuc_vu }}" placeholder="Chức vụ" aria-label="Chức vụ"></div>
+<div class="col-12"><textarea class="form-control form-control-sm" name="tinh_trang" rows="2" required placeholder="Tình trạng tài liệu (đủ tờ, rách nát, ẩm mốc, ố vàng…)" aria-label="Tình trạng"></textarea></div>
+<div class="col-12 form-check ms-2"><input class="form-check-input" type="checkbox" name="da_kiem_tung_to" value="1" id="kt" required><label class="form-check-label small" for="kt">Đã kiểm tra từng tờ tài liệu</label></div>
+<div class="col-12"><button class="btn btn-sm btn-success">Xác nhận nhận lại</button></div></form>
+<p class="small text-muted mt-2 mb-0">Nếu tài liệu bị mất, rách nát, bẩn hoặc bị viết lên: lập biên bản M15 trước khi xác nhận.</p></div></div>{% endif %}
+{% if bien_ban %}<h2 class="h6">Biên bản hư hỏng/mất</h2><ul class="small">{% for b in bien_ban %}<li><a target="_blank" href="{% url 'bien_ban_in' b.pk %}">{{ b }}</a> · {{ b.ngay|date:"d/m/Y" }}{% if b.ban_quet %} · <a href="{% url 'tep_xem' p.pk 'm15' %}?id={{ b.pk }}">bản đã ký</a>{% endif %}
+{% if giao_nhan %}<form method="post" enctype="multipart/form-data" action="{% url 'tep_tai_len' p.pk 'm15' %}" class="d-inline-flex gap-1 ms-2">{% csrf_token %}<input type="hidden" name="id" value="{{ b.pk }}"><input class="form-control form-control-sm" type="file" name="tep" accept="application/pdf" required aria-label="Bản quét M15"><button class="btn btn-sm btn-outline-success">Tải</button></form>{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% if la_nguoi_lap and p.trang_thai != 'NHAP' or giao_nhan and p.trang_thai != 'NHAP' %}
+<div class="row g-3 mt-1">
+<form method="post" enctype="multipart/form-data" action="{% url 'tep_tai_len' p.pk 'm13' %}" class="col-md-6">{% csrf_token %}<label class="form-label small">Bản quét M13 đã ký (PDF)</label><div class="input-group input-group-sm"><input class="form-control" type="file" name="tep" accept="application/pdf" required><button class="btn btn-outline-success">Tải lên</button></div></form>
+{% if gn and giao_nhan %}<form method="post" enctype="multipart/form-data" action="{% url 'tep_tai_len' p.pk 'm14' %}" class="col-md-6">{% csrf_token %}<label class="form-label small">Bản quét M14 đã ký (PDF)</label><div class="input-group input-group-sm"><input class="form-control" type="file" name="tep" accept="application/pdf" required><button class="btn btn-outline-success">Tải lên</button></div></form>{% endif %}
+</div>{% endif %}
+{% endblock %}

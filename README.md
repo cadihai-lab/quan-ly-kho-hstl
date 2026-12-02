@@ -13,8 +13,9 @@ hạn được nhập theo quyết định của Giám đốc, có người khá
 |---|---|---|
 | 1. Nền tảng | Đăng nhập, đơn vị, vai trò, phân quyền theo phạm vi, nhật ký hệ thống, sao lưu | Đã gộp |
 | 2. Danh mục và kho | Danh mục hồ sơ và thời hạn bảo quản (phiên bản, ghi nhận ban hành), cây vị trí kho, sức chứa, hộp/cặp, nhãn M08 có QR | Đã gộp |
-| 3. Hồ sơ và nhập kho | Phông, hồ sơ, đợt nộp lưu (M04, M05), tiếp nhận và đánh số, bàn giao nhập kho (M06, M07), sổ M10, nhập sổ quản lý hồ sơ cũ | **Đang xem xét** |
-| 4–7 | Tra cứu và khai thác, thời hạn và hủy, số hóa/kiểm kê/điều chuyển, báo cáo | Chưa làm |
+| 3. Hồ sơ và nhập kho | Phông, hồ sơ, đợt nộp lưu (M04, M05), tiếp nhận và đánh số, bàn giao nhập kho (M06, M07), sổ M10, nhập sổ quản lý hồ sơ cũ | Đã gộp |
+| 4. Tra cứu và khai thác | Tra cứu không dấu, nhiều bộ lọc; phiếu yêu cầu M13, kiểm tra, duyệt, giao nhận M14, sổ M12, biên bản M15, bản sao | **Đang xem xét** |
+| 5–7 | Thời hạn và hủy, số hóa/kiểm kê/điều chuyển, báo cáo | Chưa làm |
 
 ## Công nghệ
 
@@ -29,7 +30,8 @@ apps/tai_khoan/    người dùng, vai trò, quyền, phân công; đăng nhập
 apps/nhat_ky/      nhật ký hệ thống chỉ ghi thêm, có chuỗi băm
 apps/danh_muc/     danh mục hồ sơ và thời hạn bảo quản theo quyết định của Giám đốc
 apps/kho/          kho, phòng, giá, kệ, ngăn; hộp/cặp; di chuyển; nhãn M08
-apps/ho_so/        phông, hồ sơ, đợt nộp lưu, đợt nhập kho, nhập sổ cũ (so_cu.py)
+apps/ho_so/        phông, hồ sơ, đợt nộp lưu, đợt nhập kho, nhập sổ cũ (so_cu.py), tra cứu
+apps/khai_thac/    phiếu yêu cầu sử dụng tài liệu, giao nhận, sổ M12, biên bản hư hỏng/mất
 du_lieu/           danh_muc_qd1876.csv (chép từ bản quét QĐ 1876, cần đối chiếu)
 templates/ static/ giao diện
 scripts/           sao_luu.sh, phuc_hoi.sh
@@ -139,6 +141,33 @@ tháng BĐ - KT, Thời hạn, Ngày công việc kết thúc, Số tờ, Giá s
 - Chặn nhập lại cùng một tệp (so mã băm SHA-256). Tệp tạm ở `media/nhap_tam/` (không phục vụ qua web) bị xóa ngay
   sau khi nhập hoặc hủy.
 
+## Tra cứu và khai thác (QT 2719 Điều 12; QĐ 424 Điều 14, 15)
+
+**Tra cứu** (trang Hồ sơ): gõ có dấu hoặc không dấu ("bao cao" ra "Báo cáo"), nhiều từ thì phải có đủ các từ; lọc
+theo đơn vị (chỉ trong phạm vi được xem), năm kết thúc, thời hạn, số ký hiệu danh mục, số hộp, phông, hình thức,
+nguồn, trạng thái, cần rà soát. Mọi người dùng xem được thông tin hồ sơ của phòng mình (theo đơn vị của tài
+khoản) mà không cần phiếu; xem phòng khác cần quyền theo phân công.
+
+**Khai thác** (trang Khai thác):
+1. **Ai cũng lập được phiếu** (người dùng có tài khoản gắn đơn vị). Người sử dụng lập **phiếu yêu cầu (M13)**: hình thức (đọc tại chỗ, mang ra khỏi phòng/kho, cấp bản sao, bản sao
+   có xác thực), mục đích, hồ sơ yêu cầu, số lượng, thời gian sử dụng đến ngày (bắt buộc với đọc tại chỗ và mang
+   ra). Trước khi gửi phải đánh dấu **"Văn bản/Tờ trình đề nghị đã được lãnh đạo duyệt"**; tải bản quét là
+   không bắt buộc. Họ tên, đơn vị lấy
+   theo tài khoản. Cán bộ lưu trữ, người quản lý kho được lập thay, kể cả cho người ngoài Agribank (phải ghi cơ
+   quan, số giấy giới thiệu/công văn, loại và số giấy tờ tùy thân; không lưu ảnh giấy tờ tùy thân).
+2. **Người quản lý kho kiểm tra**: đạt thì trình duyệt; không đạt thì trả lại người lập, bắt buộc ghi lý do.
+3. **Lãnh đạo lưu trữ hiện hành duyệt** hoặc không duyệt (bắt buộc lý do). Ủy quyền: phân công vai trò Lãnh đạo lưu
+   trữ có thời hạn cho người được ủy quyền. Người lập, người sử dụng, người kiểm tra không tự duyệt.
+4. **Giao**: người quản lý kho tra tìm, chọn hồ sơ thực giao (phải đang trong kho, không đang được dùng theo phiếu
+   khác), ghi số lượng; bản sao có xác thực phải ghi người ký. Hệ thống ghi **sổ M12**, in **M14**.
+   Bản sao xong ngay; đọc tại chỗ và mang ra thì hồ sơ hiện "đang được sử dụng".
+5. **Nhận lại**: bắt buộc xác nhận đã kiểm tra từng tờ, ghi người trả và tình trạng; in phần hoàn trả của M14.
+   Hư hỏng/mất: lập **biên bản M15**, in, xin ý kiến Lãnh đạo lưu trữ.
+6. **Quá hạn trả**: danh sách "Quá hạn trả" để người quản lý kho báo cáo Lãnh đạo (hệ thống không tự đặt hạn).
+
+Các bản M13, M14, M15 in ra để ký tay, quét PDF tải lên phiếu. Không xóa phiếu, sổ giao nhận, biên bản (ứng dụng và
+trigger CSDL); phiếu chưa kiểm tra chỉ được người lập hủy. Mọi bước đều ghi nhật ký hệ thống.
+
 ## Nhật ký hệ thống
 
 Ghi: đăng nhập/xuất, đăng nhập sai, tạm khóa, đổi/đặt lại mật khẩu, bị từ chối quyền, mọi lần tạo và sửa
@@ -200,4 +229,6 @@ Tài khoản PostgreSQL cần quyền CREATEDB để tạo CSDL thử. Không d�
 | Nộp lưu | luồng đầy đủ qua giao diện (lập, thêm, chặn trùng mã, gửi, in M04 M05, tiếp nhận với số sửa tay); trả lại phải có lý do; người lập không tự tiếp nhận; chặn trùng số trong phông; hủy nháp giữ dòng; nhập tệp M04 một lỗi thì không nhập; phạm vi xem theo đơn vị; không xóa được ở ứng dụng và CSDL; bản quét chỉ nhận PDF |
 | Nhập kho | luồng đầy đủ (lập đợt, thêm hồ sơ, in M06 M07, chỉ người quản lý kho được ghi trong đợt xác nhận, thiếu hộp thì không nhập, cập nhật từ/đến của hộp, sổ M10); kiêm nhiệm |
 | Sổ cũ | đọc mốc và khoảng thời gian nhiều cách viết; đọc thời hạn, số tờ; đọc tệp giả theo bố cục sổ thật (tiêu đề ở dòng 7–8, cột BĐ-KT gộp 2 ô, thời hạn ghi lệch cột, dòng tiêu đề nhóm); năm mâu thuẫn để trống; nhập qua giao diện với gợi ý và chọn đơn vị, bỏ qua đơn vị; xóa tệp tạm; chặn nhập lại; lọc cần rà soát; sửa thời hạn khi rà soát; quyền |
+| Tra cứu | tìm không dấu, nhiều từ; lọc thời hạn, hộp, năm; bỏ qua lọc đơn vị ngoài phạm vi; phòng ban xem hồ sơ phòng mình, không xem phòng khác |
+| Khai thác | luồng đầy đủ qua giao diện (lập, gửi, kiểm tra, duyệt, tra tìm, giao, in M13 M14, sổ M12, nhận lại phải kiểm từng tờ); phải xác nhận lãnh đạo đã duyệt (tải bản quét không bắt buộc) và có hạn sử dụng; ai cũng lập được phiếu; trả lại, không duyệt phải có lý do; tách người lập, kiểm tra, duyệt; không giao hồ sơ đang dùng hoặc chưa vào kho; bản sao hoàn tất ngay; bản sao xác thực cần người ký; quá hạn; biên bản M15; phạm vi xem phiếu và tệp; lập thay người ngoài phải có giấy giới thiệu, giấy tờ tùy thân; không xóa được ở ứng dụng và CSDL; hủy phiếu chỉ người lập |
 | Kho | kho gốc tự tính; cây không vòng, kho là gốc, chặn trùng mã; sức chứa tính cả cấp dưới; di chuyển trong cùng giá đầy vẫn được; vào giá đầy bị chặn, bắt buộc lý do; lịch sử không sửa xóa được; phạm vi theo đơn vị quản lý kho; quét số hộp mở thẳng hộp; nhãn M08 có QR, loại hộp ngoài phạm vi, ghi nhật ký in nhãn; các trang kho; không ngừng vị trí còn hộp |

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Sổ theo dõi sử dụng tài liệu{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2 d-print-none"><h1 class="h4 m-0">Sổ theo dõi sử dụng tài liệu lưu trữ (M12)</h1>
+<form method="get" class="d-flex gap-2"><input class="form-control form-control-sm" style="width:7rem" name="nam" value="{{ nam }}" inputmode="numeric" placeholder="Năm" aria-label="Năm"><button class="btn btn-sm btn-outline-success">Lọc</button><button type="button" class="btn btn-sm btn-outline-secondary" onclick="print()">In</button></form></div>
+<p class="small text-muted d-print-none">Sổ tự ghi khi người quản lý kho giao tài liệu. Khi in sổ giấy: đánh số trang và đóng dấu giáp lai.</p>
+<div class="table-responsive"><table class="table table-sm table-bordered bg-white small"><thead><tr><th>STT</th><th>Ngày yêu cầu</th><th>Người sử dụng</th><th>Đơn vị công tác</th><th>Hình thức</th><th>Mục đích</th><th>Người phê duyệt</th><th>Nội dung yêu cầu</th><th>Số lượng</th><th>Thời gian giao</th><th>Người trả</th><th>Thời gian trả</th><th>Người ký bản sao có xác thực</th><th>Ghi chú</th></tr>
+<tr class="text-center">{% for i in "123456789"|make_list %}<th>({{ i }})</th>{% endfor %}<th>(10)</th><th>(11)</th><th>(12)</th><th>(13)</th><th>(14)</th></tr></thead><tbody>
+{% for g in ds %}<tr><td>{{ forloop.counter }}</td><td>{{ g.phieu.ngay_tao|date:"d/m/Y" }}</td><td>{{ g.phieu.ho_ten }}</td><td>{{ g.phieu.ten_don_vi }}</td><td>{{ g.phieu.get_hinh_thuc_display }}</td><td>{{ g.phieu.muc_dich|truncatechars:80 }}</td>
+<td>{% if g.phieu.nguoi_duyet %}{{ g.phieu.nguoi_duyet.ho_ten }}{% if g.phieu.nguoi_duyet.chuc_vu %}, {{ g.phieu.nguoi_duyet.chuc_vu }}{% endif %}{% endif %}</td>
+<td>{{ g.phieu.noi_dung|truncatechars:120 }}</td><td>{{ g.so_luong }}</td><td>{{ g.thoi_gian_giao|date:"H:i d/m/Y" }}</td><td>{{ g.nguoi_tra }}</td><td>{{ g.thoi_gian_tra|date:"H:i d/m/Y" }}</td><td>{{ g.nguoi_ky_ban_sao }}</td>
+<td><a class="d-print-none" href="{% url 'phieu_chi_tiet' g.phieu_id %}">Phiếu {{ g.phieu_id }}</a> {{ g.ghi_chu }}</td></tr>
+{% empty %}<tr><td colspan="14" class="text-muted">Chưa có lượt giao tài liệu.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

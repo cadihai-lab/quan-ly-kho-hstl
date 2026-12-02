@@ -282,6 +282,7 @@ def luu_ho_so_tu_tep(ds_ho_so, nguoi_dung, *, dot, ten_tep=""):
         h.dot_nop_luu = dot
         h.trang_thai = TT.NHAP
         h.nam_ket_thuc = nam_cua(h.thoi_gian_ket_thuc)
+        h.tinh_tim_kiem()
     HoSo.objects.bulk_create(ds_ho_so)
     _ghi(NhatKyHeThong.HanhDong.NHAP_DU_LIEU, nguoi_dung, dot, f"Nhập {len(ds_ho_so)} hồ sơ từ tệp {ten_tep}",
          du_lieu_sau={"so_ho_so": len(ds_ho_so), "tep": ten_tep, "ids": [h.pk for h in ds_ho_so][:500]})
@@ -364,6 +365,7 @@ def nhap_so_cu(trang, *, chon_trang, anh_xa, nguoi_dung, ten_tep, sha256):
                      so_cu_nguon=f"{ten_tep[:150]} · {ten} · dòng {d['_dong']}"
                                  + (f" · STT {d['stt']}" if d.get("stt") not in (None, "") else ""))
             h.nam_ket_thuc = nam_kt
+            h.tinh_tim_kiem()
             ra_soat += bool(rs)
             ds.append(h)
     if not ds:

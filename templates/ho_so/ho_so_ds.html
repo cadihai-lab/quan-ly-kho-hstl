@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Hồ sơ{% endblock %}
+{% block title %}Tra cứu hồ sơ{% endblock %}
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-  <h1 class="h4 m-0">Hồ sơ</h1>
+  <h1 class="h4 m-0">Tra cứu hồ sơ</h1>
   <div class="d-flex flex-wrap gap-2">
     <a class="btn btn-outline-success btn-sm" href="{% url 'dot_nop_luu_ds' %}">Đợt nộp lưu</a>
     {% if 'ho_so.tiep_nhan' in quyen or 'kho.nhap_kho' in quyen %}<a class="btn btn-outline-success btn-sm" href="{% url 'nhap_kho_ds' %}">Nhập kho</a>{% endif %}
@@ -10,25 +10,44 @@
     {% if 'ho_so.nhap_du_lieu_cu' in quyen %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'du_lieu_cu' %}">Nhập sổ cũ</a>{% endif %}
   </div>
 </div>
-<form class="row g-2 mb-3" method="get">
-  <div class="col-12 col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Tiêu đề, mã hồ sơ, số ký hiệu danh mục hoặc hồ sơ số"></div>
-  <div class="col-7 col-md-3"><select class="form-select" name="trang_thai"><option value="">Mọi trạng thái</option>
-    {% for v, t in ds_trang_thai %}<option value="{{ v }}" {% if v == tt %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
-  <div class="col-5 col-md-2 form-check d-flex align-items-center gap-2 ps-4"><input class="form-check-input" type="checkbox" name="ra_soat" value="1" id="ra_soat" {% if ra_soat %}checked{% endif %}><label class="form-check-label" for="ra_soat">Cần rà soát</label></div>
-  <div class="col-12 col-md-1"><button class="btn btn-success w-100">Lọc</button></div>
+<form class="mb-3" method="get">
+  <div class="row g-2">
+    <div class="col-12 col-md-6"><input class="form-control" name="q" value="{{ v.q }}" placeholder="Từ khóa (gõ có dấu hoặc không dấu), mã hồ sơ, số ký hiệu danh mục, hồ sơ số" aria-label="Từ khóa"></div>
+    <div class="col-7 col-md-3"><select class="form-select" name="trang_thai" aria-label="Trạng thái"><option value="">Mọi trạng thái</option>
+      {% for k, t in ds_trang_thai %}<option value="{{ k }}" {% if k == v.trang_thai %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+    <div class="col-5 col-md-2 d-flex align-items-center"><div class="form-check"><input class="form-check-input" type="checkbox" name="ra_soat" value="1" id="ra_soat" {% if v.ra_soat %}checked{% endif %}><label class="form-check-label" for="ra_soat">Cần rà soát</label></div></div>
+    <div class="col-12 col-md-1"><button class="btn btn-success w-100">Tìm</button></div>
+  </div>
+  <details class="mt-2" {% if nang_cao %}open{% endif %}><summary class="small">Lọc thêm</summary>
+  <div class="row g-2 mt-1">
+    <div class="col-12 col-md-4"><select class="form-select form-select-sm" name="don_vi" aria-label="Đơn vị"><option value="">Mọi đơn vị trong phạm vi</option>
+      {% for d in ds_don_vi %}<option value="{{ d.pk }}" {% if v.don_vi == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.ma }} · {{ d.ten }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-2"><input class="form-control form-control-sm" name="nam_tu" inputmode="numeric" value="{{ v.nam_tu }}" placeholder="Năm kết thúc từ" aria-label="Năm kết thúc từ"></div>
+    <div class="col-6 col-md-2"><input class="form-control form-control-sm" name="nam_den" inputmode="numeric" value="{{ v.nam_den }}" placeholder="đến năm" aria-label="Năm kết thúc đến"></div>
+    <div class="col-12 col-md-4"><select class="form-select form-select-sm" name="thoi_han" aria-label="Thời hạn"><option value="">Mọi thời hạn</option>
+      {% for k, t in ds_thoi_han %}<option value="{{ k }}" {% if k == v.thoi_han %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-2"><input class="form-control form-control-sm" name="loai" value="{{ v.loai }}" placeholder="Số ký hiệu danh mục" aria-label="Số ký hiệu danh mục"></div>
+    <div class="col-6 col-md-2"><input class="form-control form-control-sm" name="hop" value="{{ v.hop }}" placeholder="Số hộp" aria-label="Số hộp"></div>
+    <div class="col-6 col-md-2"><input class="form-control form-control-sm" name="phong" value="{{ v.phong }}" placeholder="Phông số" aria-label="Phông số"></div>
+    <div class="col-6 col-md-3"><select class="form-select form-select-sm" name="hinh_thuc" aria-label="Hình thức"><option value="">Giấy và điện tử</option>
+      {% for k, t in ds_hinh_thuc %}<option value="{{ k }}" {% if k == v.hinh_thuc %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+    <div class="col-12 col-md-3"><select class="form-select form-select-sm" name="nguon" aria-label="Nguồn"><option value="">Mọi nguồn</option>
+      {% for k, t in ds_nguon %}<option value="{{ k }}" {% if k == v.nguon %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+  </div></details>
 </form>
-<div class="small text-muted mb-1">{{ trang.paginator.count }} hồ sơ</div>
+<div class="small text-muted mb-1">{{ trang.paginator.count }} hồ sơ{% if tham_so %} · <a href="{% url 'ho_so_ds' %}">Xóa bộ lọc</a>{% endif %}</div>
 <div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon">
-<thead><tr><th>Hồ sơ số</th><th>Tiêu đề</th><th class="d-none d-md-table-cell">Đơn vị</th><th class="d-none d-md-table-cell">Thời hạn</th><th>Trạng thái</th></tr></thead><tbody>
+<thead><tr><th>Hồ sơ số</th><th>Tiêu đề</th><th class="d-none d-md-table-cell">Đơn vị</th><th class="d-none d-md-table-cell">Năm KT</th><th class="d-none d-md-table-cell">Thời hạn</th><th>Trạng thái</th></tr></thead><tbody>
 {% for h in trang %}<tr>
 <td class="text-nowrap">{% if h.ho_so_so %}{{ h.phong.so }}/{{ h.ho_so_so }}{% else %}<span class="text-muted">–</span>{% endif %}</td>
 <td><a href="{% url 'ho_so_chi_tiet' h.pk %}">{{ h.tieu_de|truncatechars:110 }}</a>{% if h.so_tap_hien_thi %} <span class="text-muted">({{ h.so_tap_hien_thi }})</span>{% endif %}
   {% if h.can_ra_soat %}<span class="badge text-bg-warning">cần rà soát</span>{% endif %}
-  <div class="small text-muted d-md-none">{{ h.don_vi.ten }} · {{ h.thoi_han_hien_thi|default:"chưa có thời hạn" }}</div></td>
+  <div class="small text-muted d-md-none">{{ h.don_vi.ten }} · {{ h.nam_ket_thuc|default:"?" }} · {{ h.thoi_han_hien_thi|default:"chưa có thời hạn" }}</div></td>
 <td class="d-none d-md-table-cell">{{ h.don_vi.ten }}</td>
+<td class="d-none d-md-table-cell">{{ h.nam_ket_thuc|default:"–" }}</td>
 <td class="d-none d-md-table-cell">{{ h.thoi_han_hien_thi|default:"–" }}</td>
 <td class="small">{{ h.get_trang_thai_display }}{% if h.hop %}<div class="text-muted">Hộp {{ h.hop.ma }}</div>{% endif %}</td></tr>
-{% empty %}<tr><td colspan="5" class="text-muted">Không có hồ sơ.</td></tr>{% endfor %}
+{% empty %}<tr><td colspan="6" class="text-muted">Không có hồ sơ.</td></tr>{% endfor %}
 </tbody></table></div>
 {% include "_phan_trang.html" %}
 {% endblock %}

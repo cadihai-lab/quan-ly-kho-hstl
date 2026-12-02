@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Biên bản hư hỏng/mất{% endblock %}
+{% block content %}
+<h1 class="h5">Biên bản về việc làm hư hỏng/mất tài liệu (M15), phiếu số {{ p.pk }}</h1>
+<form method="post">{% include "_form.html" %}
+<div class="table-responsive"><table class="table table-sm bg-white"><thead><tr><th>Số ký hiệu văn bản</th><th>Trích yếu văn bản</th><th style="width:6rem">Số trang</th><th>Ghi chú</th></tr></thead><tbody>
+{% for i in so_dong %}<tr><td><input class="form-control form-control-sm" name="so_ky_hieu_{{ i }}" aria-label="Số ký hiệu"></td><td><input class="form-control form-control-sm" name="trich_yeu_{{ i }}" aria-label="Trích yếu"></td><td><input class="form-control form-control-sm" name="so_trang_{{ i }}" inputmode="numeric" aria-label="Số trang"></td><td><input class="form-control form-control-sm" name="ghi_chu_{{ i }}" aria-label="Ghi chú"></td></tr>{% endfor %}
+</tbody></table></div>
+<button class="btn btn-danger">Lập biên bản</button> <a class="btn btn-link" href="{% url 'phieu_chi_tiet' p.pk %}">Hủy</a></form>
+{% endblock %}
