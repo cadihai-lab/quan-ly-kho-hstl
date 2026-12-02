@@ -46,9 +46,6 @@ $Media = Lay "MEDIA_ROOT" (Join-Path $DuAn "media")
 $Goc = Lay "SAO_LUU_DIR" (Join-Path $DuAn "sao_luu")
 $Dich2 = Lay "SAO_LUU_DICH_2" ""
 $GiuNgay = [int](Lay "SAO_LUU_GIU_NGAY" "0")
-$PgBin = Tim-PgBin (Lay "PG_BIN" "")
-$PgDump = if ($PgBin) { Join-Path $PgBin "pg_dump.exe" } else { "pg_dump.exe" }
-$PgRestore = if ($PgBin) { Join-Path $PgBin "pg_restore.exe" } else { "pg_restore.exe" }
 $env:PGPASSWORD = Lay "DB_PASSWORD" ""
 
 # Hai lần chạy trong cùng một giây: thêm hậu tố để không ghi chồng
@@ -60,7 +57,15 @@ while ($true) {
     catch { $n++; $ThoiDiem = "$GocTen-$n"; if ($n -gt 50) { throw "Không tạo được thư mục sao lưu trong $Goc" } }
 }
 $NhatKy = Join-Path $Goc "sao_luu.log"
-function Ghi($s) { $d = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $s"; Write-Output $d; Add-Content -Encoding UTF8 $NhatKy $d }
+function Ghi($s) {
+    $d = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $s"; Write-Output $d
+    # Tệp nhật ký có thể đang bị lần chạy khác ghi: thử lại vài lần; ghi nhật ký lỗi không làm hỏng bản sao lưu
+    for ($i = 1; $i -le 10; $i++) {
+        try { Add-Content -Encoding UTF8 -ErrorAction Stop $NhatKy $d; return }
+        catch { Start-Sleep -Milliseconds (100 * $i) }
+    }
+    Write-Warning "Không ghi được vào $NhatKy"
+}
 function Chay($exe, $thamSo) {
     & $exe @thamSo
     if ($LASTEXITCODE -ne 0) { throw "$exe trả về mã lỗi $LASTEXITCODE" }
@@ -80,6 +85,9 @@ function Kiem-Ma-Bam($thuMuc) {
 
 try {
     Ghi "Bắt đầu sao lưu $ThoiDiem vào $Dich"
+    $PgBin = Tim-PgBin (Lay "PG_BIN" "")
+    $PgDump = if ($PgBin) { Join-Path $PgBin "pg_dump.exe" } else { "pg_dump.exe" }
+    $PgRestore = if ($PgBin) { Join-Path $PgBin "pg_restore.exe" } else { "pg_restore.exe" }
     Chay $PgDump @("-w", "-h", $DbHost, "-p", $DbPort, "-U", $DbUser, "-d", $DbName, "-Fc", "-Z", "6",
                    "-f", (Join-Path $Dich "csdl.dump"))
     & $PgRestore -l (Join-Path $Dich "csdl.dump") | Out-Null
