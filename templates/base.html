@@ -9,14 +9,22 @@
 </head>
 <body>
 {% if user.is_authenticated %}
-<nav class="navbar navbar-expand-lg navbar-dark bg-success mb-3">
-  <div class="container">
-    <a class="navbar-brand" href="{% url 'trang_chu' %}">Kho HSTL</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Mở menu">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="menu">
-      <ul class="navbar-nav me-auto">
+<header class="thanh-dau">
+  <div class="container d-flex align-items-center gap-2 py-2">
+    <a class="thuong-hieu me-auto" href="{% url 'trang_chu' %}"><span class="ten-ung-dung">Kho HSTL</span> <span class="ten-don-vi d-none d-sm-inline">· Agribank Chi nhánh Khánh Hòa</span></a>
+    <span class="text-white small d-none d-md-inline">{{ user.ho_ten|default:user.username }}</span>
+    <a class="btn btn-sm btn-outline-light" href="{% url 'doi_mat_khau' %}">Đổi mật khẩu</a>
+    <form method="post" action="{% url 'dang_xuat' %}" class="d-inline">{% csrf_token %}
+      <button class="btn btn-sm btn-light" type="submit">Đăng xuất</button>
+    </form>
+  </div>
+  <nav class="navbar navbar-expand-lg navbar-dark thanh-menu py-0">
+    <div class="container">
+      <button class="navbar-toggler my-1" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Mở menu">
+        <span class="navbar-toggler-icon"></span> <span class="text-white small align-middle">Menu</span>
+      </button>
+      <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav flex-wrap">
         {% if user.don_vi_id or 'ho_so.xem_tat_ca' in quyen or 'ho_so.xem_don_vi' in quyen or 'ho_so.lap_nop_luu' in quyen or 'ho_so.tiep_nhan' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'ho_so_ds' %}">Hồ sơ</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'dot_nop_luu_ds' %}">Nộp lưu</a></li>{% endif %}
         {% if 'ho_so.tiep_nhan' in quyen or 'kho.nhap_kho' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'nhap_kho_ds' %}">Nhập kho</a></li>{% endif %}
@@ -33,14 +41,10 @@
         {% if 'he_thong.quan_ly_vai_tro' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'vai_tro_ds' %}">Vai trò</a></li>{% endif %}
         {% if 'he_thong.xem_nhat_ky' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'nhat_ky_ds' %}">Nhật ký</a></li>{% endif %}
       </ul>
-      <span class="navbar-text text-white me-3 small">{{ user.ho_ten|default:user.username }}</span>
-      <a class="btn btn-sm btn-outline-light me-2" href="{% url 'doi_mat_khau' %}">Đổi mật khẩu</a>
-      <form method="post" action="{% url 'dang_xuat' %}" class="d-inline">{% csrf_token %}
-        <button class="btn btn-sm btn-light" type="submit">Đăng xuất</button>
-      </form>
+      </div>
     </div>
-  </div>
-</nav>
+  </nav>
+</header>
 {% endif %}
 <main class="container pb-5">
   {% for m in messages %}

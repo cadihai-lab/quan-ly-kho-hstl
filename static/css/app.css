@@ -9,3 +9,46 @@ body { background: #f5f6f8; }
 @media (max-width: 576px) { .container { padding-left: 16px; padding-right: 16px; } }
 .ten-dai { min-width: 18rem; }
 .thoi-han { white-space: nowrap; }
+
+/* Màu nhận diện: đỏ mận lấy từ mẫu nhãn kho của chi nhánh (#AF1B3F). Các huy hiệu trạng thái (xanh/vàng/xám) giữ nguyên ý nghĩa. */
+:root {
+  --mau-chinh: #AF1B3F;
+  --mau-chinh-dam: #8C1532;
+  --mau-chinh-nhat: #F7E8EC;
+  --bs-link-color: #AF1B3F;
+  --bs-link-color-rgb: 175, 27, 63;
+  --bs-link-hover-color: #8C1532;
+  --bs-link-hover-color-rgb: 140, 21, 50;
+}
+.thanh-dau { background: var(--mau-chinh); }
+.btn-success, .btn-primary {
+  --bs-btn-bg: var(--mau-chinh); --bs-btn-border-color: var(--mau-chinh);
+  --bs-btn-hover-bg: var(--mau-chinh-dam); --bs-btn-hover-border-color: var(--mau-chinh-dam);
+  --bs-btn-active-bg: var(--mau-chinh-dam); --bs-btn-active-border-color: var(--mau-chinh-dam);
+  --bs-btn-disabled-bg: var(--mau-chinh); --bs-btn-disabled-border-color: var(--mau-chinh);
+  --bs-btn-focus-shadow-rgb: 175, 27, 63;
+}
+.btn-outline-success, .btn-outline-primary {
+  --bs-btn-color: var(--mau-chinh); --bs-btn-border-color: var(--mau-chinh);
+  --bs-btn-hover-bg: var(--mau-chinh); --bs-btn-hover-border-color: var(--mau-chinh); --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: var(--mau-chinh-dam); --bs-btn-active-border-color: var(--mau-chinh-dam); --bs-btn-active-color: #fff;
+  --bs-btn-disabled-color: var(--mau-chinh); --bs-btn-disabled-border-color: var(--mau-chinh);
+  --bs-btn-focus-shadow-rgb: 175, 27, 63;
+}
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: #D98AA0; box-shadow: 0 0 0 .25rem rgba(175, 27, 63, .2);
+}
+.form-check-input:checked { background-color: var(--mau-chinh); border-color: var(--mau-chinh); }
+.page-link { color: var(--mau-chinh); }
+.active > .page-link, .page-link.active { background-color: var(--mau-chinh); border-color: var(--mau-chinh); }
+.dau-dang-nhap { background: var(--mau-chinh); color: #fff; border-radius: var(--bs-card-inner-border-radius) var(--bs-card-inner-border-radius) 0 0; }
+.dau-dang-nhap .ten-ngan-hang { font-weight: 700; letter-spacing: .08em; }
+.thanh-dau { margin-bottom: 1rem; }
+.thuong-hieu { color: #fff; text-decoration: none; white-space: nowrap; }
+.thuong-hieu:hover { color: #fff; }
+.thuong-hieu .ten-ung-dung { font-size: 1.25rem; font-weight: 700; }
+.thuong-hieu .ten-don-vi { opacity: .9; }
+.thanh-menu { background: var(--mau-chinh-dam); }
+.thanh-menu .nav-link { color: rgba(255,255,255,.9); white-space: nowrap; }
+.thanh-menu .nav-link:hover, .thanh-menu .nav-link:focus { color: #fff; }
+.thanh-dau .btn { white-space: nowrap; }
