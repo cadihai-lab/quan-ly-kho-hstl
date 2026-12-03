@@ -10,13 +10,18 @@ body { background: #f5f6f8; }
 .ten-dai { min-width: 18rem; }
 .thoi-han { white-space: nowrap; }
 
-/* Màu nhận diện: đỏ mận lấy từ mẫu nhãn kho của chi nhánh (#AF1B3F). Các huy hiệu trạng thái (xanh/vàng/xám) giữ nguyên ý nghĩa. */
+/* Nhận diện theo Cẩm nang NDTH Agribank 2017 (mục 2.7-2.9): đỏ booc-đô Pantone 478C = R174 G28 B63,
+   vàng Pantone 7406C = R255 G221 B0, xanh Pantone 356C = R5 G62 B43; kiểu chữ Myriad Pro, thay thế Arial.
+   Các huy hiệu trạng thái (xanh/vàng/xám) giữ nguyên ý nghĩa. */
 :root {
-  --mau-chinh: #AF1B3F;
+  --mau-chinh: #AE1C3F;
+  --mau-vang: #FFDD00;
+  --mau-xanh: #053E2B;
+  --bs-body-font-family: "Myriad Pro", Arial, "Helvetica Neue", sans-serif;
   --mau-chinh-dam: #8C1532;
   --mau-chinh-nhat: #F7E8EC;
-  --bs-link-color: #AF1B3F;
-  --bs-link-color-rgb: 175, 27, 63;
+  --bs-link-color: #AE1C3F;
+  --bs-link-color-rgb: 174, 28, 63;
   --bs-link-hover-color: #8C1532;
   --bs-link-hover-color-rgb: 140, 21, 50;
 }
@@ -26,29 +31,31 @@ body { background: #f5f6f8; }
   --bs-btn-hover-bg: var(--mau-chinh-dam); --bs-btn-hover-border-color: var(--mau-chinh-dam);
   --bs-btn-active-bg: var(--mau-chinh-dam); --bs-btn-active-border-color: var(--mau-chinh-dam);
   --bs-btn-disabled-bg: var(--mau-chinh); --bs-btn-disabled-border-color: var(--mau-chinh);
-  --bs-btn-focus-shadow-rgb: 175, 27, 63;
+  --bs-btn-focus-shadow-rgb: 174, 28, 63;
 }
 .btn-outline-success, .btn-outline-primary {
   --bs-btn-color: var(--mau-chinh); --bs-btn-border-color: var(--mau-chinh);
   --bs-btn-hover-bg: var(--mau-chinh); --bs-btn-hover-border-color: var(--mau-chinh); --bs-btn-hover-color: #fff;
   --bs-btn-active-bg: var(--mau-chinh-dam); --bs-btn-active-border-color: var(--mau-chinh-dam); --bs-btn-active-color: #fff;
   --bs-btn-disabled-color: var(--mau-chinh); --bs-btn-disabled-border-color: var(--mau-chinh);
-  --bs-btn-focus-shadow-rgb: 175, 27, 63;
+  --bs-btn-focus-shadow-rgb: 174, 28, 63;
 }
 .form-control:focus, .form-select:focus, .form-check-input:focus {
-  border-color: #D98AA0; box-shadow: 0 0 0 .25rem rgba(175, 27, 63, .2);
+  border-color: #D98AA0; box-shadow: 0 0 0 .25rem rgba(174, 28, 63, .2);
 }
 .form-check-input:checked { background-color: var(--mau-chinh); border-color: var(--mau-chinh); }
 .page-link { color: var(--mau-chinh); }
 .active > .page-link, .page-link.active { background-color: var(--mau-chinh); border-color: var(--mau-chinh); }
 .dau-dang-nhap { background: var(--mau-chinh); color: #fff; border-radius: var(--bs-card-inner-border-radius) var(--bs-card-inner-border-radius) 0 0; }
+.dau-dang-nhap { border-bottom: 3px solid var(--mau-vang); }
 .dau-dang-nhap .ten-ngan-hang { font-weight: 700; font-size: 1.15rem; }
+.dau-dang-nhap .khau-hieu { font-style: italic; opacity: .9; }
 .thanh-dau { margin-bottom: 1rem; }
 .thuong-hieu { color: #fff; text-decoration: none; white-space: nowrap; }
 .thuong-hieu:hover { color: #fff; }
 .thuong-hieu .ten-ung-dung { font-size: 1.25rem; font-weight: 700; }
 .thuong-hieu .ten-don-vi { opacity: .9; }
-.thanh-menu { background: var(--mau-chinh-dam); }
+.thanh-menu { background: var(--mau-chinh-dam); border-bottom: 3px solid var(--mau-vang); }
 .thanh-menu .nav-link { color: rgba(255,255,255,.9); white-space: nowrap; }
 .thanh-menu .nav-link:hover, .thanh-menu .nav-link:focus { color: #fff; }
 .thanh-dau .btn { white-space: nowrap; }
