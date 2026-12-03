@@ -42,7 +42,7 @@ body { background: #f5f6f8; }
 .page-link { color: var(--mau-chinh); }
 .active > .page-link, .page-link.active { background-color: var(--mau-chinh); border-color: var(--mau-chinh); }
 .dau-dang-nhap { background: var(--mau-chinh); color: #fff; border-radius: var(--bs-card-inner-border-radius) var(--bs-card-inner-border-radius) 0 0; }
-.dau-dang-nhap .ten-ngan-hang { font-weight: 700; letter-spacing: .08em; }
+.dau-dang-nhap .ten-ngan-hang { font-weight: 700; font-size: 1.15rem; }
 .thanh-dau { margin-bottom: 1rem; }
 .thuong-hieu { color: #fff; text-decoration: none; white-space: nowrap; }
 .thuong-hieu:hover { color: #fff; }

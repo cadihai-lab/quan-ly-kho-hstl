@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Quản lý kho lưu trữ{% endblock %} · Kho HSTL</title>
+  <title>{% block title %}Quản lý kho lưu trữ{% endblock %} · Kho HSTL Agribank CN Khánh Hòa</title>
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
@@ -11,7 +11,7 @@
 {% if user.is_authenticated %}
 <header class="thanh-dau">
   <div class="container d-flex align-items-center gap-2 py-2">
-    <a class="thuong-hieu me-auto" href="{% url 'trang_chu' %}"><span class="ten-ung-dung">Kho HSTL</span> <span class="ten-don-vi d-none d-sm-inline">· Agribank Chi nhánh Khánh Hòa</span></a>
+    <a class="thuong-hieu me-auto" href="{% url 'trang_chu' %}"><span class="ten-ung-dung">Kho HSTL</span> <span class="ten-don-vi d-none d-sm-inline">· Agribank CN Khánh Hòa</span></a>
     <span class="text-white small d-none d-md-inline">{{ user.ho_ten|default:user.username }}</span>
     <a class="btn btn-sm btn-outline-light" href="{% url 'doi_mat_khau' %}">Đổi mật khẩu</a>
     <form method="post" action="{% url 'dang_xuat' %}" class="d-inline">{% csrf_token %}
