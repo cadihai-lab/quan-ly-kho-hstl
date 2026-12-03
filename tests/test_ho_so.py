@@ -221,10 +221,10 @@ class NhapKhoTest(CoSo):
         self.assertEqual(c.get(reverse("nhap_kho_xac_nhan", args=[dot.pk])).status_code, 403)
         c.force_login(self.ql_kho)
         # thiếu hộp cho một hồ sơ thì không nhập
-        c.post(reverse("nhap_kho_xac_nhan", args=[dot.pk]), {f"hop_{ids[0]}": self.hop.pk})
+        c.post(reverse("nhap_kho_xac_nhan", args=[dot.pk]), {f"noi_{ids[0]}": self.hop.ma})
         dot.refresh_from_db()
         self.assertEqual(dot.trang_thai, "NHAP")
-        c.post(reverse("nhap_kho_xac_nhan", args=[dot.pk]), {f"hop_{i}": self.hop.pk for i in ids})
+        c.post(reverse("nhap_kho_xac_nhan", args=[dot.pk]), {f"noi_{i}": self.hop.ma for i in ids})
         dot.refresh_from_db()
         self.hop.refresh_from_db()
         self.assertEqual(dot.trang_thai, "DA_NHAP_KHO")

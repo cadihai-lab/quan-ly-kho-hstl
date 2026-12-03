@@ -65,6 +65,86 @@ def di_chuyen_hop(hop, den, ly_do, nguoi_dung):
                 du_lieu_truoc={"vi_tri": tu.ma}, du_lieu_sau={"vi_tri": den.ma})
 
 
+def kiem_tra_noi_de_roi(vi_tri):
+    """Hồ sơ để rời (không bỏ vào hộp/cặp/bìa) chỉ được đặt ở vị trí cấp thấp nhất đang dùng, thường là tầng kệ."""
+    if vi_tri.loai == ViTri.Loai.KHO:
+        raise ValidationError(f"Không để rời hồ sơ ở cấp kho ({vi_tri.ma}): chọn tầng kệ cụ thể.")
+    if not vi_tri.con_su_dung:
+        raise ValidationError(f"Vị trí {vi_tri.ma} đã ngừng sử dụng.")
+    if vi_tri.vi_tri_con.filter(con_su_dung=True).exists():
+        raise ValidationError(f"Vị trí {vi_tri.ma} còn cấp dưới: chọn tầng kệ cụ thể để đặt hồ sơ để rời.")
+
+
+def tim_noi_dat(ma, ds_hop, ds_vi_tri):
+    """Tìm nơi đặt theo mã gõ/quét: số hộp/cặp/bìa hoặc mã tầng kệ (để rời). Trả về Hop, ViTri hoặc None."""
+    ma = (ma or "").strip().upper()
+    if not ma:
+        return None
+    hop = ds_hop.filter(ma__iexact=ma).first()
+    vt = ds_vi_tri.filter(ma__iexact=ma).first()
+    if hop and vt:
+        raise ValidationError(f"Mã {ma} vừa là số hộp vừa là mã vị trí. Đổi số hộp cho khác mã vị trí.")
+    if hop is None and vt is None:
+        raise ValidationError(f"Không tìm thấy hộp/cặp/bìa hay tầng kệ mã {ma} trong kho bạn quản lý.")
+    return hop or vt
+
+
+@transaction.atomic
+def doi_noi_dat(ho_so, noi_den, ly_do, nguoi_dung):
+    """Bỏ hồ sơ vào hộp/cặp/bìa khác, hoặc lấy ra để rời trên tầng kệ, trong cùng một kho.
+
+    Chuyển sang kho khác phải làm đợt điều chuyển. noi_den là Hop hoặc ViTri.
+    """
+    from apps.dieu_chuyen.dich_vu import ho_so_dang_trong_dot
+    from apps.ho_so.dich_vu import cap_nhat_tu_den
+    from apps.ho_so.models import HoSo
+    from apps.khai_thac.dich_vu import ho_so_dang_su_dung
+    from apps.kiem_ke.models import DotKiemKe, HopKiemKe
+
+    HS = HoSo.TrangThai
+    h = HoSo.objects.select_for_update(of=("self",)).select_related("hop__vi_tri", "vi_tri").get(pk=ho_so.pk)
+    ly_do = (ly_do or "").strip()
+    if not ly_do:
+        raise ValidationError("Phải ghi lý do đổi nơi đặt.")
+    if h.trang_thai not in (HS.TRONG_KHO, HS.CHO_HUY):
+        raise ValidationError("Chỉ đổi nơi đặt hồ sơ đang ở trong kho.")
+    tu = h.vi_tri_thuc
+    if isinstance(noi_den, Hop):
+        noi_den = Hop.objects.select_for_update().select_related("vi_tri").get(pk=noi_den.pk)
+        if noi_den.pk == h.hop_id:
+            raise ValidationError("Hồ sơ đang ở trong hộp/cặp/bìa này.")
+        if not noi_den.con_su_dung:
+            raise ValidationError(f"{noi_den} đã ngừng sử dụng.")
+        den_vt = noi_den.vi_tri
+    else:
+        if h.hop_id is None and noi_den.pk == h.vi_tri_id:
+            raise ValidationError("Hồ sơ đang để rời ở vị trí này.")
+        kiem_tra_noi_de_roi(noi_den)
+        den_vt = noi_den
+    if den_vt.kho_goc.pk != tu.kho_goc.pk:
+        raise ValidationError("Nơi đến thuộc kho khác. Chuyển sang kho khác phải lập đợt điều chuyển.")
+    if ho_so_dang_su_dung().filter(pk=h.pk).exists():
+        raise ValidationError("Hồ sơ đang cho mượn, phải nhận lại trước.")
+    if ho_so_dang_trong_dot().filter(pk=h.pk).exists():
+        raise ValidationError("Hồ sơ đang trong một đợt điều chuyển chưa xong.")
+    if HopKiemKe.objects.filter(dot__trang_thai=DotKiemKe.TrangThai.DANG_KIEM, dong__ho_so=h).exists():
+        raise ValidationError("Hồ sơ đang trong một đợt kiểm kê chưa kết thúc.")
+    truoc = h.noi_dat
+    hop_cu = h.hop
+    if isinstance(noi_den, Hop):
+        HoSo.objects.filter(pk=h.pk).update(hop=noi_den, vi_tri=None)
+    else:
+        HoSo.objects.filter(pk=h.pk).update(hop=None, vi_tri=noi_den)
+    h.refresh_from_db()
+    for hop in {hop_cu, noi_den if isinstance(noi_den, Hop) else None} - {None}:
+        cap_nhat_tu_den(hop)
+    sau = h.noi_dat
+    nhat_ky.ghi(NhatKyHeThong.HanhDong.DI_CHUYEN, nguoi_dung=nguoi_dung, dia_chi_ip=lay_ip(yeu_cau_hien_tai()),
+                doi_tuong="ho_so.HoSo", doi_tuong_id=h.pk, mo_ta=f"{h}: {truoc} → {sau}. Lý do: {ly_do}",
+                du_lieu_truoc={"noi_dat": truoc}, du_lieu_sau={"noi_dat": sau})
+    return h
+
+
 def vi_tri_trong_pham_vi(nguoi_dung, ma_quyen):
     """Vị trí thuộc các kho có đơn vị quản lý nằm trong phạm vi được giao.
 
@@ -165,7 +245,7 @@ def luu_so_do(kho, du_lieu, nguoi_dung):
 
 
 def so_lieu_so_do(kho, vi_tri_dang_xem=None):
-    """Số hộp, hồ sơ trong kho, số tầng kệ của từng ô; ô nào chứa hoặc thuộc vị trí đang xem."""
+    """Số hộp/cặp/bìa, hồ sơ trong kho (kể cả để rời), số tầng kệ của từng ô; ô nào chứa hoặc thuộc vị trí đang xem."""
     from django.db.models import Count
 
     from apps.ho_so.models import HoSo
@@ -176,8 +256,12 @@ def so_lieu_so_do(kho, vi_tri_dang_xem=None):
         con.setdefault(v["vi_tri_cha_id"], []).append(v)
     cha = {v["pk"]: v["vi_tri_cha_id"] for v in ds}
     hop = dict(Hop.objects.filter(con_su_dung=True, vi_tri__kho=kho).values_list("vi_tri_id").annotate(n=Count("id")))
-    hs = dict(HoSo.objects.filter(trang_thai=HoSo.TrangThai.TRONG_KHO, hop__vi_tri__kho=kho)
+    trong_kho = (HoSo.TrangThai.TRONG_KHO, HoSo.TrangThai.CHO_HUY)
+    hs = dict(HoSo.objects.filter(trang_thai__in=trong_kho, hop__vi_tri__kho=kho)
               .values_list("hop__vi_tri_id").annotate(n=Count("id")))
+    for vt_id, n in (HoSo.objects.filter(trang_thai__in=trong_kho, vi_tri__kho=kho)
+                     .values_list("vi_tri_id").annotate(n=Count("id"))):
+        hs[vt_id] = hs.get(vt_id, 0) + n
     theo_ma = {v["ma"].upper(): v for v in ds}
 
     def to_tien(pk):

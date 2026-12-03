@@ -6,7 +6,7 @@
 <p class="phu">Phông (khối) {{ dot.ten_phong_in|default:"……………………" }}</p>
 <table class="in"><thead><tr><th>Bó số/Hộp số</th><th>Tập số/Hồ sơ số</th><th>Tiêu đề hồ sơ hoặc tập tài liệu; số hồ sơ hoặc số đơn vị bảo quản</th><th>Lý do hủy</th><th>Ghi chú</th></tr>
 <tr><th>(1)</th><th>(2)</th><th>(3)</th><th>(4)</th><th>(5)</th></tr></thead><tbody>
-{% for d in dong %}<tr><td class="giua">{{ d.ho_so.hop.ma|default:d.ho_so.so_cu_vi_tri }}</td><td class="giua">{% if d.ho_so.ho_so_so %}{{ d.ho_so.ho_so_so }}{% else %}{{ d.ho_so.ma }}{% endif %}{% if d.ho_so.tap_so %}<br>Tập {{ d.ho_so.tap_so }}{% endif %}</td>
+{% for d in dong %}<tr><td class="giua">{{ d.ho_so.ma_noi_dat|default:d.ho_so.so_cu_vi_tri }}</td><td class="giua">{% if d.ho_so.ho_so_so %}{{ d.ho_so.ho_so_so }}{% else %}{{ d.ho_so.ma }}{% endif %}{% if d.ho_so.tap_so %}<br>Tập {{ d.ho_so.tap_so }}{% endif %}</td>
 <td>{{ d.ho_so.tieu_de }}{% if d.ly_do == 'TRUNG_LAP' and d.giai_trinh %}<br><i>{{ d.giai_trinh }}</i>{% endif %}</td><td>{{ d.get_ly_do_display }}</td><td>{% if d.giu_lai %}Hội đồng đề nghị giữ lại. {% endif %}{{ d.y_kien_hoi_dong }}</td></tr>{% endfor %}</tbody></table>
 <div class="ky"><div><b>LÃNH ĐẠO ĐƠN VỊ<br>LƯU TRỮ HIỆN HÀNH</b><i>(Chức vụ, ký và ghi rõ họ tên)</i></div><div><b>CÁN BỘ LƯU TRỮ<br>HIỆN HÀNH</b><i>(Ký, ghi rõ họ tên)</i></div></div>
 </body></html>

@@ -7,6 +7,7 @@ urlpatterns = [
     path("<int:pk>/", v.ho_so_chi_tiet, name="ho_so_chi_tiet"),
     path("<int:pk>/sua/", v.ho_so_sua, name="ho_so_sua"),
     path("<int:pk>/huy-nhap/", v.ho_so_huy_nhap, name="ho_so_huy_nhap"),
+    path("<int:pk>/noi-dat/", v.ho_so_doi_noi_dat, name="ho_so_doi_noi_dat"),
     path("phong/", v.phong_ds, name="phong_ds"),
     path("phong/<int:pk>/sua/", v.phong_sua, name="phong_sua"),
     path("nop-luu/", v.dot_nop_luu_ds, name="dot_nop_luu_ds"),

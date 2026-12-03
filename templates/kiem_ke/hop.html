@@ -1,24 +1,24 @@
 {% extends "base.html" %}
-{% block title %}Kiểm hộp {{ hk.hop.ma }}{% endblock %}
+{% block title %}Kiểm {{ hk.ma }}{% endblock %}
 {% block content %}
-<h1 class="h5">Kiểm {{ hk.hop }}</h1>
+<h1 class="h5">Kiểm {{ hk }}</h1>
 <p class="small text-muted">Theo hệ thống: {{ hk.vi_tri }}. <a href="{% url 'kiem_ke_chi_tiet' hk.dot_id %}">Về đợt kiểm kê</a></p>
 <form method="post">{% csrf_token %}
 <div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>Hồ sơ theo hệ thống</th><th>Kết quả</th></tr></thead><tbody>
 {% for d in dong %}{% if d.theo_he_thong %}<tr><td>{{ d.ho_so }}{% if d.dang_muon %} <span class="badge text-bg-info">đang cho mượn</span>{% endif %}</td>
 <td><div class="d-flex flex-wrap gap-2 small">{% for ma, ten in ds_kq %}<label class="form-check-label"><input class="form-check-input" type="radio" name="kq_{{ d.pk }}" value="{{ ma }}" {% if d.ket_qua == ma %}checked{% elif d.ket_qua == 'CHUA_KIEM' and ma == 'THIEU' and d.dang_muon %}checked{% endif %} {% if not dang_kiem %}disabled{% endif %}> {{ ten }}</label>{% endfor %}</div>
 <input class="form-control form-control-sm mt-1" name="gc_{{ d.pk }}" value="{{ d.ghi_chu }}" placeholder="Ghi chú (bắt buộc nếu hư hỏng)" aria-label="Ghi chú" {% if not dang_kiem %}disabled{% endif %}></td></tr>{% endif %}
-{% empty %}<tr><td colspan="2" class="text-muted">Hệ thống không ghi hồ sơ nào trong hộp này.</td></tr>{% endfor %}
+{% empty %}<tr><td colspan="2" class="text-muted">Hệ thống không ghi hồ sơ nào ở đây.</td></tr>{% endfor %}
 {% for d in dong %}{% if not d.theo_he_thong %}<tr class="table-warning"><td colspan="2"><b>Thừa:</b> {% if d.ho_so %}{{ d.ho_so }}{% else %}{{ d.mo_ta }}{% endif %}{% if d.ghi_chu %} · {{ d.ghi_chu }}{% endif %}</td></tr>{% endif %}{% endfor %}
 </tbody></table></div>
 {% if dang_kiem %}<div class="row g-2 col-lg-8 mb-3">
-<div class="col-12 form-check ms-2"><input class="form-check-input" type="checkbox" name="khong_tim_thay" value="1" id="ktt" {% if hk.khong_tim_thay %}checked{% endif %}><label class="form-check-label small" for="ktt">Không tìm thấy hộp (mọi hồ sơ ghi là thiếu)</label></div>
-<div class="col-md-6"><input class="form-control form-control-sm" name="sai_vi_tri" value="{{ hk.sai_vi_tri }}" placeholder="Thực tế hộp nằm ở (nếu khác hệ thống)" aria-label="Vị trí thực tế"></div>
-<div class="col-md-6"><input class="form-control form-control-sm" name="tinh_trang" value="{{ hk.tinh_trang }}" placeholder="Tình trạng hộp, nhãn" aria-label="Tình trạng hộp"></div>
-<div class="col-12"><button class="btn btn-success">Lưu kết quả hộp</button></div></div>{% endif %}
+<div class="col-12 form-check ms-2"><input class="form-check-input" type="checkbox" name="khong_tim_thay" value="1" id="ktt" {% if hk.khong_tim_thay %}checked{% endif %}><label class="form-check-label small" for="ktt">{% if hk.de_roi %}Không thấy hồ sơ nào trên tầng kệ{% else %}Không tìm thấy hộp{% endif %} (mọi hồ sơ ghi là thiếu)</label></div>
+<div class="col-md-6"><input class="form-control form-control-sm" name="sai_vi_tri" value="{{ hk.sai_vi_tri }}" placeholder="{% if hk.de_roi %}Thực tế hồ sơ nằm ở (nếu khác hệ thống){% else %}Thực tế hộp nằm ở (nếu khác hệ thống){% endif %}" aria-label="Vị trí thực tế"></div>
+<div class="col-md-6"><input class="form-control form-control-sm" name="tinh_trang" value="{{ hk.tinh_trang }}" placeholder="{% if hk.de_roi %}Tình trạng chung{% else %}Tình trạng hộp, nhãn{% endif %}" aria-label="Tình trạng"></div>
+<div class="col-12"><button class="btn btn-success">Lưu kết quả</button></div></div>{% endif %}
 </form>
 {% if dang_kiem %}<div class="card"><div class="card-body"><h2 class="h6">Ghi hồ sơ thừa</h2>
-<p class="small text-muted">Hồ sơ có trong hộp nhưng hệ thống không ghi ở hộp này. Tìm theo mã hồ sơ hoặc hồ sơ số; không có trong hệ thống thì ghi mô tả.</p>
+<p class="small text-muted">Hồ sơ có ở đây nhưng hệ thống không ghi ở đây. Tìm theo mã hồ sơ hoặc hồ sơ số; không có trong hệ thống thì ghi mô tả.</p>
 <form method="post" class="row g-2">{% csrf_token %}<input type="hidden" name="them_thua" value="1">
 <div class="col-md-3"><input class="form-control form-control-sm" name="tim" placeholder="Mã hồ sơ / hồ sơ số" aria-label="Tìm hồ sơ"></div>
 <div class="col-md-5"><input class="form-control form-control-sm" name="mo_ta" placeholder="Hoặc mô tả (tiêu đề, năm…)" aria-label="Mô tả"></div>

@@ -22,7 +22,7 @@
 {% for n in nhan %}
 <div class="nhan">
   <div class="tieu-de">{{ n.kho.ten_phong|default:"TÊN PHÔNG" }}<br>{{ n.kho.ten }}<br>{{ n.hop.don_vi.ten }}</div>
-  <div class="so">{% if n.hop.loai == 'CAP' %}CẶP SỐ{% else %}HỘP SỐ{% endif %}</div>
+  <div class="so">{% if n.hop.loai == 'CAP' %}CẶP SỐ{% elif n.hop.loai == 'BIA' %}BÌA SỐ{% else %}HỘP SỐ{% endif %}</div>
   <div class="so-gia-tri">{{ n.hop.ma }}</div>
   <div class="qr">{{ n.qr }}</div>
   <div class="tu-den">Từ hồ sơ số: {{ n.hop.tu_ho_so|default:"………………" }}<br>Đến hồ sơ số: {{ n.hop.den_ho_so|default:"………………" }}</div>

@@ -125,8 +125,12 @@ Luồng nộp lưu (phòng ban tự nhập, lưu trữ kiểm tra):
 4. Bản M04, M05 đã ký được quét thành PDF và tải lên đợt (đề xuất, chờ chi nhánh xác nhận).
 
 Luồng nhập kho: cán bộ lưu trữ lập đợt bàn giao, chọn hồ sơ đã nộp lưu và người quản lý kho nhận; in M06 (bỏ qua
-khi kiêm nhiệm) và M07. **Chỉ người quản lý kho được ghi trong đợt** mới xác nhận: chọn hộp cho từng hồ sơ; hồ sơ
-chuyển sang "Trong kho", nhãn M08 của hộp tự cập nhật từ/đến hồ sơ số, sổ M10 tự ghi.
+khi kiêm nhiệm) và M07. **Chỉ người quản lý kho được ghi trong đợt** mới xác nhận: với từng hồ sơ gõ/quét số hộp, cặp
+hoặc bìa, hoặc mã tầng kệ nếu để rời nguyên cục trên tầng (chi nhánh xác nhận 03/12/2026); hồ sơ chuyển sang "Trong
+kho", nhãn M08 của hộp/cặp/bìa tự cập nhật từ/đến hồ sơ số, sổ M10 tự ghi. Mỗi hồ sơ trong kho có đúng một nơi đặt
+(CSDL ràng buộc). Hồ sơ để rời chỉ đặt ở vị trí cấp thấp nhất (tầng kệ), không tính vào sức chứa (sức chứa đếm theo
+hộp). Đổi nơi đặt trong cùng kho (bỏ vào hộp/cặp/bìa khác, lấy ra để rời) làm ở trang hồ sơ, bắt buộc ghi lý do, ghi
+nhật ký; sang kho khác vẫn qua đợt điều chuyển. Kiểm kê coi mỗi tầng có hồ sơ để rời là một đơn vị kiểm như một hộp.
 
 Không xóa hồ sơ, phông, đợt (ứng dụng chặn và trigger CSDL chặn). Dòng nhập nhầm trong đợt chưa gửi được đánh dấu
 "Đã hủy nháp", vẫn giữ lại.

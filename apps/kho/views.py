@@ -69,8 +69,16 @@ def vi_tri_chi_tiet(request, pk):
     so_do = None
     if kho.so_do:
         so_do = {"ve": kho.so_do, "o": dich_vu.so_lieu_so_do(kho, vt), "url": reverse("vi_tri_chi_tiet", args=[0])}
+    from django.db.models import Q
+
+    from apps.ho_so.models import HoSo
+
+    ids = vt.ds_id_hau_due() | {vt.pk}
+    trong_kho = HoSo.objects.filter(trang_thai__in=(HoSo.TrangThai.TRONG_KHO, HoSo.TrangThai.CHO_HUY))
     return render(request, "kho/vi_tri_chi_tiet.html", {
         "so_do": so_do, "kho": kho,
+        "so_ho_so": trong_kho.filter(Q(hop__vi_tri_id__in=ids) | Q(vi_tri_id__in=ids)).count(),
+        "so_de_roi": trong_kho.filter(vi_tri_id__in=ids).count(),
         "vt": vt, "con": vt.vi_tri_con.order_by("ma"), "hop": vt.hop.select_related("don_vi").order_by("ma"),
         "so_hop": vt.so_hop(), "co_quyen_sua": co_quyen(request.user, QK.VI_TRI),
         "co_quyen_hop": co_quyen(request.user, QK.HOP),
@@ -162,7 +170,7 @@ def hop_them(request):
         else:
             messages.success(request, f"Đã thêm {hop}.")
             return redirect("hop_chi_tiet", pk=hop.pk)
-    return render(request, "kho/form.html", {"form": form, "tieu_de": "Thêm hộp/cặp"})
+    return render(request, "kho/form.html", {"form": form, "tieu_de": "Thêm hộp/cặp/bìa"})
 
 
 @yeu_cau_quyen(QK.HOP)

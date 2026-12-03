@@ -85,7 +85,7 @@ def het_han(request):
         qs = qs.filter(don_vi_id=int(don_vi))
     if phong.isdigit():
         qs = qs.filter(phong_id=int(phong))
-    qs = qs.select_related("don_vi", "phong", "hop").order_by("don_vi__ma", "nam_ket_thuc", "id")
+    qs = qs.select_related("don_vi", "phong", "hop", "vi_tri").order_by("don_vi__ma", "nam_ket_thuc", "id")
     trang = Paginator(qs, 50).get_page(request.GET.get("trang"))
     return render(request, "xet_huy/het_han.html", {
         "trang": trang, "nam": nam, "nhom": nhom, "don_vi": don_vi, "phong": phong,
@@ -136,7 +136,7 @@ def dot_sua(request, pk):
 def dot_chi_tiet(request, pk):
     dot = get_object_or_404(DotXetHuy.objects.select_related("phong", "nguoi_lap"), pk=pk)
     u = request.user
-    dong = dot.dong.filter(con_trong_danh_muc=True).select_related("ho_so__hop", "ho_so__don_vi", "ho_so__phong")
+    dong = dot.dong.filter(con_trong_danh_muc=True).select_related("ho_so__hop", "ho_so__vi_tri", "ho_so__don_vi", "ho_so__phong")
     tep = {}
     for t in dot.tep.select_related("nguoi_tai"):
         tep.setdefault(t.loai, []).append(t)
@@ -187,7 +187,7 @@ def dot_them_ho_so(request, pk):
         qs = dich_vu.ho_so_het_han(dot.nam_xet).exclude(pk__in=dang_xet)
     if dot.phong_id:
         qs = qs.filter(phong_id=dot.phong_id)
-    qs = qs.select_related("don_vi", "phong", "hop").order_by("phong__so", "ho_so_so", "id")
+    qs = qs.select_related("don_vi", "phong", "hop", "vi_tri").order_by("phong__so", "ho_so_so", "id")
     return render(request, "xet_huy/them_ho_so.html", {
         "dot": dot, "ds": qs[:300], "tong": qs.count(), "che_do": che_do, "co_loc": co_loc, "g": request.GET,
         "ds_ly_do": DongDanhMuc.LyDo.choices})
@@ -372,7 +372,7 @@ def dot_in(request, pk, mau):
     if mau not in MAU:
         raise Http404
     dot = get_object_or_404(DotXetHuy.objects.select_related("phong"), pk=pk)
-    dong = dot.dong.filter(con_trong_danh_muc=True).select_related("ho_so__hop", "ho_so__phong")
+    dong = dot.dong.filter(con_trong_danh_muc=True).select_related("ho_so__hop", "ho_so__vi_tri", "ho_so__phong")
     se_huy = [d for d in dong if not d.giu_lai]
     return render(request, f"xet_huy/in_{mau}.html", {
         "dot": dot, "dong": dong, "se_huy": se_huy, "giu_lai": [d for d in dong if d.giu_lai],

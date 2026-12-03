@@ -7,8 +7,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
+from apps.kho import dich_vu as dv_kho
 from apps.kho.dich_vu import vi_tri_trong_pham_vi
-from apps.kho.models import Hop
+from apps.kho.models import Hop, ViTri
 from apps.tai_khoan.models import NguoiDung
 from apps.tai_khoan.phan_quyen import (_pham_vi_cua, co_quyen, don_vi_trong_pham_vi, phan_cong_hieu_luc, tu_choi,
                                        yeu_cau_quyen)
@@ -102,7 +103,12 @@ def loc_ho_so(qs, g, pham_vi_don_vi):
     if v["loai"]:
         qs = qs.filter(loai_ho_so__ma=v["loai"])
     if v["hop"]:
-        qs = qs.filter(hop__ma__iexact=v["hop"])
+        dk = Q(hop__ma__iexact=v["hop"])
+        vt = ViTri.objects.filter(ma__iexact=v["hop"]).first()
+        if vt is not None:  # mã vị trí: mọi hồ sơ trong hộp/cặp/bìa hoặc để rời tại vị trí đó và cấp dưới
+            ids = vt.ds_id_hau_due() | {vt.pk}
+            dk |= Q(hop__vi_tri_id__in=ids) | Q(vi_tri_id__in=ids)
+        qs = qs.filter(dk)
     if v["phong"]:
         qs = qs.filter(phong__so__iexact=v["phong"])
     if v["hinh_thuc"] in HoSo.HinhThuc.values:
@@ -119,7 +125,7 @@ def ho_so_ds(request):
     from apps.to_chuc.models import DonVi
 
     pv = _pham_vi_xem(request.user)
-    qs = ho_so_trong_pham_vi(request.user).select_related("don_vi", "phong", "hop", "loai_ho_so")
+    qs = ho_so_trong_pham_vi(request.user).select_related("don_vi", "phong", "hop__vi_tri", "vi_tri", "loai_ho_so")
     qs, v = loc_ho_so(qs, request.GET, pv)
     ds_don_vi = DonVi.objects.all() if pv is None else DonVi.objects.filter(pk__in=pv)
     nang_cao = any(v[k] for k in ("don_vi", "nam_tu", "nam_den", "thoi_han", "loai", "hop", "phong", "hinh_thuc",
@@ -136,7 +142,7 @@ def ho_so_ds(request):
 @_yeu_cau_xem
 def ho_so_chi_tiet(request, pk):
     hs = get_object_or_404(ho_so_trong_pham_vi(request.user).select_related(
-        "don_vi", "phong", "hop__vi_tri", "loai_ho_so__bang", "dot_nop_luu", "dot_nhap_kho"), pk=pk)
+        "don_vi", "phong", "hop__vi_tri", "vi_tri", "loai_ho_so__bang", "dot_nop_luu", "dot_nhap_kho"), pk=pk)
     from apps.khai_thac.models import PhieuYeuCau
 
     u = request.user
@@ -146,9 +152,16 @@ def ho_so_chi_tiet(request, pk):
     dang_dung = hs.phieu_khai_thac.filter(trang_thai=PhieuYeuCau.TrangThai.DANG_SU_DUNG,
                                           hinh_thuc__in=["TAI_CHO", "MANG_RA"]).first()
     xet_huy = hs.dong_xet_huy.filter(con_trong_danh_muc=True).select_related("dot").order_by("-id")
+    doi_noi_dat = None
+    if (hs.trang_thai in (TT.TRONG_KHO, TT.CHO_HUY) and co_quyen(u, QH.NHAP_KHO) and hs.vi_tri_thuc is not None
+            and vi_tri_trong_pham_vi(u, QH.NHAP_KHO).filter(pk=hs.vi_tri_thuc.pk).exists()):
+        ds_hop, ds_tang = noi_dat_cho_phep(u)
+        kho_id = hs.vi_tri_thuc.kho_goc.pk
+        doi_noi_dat = {"hop": ds_hop.filter(vi_tri__kho_id=kho_id).select_related("vi_tri").order_by("ma"),
+                       "tang": ds_tang.filter(kho_id=kho_id).order_by("ma")}
     return render(request, "ho_so/ho_so_chi_tiet.html", {"hs": hs, "sua_duoc": _sua_duoc(u, hs),
                                                          "lich_su": lich_su, "dang_dung": dang_dung,
-                                                         "xet_huy": xet_huy})
+                                                         "xet_huy": xet_huy, "doi_noi_dat": doi_noi_dat})
 
 
 def _sua_duoc(user, hs):
@@ -457,7 +470,7 @@ def nhap_kho_chi_tiet(request, pk):
     cho = HoSo.objects.filter(trang_thai=TT.DA_NOP_LUU, dot_nhap_kho__isnull=True).select_related(
         "don_vi", "phong").order_by("phong", "ho_so_so")[:500] if sua else []
     return render(request, "ho_so/nhap_kho_chi_tiet.html", {
-        "dot": dot, "ds": dot.ho_so.select_related("don_vi", "phong", "hop").order_by("phong", "ho_so_so"),
+        "dot": dot, "ds": dot.ho_so.select_related("don_vi", "phong", "hop", "vi_tri").order_by("phong", "ho_so_so"),
         "sua": sua, "cho": cho,
         "xac_nhan": dang_lap and dot.nguoi_nhan_id == request.user.pk and co_quyen(request.user, QH.NHAP_KHO),
         "form_ban_quet": BanQuetForm()})
@@ -469,24 +482,63 @@ def nhap_kho_xac_nhan(request, pk):
     if dot.nguoi_nhan_id != request.user.pk:
         return tu_choi(request, "Chỉ người quản lý kho được ghi trong đợt mới xác nhận")
     ds = list(dot.ho_so.select_related("don_vi", "phong").order_by("phong", "ho_so_so"))
-    ds_hop = Hop.objects.filter(con_su_dung=True, vi_tri__in=vi_tri_trong_pham_vi(request.user, QH.NHAP_KHO)
-                                ).select_related("vi_tri").order_by("ma")
+    ds_hop, ds_tang = noi_dat_cho_phep(request.user)
     if request.method == "POST":
-        hop_theo_id = {h.pk: h for h in ds_hop}
-        xep = {}
+        xep, loi = {}, []
         for h in ds:
-            ma = request.POST.get(f"hop_{h.pk}", "")
-            if ma.isdigit() and int(ma) in hop_theo_id:
-                xep[h.pk] = hop_theo_id[int(ma)]
+            ma = request.POST.get(f"noi_{h.pk}", "")
+            try:
+                noi = dv_kho.tim_noi_dat(ma, ds_hop, ds_tang)
+            except ValidationError as e:
+                loi += e.messages
+                continue
+            if noi is not None:
+                xep[h.pk] = noi
         try:
+            if loi:
+                raise ValidationError(sorted(set(loi))[:10])
             dich_vu.xac_nhan_nhap_kho(dot, request.user, xep)
         except ValidationError as e:
             messages.error(request, " ".join(e.messages))
         else:
-            messages.success(request, "Đã nhập kho. Nhãn M08 của các hộp đã cập nhật từ/đến hồ sơ số.")
+            messages.success(request, "Đã nhập kho. Nhãn M08 của các hộp/cặp/bìa đã cập nhật từ/đến hồ sơ số.")
             return redirect("nhap_kho_chi_tiet", pk=dot.pk)
-    return render(request, "ho_so/nhap_kho_xac_nhan.html", {"dot": dot, "ds": ds, "ds_hop": ds_hop,
-                                                            "chon": request.POST})
+    return render(request, "ho_so/nhap_kho_xac_nhan.html", {
+        "dot": dot, "ds": ds, "ds_hop": ds_hop.select_related("vi_tri").order_by("ma"),
+        "ds_tang": ds_tang.order_by("ma"), "chon": request.POST})
+
+
+def noi_dat_cho_phep(nguoi_dung):
+    """Hộp/cặp/bìa đang dùng và tầng kệ (vị trí cấp thấp nhất đang dùng) trong kho người dùng được nhập kho."""
+    pham_vi = vi_tri_trong_pham_vi(nguoi_dung, QH.NHAP_KHO)
+    ds_hop = Hop.objects.filter(con_su_dung=True, vi_tri__in=pham_vi)
+    ds_tang = (ViTri.objects.filter(pk__in=pham_vi.values("pk"), con_su_dung=True).exclude(loai=ViTri.Loai.KHO)
+               .exclude(vi_tri_con__con_su_dung=True).distinct())
+    return ds_hop, ds_tang
+
+
+@require_POST
+def ho_so_doi_noi_dat(request, pk):
+    """Bỏ hồ sơ vào hộp/cặp/bìa khác hoặc để rời trên tầng kệ khác, trong cùng kho; ghi lý do và nhật ký."""
+    if not request.user.is_authenticated:
+        return redirect("dang_nhap")
+    if not co_quyen(request.user, QH.NHAP_KHO):
+        return tu_choi(request, "Thiếu quyền nhập kho")
+    hs = get_object_or_404(HoSo.objects.select_related("hop__vi_tri", "vi_tri"), pk=pk)
+    ds_hop, ds_tang = noi_dat_cho_phep(request.user)
+    hien_tai = hs.vi_tri_thuc
+    if hien_tai is None or not vi_tri_trong_pham_vi(request.user, QH.NHAP_KHO).filter(pk=hien_tai.pk).exists():
+        return tu_choi(request, "Hồ sơ không nằm trong kho bạn quản lý")
+    try:
+        noi = dv_kho.tim_noi_dat(request.POST.get("noi_den", ""), ds_hop, ds_tang)
+        if noi is None:
+            raise ValidationError("Nhập số hộp/cặp/bìa hoặc mã tầng kệ cần chuyển đến.")
+        dv_kho.doi_noi_dat(hs, noi, request.POST.get("ly_do", ""), request.user)
+    except ValidationError as e:
+        messages.error(request, " ".join(e.messages))
+    else:
+        messages.success(request, "Đã đổi nơi đặt hồ sơ.")
+    return redirect("ho_so_chi_tiet", pk=hs.pk)
 
 
 @require_POST

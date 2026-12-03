@@ -146,7 +146,7 @@ def phieu_chi_tiet(request, pk):
     u = request.user
     gn = GiaoNhan.objects.filter(phieu=p).select_related("nguoi_giao", "nguoi_nhan_lai").first()
     return render(request, "khai_thac/phieu_chi_tiet.html", {
-        "p": p, "gn": gn, "ds_ho_so": p.ho_so.select_related("hop", "phong", "don_vi"),
+        "p": p, "gn": gn, "ds_ho_so": p.ho_so.select_related("hop", "vi_tri", "phong", "don_vi"),
         "bien_ban": gn.bien_ban.all() if gn else [],
         "la_nguoi_lap": p.nguoi_lap_id == u.pk,
         "kiem_tra": p.trang_thai == TT.CHO_KIEM_TRA and co_quyen(u, QK.GIAO_NHAN),
@@ -241,12 +241,12 @@ def phieu_giao(request, pk):
     ket_qua = []
     co_loc = any(request.GET.get(k) for k in ("q", "hop", "phong", "loai"))
     if co_loc:
-        qs = HoSo.objects.exclude(trang_thai=HoSo.TrangThai.HUY_NHAP).select_related("hop", "phong", "don_vi")
+        qs = HoSo.objects.exclude(trang_thai=HoSo.TrangThai.HUY_NHAP).select_related("hop", "vi_tri", "phong", "don_vi")
         ket_qua = list(loc_ho_so(qs, request.GET, None)[0][:100])
     dang_dung = set(dich_vu.ho_so_dang_su_dung().values_list("pk", flat=True))
     return render(request, "khai_thac/giao.html", {
         "p": p, "ket_qua": ket_qua, "co_loc": co_loc, "dang_dung": dang_dung,
-        "da_chon": HoSo.objects.filter(pk__in=chon).select_related("hop", "phong"), "chon": chon,
+        "da_chon": HoSo.objects.filter(pk__in=chon).select_related("hop", "vi_tri", "phong"), "chon": chon,
         "q": request.GET.get("q", ""), "hop": request.GET.get("hop", "")})
 
 
@@ -333,7 +333,7 @@ def phieu_in(request, pk, mau):
     if mau == "m14" and gn is None:
         raise Http404
     return render(request, f"khai_thac/in_{mau}.html", {"p": p, "gn": gn, "ds_ho_so": p.ho_so.select_related(
-        "phong", "hop"), "ten_don_vi": _ten_chi_nhanh()})
+        "phong", "hop", "vi_tri"), "ten_don_vi": _ten_chi_nhanh()})
 
 
 @_dang_nhap

@@ -7,7 +7,7 @@
 <p>3. Số lượng đọc/bản sao/hồ sơ mang ra khỏi phòng, kho lưu trữ: <b>{{ gn.so_luong }}</b> bản. ({{ p.get_hinh_thuc_display }})<br>Bằng chữ: ……………………………………</p>
 <p>4. Thời gian nhận: {{ gn.thoi_gian_giao|date:"H:i d/m/Y" }}</p>
 <p>5. Hồ sơ, tài liệu yêu cầu: (Số, ký hiệu, ngày tháng, trích yếu văn bản...)<br>{{ p.noi_dung|linebreaksbr }}</p>
-<ul>{% for h in ds_ho_so %}<li>{% if h.ho_so_so %}Phông {{ h.phong.so }}, hồ sơ số {{ h.ho_so_so }}: {% endif %}{{ h.tieu_de }}{% if h.hop %} (hộp {{ h.hop.ma }}){% endif %}</li>{% endfor %}</ul>
+<ul>{% for h in ds_ho_so %}<li>{% if h.ho_so_so %}Phông {{ h.phong.so }}, hồ sơ số {{ h.ho_so_so }}: {% endif %}{{ h.tieu_de }}{% if h.ma_noi_dat %} ({{ h.ma_noi_dat }}){% endif %}</li>{% endfor %}</ul>
 <div class="ky"><div><b>NGƯỜI QUẢN LÝ KHO</b><i>(Ký, ghi rõ họ tên)</i>{{ gn.nguoi_giao.ho_ten }}</div><div><b>NGƯỜI SỬ DỤNG TÀI LIỆU</b><i>(Ký, ghi rõ họ tên)</i>{{ p.ho_ten }}</div></div>
 <p><b><u>HOÀN TRẢ TÀI LIỆU:</u></b></p>
 <p>1. Họ và tên người trả: {{ gn.nguoi_tra|default:"……………………………………" }}</p>

@@ -48,10 +48,11 @@ class DotKiemKe(models.Model):
 
 
 class HopKiemKe(models.Model):
-    """Hộp thuộc phạm vi đợt, chụp lại lúc lập đợt."""
+    """Đơn vị kiểm trong đợt, chụp lại lúc lập đợt: một hộp/cặp/bìa, hoặc nhóm hồ sơ để rời tại một tầng kệ
+    (hop rỗng, vi_tri là tầng kệ đó)."""
 
     dot = models.ForeignKey(DotKiemKe, on_delete=models.PROTECT, related_name="hop")
-    hop = models.ForeignKey("kho.Hop", on_delete=models.PROTECT, related_name="+")
+    hop = models.ForeignKey("kho.Hop", on_delete=models.PROTECT, related_name="+", null=True, blank=True)
     vi_tri = models.ForeignKey("kho.ViTri", on_delete=models.PROTECT, related_name="+",
                                help_text="Vị trí theo hệ thống lúc lập đợt.")
     da_kiem = models.BooleanField(default=False)
@@ -65,9 +66,22 @@ class HopKiemKe(models.Model):
     class Meta:
         verbose_name = "Hộp trong đợt kiểm kê"
         verbose_name_plural = "Hộp trong đợt kiểm kê"
-        ordering = ["dot", "hop__ma"]
+        ordering = ["dot", "hop__ma", "vi_tri__ma"]
         default_permissions = ()
-        constraints = [models.UniqueConstraint(fields=["dot", "hop"], name="mot_hop_mot_lan_moi_dot")]
+        constraints = [models.UniqueConstraint(fields=["dot", "hop"], name="mot_hop_mot_lan_moi_dot"),
+                       models.UniqueConstraint(fields=["dot", "vi_tri"], condition=models.Q(hop__isnull=True),
+                                               name="mot_tang_de_roi_mot_lan_moi_dot")]
+
+    @property
+    def de_roi(self):
+        return self.hop_id is None
+
+    @property
+    def ma(self):
+        return self.hop.ma if self.hop_id else self.vi_tri.ma
+
+    def __str__(self):
+        return str(self.hop) if self.hop_id else f"Hồ sơ để rời tại {self.vi_tri.ma}"
 
     def delete(self, *args, **kwargs):
         raise ValidationError("Không xóa kết quả kiểm kê.")
@@ -79,7 +93,7 @@ class DongKiemKe(models.Model):
         CO = "CO", "Có, đúng"
         THIEU = "THIEU", "Thiếu"
         HU_HONG = "HU_HONG", "Có, hư hỏng"
-        THUA = "THUA", "Thừa (không có trong hộp theo hệ thống)"
+        THUA = "THUA", "Thừa (hệ thống không ghi ở đây)"
 
     hop_kiem_ke = models.ForeignKey(HopKiemKe, on_delete=models.PROTECT, related_name="dong")
     ho_so = models.ForeignKey("ho_so.HoSo", on_delete=models.PROTECT, null=True, blank=True, related_name="+")

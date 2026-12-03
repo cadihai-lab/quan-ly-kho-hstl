@@ -123,11 +123,11 @@ def dot_chi_tiet(request, pk):
         else:
             messages.success(request, f"Đã thêm {n} hồ sơ.")
         return redirect("dieu_chuyen_chi_tiet", pk=pk)
-    dong = dot.dong.filter(con_trong_dot=True).select_related("ho_so__hop", "ho_so__phong", "hop_cu")
+    dong = dot.dong.filter(con_trong_dot=True).select_related("ho_so__hop", "ho_so__vi_tri", "ho_so__phong", "hop_cu")
     return render(request, "dieu_chuyen/dot_chi_tiet.html", {
         "dot": dot, "dong": dong, "lap": co_quyen(u, QD.LAP),
         "xac_nhan": co_quyen(u, QD.XAC_NHAN) and u.pk != dot.nguoi_lap_id,
-        "ung_vien": dich_vu.ung_vien(dot).select_related("hop")[:300] if dot.trang_thai == TT.NHAP else [],
+        "ung_vien": dich_vu.ung_vien(dot).select_related("hop", "vi_tri")[:300] if dot.trang_thai == TT.NHAP else [],
         "so_ung_vien": dich_vu.ung_vien(dot).count() if dot.trang_thai == TT.NHAP else 0})
 
 
@@ -203,5 +203,5 @@ def tep_xem(request, pk):
 def bien_ban(request, pk):
     dot = get_object_or_404(DotDieuChuyen.objects.select_related("tu_don_vi", "den_don_vi", "tu_hop", "den_hop"), pk=pk)
     return render(request, "dieu_chuyen/bien_ban.html", {
-        "dot": dot, "dong": dot.dong.filter(con_trong_dot=True).select_related("ho_so__hop", "ho_so__phong", "hop_cu"),
+        "dot": dot, "dong": dot.dong.filter(con_trong_dot=True).select_related("ho_so__hop", "ho_so__vi_tri", "ho_so__phong", "hop_cu"),
         "ten_don_vi": _ten_chi_nhanh()})

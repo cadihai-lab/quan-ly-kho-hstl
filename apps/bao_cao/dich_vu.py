@@ -64,7 +64,8 @@ def kho():
         ket_qua.append({
             "kho": k, "so_hop": so_hop, "suc_chua": k.suc_chua_hop,
             "ty_le": round(so_hop * 100 / k.suc_chua_hop) if k.suc_chua_hop else None,
-            "so_ho_so": HoSo.objects.filter(hop__vi_tri_id__in=ids, trang_thai__in=(HS.TRONG_KHO, HS.CHO_HUY)).count(),
+            "so_ho_so": HoSo.objects.filter(Q(hop__vi_tri_id__in=ids) | Q(vi_tri_id__in=ids),
+                                            trang_thai__in=(HS.TRONG_KHO, HS.CHO_HUY)).count(),
         })
     return ket_qua
 

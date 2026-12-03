@@ -169,7 +169,11 @@ def cap_nhat_tu_den(hop):
 
 @transaction.atomic
 def xac_nhan_nhap_kho(dot, nguoi_dung, xep_hop):
-    """xep_hop: {ho_so_id: Hop}. Chỉ người quản lý kho được giao nhận xác nhận."""
+    """xep_hop: {ho_so_id: Hop hoặc ViTri}. Hop: bỏ vào hộp/cặp/bìa; ViTri: để rời tại tầng kệ đó.
+
+    Chỉ người quản lý kho được giao nhận xác nhận.
+    """
+    from apps.kho.dich_vu import kiem_tra_noi_de_roi
     dot = DotNhapKho.objects.select_for_update(of=("self",)).get(pk=dot.pk)
     if dot.trang_thai != DotNhapKho.TrangThai.NHAP:
         raise ValidationError("Đợt đã nhập kho.")
@@ -179,17 +183,21 @@ def xac_nhan_nhap_kho(dot, nguoi_dung, xep_hop):
     if not ds:
         raise ValidationError("Đợt chưa có hồ sơ.")
     if set(xep_hop) != {h.pk for h in ds}:
-        raise ValidationError("Phải chọn hộp cho tất cả hồ sơ.")
-    for hop in set(xep_hop.values()):
+        raise ValidationError("Phải chọn hộp/cặp/bìa hoặc tầng kệ cho tất cả hồ sơ.")
+    ds_hop = {x for x in xep_hop.values() if isinstance(x, Hop)}
+    for hop in ds_hop:
         if not hop.con_su_dung:
             raise ValidationError(f"{hop} đã ngừng sử dụng.")
+    for vt in set(xep_hop.values()) - ds_hop:
+        kiem_tra_noi_de_roi(vt)
     for h in ds:
         if h.trang_thai != TT.DA_NOP_LUU:
             raise ValidationError(f"{h} không ở trạng thái đã nộp lưu.")
-        h.hop = xep_hop[h.pk]
+        noi = xep_hop[h.pk]
+        h.hop, h.vi_tri = (noi, None) if isinstance(noi, Hop) else (None, noi)
         h.trang_thai = TT.TRONG_KHO
         h.save()
-    for hop in set(xep_hop.values()):
+    for hop in ds_hop:
         cap_nhat_tu_den(hop)
     dot.trang_thai = DotNhapKho.TrangThai.DA_NHAP_KHO
     dot.thoi_diem_nhap_kho = timezone.now()

@@ -29,12 +29,12 @@
   (ve.o || []).forEach(function (o) {
     var s = d.o[o.ma];
     if (!s) return;
-    var a = tao("a", {href: d.url.replace(/0\/?$/, s.pk + "/"), "class": "sd-o" + (s.hop ? " sd-co-hop" : "") + (s.chon ? " sd-chon" : "")});
+    var a = tao("a", {href: d.url.replace(/0\/?$/, s.pk + "/"), "class": "sd-o" + (s.hop || s.ho_so ? " sd-co-hop" : "") + (s.chon ? " sd-chon" : "")});
     var tieu_de = tao("title", {}, a);
-    tieu_de.textContent = o.ma + ": " + s.tang + " tầng kệ, " + s.hop + " hộp, " + s.ho_so + " hồ sơ trong kho";
+    tieu_de.textContent = o.ma + ": " + s.tang + " tầng kệ, " + s.ho_so + " hồ sơ trong kho, " + s.hop + " hộp/cặp/bìa";
     tao("rect", {x: o.x, y: o.y, width: o.w, height: o.h}, a);
     var cx = o.x + o.w / 2, cy = o.y + o.h / 2, co = Math.max(12, Math.min(19, o.w / 3.2));
     chu(cx, cy - 3, o.nhan || o.ma, co, "sd-nhan", a);
-    chu(cx, cy + co, s.hop + " hộp", co * 0.78, "sd-phu", a);
+    chu(cx, cy + co, s.ho_so + " hồ sơ", co * 0.78, "sd-phu", a);
   });
 })();
