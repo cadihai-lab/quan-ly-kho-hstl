@@ -1,8 +1,14 @@
 // Vẽ sơ đồ mặt bằng kho từ dữ liệu JSON (đã kiểm tra ở máy chủ). Chỉ dùng setAttribute/textContent, không chèn HTML.
+// Mỗi <svg data-so-do="ID"> lấy dữ liệu từ <script id="ID" type="application/json"> (json_script của Django).
 (function () {
-  var nut = document.getElementById("so-do-du-lieu"), svg = document.getElementById("so-do");
-  if (!nut || !svg) return;
-  var d = JSON.parse(nut.textContent), ve = d.ve, NS = "http://www.w3.org/2000/svg";
+  var NS = "http://www.w3.org/2000/svg";
+  document.querySelectorAll("svg[data-so-do]").forEach(function (svg) {
+    var nut = document.getElementById(svg.getAttribute("data-so-do"));
+    if (nut) ve_so_do(svg, JSON.parse(nut.textContent));
+  });
+
+  function ve_so_do(svg, d) {
+  var ve = d.ve;
   function tao(ten, thuoc_tinh, cha) {
     var e = document.createElementNS(NS, ten);
     for (var k in thuoc_tinh) e.setAttribute(k, thuoc_tinh[k]);
@@ -37,4 +43,5 @@
     chu(cx, cy - 3, o.nhan || o.ma, co, "sd-nhan", a);
     chu(cx, cy + co, s.ho_so + " hồ sơ", co * 0.78, "sd-phu", a);
   });
+  }
 })();

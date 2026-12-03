@@ -14,7 +14,7 @@
 </div>
 {% if so_do %}<h2 class="h6">Sơ đồ mặt bằng {{ kho.ten }}</h2>
 <p class="small text-muted mb-1">Bấm vào một kệ để mở. Số trên kệ là số hồ sơ đang ở trong kho (trong hộp/cặp/bìa hoặc để rời); màu đậm hơn là kệ đã có tài liệu.{% if vt.pk != kho.pk %} Kệ tô đỏ chứa vị trí đang xem.{% endif %}</p>
-<div class="so-do-khung mb-3"><svg id="so-do" role="img" aria-label="Sơ đồ mặt bằng {{ kho.ten }}"></svg></div>
+<div class="so-do-khung mb-3"><svg data-so-do="so-do-du-lieu" role="img" aria-label="Sơ đồ mặt bằng {{ kho.ten }}"></svg></div>
 {{ so_do|json_script:"so-do-du-lieu" }}
 <script src="{% static 'js/so_do.js' %}"></script>{% endif %}
 {% if con %}<h2 class="h6">Vị trí con</h2><ul>{% for c in con %}<li><a href="{% url 'vi_tri_chi_tiet' c.pk %}">{{ c }}</a>{% if not c.con_su_dung %} (ngừng){% endif %}</li>{% endfor %}</ul>{% endif %}
