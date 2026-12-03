@@ -31,6 +31,8 @@ class ViTri(models.Model):
                                                help_text="Để trống nếu không giới hạn ở cấp này.")
     con_su_dung = models.BooleanField("Đang sử dụng", default=True)
     ghi_chu = models.CharField("Ghi chú", max_length=500, blank=True)
+    so_do = models.JSONField("Sơ đồ mặt bằng", null=True, blank=True, editable=False,
+                             help_text="Chỉ ở cấp Kho. Nạp bằng lệnh nap_so_do, đã kiểm tra hợp lệ (dich_vu.kiem_tra_so_do).")
     ngay_tao = models.DateTimeField(auto_now_add=True)
     ngay_cap_nhat = models.DateTimeField(auto_now=True)
 
