@@ -1,17 +1,32 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load static %}
 {% block title %}Kho lưu trữ{% endblock %}
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
   <h1 class="h4 m-0">Kho lưu trữ</h1>
   {% if co_quyen_sua %}<a class="btn btn-success" href="{% url 'vi_tri_them' %}">Thêm kho</a>{% endif %}
 </div>
-<div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon">
-<thead><tr><th>Vị trí</th><th>Mã</th><th>Loại</th><th class="text-end">Số hộp</th><th class="text-end">Sức chứa</th><th>Trạng thái</th></tr></thead><tbody>
-{% for v, sau, tong in cay %}<tr class="{% if not v.con_su_dung %}text-muted{% endif %}">
+{% for k in ds_kho %}
+<section class="card mb-4"><div class="card-body">
+<div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
+  <h2 class="h5 m-0"><a href="{% url 'vi_tri_chi_tiet' k.kho.pk %}">{{ k.kho.ten }}</a> <span class="text-muted small">({{ k.kho.ma }})</span>{% if not k.kho.con_su_dung %} <span class="badge bg-secondary">Ngừng</span>{% endif %}</h2>
+  <div class="small"><b>{{ k.so_ho_so }}</b> hồ sơ trong kho · {{ k.so_tang }} tầng kệ · {{ k.so_hop }} hộp/cặp/bìa{% if k.kho.suc_chua_hop is not None %} / sức chứa {{ k.kho.suc_chua_hop }}{% endif %}</div>
+</div>
+{% if k.so_do %}
+<p class="small text-muted mb-1">Bấm vào một kệ để xem từng tầng. Số trên kệ là số hồ sơ đang nằm ở kệ đó.</p>
+<div class="so-do-khung mb-2"><svg data-so-do="{{ k.id_du_lieu }}" role="img" aria-label="Sơ đồ mặt bằng {{ k.kho.ten }}"></svg></div>
+{{ k.so_do|json_script:k.id_du_lieu }}
+{% else %}<p class="small text-muted mb-2">Chưa có sơ đồ mặt bằng cho kho này.</p>{% endif %}
+{% if k.cay %}<details><summary class="small">Danh sách dãy, kệ, tầng ({{ k.cay|length }} vị trí)</summary>
+<div class="table-responsive mt-2"><table class="table table-sm table-hover bang-gon mb-0">
+<thead><tr><th>Vị trí</th><th>Mã</th><th>Loại</th><th class="text-end">Số hồ sơ</th><th class="text-end">Số hộp</th><th class="text-end">Sức chứa</th><th>Trạng thái</th></tr></thead><tbody>
+{% for v, sau, tong, tong_hs in k.cay %}<tr class="{% if not v.con_su_dung %}text-muted{% endif %}">
 <td class="thut-le-{{ sau }}"><a href="{% url 'vi_tri_chi_tiet' v.pk %}">{{ v.ten }}</a></td><td>{{ v.ma }}</td><td>{{ v.get_loai_display }}</td>
-<td class="text-end">{{ tong }}</td>
+<td class="text-end">{{ tong_hs }}</td><td class="text-end">{{ tong }}</td>
 <td class="text-end">{% if v.suc_chua_hop is not None %}{{ v.suc_chua_hop }}{% if tong >= v.suc_chua_hop %} <span class="badge bg-danger">đầy</span>{% endif %}{% endif %}</td>
-<td>{% if v.con_su_dung %}Đang dùng{% else %}Ngừng{% endif %}</td></tr>
-{% empty %}<tr><td colspan="6" class="text-muted">Chưa có kho nào trong phạm vi của anh/chị.</td></tr>{% endfor %}
-</tbody></table></div>
+<td>{% if v.con_su_dung %}Đang dùng{% else %}Ngừng{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></details>{% endif %}
+</div></section>
+{% empty %}<p class="text-muted">Chưa có kho nào trong phạm vi của anh/chị.</p>
+{% endfor %}
+<script src="{% static 'js/so_do.js' %}"></script>
 {% endblock %}

@@ -32,32 +32,50 @@ def _trong_pham_vi(request, ma_quyen, vi_tri):
 
 @yeu_cau_quyen(QK.XEM)
 def kho_ds(request):
+    """Mỗi kho: số liệu, sơ đồ mặt bằng (nếu đã nạp) và cây vị trí thu gọn."""
+    from apps.ho_so.models import HoSo
+
     qs = dich_vu.vi_tri_trong_pham_vi(request.user, QK.XEM).annotate(
         hop_truc_tiep=Count("hop", filter=Q(hop__con_su_dung=True)))
+    trong_kho = HoSo.objects.filter(trang_thai__in=(HoSo.TrangThai.TRONG_KHO, HoSo.TrangThai.CHO_HUY))
+    hs_truc_tiep = {}
+    for truong in ("hop__vi_tri_id", "vi_tri_id"):
+        for vt_id, n in trong_kho.filter(**{f"{truong}__isnull": False}).values_list(truong).annotate(n=Count("id")):
+            hs_truc_tiep[vt_id] = hs_truc_tiep.get(vt_id, 0) + n
     theo_cha = {}
     for v in qs.order_by("ma"):
         theo_cha.setdefault(v.vi_tri_cha_id, []).append(v)
     tat_ca = {v.pk for ds in theo_cha.values() for v in ds}
-    # tổng số hộp theo cây
-    tong = {}
+    tong, tong_hs, tang = {}, {}, {}
 
     def dem(v):
-        tong[v.pk] = v.hop_truc_tiep + sum(dem(c) for c in theo_cha.get(v.pk, []))
-        return tong[v.pk]
+        con = theo_cha.get(v.pk, [])
+        for c in con:
+            dem(c)
+        tong[v.pk] = v.hop_truc_tiep + sum(tong[c.pk] for c in con)
+        tong_hs[v.pk] = hs_truc_tiep.get(v.pk, 0) + sum(tong_hs[c.pk] for c in con)
+        tang[v.pk] = (v.loai == ViTri.Loai.NGAN) + sum(tang[c.pk] for c in con)
 
     goc = [v for k, ds in theo_cha.items() if k is None or k not in tat_ca for v in ds]
-    cay = []
-
-    def duyet(v, sau):
-        cay.append((v, sau))
-        for c in theo_cha.get(v.pk, []):
-            duyet(c, sau + 1)
-
+    ds_kho = []
     for g in goc:
         dem(g)
-        duyet(g, 0)
-    return render(request, "kho/kho_ds.html", {"cay": [(v, min(s, 4), tong[v.pk]) for v, s in cay],
-                                               "co_quyen_sua": co_quyen(request.user, QK.VI_TRI)})
+        cay = []
+
+        def duyet(v, sau):
+            cay.append((v, min(sau, 4), tong[v.pk], tong_hs[v.pk]))
+            for c in theo_cha.get(v.pk, []):
+                duyet(c, sau + 1)
+
+        for c in theo_cha.get(g.pk, []):
+            duyet(c, 0)
+        so_do = None
+        if g.loai == ViTri.Loai.KHO and g.so_do:
+            so_do = {"ve": g.so_do, "o": dich_vu.so_lieu_so_do(g), "url": reverse("vi_tri_chi_tiet", args=[0])}
+        ds_kho.append({"kho": g, "so_hop": tong[g.pk], "so_ho_so": tong_hs[g.pk], "so_tang": tang[g.pk],
+                       "cay": cay, "so_do": so_do, "id_du_lieu": f"so-do-{g.pk}"})
+    ds_kho.sort(key=lambda k: (k["so_do"] is None, k["kho"].ma))  # kho đã có sơ đồ lên trước
+    return render(request, "kho/kho_ds.html", {"ds_kho": ds_kho, "co_quyen_sua": co_quyen(request.user, QK.VI_TRI)})
 
 
 @yeu_cau_quyen(QK.XEM)

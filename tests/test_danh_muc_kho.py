@@ -294,7 +294,7 @@ class KhoTest(CoSo):
     def test_pham_vi_kho_theo_don_vi_quan_ly(self):
         self.client.force_login(self.ql_kho)  # phạm vi Phòng Tổng hợp
         r = self.client.get(reverse("kho_ds"))
-        ma = {v.ma for v, _, _ in r.context["cay"]}
+        ma = {k["kho"].ma for k in r.context["ds_kho"]} | {v.ma for k in r.context["ds_kho"] for v, *_ in k["cay"]}
         self.assertIn("K1", ma)
         self.assertNotIn("K2", ma)
         self.assertEqual(self.client.get(reverse("vi_tri_chi_tiet", args=[self.kho2.pk])).status_code, 403)
@@ -362,7 +362,7 @@ class SoDoKhoTest(KhoTest):
 
     def test_luu_va_hien_tren_trang(self):
         self.client.force_login(self.ql_kho)
-        self.assertNotContains(self.client.get(reverse("vi_tri_chi_tiet", args=[self.kho.pk])), 'id="so-do"')
+        self.assertNotContains(self.client.get(reverse("vi_tri_chi_tiet", args=[self.kho.pk])), 'data-so-do=')
         with self.assertRaises(ValidationError):
             kho.luu_so_do(self.kho, self.so_do(khung=None), self.ql_kho)
         kho.luu_so_do(self.kho, self.so_do(), self.ql_kho)
@@ -375,3 +375,7 @@ class SoDoKhoTest(KhoTest):
         self.client.force_login(self.ql_kho)
         r = self.client.get(reverse("vi_tri_chi_tiet", args=[self.ngan1.pk]))
         self.assertContains(r, 'id="so-do-du-lieu"')
+        # trang Kho: sơ đồ của từng kho ở đầu trang
+        r = self.client.get(reverse("kho_ds"))
+        self.assertContains(r, f'data-so-do="so-do-{self.kho.pk}"')
+        self.assertContains(r, f'id="so-do-{self.kho.pk}"')
