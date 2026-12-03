@@ -1,10 +1,12 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Đăng nhập{% endblock %}
 {% block content %}
 <div class="row justify-content-center mt-5">
   <div class="col-12 col-sm-8 col-md-5">
     <div class="card shadow-sm">
       <div class="dau-dang-nhap px-3 py-3 text-center">
+        <img class="logo" src="{% static 'img/agribank-logo-tren-nen-do.png' %}" alt="Agribank">
         <div class="ten-ngan-hang">Agribank CN Khánh Hòa</div>
         <div class="khau-hieu small">Mang phồn thịnh đến khách hàng</div>
       </div>

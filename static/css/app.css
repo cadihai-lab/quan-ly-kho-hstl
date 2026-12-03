@@ -48,13 +48,16 @@ body { background: #f5f6f8; }
 .active > .page-link, .page-link.active { background-color: var(--mau-chinh); border-color: var(--mau-chinh); }
 .dau-dang-nhap { background: var(--mau-chinh); color: #fff; border-radius: var(--bs-card-inner-border-radius) var(--bs-card-inner-border-radius) 0 0; }
 .dau-dang-nhap { border-bottom: 3px solid var(--mau-vang); }
+.dau-dang-nhap .logo { height: 48px; width: auto; margin-bottom: .25rem; }
 .dau-dang-nhap .ten-ngan-hang { font-weight: 700; font-size: 1.15rem; }
 .dau-dang-nhap .khau-hieu { font-style: italic; opacity: .9; }
 .thanh-dau { margin-bottom: 1rem; }
 .thuong-hieu { color: #fff; text-decoration: none; white-space: nowrap; }
 .thuong-hieu:hover { color: #fff; }
-.thuong-hieu .ten-ung-dung { font-size: 1.25rem; font-weight: 700; }
-.thuong-hieu .ten-don-vi { opacity: .9; }
+.thuong-hieu .logo { height: 34px; width: auto; }
+.thuong-hieu .ten-don-vi { font-size: 1.1rem; font-weight: 700; }
+.thuong-hieu .ten-ung-dung { opacity: .9; }
+@media (max-width: 575.98px) { .thuong-hieu .logo { height: 24px; } .thuong-hieu .ten-don-vi { font-size: .9rem; } }
 .thanh-menu { background: var(--mau-chinh-dam); border-bottom: 3px solid var(--mau-vang); }
 .thanh-menu .nav-link { color: rgba(255,255,255,.9); white-space: nowrap; }
 .thanh-menu .nav-link:hover, .thanh-menu .nav-link:focus { color: #fff; }
