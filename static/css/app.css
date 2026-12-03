@@ -62,3 +62,20 @@ body { background: #f5f6f8; }
 .thanh-menu .nav-link { color: rgba(255,255,255,.9); white-space: nowrap; }
 .thanh-menu .nav-link:hover, .thanh-menu .nav-link:focus { color: #fff; }
 .thanh-dau .btn { white-space: nowrap; }
+/* Sơ đồ mặt bằng kho */
+.so-do-khung{overflow-x:auto;border:1px solid #d4d4d0;background:#fafaf8}
+.so-do-khung svg{display:block;width:100%;min-width:760px;height:auto}
+.so-do-khung text{font-family:Arial,sans-serif;paint-order:stroke;stroke:#fafaf8;stroke-width:4px}
+.sd-net{fill:none;stroke:#141414}
+.sd-net-mo{fill:none;stroke:#8a8a8a}
+.sd-chu{fill:#5f5f5f}
+.sd-dam{fill:#141414;font-weight:700}
+.sd-o-trong{fill:none;stroke:#8a8a8a;stroke-width:2;stroke-dasharray:6 5}
+.sd-o rect{fill:#ecece8;stroke:#141414;stroke-width:2.5}
+.sd-o.sd-co-hop rect{fill:#c9c9c2}
+.sd-o:hover rect,.sd-o:focus rect{stroke:#AE1C3F;stroke-width:4}
+.sd-o.sd-chon rect{fill:#AE1C3F;stroke:#AE1C3F}
+.sd-o.sd-chon text{fill:#fff;stroke:#AE1C3F}
+.sd-nhan{font-weight:700;fill:#141414}
+.sd-phu{fill:#141414}
+.sd-o,.sd-o:hover{text-decoration:none}

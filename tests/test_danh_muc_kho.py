@@ -340,3 +340,38 @@ class KhoTest(CoSo):
         self.assertEqual(r.status_code, 200)
         self.ngan1.refresh_from_db()
         self.assertTrue(self.ngan1.con_su_dung)
+
+
+class SoDoKhoTest(KhoTest):
+    def so_do(self, **kw):
+        d = {"khung": [0, 0, 500, 300], "net": [{"d": "M0 0 H500 V300 H0 Z", "day": 4}],
+             "chu": [{"x": 10, "y": 20, "noi_dung": "Cửa"}],
+             "o": [{"ma": "k1-g1", "x": 50, "y": 50, "w": 40, "h": 100, "nhan": "G1"}], "o_trong": []}
+        d.update(kw)
+        return d
+
+    def test_kiem_tra_so_do(self):
+        self.assertEqual(kho.kiem_tra_so_do(self.kho, self.so_do()), [])
+        self.assertTrue(kho.kiem_tra_so_do(self.gia, self.so_do()))  # chỉ gắn ở cấp Kho
+        loi = kho.kiem_tra_so_do(self.kho, self.so_do(net=[{"d": "M0 0\"/><script>x</script>"}]))
+        self.assertIn("Nét 1", loi[0])
+        loi = kho.kiem_tra_so_do(self.kho, self.so_do(o=[{"ma": "K2-N1", "x": 1, "y": 1, "w": 1, "h": 1}]))
+        self.assertIn("không phải vị trí của kho", loi[0])  # vị trí của kho khác
+        self.assertTrue(kho.kiem_tra_so_do(self.kho, self.so_do(khung=[0, 0, 0, 10])))
+        self.assertTrue(kho.kiem_tra_so_do(self.kho, self.so_do(la=1)))
+
+    def test_luu_va_hien_tren_trang(self):
+        self.client.force_login(self.ql_kho)
+        self.assertNotContains(self.client.get(reverse("vi_tri_chi_tiet", args=[self.kho.pk])), 'id="so-do"')
+        with self.assertRaises(ValidationError):
+            kho.luu_so_do(self.kho, self.so_do(khung=None), self.ql_kho)
+        kho.luu_so_do(self.kho, self.so_do(), self.ql_kho)
+        self.kho.refresh_from_db()
+        self.assertEqual(self.kho.so_do["o"][0]["ma"], "K1-G1")
+        self.hop("H1", self.ngan1)
+        s = kho.so_lieu_so_do(self.kho, self.ngan2)
+        self.assertEqual((s["K1-G1"]["hop"], s["K1-G1"]["tang"], s["K1-G1"]["chon"]), (1, 2, True))
+        self.assertFalse(kho.so_lieu_so_do(self.kho, self.kho)["K1-G1"]["chon"])
+        self.client.force_login(self.ql_kho)
+        r = self.client.get(reverse("vi_tri_chi_tiet", args=[self.ngan1.pk]))
+        self.assertContains(r, 'id="so-do-du-lieu"')

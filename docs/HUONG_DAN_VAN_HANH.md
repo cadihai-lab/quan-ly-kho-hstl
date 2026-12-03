@@ -122,6 +122,20 @@ Làm theo thứ tự sau, vì mỗi bước dùng dữ liệu của bước trư
 | 5. Kho, phòng, giá, ngăn; sức chứa | Quản lý kho | Kho | Sức chứa tính theo số hộp |
 | 6. Hộp/cặp, in nhãn M08 có QR | Quản lý kho | Hộp | Dán nhãn để quét khi kiểm kê |
 | 7. Nhập sổ quản lý hồ sơ cũ (Excel) | Cán bộ lưu trữ | Hồ sơ → Nhập dữ liệu cũ | Dòng không rõ được đánh dấu "cần rà soát", hệ thống không tự đoán |
+| 8. Sơ đồ mặt bằng kho (không bắt buộc) | Quản trị máy chủ | Lệnh `nap_so_do` | Xem dưới bảng |
+
+**Sơ đồ mặt bằng kho.** Sơ đồ là tệp JSON (cấu trúc ghi ở đầu phần sơ đồ trong `apps/kho/dich_vu.py`): khung vẽ,
+nét tường và cửa, chữ, và các ô kệ gắn với mã vị trí đã có của kho. Ứng dụng kiểm tra tệp trước khi lưu (mã kệ
+phải thuộc đúng kho, nét vẽ chỉ gồm lệnh đường thẳng, cung). Nạp bằng:
+
+```
+.\venv\Scripts\python.exe manage.py nap_so_do VH D:\duong-dan\so_do_VH.json --nguoi <tên đăng nhập> --kiem-tra
+.\venv\Scripts\python.exe manage.py nap_so_do VH D:\duong-dan\so_do_VH.json --nguoi <tên đăng nhập>
+```
+
+Lần đầu chạy với `--kiem-tra` (chỉ kiểm tra, không lưu). Sau khi nạp, trang Kho và mọi trang vị trí con hiện sơ
+đồ: bấm vào kệ để mở, mỗi kệ ghi số hộp đang đặt, kệ chứa vị trí đang xem tô đỏ. Sắp xếp lại kho thì sửa tệp và
+nạp lại; việc nạp được ghi nhật ký.
 
 ## 3. Vận hành hằng ngày theo vai trò
 

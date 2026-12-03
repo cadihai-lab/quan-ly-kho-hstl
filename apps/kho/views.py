@@ -4,6 +4,7 @@ from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_POST
 
@@ -64,7 +65,12 @@ def vi_tri_chi_tiet(request, pk):
     vt = get_object_or_404(ViTri, pk=pk)
     if (r := _trong_pham_vi(request, QK.XEM, vt)) is not None:
         return r
+    kho = vt.kho_goc
+    so_do = None
+    if kho.so_do:
+        so_do = {"ve": kho.so_do, "o": dich_vu.so_lieu_so_do(kho, vt), "url": reverse("vi_tri_chi_tiet", args=[0])}
     return render(request, "kho/vi_tri_chi_tiet.html", {
+        "so_do": so_do, "kho": kho,
         "vt": vt, "con": vt.vi_tri_con.order_by("ma"), "hop": vt.hop.select_related("don_vi").order_by("ma"),
         "so_hop": vt.so_hop(), "co_quyen_sua": co_quyen(request.user, QK.VI_TRI),
         "co_quyen_hop": co_quyen(request.user, QK.HOP),
