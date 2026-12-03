@@ -3,17 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Quản lý kho lưu trữ{% endblock %} · Kho HSTL</title>
+  <title>{% block title %}Quản lý kho lưu trữ{% endblock %} · Kho HSTL Agribank CN Khánh Hòa</title>
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="icon" type="image/png" href="{% static 'img/favicon-64.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/icon-180.png' %}">
 </head>
 <body>
 {% if user.is_authenticated %}
 <header class="thanh-dau">
   <div class="container d-flex align-items-center gap-2 py-2">
-    <a class="thuong-hieu me-auto" href="{% url 'trang_chu' %}"><span class="ten-ung-dung">Kho HSTL</span> <span class="ten-don-vi d-none d-sm-inline">· Agribank Chi nhánh Khánh Hòa</span></a>
+    <a class="thuong-hieu me-auto d-flex align-items-center gap-2" href="{% url 'trang_chu' %}"><img class="logo" src="{% static 'img/agribank-logo-tren-nen-do.png' %}" alt="Agribank"><span class="ten-don-vi">CN Khánh Hòa</span><span class="ten-ung-dung d-none d-md-inline">· Kho HSTL</span></a>
     <span class="text-white small d-none d-md-inline">{{ user.ho_ten|default:user.username }}</span>
-    <a class="btn btn-sm btn-outline-light" href="{% url 'doi_mat_khau' %}">Đổi mật khẩu</a>
+    <a class="btn btn-sm btn-outline-light d-none d-sm-inline-block" href="{% url 'doi_mat_khau' %}">Đổi mật khẩu</a>
     <form method="post" action="{% url 'dang_xuat' %}" class="d-inline">{% csrf_token %}
       <button class="btn btn-sm btn-light" type="submit">Đăng xuất</button>
     </form>
@@ -40,6 +42,7 @@
         {% if 'he_thong.quan_ly_nguoi_dung' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'nguoi_dung_ds' %}">Người dùng</a></li>{% endif %}
         {% if 'he_thong.quan_ly_vai_tro' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'vai_tro_ds' %}">Vai trò</a></li>{% endif %}
         {% if 'he_thong.xem_nhat_ky' in quyen %}<li class="nav-item"><a class="nav-link" href="{% url 'nhat_ky_ds' %}">Nhật ký</a></li>{% endif %}
+        <li class="nav-item d-sm-none"><a class="nav-link" href="{% url 'doi_mat_khau' %}">Đổi mật khẩu</a></li>
       </ul>
       </div>
     </div>
