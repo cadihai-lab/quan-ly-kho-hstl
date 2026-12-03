@@ -12,11 +12,12 @@
   <a class="btn btn-sm {% if loc == 'qua_han' %}btn-danger{% else %}btn-outline-danger{% endif %}" href="?loc=qua_han">Quá hạn trả ({{ so_qua_han }})</a>
   <form method="get"><select class="form-select form-select-sm" name="loc" onchange="this.form.submit()" aria-label="Trạng thái"><option value="">Theo trạng thái…</option>{% for k, t in ds_trang_thai %}<option value="{{ k }}" {% if k == loc %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></form>
 </div>
-<div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon"><thead><tr><th>Số</th><th>Người sử dụng</th><th class="d-none d-md-table-cell">Hình thức</th><th>Trạng thái</th><th class="d-none d-md-table-cell">Hạn trả</th></tr></thead><tbody>
+<div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon"><thead><tr><th>Số</th><th>Người sử dụng</th><th class="d-none d-md-table-cell">Hình thức</th><th>Trạng thái</th><th class="d-none d-md-table-cell">Hạn trả</th><th></th></tr></thead><tbody>
 {% for p in trang %}<tr><td><a href="{% url 'phieu_chi_tiet' p.pk %}">{{ p.pk }}</a></td><td>{{ p.ho_ten }}<div class="small text-muted">{{ p.ten_don_vi }}</div></td>
 <td class="d-none d-md-table-cell small">{{ p.get_hinh_thuc_display }}</td>
 <td class="small">{{ p.get_trang_thai_display }}{% if p.trang_thai == 'DANG_SU_DUNG' and p.han_tra and p.han_tra < hom_nay %} <span class="badge text-bg-danger">quá hạn</span>{% endif %}</td>
-<td class="d-none d-md-table-cell">{{ p.han_tra|date:"d/m/Y"|default:"–" }}</td></tr>
-{% empty %}<tr><td colspan="5" class="text-muted">Không có phiếu.</td></tr>{% endfor %}</tbody></table></div>
+<td class="d-none d-md-table-cell">{{ p.han_tra|date:"d/m/Y"|default:"–" }}</td>
+<td class="text-end text-nowrap"><a class="btn btn-sm {% if p.trang_thai in 'NHAP CHO_KIEM_TRA CHO_DUYET DA_DUYET DANG_SU_DUNG TRA_LAI' %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="{% url 'phieu_chi_tiet' p.pk %}">{% if p.trang_thai == 'NHAP' or p.trang_thai == 'TRA_LAI' %}Mở để gửi{% elif p.trang_thai == 'CHO_KIEM_TRA' %}Kiểm tra{% elif p.trang_thai == 'CHO_DUYET' %}Duyệt{% elif p.trang_thai == 'DA_DUYET' %}Giao tài liệu{% elif p.trang_thai == 'DANG_SU_DUNG' %}Nhận lại{% else %}Xem{% endif %}</a></td></tr>
+{% empty %}<tr><td colspan="6" class="text-muted">Không có phiếu.</td></tr>{% endfor %}</tbody></table></div>
 {% include "_phan_trang.html" %}
 {% endblock %}
