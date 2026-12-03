@@ -90,7 +90,9 @@ Gunicorn không chạy trên Windows, vì vậy dùng Waitress thay thế. Ứng
      một lần (Caddy lưu tệp `root.crt` trong `%AppData%\Caddy\pki\authorities\local`), nếu không trình duyệt sẽ
      cảnh báo. Nếu CNTT chi nhánh cấp chứng chỉ thì dùng chứng chỉ đó.
 7. **Tự chạy khi bật máy**: tạo 2 tác vụ trong Task Scheduler.
-   - Mỗi tác vụ chọn "At startup", "Run whether user is logged on or not" và "Run with highest privileges".
+   - Mỗi tác vụ chọn "At startup", "Run whether user is logged on or not". Không chọn "Run with highest privileges":
+     ứng dụng và Caddy không cần quyền Administrator, và để quyền thường thì cán bộ (hoặc công cụ hỗ trợ) khởi động
+     lại tác vụ được mà không cần mở PowerShell bằng quyền Administrator.
    - Tác vụ ứng dụng: chạy `C:\kho-hstl\venv\Scripts\python.exe` với tham số `scripts\chay_ung_dung.py`,
      "Start in" là `C:\kho-hstl`.
    - Tác vụ Caddy: chạy `caddy.exe` với tham số `run --config Caddyfile`.
