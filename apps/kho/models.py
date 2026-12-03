@@ -1,4 +1,4 @@
-"""Kho lưu trữ: cây vị trí (Kho > Phòng > Giá > Kệ > Ngăn) và hộp/cặp tài liệu.
+"""Kho lưu trữ: cây vị trí (Kho > Phòng > Giá > Kệ > Ngăn) và hộp/cặp/bìa tài liệu; hồ sơ có thể để rời trên tầng kệ.
 
 Mã vị trí, mã hộp do người dùng nhập (chi nhánh chưa có quy ước); hệ thống chỉ chặn trùng.
 Sức chứa tính theo số hộp. Không xóa vị trí, hộp: chỉ ngừng sử dụng.
@@ -113,10 +113,11 @@ class Hop(models.Model):
     class Loai(models.TextChoices):
         HOP = "HOP", "Hộp"
         CAP = "CAP", "Cặp"
+        BIA = "BIA", "Bìa"
 
-    ma = models.CharField("Số hộp/cặp", max_length=50, unique=True)
+    ma = models.CharField("Số hộp/cặp/bìa", max_length=50, unique=True)
     loai = models.CharField("Loại dụng cụ", max_length=5, choices=Loai.choices, default=Loai.HOP,
-                            help_text="QT 2719 mẫu M08: dùng cặp thì nhãn ghi CẶP SỐ.")
+                            help_text="QT 2719 mẫu M08: dùng cặp thì nhãn ghi CẶP SỐ (bìa: BÌA SỐ).")
     vi_tri = models.ForeignKey(ViTri, verbose_name="Vị trí", on_delete=models.PROTECT, related_name="hop")
     don_vi = models.ForeignKey("to_chuc.DonVi", verbose_name="Đơn vị có tài liệu", on_delete=models.PROTECT,
                                help_text="Tên đơn vị in trên nhãn M08.")
@@ -130,8 +131,8 @@ class Hop(models.Model):
     ngay_cap_nhat = models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = "Hộp/cặp tài liệu"
-        verbose_name_plural = "Hộp/cặp tài liệu"
+        verbose_name = "Hộp/cặp/bìa tài liệu"
+        verbose_name_plural = "Hộp/cặp/bìa tài liệu"
         ordering = ["ma"]
         default_permissions = ()
 
@@ -142,7 +143,7 @@ class Hop(models.Model):
         super().clean()
         self.ma = (self.ma or "").strip().upper()
         if Hop.objects.filter(ma__iexact=self.ma).exclude(pk=self.pk).exists():
-            raise ValidationError({"ma": "Số hộp đã tồn tại."})
+            raise ValidationError({"ma": "Số hộp/cặp/bìa đã tồn tại."})
 
     def delete(self, *args, **kwargs):
         raise ValidationError("Không được xóa hộp. Hãy chuyển sang ngừng sử dụng.")

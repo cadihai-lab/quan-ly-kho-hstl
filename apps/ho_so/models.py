@@ -185,8 +185,12 @@ class HoSo(models.Model):
     dot_nop_luu = models.ForeignKey(DotNopLuu, on_delete=models.PROTECT, null=True, blank=True, related_name="ho_so")
     dot_nhap_kho = models.ForeignKey(DotNhapKho, on_delete=models.PROTECT, null=True, blank=True,
                                      related_name="ho_so")
-    hop = models.ForeignKey("kho.Hop", verbose_name="Hộp/cặp", on_delete=models.PROTECT, null=True, blank=True,
+    hop = models.ForeignKey("kho.Hop", verbose_name="Hộp/cặp/bìa", on_delete=models.PROTECT, null=True, blank=True,
                             related_name="ho_so")
+    # Hồ sơ để rời (nguyên cục, không bỏ vào hộp/cặp/bìa) đặt thẳng trên một vị trí, thường là tầng kệ.
+    # Mỗi hồ sơ trong kho có đúng một nơi đặt: hoặc trong hộp/cặp/bìa, hoặc để rời tại vị trí.
+    vi_tri = models.ForeignKey("kho.ViTri", verbose_name="Để rời tại vị trí", on_delete=models.PROTECT, null=True,
+                               blank=True, related_name="ho_so_de_roi")
     # Chỉ dùng cho dữ liệu nhập từ sổ cũ: giữ nguyên văn để đối chiếu, không tự sửa.
     so_cu_thoi_gian = models.CharField("Thời gian bắt đầu - kết thúc (sổ cũ)", max_length=200, blank=True)
     so_cu_ngay_ket_thuc = models.CharField("Ngày công việc kết thúc (sổ cũ)", max_length=100, blank=True)
@@ -211,8 +215,11 @@ class HoSo(models.Model):
                                     condition=Q(ho_so_so__isnull=False)),
             models.UniqueConstraint(fields=["phong", "so_quan_ly"], name="so_quan_ly_duy_nhat_trong_phong",
                                     condition=Q(so_quan_ly__isnull=False)),
-            models.CheckConstraint(name="trong_kho_phai_co_hop",
-                                   condition=~Q(trang_thai="TRONG_KHO") | Q(hop__isnull=False)),
+            models.CheckConstraint(name="trong_kho_phai_co_noi_dat",
+                                   condition=~Q(trang_thai="TRONG_KHO") | Q(hop__isnull=False)
+                                   | Q(vi_tri__isnull=False)),
+            models.CheckConstraint(name="khong_vua_trong_hop_vua_de_roi",
+                                   condition=Q(hop__isnull=True) | Q(vi_tri__isnull=True)),
         ]
         indexes = [models.Index(fields=["don_vi", "ma"])]
 
@@ -232,6 +239,31 @@ class HoSo(models.Model):
     def __str__(self):
         so = f"số {self.ho_so_so}" if self.ho_so_so else self.ma
         return f"Hồ sơ {so}: {self.tieu_de[:60]}"
+
+    @property
+    def vi_tri_thuc(self):
+        """Vị trí kho nơi hồ sơ đang nằm: vị trí của hộp/cặp/bìa, hoặc vị trí để rời."""
+        if self.hop_id:
+            return self.hop.vi_tri
+        return self.vi_tri
+
+    @property
+    def ma_noi_dat(self):
+        """Ngắn gọn cho bảng: số hộp/cặp/bìa, hoặc 'để rời <mã tầng kệ>'."""
+        if self.hop_id:
+            return self.hop.ma
+        if self.vi_tri_id:
+            return f"để rời {self.vi_tri.ma}"
+        return ""
+
+    @property
+    def noi_dat(self):
+        """Chuỗi hiển thị: 'Hộp số X · VH-D01-K01-T01' hoặc 'Để rời · VH-D01-K01-T01'."""
+        if self.hop_id:
+            return f"{self.hop.get_loai_display()} số {self.hop.ma} · {self.hop.vi_tri.ma}"
+        if self.vi_tri_id:
+            return f"Để rời · {self.vi_tri.ma}"
+        return ""
 
     @property
     def so_tap_hien_thi(self):

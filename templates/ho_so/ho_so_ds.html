@@ -27,7 +27,7 @@
     <div class="col-12 col-md-4"><select class="form-select form-select-sm" name="thoi_han" aria-label="Thời hạn"><option value="">Mọi thời hạn</option>
       {% for k, t in ds_thoi_han %}<option value="{{ k }}" {% if k == v.thoi_han %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
     <div class="col-6 col-md-2"><input class="form-control form-control-sm" name="loai" value="{{ v.loai }}" placeholder="Số ký hiệu danh mục" aria-label="Số ký hiệu danh mục"></div>
-    <div class="col-6 col-md-2"><input class="form-control form-control-sm" name="hop" value="{{ v.hop }}" placeholder="Số hộp" aria-label="Số hộp"></div>
+    <div class="col-6 col-md-2"><input class="form-control form-control-sm" name="hop" value="{{ v.hop }}" placeholder="Số hộp/cặp/bìa hoặc mã tầng kệ" aria-label="Số hộp/cặp/bìa hoặc mã tầng kệ"></div>
     <div class="col-6 col-md-2"><input class="form-control form-control-sm" name="phong" value="{{ v.phong }}" placeholder="Phông số" aria-label="Phông số"></div>
     <div class="col-6 col-md-3"><select class="form-select form-select-sm" name="hinh_thuc" aria-label="Hình thức"><option value="">Giấy và điện tử</option>
       {% for k, t in ds_hinh_thuc %}<option value="{{ k }}" {% if k == v.hinh_thuc %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
@@ -46,7 +46,7 @@
 <td class="d-none d-md-table-cell">{{ h.don_vi.ten }}</td>
 <td class="d-none d-md-table-cell">{{ h.nam_ket_thuc|default:"–" }}</td>
 <td class="d-none d-md-table-cell">{{ h.thoi_han_hien_thi|default:"–" }}</td>
-<td class="small">{{ h.get_trang_thai_display }}{% if h.hop %}<div class="text-muted">Hộp {{ h.hop.ma }}</div>{% endif %}</td></tr>
+<td class="small">{{ h.get_trang_thai_display }}{% if h.noi_dat %}<div class="text-muted">{{ h.noi_dat }}</div>{% endif %}</td></tr>
 {% empty %}<tr><td colspan="6" class="text-muted">Không có hồ sơ.</td></tr>{% endfor %}
 </tbody></table></div>
 {% include "_phan_trang.html" %}

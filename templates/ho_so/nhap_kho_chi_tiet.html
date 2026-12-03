@@ -11,8 +11,8 @@
   {% if dot.ban_quet %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'nhap_kho_ban_quet_xem' dot.pk %}">Bản quét đã ký</a>{% endif %}
 </div>
 <form method="post">{% csrf_token %}
-<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>Phông/Hồ sơ số</th><th>Tiêu đề</th><th class="d-none d-md-table-cell">Đơn vị</th><th>Hộp</th>{% if sua %}<th></th>{% endif %}</tr></thead><tbody>
-{% for h in ds %}<tr><td>{{ h.phong.so|default:"–" }}/{{ h.ho_so_so|default:"–" }}</td><td><a href="{% url 'ho_so_chi_tiet' h.pk %}">{{ h.tieu_de|truncatechars:90 }}</a></td><td class="d-none d-md-table-cell">{{ h.don_vi.ten }}</td><td>{{ h.hop.ma|default:"–" }}</td>
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>Phông/Hồ sơ số</th><th>Tiêu đề</th><th class="d-none d-md-table-cell">Đơn vị</th><th>Hộp/nơi đặt</th>{% if sua %}<th></th>{% endif %}</tr></thead><tbody>
+{% for h in ds %}<tr><td>{{ h.phong.so|default:"–" }}/{{ h.ho_so_so|default:"–" }}</td><td><a href="{% url 'ho_so_chi_tiet' h.pk %}">{{ h.tieu_de|truncatechars:90 }}</a></td><td class="d-none d-md-table-cell">{{ h.don_vi.ten }}</td><td>{{ h.ma_noi_dat|default:"–" }}</td>
 {% if sua %}<td><button class="btn btn-sm btn-link text-danger p-0" name="bo" value="{{ h.pk }}">Bỏ</button></td>{% endif %}</tr>
 {% empty %}<tr><td colspan="5" class="text-muted">Chưa có hồ sơ.</td></tr>{% endfor %}</tbody></table></div></form>
 {% if sua %}<h2 class="h6 mt-3">Hồ sơ đã nộp lưu, chưa vào kho</h2>

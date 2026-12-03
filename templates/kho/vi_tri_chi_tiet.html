@@ -3,28 +3,29 @@
 {% block content %}
 <nav class="small mb-2">{{ vt.duong_dan }}</nav>
 <h1 class="h4">{{ vt.get_loai_display }} {{ vt.ten }} <span class="text-muted">({{ vt.ma }})</span></h1>
-<p>Số hộp đang chứa (gồm cấp dưới): <strong>{{ so_hop }}</strong>{% if vt.suc_chua_hop is not None %} / sức chứa {{ vt.suc_chua_hop }} hộp{% endif %}
+<p>Hồ sơ trong kho tại đây (gồm cấp dưới): <strong>{{ so_ho_so }}</strong>{% if so_de_roi %}, trong đó {{ so_de_roi }} để rời (không bỏ hộp/cặp/bìa){% endif %}{% if so_ho_so %} · <a href="{% url 'ho_so_ds' %}?hop={{ vt.ma|urlencode }}">xem danh sách</a>{% endif %}
+<br>Số hộp/cặp/bìa đang chứa (gồm cấp dưới): <strong>{{ so_hop }}</strong>{% if vt.suc_chua_hop is not None %} / sức chứa {{ vt.suc_chua_hop }} hộp{% endif %}
 {% if vt.loai == 'KHO' %}<br>Đơn vị quản lý: {{ vt.don_vi_quan_ly.ten|default:"(chưa có)" }} · Tên phông: {{ vt.ten_phong|default:"(chưa có)" }}{% endif %}
 {% if not vt.con_su_dung %}<br><span class="badge bg-secondary">Ngừng sử dụng</span>{% endif %}</p>
 <div class="d-flex flex-wrap gap-2 mb-3">
 {% if co_quyen_sua %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'vi_tri_sua' vt.pk %}">Sửa</a>
 {% if vt.loai != 'NGAN' %}<a class="btn btn-sm btn-outline-success" href="{% url 'vi_tri_them' %}?cha={{ vt.pk }}">Thêm vị trí con</a>{% endif %}{% endif %}
-{% if co_quyen_hop and vt.con_su_dung %}<a class="btn btn-sm btn-success" href="{% url 'hop_them' %}?vi_tri={{ vt.pk }}">Thêm hộp vào đây</a>{% endif %}
+{% if co_quyen_hop and vt.con_su_dung %}<a class="btn btn-sm btn-success" href="{% url 'hop_them' %}?vi_tri={{ vt.pk }}">Thêm hộp/cặp/bìa vào đây</a>{% endif %}
 </div>
 {% if so_do %}<h2 class="h6">Sơ đồ mặt bằng {{ kho.ten }}</h2>
-<p class="small text-muted mb-1">Bấm vào một kệ để mở. Số trên kệ là số hộp đang đặt; màu đậm hơn là kệ có hộp.{% if vt.pk != kho.pk %} Kệ tô đỏ chứa vị trí đang xem.{% endif %}</p>
+<p class="small text-muted mb-1">Bấm vào một kệ để mở. Số trên kệ là số hồ sơ đang ở trong kho (trong hộp/cặp/bìa hoặc để rời); màu đậm hơn là kệ đã có tài liệu.{% if vt.pk != kho.pk %} Kệ tô đỏ chứa vị trí đang xem.{% endif %}</p>
 <div class="so-do-khung mb-3"><svg id="so-do" role="img" aria-label="Sơ đồ mặt bằng {{ kho.ten }}"></svg></div>
 {{ so_do|json_script:"so-do-du-lieu" }}
 <script src="{% static 'js/so_do.js' %}"></script>{% endif %}
 {% if con %}<h2 class="h6">Vị trí con</h2><ul>{% for c in con %}<li><a href="{% url 'vi_tri_chi_tiet' c.pk %}">{{ c }}</a>{% if not c.con_su_dung %} (ngừng){% endif %}</li>{% endfor %}</ul>{% endif %}
-<h2 class="h6">Hộp đặt trực tiếp tại đây</h2>
+<h2 class="h6">Hộp/cặp/bìa đặt trực tiếp tại đây</h2>
 <form method="get" action="{% url 'hop_nhan' %}" target="_blank">
 <div class="table-responsive"><table class="table table-sm bg-white bang-gon">
-<thead><tr>{% if co_quyen_hop %}<th></th>{% endif %}<th>Số hộp</th><th>Đơn vị</th><th>Từ – đến hồ sơ số</th><th>Trạng thái</th></tr></thead><tbody>
+<thead><tr>{% if co_quyen_hop %}<th></th>{% endif %}<th>Số hộp/cặp/bìa</th><th>Đơn vị</th><th>Từ – đến hồ sơ số</th><th>Trạng thái</th></tr></thead><tbody>
 {% for h in hop %}<tr>{% if co_quyen_hop %}<td><input type="checkbox" class="form-check-input" name="id" value="{{ h.pk }}" aria-label="Chọn in nhãn {{ h.ma }}"></td>{% endif %}
 <td><a href="{% url 'hop_chi_tiet' h.pk %}">{{ h }}</a></td><td>{{ h.don_vi.ten }}</td><td>{{ h.tu_ho_so }}{% if h.den_ho_so %} – {{ h.den_ho_so }}{% endif %}</td>
 <td>{% if h.con_su_dung %}Đang dùng{% else %}Ngừng{% endif %}</td></tr>
-{% empty %}<tr><td colspan="5" class="text-muted">Không có hộp.</td></tr>{% endfor %}
+{% empty %}<tr><td colspan="5" class="text-muted">Không có hộp/cặp/bìa.</td></tr>{% endfor %}
 </tbody></table></div>
 {% if co_quyen_hop and hop %}<button class="btn btn-sm btn-outline-primary">In nhãn M08 các hộp đã chọn</button>{% endif %}
 </form>

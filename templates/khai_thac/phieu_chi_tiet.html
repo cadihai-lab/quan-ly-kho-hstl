@@ -34,7 +34,7 @@
 {% if duyet %}<div class="card mb-3"><div class="card-body"><h2 class="h6">Duyệt phiếu (Lãnh đạo lưu trữ)</h2>
 <form method="post" action="{% url 'phieu_duyet' p.pk %}">{% csrf_token %}<textarea class="form-control mb-2" name="y_kien" rows="2" placeholder="Ý kiến (bắt buộc khi không duyệt)"></textarea>
 <button class="btn btn-sm btn-success" name="ket_qua" value="dong_y">Duyệt</button> <button class="btn btn-sm btn-outline-danger" name="ket_qua" value="khong">Không duyệt</button></form></div></div>{% endif %}
-{% if ds_ho_so %}<h2 class="h6">Hồ sơ đã giao</h2><ul class="small">{% for h in ds_ho_so %}<li><a href="{% url 'ho_so_chi_tiet' h.pk %}">{{ h }}</a>{% if h.hop %} · hộp {{ h.hop.ma }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% if ds_ho_so %}<h2 class="h6">Hồ sơ đã giao</h2><ul class="small">{% for h in ds_ho_so %}<li><a href="{% url 'ho_so_chi_tiet' h.pk %}">{{ h }}</a>{% if h.ma_noi_dat %} · {{ h.ma_noi_dat }}{% endif %}</li>{% endfor %}</ul>{% endif %}
 {% if gn %}<dl class="row bg-white p-3 rounded small">
   <dt class="col-sm-4">Giao</dt><dd class="col-sm-8">{{ gn.thoi_gian_giao|date:"d/m/Y H:i" }} · {{ gn.so_luong }} · {{ gn.nguoi_giao.ho_ten|default:gn.nguoi_giao.username }}{% if gn.nguoi_ky_ban_sao %} · ký bản sao: {{ gn.nguoi_ky_ban_sao }}{% endif %}</dd>
   {% if gn.thoi_gian_tra %}<dt class="col-sm-4">Hoàn trả</dt><dd class="col-sm-8">{{ gn.thoi_gian_tra|date:"d/m/Y H:i" }} · {{ gn.nguoi_tra }} · {{ gn.tinh_trang_tra }}</dd>{% endif %}

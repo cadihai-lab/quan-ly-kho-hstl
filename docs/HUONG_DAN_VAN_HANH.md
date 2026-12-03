@@ -155,7 +155,7 @@ tác 30 phút thì phiên đăng nhập hết hạn. Trên điện thoại, dùn
 - Điều chuyển: lập đợt (sang đơn vị khác; sang hộp ở kho khác; ra kho, chi nhánh khác), gửi Lãnh đạo lưu trữ xác nhận.
 
 **Người quản lý kho**
-- Nhận nhập kho, xếp hộp, ghi sổ M10. Di chuyển hộp khi đổi vị trí.
+- Nhận nhập kho, xếp hồ sơ vào hộp/cặp/bìa hoặc để rời trên tầng kệ, ghi sổ M10. Di chuyển hộp khi đổi vị trí; đổi nơi đặt từng hồ sơ ở trang hồ sơ (ghi lý do).
 - Khai thác: kiểm tra phiếu, giao tài liệu (M14, sổ M12), nhận lại và kiểm tra từng tờ, lập biên bản M15 khi hư hỏng
   hoặc mất.
 - Kiểm kê: lập đợt theo kho hoặc giá, quét QR nhãn hộp, đánh dấu từng hồ sơ có, thiếu, hư hỏng hoặc thừa, kết thúc

@@ -9,21 +9,21 @@
 <p>Thành phần tham gia:<br>{% if dot.thanh_phan %}{% for d in dot.thanh_phan.splitlines %}{{ forloop.counter }}. {{ d }}<br>{% endfor %}{% else %}……………………………………{% endif %}</p>
 <p><b>I. Kết quả</b></p>
 <table class="in"><tbody>
-<tr><td>Số hộp trong phạm vi / đã kiểm</td><td class="giua">{{ th.so_hop }} / {{ th.hop_da_kiem }}</td></tr>
-<tr><td>Hộp không tìm thấy</td><td class="giua">{{ th.hop_khong_thay }}</td></tr>
-<tr><td>Hộp nằm sai vị trí</td><td class="giua">{{ th.hop_sai_vi_tri }}</td></tr>
+<tr><td>Số hộp/cặp/bìa và tầng có hồ sơ để rời trong phạm vi / đã kiểm</td><td class="giua">{{ th.so_hop }} / {{ th.hop_da_kiem }}</td></tr>
+<tr><td>Không tìm thấy (hộp, hoặc hồ sơ để rời trên tầng)</td><td class="giua">{{ th.hop_khong_thay }}</td></tr>
+<tr><td>Nằm sai vị trí</td><td class="giua">{{ th.hop_sai_vi_tri }}</td></tr>
 <tr><td>Hồ sơ theo hệ thống</td><td class="giua">{{ th.theo_so }}</td></tr>
 <tr><td>Có, đúng</td><td class="giua">{{ th.co }}</td></tr>
 <tr><td>Có, hư hỏng</td><td class="giua">{{ th.hu_hong }}</td></tr>
 <tr><td>Thiếu (không kể hồ sơ đang cho mượn)</td><td class="giua">{{ th.thieu }}</td></tr>
 <tr><td>Vắng do đang cho mượn theo phiếu khai thác</td><td class="giua">{{ th.thieu_dang_muon }}</td></tr>
-<tr><td>Thừa (có trong hộp, hệ thống không ghi)</td><td class="giua">{{ th.thua }}</td></tr>
+<tr><td>Thừa (có thực tế, hệ thống không ghi ở đó)</td><td class="giua">{{ th.thua }}</td></tr>
 </tbody></table>
 <p><b>II. Chi tiết chênh lệch</b></p>
-<table class="in"><thead><tr><th>STT</th><th>Hộp</th><th>Hồ sơ</th><th>Kết quả</th><th>Ghi chú</th></tr></thead><tbody>
-{% for d in chenh_lech %}<tr><td class="giua">{{ forloop.counter }}</td><td class="giua">{{ d.hop_kiem_ke.hop.ma }}</td><td>{% if d.ho_so %}{{ d.ho_so }}{% if not d.theo_he_thong and d.ho_so.hop %} (hệ thống ghi ở hộp {{ d.ho_so.hop.ma }}){% endif %}{% else %}{{ d.mo_ta }}{% endif %}</td><td>{{ d.get_ket_qua_display }}</td><td>{{ d.ghi_chu }}</td></tr>
+<table class="in"><thead><tr><th>STT</th><th>Hộp/tầng</th><th>Hồ sơ</th><th>Kết quả</th><th>Ghi chú</th></tr></thead><tbody>
+{% for d in chenh_lech %}<tr><td class="giua">{{ forloop.counter }}</td><td class="giua">{{ d.hop_kiem_ke.ma }}{% if d.hop_kiem_ke.de_roi %} (để rời){% endif %}</td><td>{% if d.ho_so %}{{ d.ho_so }}{% if not d.theo_he_thong and d.ho_so.noi_dat %} (hệ thống ghi: {{ d.ho_so.noi_dat }}){% endif %}{% else %}{{ d.mo_ta }}{% endif %}</td><td>{{ d.get_ket_qua_display }}</td><td>{{ d.ghi_chu }}</td></tr>
 {% empty %}<tr><td colspan="5" class="giua">Không có chênh lệch.</td></tr>{% endfor %}
-{% for hk in hop_bat_thuong %}<tr><td></td><td class="giua">{{ hk.hop.ma }}</td><td colspan="2">{% if hk.khong_tim_thay %}Không tìm thấy hộp{% else %}Hộp nằm ở {{ hk.sai_vi_tri }} (hệ thống: {{ hk.vi_tri }}){% endif %}</td><td>{{ hk.tinh_trang }}</td></tr>{% endfor %}
+{% for hk in hop_bat_thuong %}<tr><td></td><td class="giua">{{ hk.ma }}{% if hk.de_roi %} (để rời){% endif %}</td><td colspan="2">{% if hk.khong_tim_thay %}{% if hk.de_roi %}Không thấy hồ sơ để rời{% else %}Không tìm thấy hộp{% endif %}{% else %}Nằm ở {{ hk.sai_vi_tri }} (hệ thống: {{ hk.vi_tri }}){% endif %}</td><td>{{ hk.tinh_trang }}</td></tr>{% endfor %}
 </tbody></table>
 <p><b>III. Nhận xét, kiến nghị</b></p><p>{{ dot.ket_luan|linebreaksbr|default:"……………………………………" }}</p>
 <div class="ky"><div><b>NGƯỜI QUẢN LÝ KHO</b><i>(Ký, ghi rõ họ tên)</i></div><div><b>CÁN BỘ LƯU TRỮ</b><i>(Ký, ghi rõ họ tên)</i></div><div><b>LÃNH ĐẠO ĐƠN VỊ<br>LƯU TRỮ HIỆN HÀNH</b><i>(Ký, ghi rõ họ tên)</i></div></div>

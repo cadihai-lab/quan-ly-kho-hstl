@@ -124,7 +124,7 @@ class KiemKeGiaoDienTest(KiemKeCoSo):
         dot.refresh_from_db()
         self.assertEqual(dot.trang_thai, "HOAN_TAT")
         r = c.get(reverse("kiem_ke_bien_ban", args=[dot.pk]))
-        self.assertContains(r, "hệ thống ghi ở hộp H-001")
+        self.assertContains(r, "hệ thống ghi: Hộp số H-001")
 
     def test_phan_quyen(self):
         dot = self.dot()

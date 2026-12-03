@@ -87,10 +87,12 @@ def dot_chi_tiet(request, pk):
     dot = get_object_or_404(DotKiemKe.objects.select_related("pham_vi", "nguoi_lap"), pk=pk)
     ma = (request.GET.get("hop") or "").strip()
     if ma:
-        hk = dot.hop.filter(hop__ma__iexact=ma).first()
+        hk = (dot.hop.filter(hop__ma__iexact=ma).first()
+              or dot.hop.filter(hop__isnull=True, vi_tri__ma__iexact=ma).first())
         if hk:
             return redirect("kiem_ke_hop", pk=dot.pk, hk=hk.pk)
-        messages.error(request, f"Hộp {ma} không thuộc phạm vi đợt kiểm kê này. Nếu hộp có thật, ghi vào nhận xét.")
+        messages.error(request, f"{ma} không phải hộp/cặp/bìa hay tầng có hồ sơ để rời trong phạm vi đợt kiểm kê này."
+                                " Nếu có thật, ghi vào nhận xét.")
     return render(request, "kiem_ke/dot_chi_tiet.html", {
         "dot": dot, "ds_hop": dot.hop.select_related("hop", "vi_tri", "nguoi_kiem"), "th": dich_vu.tong_hop(dot),
         "chenh_lech": dich_vu.chenh_lech(dot), "thuc_hien": co_quyen(request.user, QKK.THUC_HIEN)})
@@ -123,7 +125,7 @@ def hop_kiem(request, pk, hk):
         except ValidationError as e:
             _loi(request, e)
         else:
-            messages.success(request, f"Đã ghi kết quả {hk.hop}.")
+            messages.success(request, f"Đã ghi kết quả {hk}.")
             return redirect("kiem_ke_chi_tiet", pk=pk)
     return render(request, "kiem_ke/hop.html", {"hk": hk, "dong": dong, "dang_kiem": hk.dot.trang_thai == TT.DANG_KIEM,
                                                 "post": request.POST, "ds_kq": [(KQ.CO, "Có"), (KQ.HU_HONG, "Hư hỏng"),

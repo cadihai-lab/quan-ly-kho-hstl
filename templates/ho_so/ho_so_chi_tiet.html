@@ -17,7 +17,7 @@
   <dt class="col-sm-4">Thời gian</dt><dd class="col-sm-8">{{ hs.thoi_gian_bat_dau|default:"?" }} – {{ hs.thoi_gian_ket_thuc|default:"?" }}{% if hs.nam_ket_thuc %} (năm kết thúc {{ hs.nam_ket_thuc }}){% endif %}</dd>
   <dt class="col-sm-4">Số tờ/số trang</dt><dd class="col-sm-8">{{ hs.so_to_trang|default:"–" }} · {{ hs.get_hinh_thuc_display }}{% if hs.so_tap_hien_thi %} · {{ hs.so_tap_hien_thi }}{% endif %}</dd>
   <dt class="col-sm-4">Phông / số quản lý / hồ sơ số</dt><dd class="col-sm-8">{{ hs.phong.so|default:"–" }} / {{ hs.so_quan_ly|default:"–" }} / {{ hs.ho_so_so|default:"–" }}</dd>
-  <dt class="col-sm-4">Hộp</dt><dd class="col-sm-8">{% if hs.hop %}<a href="{% url 'hop_chi_tiet' hs.hop.pk %}">{{ hs.hop.ma }}</a> · {{ hs.hop.vi_tri.ma }}{% else %}–{% endif %}</dd>
+  <dt class="col-sm-4">Nơi đặt</dt><dd class="col-sm-8">{% if hs.hop %}{{ hs.hop.get_loai_display }} số <a href="{% url 'hop_chi_tiet' hs.hop.pk %}">{{ hs.hop.ma }}</a> · {{ hs.hop.vi_tri.ma }}{% elif hs.vi_tri %}Để rời tại {{ hs.vi_tri.ma }} ({{ hs.vi_tri.duong_dan }}){% else %}–{% endif %}</dd>
   {% if hs.dot_nop_luu %}<dt class="col-sm-4">Đợt nộp lưu</dt><dd class="col-sm-8"><a href="{% url 'dot_nop_luu_chi_tiet' hs.dot_nop_luu.pk %}">Số {{ hs.dot_nop_luu.pk }}</a></dd>{% endif %}
   {% if hs.dot_nhap_kho %}<dt class="col-sm-4">Đợt nhập kho</dt><dd class="col-sm-8"><a href="{% url 'nhap_kho_chi_tiet' hs.dot_nhap_kho.pk %}">Số {{ hs.dot_nhap_kho.pk }}</a></dd>{% endif %}
   {% if hs.ghi_chu %}<dt class="col-sm-4">Ghi chú</dt><dd class="col-sm-8">{{ hs.ghi_chu|linebreaksbr }}</dd>{% endif %}
@@ -31,5 +31,12 @@
   <dt class="col-sm-4">Ngày nhập</dt><dd class="col-sm-8">{{ hs.so_cu_ngay_nhap|date:"d/m/Y"|default:"–" }}</dd>
   <dt class="col-sm-4">Nguồn</dt><dd class="col-sm-8">{{ hs.so_cu_nguon }}</dd>
 </dl>{% endif %}
+{% if doi_noi_dat %}<details class="mb-3"><summary class="small">Đổi nơi đặt (bỏ vào hộp/cặp/bìa khác hoặc để rời trên tầng kệ khác, cùng kho)</summary>
+<form method="post" action="{% url 'ho_so_doi_noi_dat' hs.pk %}" class="row g-2 mt-1 col-md-8">{% csrf_token %}
+<div class="col-12 col-md-5"><input class="form-control form-control-sm" name="noi_den" list="ds-noi-dat" required placeholder="Số hộp/cặp/bìa hoặc mã tầng kệ" aria-label="Nơi đến"></div>
+<div class="col-12 col-md-5"><input class="form-control form-control-sm" name="ly_do" required maxlength="300" placeholder="Lý do" aria-label="Lý do"></div>
+<div class="col-12 col-md-2"><button class="btn btn-sm btn-success w-100">Đổi</button></div>
+<datalist id="ds-noi-dat">{% for b in doi_noi_dat.hop %}<option value="{{ b.ma }}">{{ b.get_loai_display }} · {{ b.vi_tri.ma }}</option>{% endfor %}{% for t in doi_noi_dat.tang %}<option value="{{ t.ma }}">Để rời tại tầng kệ</option>{% endfor %}</datalist>
+</form><p class="small text-muted mt-1 mb-0">Chuyển sang kho khác phải lập đợt điều chuyển. Hồ sơ đang cho mượn, đang điều chuyển hoặc đang kiểm kê thì chưa đổi được.</p></details>{% endif %}
 {% if lich_su %}<h2 class="h6">Lịch sử khai thác</h2><ul class="small">{% for p in lich_su %}<li><a href="{% url 'phieu_chi_tiet' p.pk %}">Phiếu {{ p.pk }}</a> · {{ p.ho_ten }} · {{ p.get_hinh_thuc_display }} · {{ p.get_trang_thai_display }}</li>{% endfor %}</ul>{% endif %}
 {% endblock %}
