@@ -718,3 +718,86 @@ def du_lieu_cu(request):
     return render(request, "ho_so/so_cu_xem_truoc.html", {
         "phien": phien, "tt": tom_tat, "dong_dv": dong_dv, "ds_don_vi": ds_don_vi,
         "chon_trang": {t for t in trang if request.POST.get(f"trang_{t}")} if request.method == "POST" else set(trang)})
+
+
+def _duoc_nhap_excel(user):
+    return co_quyen(user, QH.DU_LIEU_CU) and co_quyen(user, QH.NHAP_KHO)
+
+
+def nhap_kho_tep_mau(request):
+    from django.http import HttpResponse
+
+    from .nhap_excel import tep_mau
+
+    if not request.user.is_authenticated:
+        return redirect("dang_nhap")
+    if not _duoc_nhap_excel(request.user):
+        return tu_choi(request, "Thiếu quyền nhập hồ sơ vào kho từ tệp")
+    r = HttpResponse(tep_mau(), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    r["Content-Disposition"] = 'attachment; filename="mau_nhap_ho_so_vao_kho.xlsx"'
+    return r
+
+
+def nhap_kho_tu_tep(request):
+    """Nhập nhanh hồ sơ đang nằm sẵn trên kệ từ tệp Excel: tải tệp, xem trước, bấm Nhập (tất cả hoặc không)."""
+    import hashlib
+    import uuid
+
+    from . import nhap_excel
+
+    if not request.user.is_authenticated:
+        return redirect("dang_nhap")
+    if not _duoc_nhap_excel(request.user):
+        return tu_choi(request, "Thiếu quyền nhập hồ sơ vào kho từ tệp (cần quyền nhập dữ liệu cũ và nhập kho)")
+    khoa = "nhap_kho_excel"
+    phien = request.session.get(khoa)
+    if request.method == "POST" and "tep" in request.FILES:
+        form = NhapTepHoSoForm(request.POST, request.FILES)
+        if form.is_valid():
+            tep = form.cleaned_data["tep"]
+            if not tep.name.lower().endswith(".xlsx"):
+                messages.error(request, "Chỉ nhận tệp Excel .xlsx.")
+                return redirect("nhap_kho_tu_tep")
+            noi_dung = tep.read()
+            sha = hashlib.sha256(noi_dung).hexdigest()
+            if dich_vu.da_nhap_tep(sha):
+                messages.error(request, "Tệp này đã được nhập trước đây (trùng nội dung).")
+                return redirect("nhap_kho_tu_tep")
+            duong_dan = _thu_muc_tam() / f"{uuid.uuid4().hex}.xlsx"
+            duong_dan.write_bytes(noi_dung)
+            if phien:
+                (_thu_muc_tam() / phien["tep_tam"]).unlink(missing_ok=True)
+            request.session[khoa] = {"tep_tam": duong_dan.name, "ten": tep.name[:150], "sha": sha}
+            return redirect("nhap_kho_tu_tep")
+    if request.GET.get("huy") and phien:
+        (_thu_muc_tam() / phien["tep_tam"]).unlink(missing_ok=True)
+        del request.session[khoa]
+        return redirect("nhap_kho_tu_tep")
+    if not phien or not (_thu_muc_tam() / phien["tep_tam"]).exists():
+        request.session.pop(khoa, None)
+        return render(request, "ho_so/nhap_kho_tu_tep.html", {"form": NhapTepHoSoForm()})
+
+    duong_dan = _thu_muc_tam() / phien["tep_tam"]
+    try:
+        ds = nhap_excel.doc_tep(duong_dan)
+    except ValidationError as e:
+        duong_dan.unlink(missing_ok=True)
+        request.session.pop(khoa, None)
+        messages.error(request, " ".join(e.messages))
+        return redirect("nhap_kho_tu_tep")
+    ds_hop, ds_tang = noi_dat_cho_phep(request.user)
+    if request.method == "POST" and "nhap" in request.POST:
+        try:
+            n, ra_soat = nhap_excel.nhap(ds, ds_hop=ds_hop, ds_tang=ds_tang, nguoi_dung=request.user,
+                                         ten_tep=phien["ten"], sha256=phien["sha"])
+        except ValidationError as e:
+            messages.error(request, " ".join(e.messages))
+        else:
+            duong_dan.unlink(missing_ok=True)
+            request.session.pop(khoa, None)
+            messages.success(request, f"Đã nhập {n} hồ sơ vào kho; {ra_soat} hồ sơ cần rà soát.")
+            return redirect(f"{reverse('ho_so_ds')}?ra_soat=1" if ra_soat else "ho_so_ds")
+    ket_qua, loi = nhap_excel.kiem_tra(ds, ds_hop=ds_hop, ds_tang=ds_tang)
+    return render(request, "ho_so/nhap_kho_tu_tep_xem.html", {
+        "phien": phien, "ket_qua": ket_qua, "loi": loi, "so_dong": len(ds),
+        "so_ra_soat": sum(bool(k["ra_soat"]) for k in ket_qua)})

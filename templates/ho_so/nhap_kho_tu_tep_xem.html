@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Xem trước nhập kho từ Excel{% endblock %}
+{% block content %}
+<h1 class="h4">Xem trước: {{ phien.ten }}</h1>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3"><div class="the-so"><div><div class="so">{{ so_dong }}</div><div class="ten">Dòng trong tệp</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="the-so xanh"><div><div class="so">{{ ket_qua|length }}</div><div class="ten">Dòng hợp lệ</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="the-so vang"><div><div class="so">{{ so_ra_soat }}</div><div class="ten">Sẽ gắn cần rà soát</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="the-so chinh"><div><div class="so">{{ loi|length }}</div><div class="ten">Lỗi phải sửa</div></div></div></div>
+</div>
+{% if loi %}<div class="alert alert-danger"><b>Chưa nhập được: sửa các lỗi sau trong tệp rồi tải lại.</b>
+<ul class="mb-0 small">{% for l in loi|slice:":100" %}<li>{{ l }}</li>{% endfor %}{% if loi|length > 100 %}<li>… và {{ loi|length|add:"-100" }} lỗi khác</li>{% endif %}</ul></div>{% endif %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% if not loi %}<form method="post">{% csrf_token %}<button class="btn btn-success" name="nhap" value="1">Nhập {{ ket_qua|length }} hồ sơ vào kho</button></form>{% endif %}
+  <a class="btn btn-outline-secondary" href="?huy=1">{% if loi %}Hủy, tải tệp khác{% else %}Hủy{% endif %}</a>
+</div>
+<div class="table-responsive bang-cuon"><table class="table table-sm bang-gon bang-dinh mb-0">
+<thead><tr><th>Dòng</th><th>Mã hồ sơ</th><th>Tiêu đề</th><th>Đơn vị</th><th>Thời gian</th><th>Thời hạn</th><th>Số tờ</th><th>Nơi đặt</th><th>Cần rà soát</th></tr></thead><tbody>
+{% for k in ket_qua|slice:":500" %}<tr>
+<td>{{ k.dong }}</td><td class="text-nowrap">{{ k.ma }}</td><td>{{ k.tieu_de|truncatechars:80 }}</td><td>{{ k.don_vi.ma }}</td>
+<td class="text-nowrap">{{ k.bat_dau }}{% if k.bat_dau or k.ket_thuc %} – {% endif %}{{ k.ket_thuc }}</td>
+<td>{{ k.thoi_han_hien_thi|default:"–" }}</td><td>{{ k.so_to|default:"" }}</td><td class="text-nowrap">{{ k.noi.ma }}</td>
+<td class="small">{% for r in k.ra_soat %}<span class="badge text-bg-warning text-wrap text-start">{{ r }}</span> {% endfor %}</td></tr>
+{% empty %}<tr><td colspan="9" class="text-muted">Không có dòng hợp lệ.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if ket_qua|length > 500 %}<p class="small text-muted mt-1">Chỉ hiện 500 dòng đầu; khi bấm Nhập sẽ nhập đủ {{ ket_qua|length }} dòng.</p>{% endif %}
+{% endblock %}
