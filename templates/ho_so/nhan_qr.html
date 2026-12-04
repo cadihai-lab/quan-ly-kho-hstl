@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Nhãn QR hồ sơ</title>
+<style>
+  @page { size: A4; margin: 8mm; }
+  body { font-family: Arial, sans-serif; margin: 0; }
+  .huong-dan { padding: 12px; background: #fff8e1; font-size: 14px; line-height: 1.5; }
+  @media print { .huong-dan { display: none; } }
+  .trang { display: flex; flex-wrap: wrap; gap: 3mm; }
+  /* Nhãn nội bộ 62 x 30 mm: dán ở bìa hoặc gáy hồ sơ, 3 nhãn một hàng trên khổ A4 */
+  .nhan { width: 62mm; height: 30mm; box-sizing: border-box; border: .3mm solid #000; padding: 1.5mm 2mm;
+          display: flex; align-items: center; gap: 2mm; page-break-inside: avoid; overflow: hidden; }
+  .nhan svg { width: 26mm; height: 26mm; flex: none; }
+  .chu { min-width: 0; }
+  .dv { font-size: 7pt; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ma { font-size: 9.5pt; font-weight: bold; word-break: break-all; line-height: 1.15; margin-top: .6mm; }
+  .td { font-size: 7pt; line-height: 1.2; margin-top: .6mm; max-height: 3.6em; overflow: hidden; }
+</style></head>
+<body>
+<div class="huong-dan">Nhãn QR dán trên từng hồ sơ ({{ nhan|length }} nhãn{% if vt %}, hồ sơ đang ở {{ vt.duong_dan }}{% endif %}).
+QR chứa mã hồ sơ; quét ở trang Kiểm kê để đánh dấu hồ sơ có, hoặc ở Tra cứu hồ sơ để mở hồ sơ. Đây là nhãn nội bộ,
+không thay nhãn, bìa theo mẫu của QT 2719. Bấm Ctrl+P để in, chọn tỷ lệ 100%.
+{% if thieu_ma %}<br><strong>{{ thieu_ma|length }} hồ sơ chưa có mã nên không in được nhãn:</strong>
+{% for h in thieu_ma|slice:":20" %}{{ h.tieu_de|truncatechars:60 }}{% if not forloop.last %}; {% endif %}{% endfor %}{% if thieu_ma|length > 20 %}…{% endif %}{% endif %}
+{% if not nhan and not thieu_ma %}<strong>Không có hồ sơ nào trong phạm vi được xem.</strong>{% endif %}</div>
+<div class="trang">
+{% for n in nhan %}
+<div class="nhan">{{ n.qr }}<div class="chu"><div class="dv">{{ n.hs.don_vi.ten }}</div><div class="ma">{{ n.hs.ma }}</div><div class="td">{{ n.hs.tieu_de }}</div></div></div>
+{% endfor %}
+</div>
+</body></html>

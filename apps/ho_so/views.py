@@ -126,6 +126,10 @@ def ho_so_ds(request):
 
     pv = _pham_vi_xem(request.user)
     qs = ho_so_trong_pham_vi(request.user).select_related("don_vi", "phong", "hop__vi_tri", "vi_tri", "loai_ho_so")
+    # Quét QR dán trên hồ sơ bằng camera (nút quét gửi kèm qr=1): khớp đúng một mã hồ sơ thì mở luôn hồ sơ đó.
+    ma = (request.GET.get("q") or "").strip()
+    if ma and request.GET.get("qr") == "1" and (dung := list(qs.filter(ma__iexact=ma)[:2])) and len(dung) == 1:
+        return redirect("ho_so_chi_tiet", pk=dung[0].pk)
     qs, v = loc_ho_so(qs, request.GET, pv)
     ds_don_vi = DonVi.objects.all() if pv is None else DonVi.objects.filter(pk__in=pv)
     nang_cao = any(v[k] for k in ("don_vi", "nam_tu", "nam_den", "thoi_han", "loai", "hop", "phong", "hinh_thuc",
@@ -137,6 +141,44 @@ def ho_so_ds(request):
         "ds_don_vi": ds_don_vi.order_by("ma"), "ds_thoi_han": LOC_THOI_HAN,
         "ds_hinh_thuc": HoSo.HinhThuc.choices, "ds_nguon": HoSo.Nguon.choices,
         "tham_so": urlencode({k: x for k, x in v.items() if x})})
+
+
+_DUOC_IN_NHAN = (QH.TIEP_NHAN, QH.NHAP_KHO, "kho.quan_ly_hop")
+
+
+@_yeu_cau_xem
+def ho_so_nhan_qr(request):
+    """Nhãn QR dán trên từng hồ sơ (nội bộ, không phải mẫu của QT 2719). QR chỉ chứa mã hồ sơ (ký hiệu thông tin).
+
+    Chọn hồ sơ bằng ?id=... (nhiều lần) hoặc ?vi_tri=<id> (mọi hồ sơ đang trong kho tại vị trí đó và cấp dưới).
+    Chỉ in được hồ sơ trong phạm vi người dùng được xem.
+    """
+    import segno
+    from django.utils.safestring import mark_safe
+
+    from apps.nhat_ky import dich_vu as nhat_ky
+    from apps.nhat_ky.middleware import lay_ip
+    from apps.nhat_ky.models import NhatKyHeThong
+
+    if not any(co_quyen(request.user, m) for m in _DUOC_IN_NHAN):
+        return tu_choi(request, "Thiếu quyền in nhãn hồ sơ")
+    qs = ho_so_trong_pham_vi(request.user).select_related("don_vi", "hop__vi_tri", "vi_tri")
+    vt = None
+    if (vt_id := request.GET.get("vi_tri", "")).isdigit():
+        vt = get_object_or_404(ViTri, pk=int(vt_id))
+        ids = vt.ds_id_hau_due() | {vt.pk}
+        qs = qs.filter(trang_thai__in=(TT.TRONG_KHO, TT.CHO_HUY)).filter(Q(vi_tri_id__in=ids) | Q(hop__vi_tri_id__in=ids))
+    else:
+        qs = qs.filter(pk__in=[int(i) for i in request.GET.getlist("id") if i.isdigit()][:600])
+    ds = list(qs.order_by("ma", "id")[:1000])
+    nhan = [{"hs": h, "qr": mark_safe(segno.make_qr(h.ma, error="m").svg_inline(omitsize=True, border=4))}
+            for h in ds if h.ma]
+    thieu_ma = [h for h in ds if not h.ma]
+    if nhan:
+        nhat_ky.ghi(NhatKyHeThong.HanhDong.IN_NHAN, nguoi_dung=request.user, dia_chi_ip=lay_ip(request),
+                    doi_tuong="ho_so.HoSo", mo_ta=f"In nhãn QR cho {len(nhan)} hồ sơ"
+                    + (f" tại {vt.ma}" if vt else ": " + ", ".join(n["hs"].ma for n in nhan))[:450])
+    return render(request, "ho_so/nhan_qr.html", {"nhan": nhan, "thieu_ma": thieu_ma, "vt": vt})
 
 
 @_yeu_cau_xem
@@ -161,7 +203,9 @@ def ho_so_chi_tiet(request, pk):
                        "tang": ds_tang.filter(kho_id=kho_id).order_by("ma")}
     return render(request, "ho_so/ho_so_chi_tiet.html", {"hs": hs, "sua_duoc": _sua_duoc(u, hs),
                                                          "lich_su": lich_su, "dang_dung": dang_dung,
-                                                         "xet_huy": xet_huy, "doi_noi_dat": doi_noi_dat})
+                                                         "xet_huy": xet_huy, "doi_noi_dat": doi_noi_dat,
+                                                         "in_nhan": bool(hs.ma) and any(co_quyen(u, m)
+                                                                                        for m in _DUOC_IN_NHAN)})
 
 
 def _sua_duoc(user, hs):

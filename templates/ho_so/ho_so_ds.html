@@ -13,12 +13,13 @@
 </div>
 <form class="mb-3" method="get">
   <div class="row g-2">
-    <div class="col-12 col-md-6"><input class="form-control" name="q" value="{{ v.q }}" placeholder="Từ khóa (gõ có dấu hoặc không dấu), mã hồ sơ, số ký hiệu danh mục, hồ sơ số" aria-label="Từ khóa"></div>
+    <div class="col-12 col-md-6"><input class="form-control" name="q" value="{{ v.q }}" placeholder="Từ khóa (gõ có dấu hoặc không dấu), mã hồ sơ, số ký hiệu danh mục, hồ sơ số" aria-label="Từ khóa" data-quet-qr data-quet-qr-sau="#cho-nut-quet-hs"></div>
     <div class="col-7 col-md-3"><select class="form-select" name="trang_thai" aria-label="Trạng thái"><option value="">Mọi trạng thái</option>
       {% for k, t in ds_trang_thai %}<option value="{{ k }}" {% if k == v.trang_thai %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
     <div class="col-5 col-md-2 d-flex align-items-center"><div class="form-check"><input class="form-check-input" type="checkbox" name="ra_soat" value="1" id="ra_soat" {% if v.ra_soat %}checked{% endif %}><label class="form-check-label" for="ra_soat">Cần rà soát</label></div></div>
     <div class="col-12 col-md-1"><button class="btn btn-success w-100">Tìm</button></div>
   </div>
+  <div id="cho-nut-quet-hs" class="mt-2"></div>
   <details class="mt-2" {% if nang_cao %}open{% endif %}><summary class="small">Lọc thêm</summary>
   <div class="row g-2 mt-1">
     <div class="col-12 col-md-4"><select class="form-select form-select-sm" name="don_vi" aria-label="Đơn vị"><option value="">Mọi đơn vị trong phạm vi</option>

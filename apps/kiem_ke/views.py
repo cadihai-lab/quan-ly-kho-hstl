@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from apps.ho_so.models import HoSo
@@ -91,8 +92,15 @@ def dot_chi_tiet(request, pk):
               or dot.hop.filter(hop__isnull=True, vi_tri__ma__iexact=ma).first())
         if hk:
             return redirect("kiem_ke_hop", pk=dot.pk, hk=hk.pk)
-        messages.error(request, f"{ma} không phải hộp/cặp/bìa hay tầng có hồ sơ để rời trong phạm vi đợt kiểm kê này."
-                                " Nếu có thật, ghi vào nhận xét.")
+        # Mã QR dán trên từng hồ sơ: mở hộp/tầng mà hệ thống ghi hồ sơ đó và đánh dấu sẵn trên màn hình.
+        dong = DongKiemKe.objects.filter(hop_kiem_ke__dot=dot, theo_he_thong=True, ho_so__ma__iexact=ma).first()
+        if dong:
+            from urllib.parse import urlencode
+
+            return redirect(reverse("kiem_ke_hop", kwargs={"pk": dot.pk, "hk": dong.hop_kiem_ke_id}) + "?"
+                            + urlencode({"quet": ma}))
+        messages.error(request, f"{ma} không phải hộp/cặp/bìa, tầng có hồ sơ để rời hay hồ sơ trong phạm vi đợt kiểm kê"
+                                " này. Nếu có thật, ghi vào nhận xét.")
     return render(request, "kiem_ke/dot_chi_tiet.html", {
         "dot": dot, "ds_hop": dot.hop.select_related("hop", "vi_tri", "nguoi_kiem"), "th": dich_vu.tong_hop(dot),
         "chenh_lech": dich_vu.chenh_lech(dot), "thuc_hien": co_quyen(request.user, QKK.THUC_HIEN)})

@@ -42,3 +42,23 @@ class TongQuanTest(KhaiThacCoSo):
         r = self.client.get(reverse("dang_nhap"))
         self.assertNotContains(r, 'id="thanh-ben"')
         self.assertContains(r, "trang-dang-nhap")
+
+
+class NhanTangQrTest(KhaiThacCoSo):
+    def test_in_nhan_qr_tang_va_quyen(self):
+        from apps.kho.models import ViTri
+
+        k = ViTri.objects.get(ma="K1")
+        ViTri.objects.create(ma="K1-N2", ten="Ngăn 2", loai="NGAN", vi_tri_cha=k, con_su_dung=False)
+        url = reverse("vi_tri_nhan_qr", args=[k.pk])
+        self.client.force_login(self.ql_kho)
+        r = self.client.get(url)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual([n["vt"].ma for n in r.context["nhan"]], ["K1-N1"])  # bỏ tầng ngừng sử dụng
+        self.assertContains(r, "<svg")
+        self.client.force_login(self.nguoi_dung)
+        self.assertEqual(self.client.get(url).status_code, 403)
+
+    def test_o_quet_qr_co_tren_trang_kiem_ke(self):
+        self.client.force_login(self.ql_kho)
+        self.assertContains(self.client.get(reverse("hop_ds")), "data-quet-qr")
