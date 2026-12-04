@@ -1,8 +1,9 @@
-{% load giao_dien %}{# Biểu đồ thanh ngang bằng HTML/CSS (không cần thư viện). Tham số: dong = [{nhan, so, url?}], toi_da #}
+{% load giao_dien %}{% comment %} Biểu đồ thanh ngang bằng HTML/CSS (không cần thư viện). Tham số: dong = [{nhan, so, url?, goi_y?}], toi_da.
+   Dòng có url thì cả dòng (nhãn, thanh, số) là liên kết mở danh sách tương ứng. {% endcomment %}
 <ul class="bd-ngang list-unstyled m-0">
-{% for d in dong %}<li>
-  <span class="bd-nhan" title="{{ d.nhan }}">{% if d.url %}<a href="{{ d.url }}">{{ d.nhan }}</a>{% else %}{{ d.nhan }}{% endif %}</span>
+{% for d in dong %}<li>{% if d.url %}<a class="bd-dong bd-bam" href="{{ d.url }}" title="{{ d.goi_y|default:'Xem danh sách' }}: {{ d.nhan }} ({{ d.so }})">{% else %}<div class="bd-dong">{% endif %}
+  <span class="bd-nhan" title="{{ d.nhan }}">{{ d.nhan }}</span>
   <span class="bd-thanh" aria-hidden="true"><span style="width: {{ d.so|ty_le:toi_da }}%"></span></span>
   <span class="bd-so">{{ d.so }}</span>
-</li>{% empty %}<li class="text-muted small">Chưa có số liệu.</li>{% endfor %}
+{% if d.url %}</a>{% else %}</div>{% endif %}</li>{% empty %}<li class="text-muted small">Chưa có số liệu.</li>{% endfor %}
 </ul>

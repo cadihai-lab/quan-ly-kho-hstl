@@ -1,0 +1,5 @@
+{# Dòng báo đang lọc theo kỳ (mở từ biểu đồ Thống kê). Tham số: ky = (tu, den) hoặc None, chu = mô tả, loc_dv #}
+{% if ky %}<div class="alert alert-light border d-flex flex-wrap align-items-center gap-2 py-2 small mb-3" role="status">
+  <span>{{ chu|default:"Đang xem" }} trong kỳ <b>{{ ky.0|date:"d/m/Y" }} – {{ ky.1|date:"d/m/Y" }}</b>{% if loc_dv %}, của đơn vị đang chọn trên trang Thống kê{% endif %}.</span>
+  <a class="ms-auto" href="?">Bỏ lọc kỳ</a>
+</div>{% endif %}

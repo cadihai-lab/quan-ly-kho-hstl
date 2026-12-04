@@ -1,3 +1,5 @@
+from urllib.parse import urlencode
+
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
@@ -9,6 +11,7 @@ from django.views.decorators.http import require_POST
 
 from apps.ho_so.models import HoSo
 from apps.ho_so.views import loc_ho_so
+from apps.tai_khoan.bieu_do import khoang_ngay
 from apps.tai_khoan.phan_quyen import co_quyen, tu_choi
 
 from . import dich_vu
@@ -86,9 +89,20 @@ def phieu_ds(request):
         qs = qs.filter(pk__in=dich_vu.qua_han().values("pk"))
     elif loc in TT.values:
         qs = qs.filter(trang_thai=loc)
+    # Mở từ biểu đồ Thống kê: phiếu đã giao tài liệu trong kỳ (và có hồ sơ của đơn vị đang xem, nếu có).
+    ky = khoang_ngay(request.GET.get("tu"), request.GET.get("den"))
+    tham_so = {"loc": loc} if loc else {}
+    if ky is not None:
+        qs = qs.filter(giao_nhan__thoi_gian_giao__date__range=ky)
+        tham_so.update(tu=ky[0].isoformat(), den=ky[1].isoformat())
+        dv = (request.GET.get("don_vi") or "").strip()
+        if dv.isdigit():
+            qs = qs.filter(ho_so__don_vi_id=int(dv)).distinct()
+            tham_so["don_vi"] = dv
     trang = Paginator(qs, 50).get_page(request.GET.get("trang"))
     return render(request, "khai_thac/phieu_ds.html", {
-        "trang": trang, "loc": loc, "ds_trang_thai": TT.choices, "tham_so": f"loc={loc}" if loc else "",
+        "trang": trang, "loc": loc, "ds_trang_thai": TT.choices, "tham_so": urlencode(tham_so), "ky": ky,
+        "loc_dv": tham_so.get("don_vi"),
         "so_qua_han": dich_vu.qua_han().filter(pk__in=phieu_trong_pham_vi(u).values("pk")).count(),
         "hom_nay": timezone.localdate(), "xem_tat_ca": _xem_tat_ca(u),
         "lap": _lap_duoc(u)})

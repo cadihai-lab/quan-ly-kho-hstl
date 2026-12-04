@@ -1,9 +1,11 @@
 from datetime import date
+from urllib.parse import urlencode
 
 from django import forms
 from django.contrib.auth.views import redirect_to_login
 from django.http import HttpResponse
 from django.shortcuts import render
+from django.urls import reverse
 from django.utils import timezone
 
 from apps.nhat_ky import dich_vu as nhat_ky
@@ -65,14 +67,37 @@ def _bieu_do(sl):
     from apps.tai_khoan.bieu_do import co_cau_thoi_han
 
     t = sl["tong_dv"]
-    theo_dv = sorted(({"nhan": d["ten"] or d["ma"], "so": d["tong"]} for d in sl["theo_dv"]), key=lambda d: -d["so"])
-    theo_nam = [{"nhan": d["nam_ket_thuc"], "so": d["tong"]} for d in sl["theo_nam"] if d["nam_ket_thuc"]][-20:]
+    dv = {"don_vi": sl["don_vi"].pk} if sl["don_vi"] else {}
+    tu, den = sl["tu"].isoformat(), sl["den"].isoformat()
+    ds = reverse("ho_so_ds")
+
+    def lk(ten=None, **loc):
+        """Liên kết danh sách tương ứng; mặc định là hồ sơ đang quản lý (cùng phạm vi các bảng Thống kê)."""
+        if ten:
+            return f"{reverse(ten)}?{urlencode({**loc, **dv})}"
+        return f"{ds}?{urlencode({'trang_thai': 'DANG_QUAN_LY', **dv, **loc})}"
+
+    theo_dv = sorted(({"nhan": d["ten"] or d["ma"], "so": d["tong"], "url": lk(don_vi=d["don_vi_id"]),
+                       "goi_y": "Xem hồ sơ của đơn vị"} for d in sl["theo_dv"]), key=lambda d: -d["so"])
+    theo_nam = [{"nhan": d["nam_ket_thuc"], "so": d["tong"],
+                 "url": lk(nam_tu=d["nam_ket_thuc"], nam_den=d["nam_ket_thuc"])}
+                for d in sl["theo_nam"] if d["nam_ket_thuc"]][-20:]
     k = sl["ky"]
-    hoat_dong = [{"nhan": "Tiếp nhận nộp lưu", "so": k["tiep_nhan"]}, {"nhan": "Nhập kho", "so": k["nhap_kho"]},
-                 {"nhan": "Nhập từ dữ liệu cũ", "so": k["du_lieu_cu"]},
-                 {"nhan": "Phiếu khai thác đã giao", "so": k["khai_thac_phieu"]},
-                 {"nhan": "Hồ sơ đã tiêu hủy", "so": k["da_huy"]}]
-    phan, tong = co_cau_thoi_han(t.get("vinh_vien", 0), t.get("co_thoi_han", 0), t.get("khac", 0))
+    hoat_dong = [
+        {"nhan": "Tiếp nhận nộp lưu", "so": k["tiep_nhan"], "url": lk("dot_nop_luu_ds", tu=tu, den=den),
+         "goi_y": "Xem các đợt nộp lưu"},
+        {"nhan": "Nhập kho", "so": k["nhap_kho"], "url": lk("nhap_kho_ds", tu=tu, den=den),
+         "goi_y": "Xem lịch sử nhập kho"},
+        {"nhan": "Nhập từ dữ liệu cũ", "so": k["du_lieu_cu"],
+         "url": f"{ds}?{urlencode({'nguon': 'DU_LIEU_CU', 'nhap_tu': tu, 'nhap_den': den, **dv})}",
+         "goi_y": "Xem hồ sơ nhập từ dữ liệu cũ"},
+        {"nhan": "Phiếu khai thác đã giao", "so": k["khai_thac_phieu"], "url": lk("phieu_ds", tu=tu, den=den),
+         "goi_y": "Xem các phiếu khai thác"},
+        {"nhan": "Hồ sơ đã tiêu hủy", "so": k["da_huy"],
+         "url": f"{ds}?{urlencode({'trang_thai': 'DA_HUY', 'huy_tu': tu, 'huy_den': den, **dv})}",
+         "goi_y": "Xem hồ sơ đã tiêu hủy"}]
+    phan, tong = co_cau_thoi_han(t.get("vinh_vien", 0), t.get("co_thoi_han", 0), t.get("khac", 0),
+                                 url=lambda m: lk(thoi_han=m))
     return {"theo_dv": theo_dv, "toi_da_dv": max([d["so"] for d in theo_dv] or [0]),
             "theo_nam": theo_nam, "toi_da_nam": max([d["so"] for d in theo_nam] or [0]),
             "hoat_dong": hoat_dong, "toi_da_hd": max(d["so"] for d in hoat_dong),

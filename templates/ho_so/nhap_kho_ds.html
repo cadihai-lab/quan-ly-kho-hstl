@@ -7,6 +7,7 @@
   {% if 'ho_so.nhap_du_lieu_cu' in quyen and 'kho.nhap_kho' in quyen %}<a class="btn btn-primary" href="{% url 'nhap_kho_tu_tep' %}">Nhập từ tệp Excel</a>{% endif %}
   <a class="btn btn-outline-secondary" href="{% url 'so_m10' %}">Sổ M10</a></div>
 </div>
+{% include "_loc_ky.html" with chu="Các đợt nhập kho" %}
 <div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon"><thead><tr><th>Số</th><th>Bàn giao</th><th>Nhận</th><th>Số hồ sơ</th><th>Trạng thái</th></tr></thead><tbody>
 {% for d in ds %}<tr><td><a href="{% url 'nhap_kho_chi_tiet' d.pk %}">{{ d.pk }}</a></td><td>{{ d.nguoi_ban_giao.ho_ten|default:d.nguoi_ban_giao.username }}</td><td>{{ d.nguoi_nhan.ho_ten|default:d.nguoi_nhan.username }}</td><td>{{ d.so_ho_so }}</td><td>{{ d.get_trang_thai_display }}</td></tr>
 {% empty %}<tr><td colspan="5" class="text-muted">Chưa có đợt.</td></tr>{% endfor %}</tbody></table></div>

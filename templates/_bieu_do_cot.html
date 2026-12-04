@@ -1,8 +1,8 @@
-{% load giao_dien %}{# Biểu đồ cột bằng HTML/CSS. Tham số: cot = [{nhan, so, url?}], toi_da #}
+{% load giao_dien %}{# Biểu đồ cột bằng HTML/CSS. Tham số: cot = [{nhan, so, url?}], toi_da. Cột có url thì bấm được. #}
 <div class="bd-cot" role="list">
-{% for c in cot %}<div class="bd-cot-muc" role="listitem" title="{{ c.nhan }}: {{ c.so }}">
+{% for c in cot %}{% if c.url %}<a class="bd-cot-muc bd-bam" role="listitem" href="{{ c.url }}" title="{{ c.nhan }}: {{ c.so }} hồ sơ (bấm để xem danh sách)">{% else %}<div class="bd-cot-muc" role="listitem" title="{{ c.nhan }}: {{ c.so }}">{% endif %}
   <span class="bd-cot-so">{{ c.so }}</span>
   <span class="bd-cot-thanh"><span style="height: {{ c.so|ty_le:toi_da }}%"></span></span>
   <span class="bd-cot-nhan">{{ c.nhan }}</span>
-</div>{% empty %}<div class="text-muted small">Chưa có số liệu.</div>{% endfor %}
+{% if c.url %}</a>{% else %}</div>{% endif %}{% empty %}<div class="text-muted small">Chưa có số liệu.</div>{% endfor %}
 </div>

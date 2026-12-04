@@ -1,5 +1,6 @@
 """Kiểm thử khung giao diện mới và trang Tổng quan. Dữ liệu thử tự đặt."""
 from django.urls import reverse
+from apps.ho_so.models import HoSo
 
 from .test_khai_thac import KhaiThacCoSo
 
@@ -101,3 +102,50 @@ class KhoThongKeGiaoDienTest(KhaiThacCoSo):
                     "Hồ sơ tiếp nhận nộp lưu", "Đợt kiểm kê hoàn tất", "Hết hạn, chưa xét hủy", "Phiếu quá hạn trả"):
             self.assertContains(r, chu)
         self.assertEqual(r.context["bd"]["tong"], r.context["sl"]["tong_dv"]["tong"])
+
+
+class BieuDoTuongTacTest(KhaiThacCoSo):
+    """Bấm vào biểu đồ mở danh sách có đúng số hồ sơ như con số trên biểu đồ."""
+
+    def _dem(self, url):
+        r = self.client.get(url)
+        self.assertEqual(r.status_code, 200, url)
+        return r.context["trang"].paginator.count
+
+    def _kiem_tra_ho_so(self, bd):
+        for d in bd["theo_dv"] + bd["theo_nam"] + bd["thoi_han"]:
+            self.assertIn("trang_thai=DANG_QUAN_LY", d["url"])
+            self.assertEqual(self._dem(d["url"]), d["so"], d)
+
+    def test_tong_quan(self):
+        self.client.force_login(self.luu_tru)
+        r = self.client.get(reverse("trang_chu"))
+        bd = r.context["bd"]
+        self.assertTrue(bd["theo_nam"] and bd["thoi_han"])
+        self._kiem_tra_ho_so(bd)
+        self.assertContains(r, 'class="bd-cot-muc bd-bam"')
+        self.assertContains(r, "<svg")
+
+    def test_thong_ke(self):
+        self.client.force_login(self.luu_tru)
+        bd = self.client.get(reverse("bao_cao_thong_ke")).context["bd"]
+        self._kiem_tra_ho_so(bd)
+        dich = ["dot_nop_luu_ds", "nhap_kho_ds", "ho_so_ds", "phieu_ds", "ho_so_ds"]
+        for d, ten in zip(bd["hoat_dong"], dich):
+            self.assertTrue(d["url"].startswith(reverse(ten)), d)
+            r = self.client.get(d["url"])
+            self.assertEqual(r.status_code, 200, d)
+            self.assertContains(r, "trong kỳ")
+
+    def test_loc_thoi_han_khac_gom_chua_co(self):
+        self.client.force_login(self.luu_tru)
+        hs = self.hs[0]
+        HoSo.objects.filter(pk=hs.pk).update(thoi_han_loai="")
+        url = reverse("ho_so_ds") + "?trang_thai=DANG_QUAN_LY&thoi_han=KHAC"
+        self.assertIn(hs, list(self.client.get(url).context["trang"]))
+
+    def test_ky_sai_bi_bo_qua(self):
+        self.client.force_login(self.luu_tru)
+        r = self.client.get(reverse("dot_nop_luu_ds"), {"tu": "2026-13-01", "den": "x"})
+        self.assertIsNone(r.context["ky"])
+        self.assertNotContains(r, "Bỏ lọc kỳ")

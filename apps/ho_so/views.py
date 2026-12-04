@@ -10,6 +10,7 @@ from django.views.decorators.http import require_POST
 from apps.kho import dich_vu as dv_kho
 from apps.kho.dich_vu import vi_tri_trong_pham_vi
 from apps.kho.models import Hop, ViTri
+from apps.tai_khoan.bieu_do import khoang_ngay
 from apps.tai_khoan.models import NguoiDung
 from apps.tai_khoan.phan_quyen import (_pham_vi_cua, co_quyen, don_vi_trong_pham_vi, phan_cong_hieu_luc, tu_choi,
                                        yeu_cau_quyen)
@@ -75,6 +76,8 @@ def _yeu_cau_xem(view):
 # ---------------- Hồ sơ ----------------
 
 LOC_THOI_HAN = [("VINH_VIEN", "Vĩnh viễn"), ("SO_NAM", "Có thời hạn (số năm)"), ("KHAC", "Khác / chưa có")]
+# Nhóm "đang quản lý": cùng phạm vi với số liệu trên Tổng quan và Thống kê (apps.bao_cao.dich_vu.DANG_QUAN_LY).
+DANG_QUAN_LY = "DANG_QUAN_LY"
 
 
 def loc_ho_so(qs, g, pham_vi_don_vi):
@@ -82,7 +85,8 @@ def loc_ho_so(qs, g, pham_vi_don_vi):
     from apps.danh_muc.dich_vu import _khong_dau
 
     v = {k: (g.get(k) or "").strip() for k in ("q", "trang_thai", "ra_soat", "don_vi", "nam_tu", "nam_den",
-                                              "thoi_han", "loai", "hop", "phong", "hinh_thuc", "nguon")}
+                                              "thoi_han", "loai", "hop", "phong", "hinh_thuc", "nguon",
+                                              "nhap_tu", "nhap_den", "huy_tu", "huy_den")}
     for tu in _khong_dau(v["q"]).split():
         dk = Q(tim_kiem__contains=tu) | Q(loai_ho_so__ma=tu)
         if tu.isdigit():
@@ -90,6 +94,8 @@ def loc_ho_so(qs, g, pham_vi_don_vi):
         qs = qs.filter(dk)
     if v["trang_thai"] in TT.values:
         qs = qs.filter(trang_thai=v["trang_thai"])
+    elif v["trang_thai"] == DANG_QUAN_LY:
+        qs = qs.filter(trang_thai__in=(TT.DA_NOP_LUU, TT.TRONG_KHO, TT.CHO_HUY))
     if v["ra_soat"]:
         qs = qs.exclude(can_ra_soat="")
     if v["don_vi"].isdigit() and (pham_vi_don_vi is None or int(v["don_vi"]) in pham_vi_don_vi):
@@ -98,8 +104,10 @@ def loc_ho_so(qs, g, pham_vi_don_vi):
         qs = qs.filter(nam_ket_thuc__gte=int(v["nam_tu"]))
     if v["nam_den"].isdigit():
         qs = qs.filter(nam_ket_thuc__lte=int(v["nam_den"]))
-    if v["thoi_han"] in ("VINH_VIEN", "SO_NAM", "KHAC"):
+    if v["thoi_han"] in ("VINH_VIEN", "SO_NAM"):
         qs = qs.filter(thoi_han_loai=v["thoi_han"])
+    elif v["thoi_han"] == "KHAC":  # khác hoặc chưa có thời hạn, đúng như phần xám của biểu đồ
+        qs = qs.exclude(thoi_han_loai__in=("VINH_VIEN", "SO_NAM"))
     if v["loai"]:
         qs = qs.filter(loai_ho_so__ma=v["loai"])
     if v["hop"]:
@@ -115,6 +123,14 @@ def loc_ho_so(qs, g, pham_vi_don_vi):
         qs = qs.filter(hinh_thuc=v["hinh_thuc"])
     if v["nguon"] in HoSo.Nguon.values:
         qs = qs.filter(nguon=v["nguon"])
+    # Kỳ báo cáo (từ trang Thống kê): ngày đưa vào hệ thống, ngày hủy theo đợt xét hủy đã hoàn tất.
+    if (k := khoang_ngay(v["nhap_tu"], v["nhap_den"])) is not None:
+        qs = qs.filter(ngay_tao__date__range=k)
+    if (k := khoang_ngay(v["huy_tu"], v["huy_den"])) is not None:
+        from apps.xet_huy.models import DotXetHuy
+
+        qs = qs.filter(dong_xet_huy__da_huy=True, dong_xet_huy__dot__huy_ngay__range=k,
+                       dong_xet_huy__dot__trang_thai=DotXetHuy.TrangThai.HOAN_TAT).distinct()
     return qs, v
 
 
@@ -137,8 +153,10 @@ def ho_so_ds(request):
     trang = Paginator(qs, 50).get_page(request.GET.get("trang"))
     return render(request, "ho_so/ho_so_ds.html", {
         "trang": trang, "v": v, "nang_cao": nang_cao,
-        "ds_trang_thai": [c for c in TT.choices if c[0] != TT.HUY_NHAP],
+        "ds_trang_thai": [(DANG_QUAN_LY, "Đang quản lý (đã nộp lưu, trong kho, chờ hủy)")]
+        + [c for c in TT.choices if c[0] != TT.HUY_NHAP],
         "ds_don_vi": ds_don_vi.order_by("ma"), "ds_thoi_han": LOC_THOI_HAN,
+        "ky_nhap": khoang_ngay(v["nhap_tu"], v["nhap_den"]), "ky_huy": khoang_ngay(v["huy_tu"], v["huy_den"]),
         "ds_hinh_thuc": HoSo.HinhThuc.choices, "ds_nguon": HoSo.Nguon.choices,
         "tham_so": urlencode({k: x for k, x in v.items() if x})})
 
@@ -287,8 +305,20 @@ def dot_nop_luu_ds(request):
     tt = request.GET.get("trang_thai", "")
     if tt in DotNopLuu.TrangThai.values:
         ds = ds.filter(trang_thai=tt)
-    return render(request, "ho_so/dot_nop_luu_ds.html", {"ds": ds, "tt": tt,
+    # Mở từ biểu đồ Thống kê: chỉ các đợt tiếp nhận trong kỳ (và của đơn vị đang xem, nếu có).
+    ky = khoang_ngay(request.GET.get("tu"), request.GET.get("den"))
+    if ky is not None:
+        ds = ds.filter(thoi_diem_tiep_nhan__date__range=ky)
+    dv = _loc_don_vi(request)
+    if dv is not None:
+        ds = ds.filter(don_vi_id=dv)
+    return render(request, "ho_so/dot_nop_luu_ds.html", {"ds": ds, "tt": tt, "ky": ky, "loc_dv": dv,
                                                          "ds_trang_thai": DotNopLuu.TrangThai.choices})
+
+
+def _loc_don_vi(request):
+    g = (request.GET.get("don_vi") or "").strip()
+    return int(g) if g.isdigit() else None
 
 
 @yeu_cau_quyen(QH.LAP)
@@ -482,7 +512,13 @@ def _yeu_cau_nhap_kho(view):
 @_yeu_cau_nhap_kho
 def nhap_kho_ds(request):
     ds = DotNhapKho.objects.select_related("nguoi_ban_giao", "nguoi_nhan").annotate(so_ho_so=Count("ho_so"))
-    return render(request, "ho_so/nhap_kho_ds.html", {"ds": ds})
+    ky = khoang_ngay(request.GET.get("tu"), request.GET.get("den"))
+    if ky is not None:
+        ds = ds.filter(thoi_diem_nhap_kho__date__range=ky)
+    dv = _loc_don_vi(request)
+    if dv is not None:
+        ds = ds.filter(ho_so__don_vi_id=dv).distinct()
+    return render(request, "ho_so/nhap_kho_ds.html", {"ds": ds, "ky": ky, "loc_dv": dv})
 
 
 @yeu_cau_quyen(QH.TIEP_NHAN)
