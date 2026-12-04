@@ -50,3 +50,24 @@ class BienBanForm(FormBootstrap, forms.ModelForm):
         model = BienBanHuHong
         fields = ["loai", "ngay", "ho_ten", "chuc_vu", "dia_chi", "don_vi_cong_tac"]
         widgets = {"ngay": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
+
+
+class PhieuCongKhaiForm(FormBootstrap, forms.ModelForm):
+    """Phiếu do người không có tài khoản lập (chỉ cán bộ trong Agribank; người ngoài liên hệ cán bộ lưu trữ).
+
+    Không cho tải tệp lên khi không đăng nhập.
+    """
+
+    class Meta:
+        model = PhieuYeuCau
+        fields = ["ho_ten", "chuc_vu", "don_vi", "so_dien_thoai", "hinh_thuc", "muc_dich", "noi_dung", "so_luong",
+                  "han_tra", "so_van_ban", "da_duyet_van_ban"]
+        widgets = {"muc_dich": forms.Textarea(attrs={"rows": 2}), "noi_dung": forms.Textarea(attrs={"rows": 4}),
+                   "han_tra": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["don_vi"].queryset = DonVi.objects.filter(con_hieu_luc=True).order_by("ma")
+        for ten in ("chuc_vu", "don_vi", "so_dien_thoai"):
+            self.fields[ten].required = True
+        self.fields["da_duyet_van_ban"].required = True

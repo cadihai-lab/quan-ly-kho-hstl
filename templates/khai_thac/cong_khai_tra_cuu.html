@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Tra cứu hồ sơ{% endblock %}
+{% block content %}
+{% include "khai_thac/_dau_cong_khai.html" %}
+<h1 class="h5">Tra cứu hồ sơ lưu trữ</h1>
+<p class="small text-muted">Không cần tài khoản, chỉ dùng trong mạng nội bộ chi nhánh. Chọn hồ sơ cần dùng rồi bấm "Lập phiếu yêu cầu", hoặc <a href="{% url 'lap_phieu_cong_khai' %}">lập phiếu</a> và tự ghi tài liệu cần dùng.</p>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-12 col-md-7"><input class="form-control" name="q" value="{{ q }}" placeholder="Từ khóa: tiêu đề, mã hồ sơ… (ít nhất 2 ký tự)" aria-label="Từ khóa" autofocus></div>
+  <div class="col-6 col-md-2"><input class="form-control" name="nam" value="{{ nam }}" inputmode="numeric" placeholder="Năm kết thúc" aria-label="Năm kết thúc"></div>
+  <div class="col-6 col-md-3"><button class="btn btn-primary w-100">Tìm</button></div>
+</form>
+{% if ket_qua is not None %}
+<form method="get" action="{% url 'lap_phieu_cong_khai' %}">
+<div class="small text-muted mb-1">{{ ket_qua|length }} hồ sơ{% if nhieu_qua %} (chỉ hiện {{ ket_qua|length }} kết quả đầu, hãy thêm từ khóa hoặc năm để thu hẹp){% endif %}</div>
+<div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon">
+<thead><tr><th></th><th>Mã</th><th>Tiêu đề</th><th class="d-none d-md-table-cell">Đơn vị</th><th>Năm KT</th><th class="d-none d-md-table-cell">Thời hạn</th></tr></thead><tbody>
+{% for h in ket_qua %}<tr><td><input class="form-check-input" type="checkbox" name="hs" value="{{ h.pk }}" aria-label="Chọn {{ h.ma }}"></td>
+<td class="text-nowrap small">{{ h.ma|default:"–" }}</td><td>{{ h.tieu_de }}{% if h.tap_so %} <span class="text-muted">(Tập {{ h.tap_so }}/{{ h.tong_so_tap }})</span>{% endif %}<div class="small text-muted d-md-none">{{ h.don_vi.ten }}</div></td>
+<td class="d-none d-md-table-cell small">{{ h.don_vi.ten }}</td><td>{{ h.nam_ket_thuc|default:"–" }}</td><td class="d-none d-md-table-cell small">{{ h.thoi_han_hien_thi|default:"–" }}</td></tr>
+{% empty %}<tr><td colspan="6" class="text-muted">Không tìm thấy hồ sơ.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if ket_qua %}<button class="btn btn-success">Lập phiếu yêu cầu cho hồ sơ đã chọn</button> <span class="small text-muted">tối đa {{ toi_da_chon }} hồ sơ</span>{% endif %}
+</form>{% endif %}
+{% endblock %}

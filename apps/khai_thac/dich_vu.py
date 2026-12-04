@@ -41,6 +41,43 @@ def gui(phieu, nguoi_dung):
     return phieu
 
 
+KHOA_PHIEU_KHONG_DANG_NHAP = 734_201_013
+
+
+@transaction.atomic
+def lap_khong_dang_nhap(phieu, ip):
+    """Phiếu do người không có tài khoản lập từ máy trong mạng nội bộ: gửi thẳng cho người quản lý kho kiểm tra.
+
+    Giới hạn số phiếu mỗi máy mỗi giờ (settings.PHIEU_KHONG_DANG_NHAP_MOI_GIO); ghi nhật ký kèm địa chỉ máy.
+    """
+    from datetime import timedelta
+
+    from django.conf import settings
+    from django.db import connection
+
+    from apps.nhat_ky import dich_vu as nhat_ky
+    from apps.nhat_ky.models import NhatKyHeThong
+
+    with connection.cursor() as c:
+        c.execute("SELECT pg_advisory_xact_lock(%s)", [KHOA_PHIEU_KHONG_DANG_NHAP])
+    da_lap = PhieuYeuCau.objects.filter(khong_dang_nhap=True, ip_lap=ip,
+                                        ngay_tao__gte=timezone.now() - timedelta(hours=1)).count()
+    if da_lap >= settings.PHIEU_KHONG_DANG_NHAP_MOI_GIO:
+        raise ValidationError(f"Máy này đã lập {da_lap} phiếu trong 1 giờ qua. Vui lòng thử lại sau hoặc liên hệ "
+                              "cán bộ lưu trữ.")
+    if not phieu.da_duyet_van_ban:
+        raise ValidationError("Xác nhận Văn bản/Tờ trình đề nghị đã được lãnh đạo duyệt trước khi gửi.")
+    phieu.nguoi_lap, phieu.nguoi_su_dung, phieu.ben_ngoai = None, None, False
+    phieu.khong_dang_nhap, phieu.ip_lap = True, ip
+    phieu.full_clean()
+    phieu.trang_thai, phieu.thoi_diem_gui = TT.CHO_KIEM_TRA, timezone.now()
+    phieu.save()
+    nhat_ky.ghi(NhatKyHeThong.HanhDong.TAO, ten_dang_nhap="(không đăng nhập)", dia_chi_ip=ip,
+                doi_tuong="khai_thac.PhieuYeuCau", doi_tuong_id=phieu.pk,
+                mo_ta=f"{phieu} lập không đăng nhập: {phieu.ho_ten}, {phieu.ten_don_vi}, SĐT {phieu.so_dien_thoai}")
+    return phieu
+
+
 @transaction.atomic
 def huy(phieu, nguoi_dung, ly_do):
     phieu = _khoa(phieu)
@@ -66,7 +103,8 @@ def kiem_tra(phieu, nguoi_dung, *, dat, y_kien=""):
         raise ValidationError("Ghi lý do trả lại để người lập bổ sung.")
     phieu.nguoi_kiem_tra = nguoi_dung
     phieu.thoi_diem_kiem_tra = timezone.now()
-    phieu.trang_thai = TT.CHO_DUYET if dat else TT.TRA_LAI
+    # Phiếu lập không đăng nhập không ai sửa tiếp được: không đạt thì kết thúc, người yêu cầu lập phiếu mới.
+    phieu.trang_thai = TT.CHO_DUYET if dat else (TT.TU_CHOI if phieu.khong_dang_nhap else TT.TRA_LAI)
     phieu.y_kien = (y_kien or "").strip()
     phieu.save()
     return phieu

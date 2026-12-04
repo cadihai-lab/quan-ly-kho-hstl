@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Lập phiếu yêu cầu sử dụng tài liệu{% endblock %}
+{% block content %}
+{% include "khai_thac/_dau_cong_khai.html" %}
+<h1 class="h5">Lập phiếu yêu cầu sử dụng tài liệu</h1>
+<div class="alert alert-light small">Dành cho cán bộ trong Agribank chưa có tài khoản. Anh/chị tự ghi họ tên, đơn vị và số điện thoại; phiếu được gửi thẳng cho người quản lý kho kiểm tra, sau đó Lãnh đạo lưu trữ duyệt. Khi nhận tài liệu, người quản lý kho đối chiếu người sử dụng và anh/chị ký biên bản giao nhận. Người ngoài Agribank liên hệ cán bộ lưu trữ để lập phiếu.</div>
+<form method="post" class="col-lg-8">{% csrf_token %}{% include "_form.html" %}
+<button class="btn btn-success">Gửi phiếu</button> <a class="btn btn-link" href="{% url 'tra_cuu_cong_khai' %}">Quay lại tra cứu</a></form>
+{% endblock %}
