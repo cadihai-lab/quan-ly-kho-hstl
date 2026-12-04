@@ -190,3 +190,8 @@ def vai_tro_sua(request, pk):
         messages.success(request, "Đã lưu vai trò.")
         return redirect("vai_tro_ds")
     return render(request, "tai_khoan/vai_tro_form.html", {"form": form, "vt": vt})
+
+
+def loi_csrf(request, reason=""):
+    """Trang báo lỗi CSRF bằng tiếng Việt (CSRF_FAILURE_VIEW). Không lộ chi tiết kỹ thuật."""
+    return render(request, "403_csrf.html", status=403)
