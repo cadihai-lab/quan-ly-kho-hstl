@@ -1,0 +1,38 @@
+{# Thanh điều hướng bên trái, nhóm theo nghiệp vụ. Điều kiện hiển thị giữ nguyên như menu cũ; máy chủ vẫn kiểm tra quyền ở từng trang. #}
+<ul class="menu-ben list-unstyled m-0">
+  <li><a class="muc" href="{% url 'trang_chu' %}" data-chinh-xac><svg class="bt"><use href="#bt-tong-quan"/></svg><span>Tổng quan</span></a></li>
+  {% if user.don_vi_id or 'ho_so.xem_tat_ca' in quyen or 'ho_so.xem_don_vi' in quyen or 'ho_so.lap_nop_luu' in quyen or 'ho_so.tiep_nhan' in quyen or 'danh_muc.xem' in quyen %}
+  <li class="nhom">Hồ sơ</li>
+  {% if user.don_vi_id or 'ho_so.xem_tat_ca' in quyen or 'ho_so.xem_don_vi' in quyen or 'ho_so.lap_nop_luu' in quyen or 'ho_so.tiep_nhan' in quyen %}
+  <li><a class="muc" href="{% url 'ho_so_ds' %}"><svg class="bt"><use href="#bt-ho-so"/></svg><span>Tra cứu hồ sơ</span></a></li>
+  <li><a class="muc" href="{% url 'dot_nop_luu_ds' %}"><svg class="bt"><use href="#bt-nop-luu"/></svg><span>Nộp lưu</span></a></li>{% endif %}
+  {% if 'ho_so.tiep_nhan' in quyen or 'kho.nhap_kho' in quyen %}<li><a class="muc" href="{% url 'nhap_kho_ds' %}"><svg class="bt"><use href="#bt-nhap-kho"/></svg><span>Nhập kho</span></a></li>{% endif %}
+  {% if 'danh_muc.xem' in quyen %}<li><a class="muc" href="{% url 'danh_muc_ds' %}"><svg class="bt"><use href="#bt-danh-muc"/></svg><span>Danh mục hồ sơ</span></a></li>{% endif %}
+  {% endif %}
+  {% if 'kho.xem' in quyen %}
+  <li class="nhom">Kho lưu trữ</li>
+  <li><a class="muc" href="{% url 'kho_ds' %}"><svg class="bt"><use href="#bt-kho"/></svg><span>Kho và sơ đồ</span></a></li>
+  <li><a class="muc" href="{% url 'hop_ds' %}"><svg class="bt"><use href="#bt-hop"/></svg><span>Hộp, cặp, bìa</span></a></li>
+  {% endif %}
+  {% if user.don_vi_id or 'khai_thac.lap_phieu_thay' in quyen or 'khai_thac.xem_tat_ca' in quyen or 'khai_thac.giao_nhan' in quyen or 'khai_thac.phe_duyet' in quyen %}
+  <li class="nhom">Khai thác</li>
+  <li><a class="muc" href="{% url 'phieu_ds' %}"><svg class="bt"><use href="#bt-khai-thac"/></svg><span>Phiếu yêu cầu, mượn trả</span></a></li>
+  {% endif %}
+  {% if 'kiem_ke.thuc_hien' in quyen or 'kiem_ke.xem' in quyen or 'dieu_chuyen.lap' in quyen or 'dieu_chuyen.xac_nhan' in quyen or 'xet_huy.lap' in quyen or 'xet_huy.thuc_hien' in quyen or 'xet_huy.xem' in quyen %}
+  <li class="nhom">Nghiệp vụ kho</li>
+  {% if 'kiem_ke.thuc_hien' in quyen or 'kiem_ke.xem' in quyen %}<li><a class="muc" href="{% url 'kiem_ke_ds' %}"><svg class="bt"><use href="#bt-kiem-ke"/></svg><span>Kiểm kê</span></a></li>{% endif %}
+  {% if 'dieu_chuyen.lap' in quyen or 'dieu_chuyen.xac_nhan' in quyen %}<li><a class="muc" href="{% url 'dieu_chuyen_ds' %}"><svg class="bt"><use href="#bt-dieu-chuyen"/></svg><span>Điều chuyển</span></a></li>{% endif %}
+  {% if 'xet_huy.lap' in quyen or 'xet_huy.thuc_hien' in quyen or 'xet_huy.xem' in quyen %}<li><a class="muc" href="{% url 'dot_xet_huy_ds' %}"><svg class="bt"><use href="#bt-xet-huy"/></svg><span>Xét hủy</span></a></li>{% endif %}
+  {% endif %}
+  {% if 'bao_cao.xem' in quyen %}
+  <li class="nhom">Báo cáo</li>
+  <li><a class="muc" href="{% url 'bao_cao_thong_ke' %}"><svg class="bt"><use href="#bt-thong-ke"/></svg><span>Thống kê</span></a></li>
+  {% endif %}
+  {% if 'he_thong.quan_ly_don_vi' in quyen or 'he_thong.quan_ly_nguoi_dung' in quyen or 'he_thong.quan_ly_vai_tro' in quyen or 'he_thong.xem_nhat_ky' in quyen %}
+  <li class="nhom">Quản trị hệ thống</li>
+  {% if 'he_thong.quan_ly_don_vi' in quyen %}<li><a class="muc" href="{% url 'don_vi_ds' %}"><svg class="bt"><use href="#bt-don-vi"/></svg><span>Đơn vị</span></a></li>{% endif %}
+  {% if 'he_thong.quan_ly_nguoi_dung' in quyen %}<li><a class="muc" href="{% url 'nguoi_dung_ds' %}"><svg class="bt"><use href="#bt-nguoi-dung"/></svg><span>Người dùng</span></a></li>{% endif %}
+  {% if 'he_thong.quan_ly_vai_tro' in quyen %}<li><a class="muc" href="{% url 'vai_tro_ds' %}"><svg class="bt"><use href="#bt-vai-tro"/></svg><span>Vai trò</span></a></li>{% endif %}
+  {% if 'he_thong.xem_nhat_ky' in quyen %}<li><a class="muc" href="{% url 'nhat_ky_ds' %}"><svg class="bt"><use href="#bt-nhat-ky"/></svg><span>Nhật ký</span></a></li>{% endif %}
+  {% endif %}
+</ul>

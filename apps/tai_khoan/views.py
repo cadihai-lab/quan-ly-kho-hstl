@@ -26,7 +26,11 @@ class DangNhapView(LoginView):
 
 @login_required
 def trang_chu(request):
-    return render(request, "trang_chu.html", {"phan_cong": phan_cong_hieu_luc(request.user)})
+    from .tong_quan import chi_so
+
+    the_so, viec = chi_so(request.user)
+    return render(request, "trang_chu.html", {"phan_cong": phan_cong_hieu_luc(request.user), "the_so": the_so,
+                                               "viec": viec})
 
 
 @login_required
