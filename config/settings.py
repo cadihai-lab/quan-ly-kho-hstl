@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "apps.kiem_ke",
     "apps.dieu_chuyen",
     "apps.bao_cao",
+    "apps.tro_ly",
 ]
 
 MIDDLEWARE = [
@@ -168,3 +169,7 @@ MANG_NOI_BO = [m.strip() for m in env(
 PHIEU_KHONG_DANG_NHAP_MOI_GIO = int(env("PHIEU_KHONG_DANG_NHAP_MOI_GIO", "3"))
 # Số kết quả tối đa mỗi lần tra cứu không đăng nhập.
 TRA_CUU_CONG_KHAI_TOI_DA = int(env("TRA_CUU_CONG_KHAI_TOI_DA", "100"))
+
+# Trợ lý lưu trữ: thư mục mô hình nhận giọng nói tiếng Việt Vosk (chạy offline trên máy chủ).
+# Không có thư mục này hoặc chưa cài gói vosk thì khung chat ẩn nút micro, các chức năng khác vẫn chạy.
+TRO_LY_MO_HINH_GIONG = env("TRO_LY_MO_HINH_GIONG", str(BASE_DIR / "giong" / "vosk-model-vn-0.4"))

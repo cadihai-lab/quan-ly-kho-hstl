@@ -265,3 +265,18 @@ Mật khẩu của `PG_ADMIN_USER` khai báo trong `~/.pgpass` hoặc biến `PG
 | Không thấy hồ sơ của đơn vị khác | Đúng phân quyền: người dùng chỉ thấy hồ sơ đơn vị mình. |
 | Kiểm tra toàn vẹn nhật ký báo dòng bị sửa | Không sửa gì thêm. Giữ nguyên máy, báo bộ phận an toàn thông tin, so với bản sao lưu gần nhất. |
 | Sao lưu không có dòng "Hoàn tất" | Xem `sao_luu.log`: thường do hết dung lượng ổ hoặc sai mật khẩu CSDL. |
+
+## 7. Trợ lý lưu trữ: hỏi bằng giọng nói (tùy chọn)
+
+Trợ lý nhận giọng nói tiếng Việt bằng Vosk, chạy ngay trên máy chủ, không gửi âm thanh ra ngoài và không lưu âm thanh.
+Chưa cài thì khung chat chỉ ẩn nút micro, mọi chức năng khác vẫn chạy.
+
+1. Cài gói (đã có trong requirements.txt): `.\venv\Scripts\pip install -r requirements.txt`
+2. Tải mô hình `vosk-model-vn-0.4.zip` (khoảng 78 MB, giấy phép Apache 2.0) từ trang mô hình của Vosk
+   (alphacephei.com/vosk/models), giải nén vào `C:\kho-hstl\giong\` để có thư mục
+   `C:\kho-hstl\giong\vosk-model-vn-0.4`. Muốn đặt chỗ khác thì khai báo `TRO_LY_MO_HINH_GIONG=<đường dẫn>` trong `.env`.
+3. Khởi động lại ứng dụng. Lần đầu có người bấm micro, máy chủ nạp mô hình mất vài giây.
+
+Trình duyệt chỉ cho dùng micro trên trang HTTPS mà máy tin chứng chỉ (máy khác trong mạng cần cài chứng chỉ gốc của Caddy,
+giống như điện thoại). Đọc to câu trả lời dùng giọng tiếng Việt cài sẵn trên máy người dùng; Windows: Cài đặt > Thời gian
+và ngôn ngữ > Giọng nói > Thêm giọng nói > Tiếng Việt.
