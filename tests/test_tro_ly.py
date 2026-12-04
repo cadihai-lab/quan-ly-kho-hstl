@@ -1,10 +1,11 @@
 import json
+from unittest import mock
 
 from django.core.cache import cache
 from django.urls import reverse
 
 from apps.ho_so.models import HoSo
-from apps.tro_ly.nhan_dang import chuan_hoa, tach
+from apps.tro_ly.nhan_dang import chuan_hoa, so_tu_chu, tach
 
 from .test_khai_thac import KhaiThacCoSo
 
@@ -20,6 +21,16 @@ class NhanDangTest(KhaiThacCoSo):
         self.assertEqual(tach("hồ sơ chưa có thời hạn").thoi_han, "KHAC")
         self.assertEqual(tach("hồ sơ có thời hạn").thoi_han, "SO_NAM")
         self.assertEqual(tach("hs vinh vien").thoi_han, "VINH_VIEN")
+
+    def test_so_doc_bang_chu(self):
+        cap = {"hai nghin khong tram muoi ba": "2013", "hai nghin linh nam": "2005", "hai muoi nam": "20 nam",
+               "muoi lam nam": "15 nam", "hai nghin hai muoi bon": "2024", "mot nghin chin tram chin muoi chin": "1999",
+               "thang ba nam 2012": "thang 3 nam 2012", "can lam gi": "can lam gi", "tu nam 2010": "tu nam 2010",
+               "co mot ho so": "co mot ho so", "hai muoi tu": "24"}
+        for vao, ra in cap.items():
+            self.assertEqual(so_tu_chu(vao), ra, vao)
+        ch = tach("hồ sơ năm hai nghìn không trăm mười ba hết hạn khi nào")
+        self.assertEqual(ch.nam, [2013])
 
 
 class TroLyTest(KhaiThacCoSo):
@@ -101,3 +112,36 @@ class TroLyTest(KhaiThacCoSo):
             self.client.post(url, json.dumps({"cau": "chào"}), content_type="application/json")
         r = self.client.post(url, json.dumps({"cau": "chào"}), content_type="application/json")
         self.assertEqual(r.status_code, 429)
+
+
+class NgheTest(KhaiThacCoSo):
+    def setUp(self):
+        super().setUp()
+        cache.clear()
+        self.client.force_login(self.luu_tru)
+
+    def test_chua_cai_thi_an_micro_va_bao_503(self):
+        with mock.patch("apps.tro_ly.giong.san_sang", return_value=False):
+            self.assertContains(self.client.get(reverse("trang_chu")), 'data-nghe="0"')
+            r = self.client.post(reverse("tro_ly_nghe"), b"\x00\x00" * 16000, content_type="application/octet-stream")
+        self.assertEqual(r.status_code, 503)
+
+    def test_nhan_dang(self):
+        with mock.patch("apps.tro_ly.giong.san_sang", return_value=True), \
+                mock.patch("apps.tro_ly.giong.nhan_dang", return_value="hồ sơ năm hai nghìn mười ba") as nd:
+            self.assertContains(self.client.get(reverse("trang_chu")), 'data-nghe="1"')
+            r = self.client.post(reverse("tro_ly_nghe"), b"\x00\x00" * 16000, content_type="application/octet-stream")
+            self.assertEqual(r.json()["cau"], "hồ sơ năm hai nghìn mười ba")
+            nd.assert_called_once()
+            # Quá dài hoặc lẻ byte thì từ chối, không gọi bộ nhận dạng.
+            r = self.client.post(reverse("tro_ly_nghe"), b"\x00" * 3, content_type="application/octet-stream")
+            self.assertEqual(r.status_code, 400)
+            r = self.client.post(reverse("tro_ly_nghe"), b"\x00\x00" * (16000 * 16),
+                                 content_type="application/octet-stream")
+            self.assertEqual(r.status_code, 400)
+            self.assertEqual(nd.call_count, 1)
+
+    def test_can_dang_nhap(self):
+        self.client.logout()
+        r = self.client.post(reverse("tro_ly_nghe"), b"\x00\x00", content_type="application/octet-stream")
+        self.assertEqual(r.status_code, 401)

@@ -23,10 +23,83 @@ THANG = re.compile(r"thang\s*(\d{1,2})\s*(?:/|-|nam\s*)\s*(19\d\d|20\d\d)|(?<![\
 KHOANG_NAM = re.compile(r"tu\s*(?:nam\s*)?(19\d\d|20\d\d)\s*(?:den|toi|-)\s*(?:nam\s*)?(19\d\d|20\d\d)")
 
 
+# Số đọc thành chữ (câu hỏi nói bằng giọng): "hai nghìn không trăm mười ba" -> 2013. Sau khi bỏ dấu,
+# "mười" và "mươi" đều thành "muoi"; "năm" vừa là số 5 vừa là "năm" (year), "tư/từ", "sáu/sau", "lăm/làm" cũng
+# trùng nhau, nên các từ đó chỉ được coi là số khi đứng đúng chỗ trong một cụm số.
+CHU_SO = {"khong": 0, "linh": 0, "le": 0, "mot": 1, "hai": 2, "ba": 3, "bon": 4, "sau": 6, "bay": 7, "tam": 8,
+          "chin": 9}
+BOI = {"muoi", "tram", "nghin", "ngan", "trieu"}
+
+
+def _la_so(ds, i, trong_cum, sau_thang=False):
+    w = ds[i]
+    sau = ds[i + 1] if i + 1 < len(ds) else ""
+    truoc = ds[i - 1] if i else ""
+    if w in BOI or w in ("linh", "le"):
+        return w not in ("linh", "le") or trong_cum
+    if w == "nam":  # 5 chỉ khi "năm trăm/nghìn/mươi" hoặc "linh năm"
+        return sau in BOI or truoc in ("linh", "le")
+    if w in ("lam", "tu"):  # mười lăm, hai mươi tư
+        return truoc == "muoi"
+    if w == "mot":  # hai mươi mốt, một trăm, một nghìn, linh một
+        return truoc in ("muoi", "linh", "le") or sau in BOI
+    if sau_thang and not trong_cum and w in CHU_SO:  # tháng ba, tháng bảy
+        return True
+    if w in ("sau", "bay", "tam"):  # dễ trùng từ thường: chỉ trong cụm số
+        return trong_cum or sau in BOI
+    return w in CHU_SO and (trong_cum or sau in BOI or sau in CHU_SO)
+
+
+def _gia_tri(cum):
+    tong, hien, co_so = 0, 0, False
+    for w in cum:
+        if w in ("nghin", "ngan"):
+            tong += (hien or 1) * 1000
+            hien, co_so = 0, False
+        elif w == "trieu":
+            tong += (hien or 1) * 1000000
+            hien, co_so = 0, False
+        elif w == "tram":
+            hien = (hien if co_so else 1) * 100
+            co_so = False
+        elif w == "muoi":
+            if co_so and 0 < hien % 100 < 10:
+                hien = hien - hien % 10 + (hien % 10) * 10
+            else:
+                hien += 10
+            co_so = False
+        else:
+            d = {"nam": 5, "lam": 5, "tu": 4}.get(w, CHU_SO.get(w, 0))
+            hien += d
+            co_so = True
+    return tong + hien
+
+
+def so_tu_chu(t):
+    """Đổi các cụm số viết bằng chữ (đã bỏ dấu) thành chữ số. Cụm chỉ một chữ số đứng riêng thì giữ nguyên,
+    trừ khi đứng sau "thang" (tháng ba -> tháng 3)."""
+    ds, ra, i = t.split(), [], 0
+    while i < len(ds):
+        j, cum = i, []
+        sau_thang = bool(ra) and ra[-1] == "thang"
+        while j < len(ds) and _la_so(ds, j, bool(cum), sau_thang):
+            cum.append(ds[j])
+            j += 1
+        manh = any(w in BOI or w in ("linh", "le") for w in cum)
+        if cum and (manh or len(cum) > 1 or (ra and ra[-1] == "thang")):
+            ra.append(str(_gia_tri(cum)))
+            i = j
+        else:
+            ra.append(ds[i])
+            i += 1
+    return " ".join(ra)
+
+
 def chuan_hoa(cau):
-    """Chữ thường, bỏ dấu, gom khoảng trắng, mở rộng viết tắt (từ đứng riêng)."""
+    """Chữ thường, bỏ dấu, gom khoảng trắng, đổi số đọc thành chữ số, mở rộng viết tắt (từ đứng riêng)."""
     t = _khong_dau(cau)
     t = re.sub(r"[?!,;:()\"'“”]+", " ", t)
+    t = so_tu_chu(t)
     t = re.sub(r"\s[-–—]+\s", " ", f" {t} ")
     t = " ".join(VIET_TAT.get(w, w) for w in t.split())
     return f" {t} "
