@@ -59,7 +59,28 @@ def thong_ke(request):
                     doi_tuong="Báo cáo thống kê", mo_ta=f"Xuất Excel {sl['tu']:%d/%m/%Y}–{sl['den']:%d/%m/%Y}"
                     + (f", đơn vị {sl['don_vi']}" if sl["don_vi"] else ""))
         return _excel(sl)
-    return render(request, "bao_cao/thong_ke.html", {"form": form, "sl": sl, "bd": _bieu_do(sl) if sl else None})
+    return render(request, "bao_cao/thong_ke.html", {"form": form, "sl": sl, "bd": _bieu_do(sl) if sl else None,
+                                                     "lk_the": _lien_ket_the(request.user, sl) if sl else {}})
+
+
+def _lien_ket_the(user, sl):
+    """Liên kết của 5 thẻ số: mở danh sách đã lọc đúng như con số, chỉ khi người dùng mở được trang đó."""
+    from apps.ho_so.views import _co_the_xem
+    from apps.khai_thac.views import _lap_duoc, _xem_tat_ca
+    from apps.xet_huy.views import _xem_duoc
+
+    dv = {"don_vi": sl["don_vi"].pk} if sl["don_vi"] else {}
+    lk = {}
+    if _co_the_xem(user):
+        ds = reverse("ho_so_ds")
+        lk["quan_ly"] = f"{ds}?{urlencode({'trang_thai': 'DANG_QUAN_LY', **dv})}"
+        lk["vinh_vien"] = f"{ds}?{urlencode({'trang_thai': 'DANG_QUAN_LY', 'thoi_han': 'VINH_VIEN', **dv})}"
+        lk["co_thoi_han"] = f"{ds}?{urlencode({'trang_thai': 'DANG_QUAN_LY', 'thoi_han': 'SO_NAM', **dv})}"
+    if _xem_duoc(user):
+        lk["het_han"] = f"{reverse('het_han')}?{urlencode(dv)}" if dv else reverse("het_han")
+    if _lap_duoc(user) or _xem_tat_ca(user):
+        lk["qua_han"] = f"{reverse('phieu_ds')}?loc=qua_han"
+    return lk
 
 
 def _bieu_do(sl):

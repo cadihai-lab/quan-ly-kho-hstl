@@ -149,3 +149,15 @@ class BieuDoTuongTacTest(KhaiThacCoSo):
         r = self.client.get(reverse("dot_nop_luu_ds"), {"tu": "2026-13-01", "den": "x"})
         self.assertIsNone(r.context["ky"])
         self.assertNotContains(r, "Bỏ lọc kỳ")
+
+    def test_the_so_thong_ke_bam_duoc(self):
+        self.client.force_login(self.luu_tru)
+        r = self.client.get(reverse("bao_cao_thong_ke"))
+        lk, sl = r.context["lk_the"], r.context["sl"]
+        self.assertEqual(set(lk), {"quan_ly", "vinh_vien", "co_thoi_han", "het_han", "qua_han"})
+        for k, so in (("quan_ly", sl["tong_dv"].get("tong", 0)), ("vinh_vien", sl["tong_dv"].get("vinh_vien", 0)),
+                      ("co_thoi_han", sl["tong_dv"].get("co_thoi_han", 0))):
+            self.assertContains(r, f'href="{lk[k]}"'.replace("&", "&amp;"))
+            self.assertEqual(self._dem(lk[k]), so, k)
+        self.assertEqual(self.client.get(lk["het_han"]).context["so_het_han"], sl["hien_tai"]["het_han_chua_xet"])
+        self.assertEqual(self._dem(lk["qua_han"]), sl["hien_tai"]["qua_han_tra"])
