@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load giao_dien %}
 {% block title %}Tra cứu hồ sơ{% endblock %}
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
@@ -46,7 +47,7 @@
 <td class="d-none d-md-table-cell">{{ h.don_vi.ten }}</td>
 <td class="d-none d-md-table-cell">{{ h.nam_ket_thuc|default:"–" }}</td>
 <td class="d-none d-md-table-cell">{{ h.thoi_han_hien_thi|default:"–" }}</td>
-<td class="small">{{ h.get_trang_thai_display }}{% if h.noi_dat %}<div class="text-muted">{{ h.noi_dat }}</div>{% endif %}</td></tr>
+<td class="small"><span class="nhan-tt {{ h.trang_thai|lop_trang_thai }}">{{ h.get_trang_thai_display }}</span>{% if h.noi_dat %}<div class="text-muted">{{ h.noi_dat }}</div>{% endif %}</td></tr>
 {% empty %}<tr><td colspan="6" class="text-muted">Không có hồ sơ.</td></tr>{% endfor %}
 </tbody></table></div>
 {% include "_phan_trang.html" %}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load giao_dien %}
 {% block title %}Khai thác tài liệu{% endblock %}
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
@@ -15,7 +16,7 @@
 <div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon"><thead><tr><th>Số</th><th>Người sử dụng</th><th class="d-none d-md-table-cell">Hình thức</th><th>Trạng thái</th><th class="d-none d-md-table-cell">Hạn trả</th><th></th></tr></thead><tbody>
 {% for p in trang %}<tr><td><a href="{% url 'phieu_chi_tiet' p.pk %}">{{ p.pk }}</a></td><td>{{ p.ho_ten }}{% if p.khong_dang_nhap %} <span class="badge text-bg-warning">không đăng nhập</span>{% endif %}<div class="small text-muted">{{ p.ten_don_vi }}</div></td>
 <td class="d-none d-md-table-cell small">{{ p.get_hinh_thuc_display }}</td>
-<td class="small">{{ p.get_trang_thai_display }}{% if p.trang_thai == 'DANG_SU_DUNG' and p.han_tra and p.han_tra < hom_nay %} <span class="badge text-bg-danger">quá hạn</span>{% endif %}</td>
+<td class="small"><span class="nhan-tt {{ p.trang_thai|lop_trang_thai }}">{{ p.get_trang_thai_display }}</span>{% if p.trang_thai == 'DANG_SU_DUNG' and p.han_tra and p.han_tra < hom_nay %} <span class="badge text-bg-danger">quá hạn</span>{% endif %}</td>
 <td class="d-none d-md-table-cell">{{ p.han_tra|date:"d/m/Y"|default:"–" }}</td>
 <td class="text-end text-nowrap"><a class="btn btn-sm {% if p.trang_thai in 'NHAP CHO_KIEM_TRA CHO_DUYET DA_DUYET DANG_SU_DUNG TRA_LAI' %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="{% url 'phieu_chi_tiet' p.pk %}">{% if p.trang_thai == 'NHAP' or p.trang_thai == 'TRA_LAI' %}Mở để gửi{% elif p.trang_thai == 'CHO_KIEM_TRA' %}Kiểm tra{% elif p.trang_thai == 'CHO_DUYET' %}Duyệt{% elif p.trang_thai == 'DA_DUYET' %}Giao tài liệu{% elif p.trang_thai == 'DANG_SU_DUNG' %}Nhận lại{% else %}Xem{% endif %}</a></td></tr>
 {% empty %}<tr><td colspan="6" class="text-muted">Không có phiếu.</td></tr>{% endfor %}</tbody></table></div>
