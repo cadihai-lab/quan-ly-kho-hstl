@@ -8,7 +8,7 @@
     <a class="btn btn-outline-success btn-sm" href="{% url 'dot_nop_luu_ds' %}">Đợt nộp lưu</a>
     {% if 'ho_so.tiep_nhan' in quyen or 'kho.nhap_kho' in quyen %}<a class="btn btn-outline-success btn-sm" href="{% url 'nhap_kho_ds' %}">Nhập kho</a>{% endif %}
     {% if 'ho_so.tiep_nhan' in quyen %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'phong_ds' %}">Phông</a>{% endif %}
-    {% if 'ho_so.nhap_du_lieu_cu' in quyen %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'du_lieu_cu' %}">Nhập sổ cũ</a>{% endif %}
+    {% if 'ho_so.nhap_du_lieu_cu' in quyen %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'du_lieu_cu' %}">Nhập sổ cũ</a>{% endif %}{% if 'ho_so.nhap_du_lieu_cu' in quyen and 'kho.nhap_kho' in quyen %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'nhap_kho_tu_tep' %}">Nhập vào kho từ Excel</a>{% endif %}
   </div>
 </div>
 <form class="mb-3" method="get">

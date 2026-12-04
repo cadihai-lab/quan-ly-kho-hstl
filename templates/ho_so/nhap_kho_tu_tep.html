@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Nhập hồ sơ vào kho từ Excel{% endblock %}
+{% block content %}
+<h1 class="h4">Nhập hồ sơ vào kho từ tệp Excel</h1>
+<div class="card mb-3"><div class="card-body">
+<p class="mb-2">Dùng cho hồ sơ <b>đang nằm sẵn trên kệ</b> mà chưa có trong hệ thống. Mỗi dòng là một hồ sơ, kèm nơi đặt.</p>
+<ol class="small mb-3">
+  <li>Tải <a href="{% url 'nhap_kho_tep_mau' %}"><b>tệp mẫu</b></a>, điền theo trang "Huong dan" trong tệp (xóa 2 dòng ví dụ).</li>
+  <li>Cột bắt buộc: <b>Mã hồ sơ, Tiêu đề, Đơn vị, Nơi đặt</b> (mã tầng kệ như VH-D01-K01-T01, hoặc số hộp/cặp/bìa).</li>
+  <li>Tải tệp lên, xem trước. Có lỗi thì sửa tệp và tải lại; chưa ghi gì cho tới khi bấm <b>Nhập</b>.</li>
+  <li>Thời hạn chỉ lấy từ cột "Thời hạn" hoặc theo "Mã loại" trong danh mục; để trống thì hồ sơ gắn <span class="badge text-bg-warning">cần rà soát</span>, hệ thống không tự đoán.</li>
+</ol>
+<form method="post" enctype="multipart/form-data" class="col-md-7">{% include "_form.html" %}<button class="btn btn-primary">Tải lên và xem trước</button></form>
+</div></div>
+<p class="small text-muted">Hồ sơ nhập theo cách này ghi nguồn "Nhập dữ liệu cũ", trạng thái "Trong kho", ghi nhật ký hệ thống. Hồ sơ mới nộp lưu vẫn đi theo đợt nộp lưu và nhập kho (QT 2719).</p>
+{% endblock %}

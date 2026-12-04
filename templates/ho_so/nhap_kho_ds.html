@@ -4,6 +4,7 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
   <h1 class="h4 m-0">Đợt bàn giao nhập kho</h1>
   <div class="d-flex gap-2">{% if 'ho_so.tiep_nhan' in quyen %}<a class="btn btn-success" href="{% url 'nhap_kho_them' %}">Lập đợt</a>{% endif %}
+  {% if 'ho_so.nhap_du_lieu_cu' in quyen and 'kho.nhap_kho' in quyen %}<a class="btn btn-primary" href="{% url 'nhap_kho_tu_tep' %}">Nhập từ tệp Excel</a>{% endif %}
   <a class="btn btn-outline-secondary" href="{% url 'so_m10' %}">Sổ M10</a></div>
 </div>
 <div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon"><thead><tr><th>Số</th><th>Bàn giao</th><th>Nhận</th><th>Số hồ sơ</th><th>Trạng thái</th></tr></thead><tbody>
