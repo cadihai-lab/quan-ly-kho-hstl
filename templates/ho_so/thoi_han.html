@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Sửa thời hạn bảo quản{% endblock %}
+{% block content %}
+<h1 class="h4">Sửa thời hạn bảo quản</h1>
+<p class="small"><a href="{% url 'ho_so_chi_tiet' hs.pk %}">{{ hs }}</a><br>
+Thời hạn hiện tại: <strong>{{ hs.thoi_han_hien_thi|default:"chưa có" }}</strong>{% if hs.thoi_han_can_cu %} · căn cứ: {{ hs.thoi_han_can_cu }}{% endif %}{% if hs.loai_ho_so %} · mục danh mục {{ hs.loai_ho_so.ma }}{% endif %}</p>
+{% if hs.can_ra_soat %}<div class="alert alert-warning small"><strong>Cần rà soát:</strong> {{ hs.can_ra_soat|linebreaksbr }}</div>{% endif %}
+<div class="col-md-8"><form method="post">{% csrf_token %}
+{% include "ho_so/_thoi_han_form.html" %}
+<button class="btn btn-success" type="submit">Lưu thời hạn</button> <a class="btn btn-link" href="{% url 'ho_so_chi_tiet' hs.pk %}">Hủy</a>
+<div class="form-text">Thời hạn cũ, thời hạn mới và căn cứ được ghi vào nhật ký hệ thống.</div></form></div>
+<script src="{% static 'js/thoi_han.js' %}"></script>
+{% endblock %}

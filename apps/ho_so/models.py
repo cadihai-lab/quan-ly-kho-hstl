@@ -176,6 +176,8 @@ class HoSo(models.Model):
     thoi_han_loai = models.CharField("Loại thời hạn", max_length=20, editable=False)
     thoi_han_so_nam = models.PositiveSmallIntegerField(null=True, editable=False)
     thoi_han_hien_thi = models.CharField("Thời hạn bảo quản", max_length=300, editable=False)
+    # Căn cứ ghi khi cán bộ lưu trữ sửa thời hạn (mục danh mục, bìa hồ sơ, văn bản...). Xem apps.ho_so.thoi_han.
+    thoi_han_can_cu = models.CharField("Căn cứ thời hạn", max_length=300, blank=True, editable=False)
     phong = models.ForeignKey(Phong, verbose_name="Phông", on_delete=models.PROTECT, null=True, blank=True,
                               related_name="ho_so")
     so_quan_ly = models.PositiveIntegerField("Số quản lý hồ sơ", null=True, blank=True)

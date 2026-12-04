@@ -104,3 +104,62 @@ class DotNhapKhoForm(FormBootstrap, forms.ModelForm):
         self.fields["nguoi_nhan"].queryset = nguoi_nhan_hop_le if nguoi_nhan_hop_le is not None else NguoiDung.objects.none()
         self.fields["nguoi_nhan"].help_text = ("Người có quyền nhập kho. Nếu cán bộ lưu trữ kiêm người quản lý kho thì "
                                                "chọn chính mình; khi đó không cần mẫu M06 (QT 2719).")
+
+
+class ThoiHanForm(FormBootstrap, forms.Form):
+    """Thời hạn mới cho một hoặc nhiều hồ sơ. Không có giá trị mặc định: người sửa tự chọn và ghi căn cứ."""
+
+    CACH = [("DANH_MUC", "Theo mục danh mục đang hiệu lực"), ("NHAP_TAY", "Nhập tay (Vĩnh viễn hoặc số năm)")]
+    cach = forms.ChoiceField(label="Cách xác định thời hạn", choices=CACH, widget=forms.RadioSelect)
+    loai_ho_so = LoaiHoSoChoice(label="Mục danh mục", queryset=LoaiHoSo.objects.none(), required=False,
+                                help_text="Chọn mục thì hồ sơ được gắn luôn vào loại hồ sơ đó.")
+    thoi_han = forms.ChoiceField(label="Thời hạn", required=False, choices=[
+        ("", "---"), (LoaiHoSo.LoaiThoiHan.VINH_VIEN, "Vĩnh viễn"), (LoaiHoSo.LoaiThoiHan.SO_NAM, "Số năm")])
+    so_nam = forms.IntegerField(label="Số năm", required=False)
+    can_cu = forms.CharField(label="Căn cứ", max_length=300,
+                             help_text="Ví dụ: Mục 1203 QĐ 1876/QĐ-NHNo.KH-TH; Theo bìa hồ sơ; Văn bản số ...")
+    xong_ra_soat = forms.BooleanField(label="Đã rà soát xong (xóa nội dung 'Cần rà soát')", required=False)
+
+    def __init__(self, *args, **kwargs):
+        from django.conf import settings
+
+        super().__init__(*args, **kwargs)
+        self.fields["cach"].widget.attrs["class"] = "form-check-input"
+        self.fields["loai_ho_so"].queryset = LoaiHoSo.objects.filter(
+            bang__trang_thai=BangDanhMuc.TrangThai.HIEU_LUC).select_related("bang").order_by("stt")
+        self.lo, self.hi = settings.THOI_HAN_NAM_TOI_THIEU, settings.THOI_HAN_NAM_TOI_DA
+        from django.core.validators import MaxValueValidator, MinValueValidator
+
+        self.fields["so_nam"].validators += [MinValueValidator(self.lo), MaxValueValidator(self.hi)]
+        self.fields["so_nam"].widget.attrs.update({"min": self.lo, "max": self.hi})
+        self.fields["so_nam"].help_text = f"Từ {self.lo} đến {self.hi} năm (QĐ 424 Đ9)."
+        self.co_danh_muc = self.fields["loai_ho_so"].queryset.exists()
+
+    def clean(self):
+        d = super().clean()
+        if d.get("cach") == "DANH_MUC":
+            if not d.get("loai_ho_so"):
+                self.add_error("loai_ho_so", "Chọn mục danh mục." if self.co_danh_muc
+                               else "Chưa có danh mục nào đang hiệu lực; dùng cách nhập tay.")
+            d["thoi_han"], d["so_nam"] = None, None
+        elif d.get("cach") == "NHAP_TAY":
+            d["loai_ho_so"] = None
+            if not d.get("thoi_han"):
+                self.add_error("thoi_han", "Chọn Vĩnh viễn hoặc Số năm.")
+            elif (d["thoi_han"] == LoaiHoSo.LoaiThoiHan.SO_NAM and not d.get("so_nam")
+                  and "so_nam" not in self.errors):
+                self.add_error("so_nam", "Nhập số năm.")
+            elif d["thoi_han"] == LoaiHoSo.LoaiThoiHan.VINH_VIEN:
+                d["so_nam"] = None
+        return d
+
+    def gia_tri(self):
+        d = self.cleaned_data
+        return {"loai_ho_so": d.get("loai_ho_so"), "loai": d.get("thoi_han") or None, "so_nam": d.get("so_nam"),
+                "can_cu": d["can_cu"], "xong_ra_soat": d.get("xong_ra_soat", False)}
+
+    def hien_thi_moi(self):
+        from .thoi_han import thoi_han_moi
+
+        g = self.gia_tri()
+        return thoi_han_moi(g["loai_ho_so"], g["loai"], g["so_nam"])[2]

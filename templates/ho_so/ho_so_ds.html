@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load giao_dien %}
+{% load giao_dien static %}
 {% block title %}Tra cứu hồ sơ{% endblock %}
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
@@ -40,9 +40,14 @@
 </form>
 {% include "_loc_ky.html" with ky=ky_nhap chu="Hồ sơ đưa vào hệ thống" loc_dv=None %}{% include "_loc_ky.html" with ky=ky_huy chu="Hồ sơ đã tiêu hủy" loc_dv=None %}
 <div class="small text-muted mb-1">{{ trang.paginator.count }} hồ sơ{% if tham_so %} · <a href="{% url 'ho_so_ds' %}">Xóa bộ lọc</a>{% endif %}</div>
+{% if sua_thoi_han and trang.paginator.count %}<div class="d-flex flex-wrap gap-2 align-items-center mb-2 small">
+  <form id="form-lo" method="get" action="{% url 'ho_so_thoi_han_lo' %}"><button id="nut-sua-da-chon" class="btn btn-sm btn-outline-success" type="submit">Sửa thời hạn các hồ sơ đã chọn</button></form>
+  {% if tham_so %}<form method="get" action="{% url 'ho_so_thoi_han_lo' %}"><input type="hidden" name="tat_ca" value="1"><input type="hidden" name="loc" value="{{ tham_so }}"><button class="btn btn-sm btn-outline-success" type="submit">Sửa thời hạn tất cả {{ trang.paginator.count }} hồ sơ khớp bộ lọc</button></form>{% endif %}
+  <span class="text-muted">Có bước xem trước trước khi áp dụng.</span>
+</div>{% endif %}
 <div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon">
-<thead><tr><th>Hồ sơ số</th><th>Tiêu đề</th><th class="d-none d-md-table-cell">Đơn vị</th><th class="d-none d-md-table-cell">Năm KT</th><th class="d-none d-md-table-cell">Thời hạn</th><th>Trạng thái</th></tr></thead><tbody>
-{% for h in trang %}<tr>
+<thead><tr>{% if sua_thoi_han %}<th><input class="form-check-input" type="checkbox" id="chon-ca-trang" aria-label="Chọn cả trang"></th>{% endif %}<th>Hồ sơ số</th><th>Tiêu đề</th><th class="d-none d-md-table-cell">Đơn vị</th><th class="d-none d-md-table-cell">Năm KT</th><th class="d-none d-md-table-cell">Thời hạn</th><th>Trạng thái</th></tr></thead><tbody>
+{% for h in trang %}<tr>{% if sua_thoi_han %}<td><input class="form-check-input" type="checkbox" name="id" value="{{ h.pk }}" form="form-lo" aria-label="Chọn hồ sơ"></td>{% endif %}
 <td class="text-nowrap">{% if h.ho_so_so %}{{ h.phong.so }}/{{ h.ho_so_so }}{% else %}<span class="text-muted">–</span>{% endif %}</td>
 <td><a href="{% url 'ho_so_chi_tiet' h.pk %}">{{ h.tieu_de|truncatechars:110 }}</a>{% if h.so_tap_hien_thi %} <span class="text-muted">({{ h.so_tap_hien_thi }})</span>{% endif %}
   {% if h.can_ra_soat %}<span class="badge text-bg-warning">cần rà soát</span>{% endif %}
@@ -51,7 +56,8 @@
 <td class="d-none d-md-table-cell">{{ h.nam_ket_thuc|default:"–" }}</td>
 <td class="d-none d-md-table-cell">{{ h.thoi_han_hien_thi|default:"–" }}</td>
 <td class="small"><span class="nhan-tt {{ h.trang_thai|lop_trang_thai }}">{{ h.get_trang_thai_display }}</span>{% if h.noi_dat %}<div class="text-muted">{{ h.noi_dat }}</div>{% endif %}</td></tr>
-{% empty %}<tr><td colspan="6" class="text-muted">Không có hồ sơ.</td></tr>{% endfor %}
+{% empty %}<tr><td colspan="7" class="text-muted">Không có hồ sơ.</td></tr>{% endfor %}
 </tbody></table></div>
 {% include "_phan_trang.html" %}
+{% if sua_thoi_han %}<script src="{% static 'js/thoi_han.js' %}"></script>{% endif %}
 {% endblock %}
