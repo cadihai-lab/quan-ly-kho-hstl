@@ -85,15 +85,21 @@ def bieu_do(user):
         return None
     qs = ho_so_trong_pham_vi(user).filter(trang_thai__in=(HS.DA_NOP_LUU, HS.TRONG_KHO, HS.CHO_HUY))
     ds = reverse("ho_so_ds")
+
+    def lk(**loc):  # liên kết danh sách hồ sơ đang quản lý, đúng phạm vi số trên biểu đồ
+        return f"{ds}?{urlencode({'trang_thai': 'DANG_QUAN_LY', **loc})}"
+
     dv = list(qs.values("don_vi_id", "don_vi__ten").annotate(so=Count("id")).order_by("-so", "don_vi__ten")[:8])
-    theo_dv = [{"nhan": d["don_vi__ten"], "so": d["so"], "url": f"{ds}?{urlencode({'don_vi': d['don_vi_id']})}"}
+    theo_dv = [{"nhan": d["don_vi__ten"], "so": d["so"], "url": lk(don_vi=d["don_vi_id"]),
+                "goi_y": "Xem hồ sơ của đơn vị"}
                for d in dv]
     nam = list(qs.exclude(nam_ket_thuc__isnull=True).values("nam_ket_thuc").annotate(so=Count("id"))
                .order_by("-nam_ket_thuc")[:20])
-    theo_nam = [{"nhan": d["nam_ket_thuc"], "so": d["so"]} for d in reversed(nam)]
+    theo_nam = [{"nhan": d["nam_ket_thuc"], "so": d["so"], "url": lk(nam_tu=d["nam_ket_thuc"], nam_den=d["nam_ket_thuc"])}
+                for d in reversed(nam)]
     th = qs.aggregate(vv=Count("id", filter=Q(thoi_han_loai="VINH_VIEN")),
                       sn=Count("id", filter=Q(thoi_han_loai="SO_NAM")), tong=Count("id"))
-    phan, tong = co_cau_thoi_han(th["vv"], th["sn"], th["tong"] - th["vv"] - th["sn"])
+    phan, tong = co_cau_thoi_han(th["vv"], th["sn"], th["tong"] - th["vv"] - th["sn"], url=lambda m: lk(thoi_han=m))
     return {
         "theo_dv": theo_dv, "toi_da_dv": max([d["so"] for d in theo_dv] or [0]),
         "theo_nam": theo_nam, "toi_da_nam": max([d["so"] for d in theo_nam] or [0]),

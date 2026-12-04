@@ -13,6 +13,7 @@
   <a class="btn btn-sm {% if loc == 'qua_han' %}btn-danger{% else %}btn-outline-danger{% endif %}" href="?loc=qua_han">Quá hạn trả ({{ so_qua_han }})</a>
   <form method="get"><select class="form-select form-select-sm" name="loc" onchange="this.form.submit()" aria-label="Trạng thái"><option value="">Theo trạng thái…</option>{% for k, t in ds_trang_thai %}<option value="{{ k }}" {% if k == loc %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></form>
 </div>
+{% include "_loc_ky.html" with chu="Các phiếu đã giao tài liệu" %}
 <div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon"><thead><tr><th>Số</th><th>Người sử dụng</th><th class="d-none d-md-table-cell">Hình thức</th><th>Trạng thái</th><th class="d-none d-md-table-cell">Hạn trả</th><th></th></tr></thead><tbody>
 {% for p in trang %}<tr><td><a href="{% url 'phieu_chi_tiet' p.pk %}">{{ p.pk }}</a></td><td>{{ p.ho_ten }}{% if p.khong_dang_nhap %} <span class="badge text-bg-warning">không đăng nhập</span>{% endif %}<div class="small text-muted">{{ p.ten_don_vi }}</div></td>
 <td class="d-none d-md-table-cell small">{{ p.get_hinh_thuc_display }}</td>

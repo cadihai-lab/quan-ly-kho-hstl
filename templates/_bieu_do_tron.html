@@ -1,8 +1,15 @@
-{% load l10n %}{# Biểu đồ vành khuyên bằng CSS conic-gradient. Tham số: phan = [{nhan, so, mau, pt_dau, pt_cuoi}], tong, chu #}
+{% load l10n %}{% comment %} Biểu đồ vành khuyên bằng SVG (mỗi phần là một vòng cung, bấm được khi có url).
+   Tham số: phan = [{nhan, so, mau, pt_dau, pt_cuoi, url?}], tong, chu. Chu vi vòng = 100 nên phần trăm dùng thẳng làm độ dài. {% endcomment %}
 <div class="bd-tron-khung">
-  <div class="bd-tron" role="img" aria-label="{% for p in phan %}{{ p.nhan }} {{ p.so }}{% if not forloop.last %}, {% endif %}{% endfor %}"
-       style="background: conic-gradient({% for p in phan %}{{ p.mau }} {{ p.pt_dau|unlocalize }}% {{ p.pt_cuoi|unlocalize }}%{% if not forloop.last %}, {% endif %}{% empty %}#E3E5E8 0 100%{% endfor %});">
+  <div class="bd-tron">
+    <svg viewBox="0 0 42 42" role="img" aria-label="{% for p in phan %}{{ p.nhan }} {{ p.so }}{% if not forloop.last %}, {% endif %}{% endfor %}">
+      <circle cx="21" cy="21" r="15.9155" fill="none" stroke="#E3E5E8" stroke-width="6"/>
+      {% for p in phan %}{% if p.url %}<a href="{{ p.url }}" class="bd-bam"><title>{{ p.nhan }}: {{ p.so }} (bấm để xem danh sách)</title>{% else %}<g><title>{{ p.nhan }}: {{ p.so }}</title>{% endif %}
+        <circle class="bd-cung" cx="21" cy="21" r="15.9155" fill="none" stroke="{{ p.mau }}" stroke-width="6"
+                stroke-dasharray="{{ p.do_dai|unlocalize }} {{ p.con_lai|unlocalize }}" stroke-dashoffset="{{ p.lech|unlocalize }}"/>
+      {% if p.url %}</a>{% else %}</g>{% endif %}{% endfor %}
+    </svg>
     <div class="bd-tron-giua"><b>{{ tong }}</b><span>{{ chu }}</span></div>
   </div>
-  <ul class="bd-chu-giai list-unstyled m-0">{% for p in phan %}<li><i style="background: {{ p.mau }}"></i>{{ p.nhan }} <b>{{ p.so }}</b></li>{% endfor %}</ul>
+  <ul class="bd-chu-giai list-unstyled m-0">{% for p in phan %}<li>{% if p.url %}<a class="bd-bam" href="{{ p.url }}">{% endif %}<i style="background: {{ p.mau }}"></i>{{ p.nhan }} <b>{{ p.so }}</b>{% if p.url %}</a>{% endif %}</li>{% endfor %}</ul>
 </div>

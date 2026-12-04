@@ -36,7 +36,9 @@
     <div class="col-12 col-md-3"><select class="form-select form-select-sm" name="nguon" aria-label="Nguồn"><option value="">Mọi nguồn</option>
       {% for k, t in ds_nguon %}<option value="{{ k }}" {% if k == v.nguon %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
   </div></details>
+  {% if ky_nhap %}<input type="hidden" name="nhap_tu" value="{{ v.nhap_tu }}"><input type="hidden" name="nhap_den" value="{{ v.nhap_den }}">{% endif %}{% if ky_huy %}<input type="hidden" name="huy_tu" value="{{ v.huy_tu }}"><input type="hidden" name="huy_den" value="{{ v.huy_den }}">{% endif %}
 </form>
+{% include "_loc_ky.html" with ky=ky_nhap chu="Hồ sơ đưa vào hệ thống" loc_dv=None %}{% include "_loc_ky.html" with ky=ky_huy chu="Hồ sơ đã tiêu hủy" loc_dv=None %}
 <div class="small text-muted mb-1">{{ trang.paginator.count }} hồ sơ{% if tham_so %} · <a href="{% url 'ho_so_ds' %}">Xóa bộ lọc</a>{% endif %}</div>
 <div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon">
 <thead><tr><th>Hồ sơ số</th><th>Tiêu đề</th><th class="d-none d-md-table-cell">Đơn vị</th><th class="d-none d-md-table-cell">Năm KT</th><th class="d-none d-md-table-cell">Thời hạn</th><th>Trạng thái</th></tr></thead><tbody>
