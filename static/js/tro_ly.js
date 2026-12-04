@@ -9,6 +9,52 @@
   var noi = document.getElementById("tro-ly-noi-dung"), form = document.getElementById("tro-ly-form");
   var o = document.getElementById("tro-ly-cau");
   var lich_su = [];
+
+  // ---- Đọc to câu trả lời: giọng tiếng Việt cài sẵn trên máy (Windows "Microsoft An", Android...). Không gửi gì ra ngoài.
+  var tts = window.speechSynthesis, nut_doc = document.getElementById("tro-ly-doc"), KHOA_DOC = "tro-ly-doc-to";
+  var doc_to = false, giong = null;
+  function tim_giong() {
+    if (!tts) return null;
+    var ds = tts.getVoices().filter(function (v) { return /^vi([-_]|$)/i.test(v.lang); });
+    // Ưu tiên giọng cài trên máy (localService) để chắc chắn chạy offline.
+    ds.sort(function (a, b) { return (b.localService ? 1 : 0) - (a.localService ? 1 : 0); });
+    return ds[0] || null;
+  }
+  function cap_nhat_nut_doc() {
+    if (!nut_doc) return;
+    nut_doc.hidden = !tts;
+    nut_doc.textContent = "Đọc to: " + (doc_to ? "bật" : "tắt");
+    nut_doc.setAttribute("aria-pressed", doc_to ? "true" : "false");
+  }
+  function doc(kq) {
+    if (!doc_to || !tts) return;
+    tts.cancel();
+    giong = giong || tim_giong();
+    if (!giong) return;
+    var chu = (kq.dong || []).join(". ").replace(/\*\*/g, "");
+    (kq.ds || []).slice(0, 5).forEach(function (x) { chu += ". " + x.nhan + (x.phu ? ", " + x.phu : ""); });
+    chu = chu.replace(/(\d)\.(\d{3})/g, "$1$2").replace(/·/g, ",");
+    var u = new SpeechSynthesisUtterance(chu);
+    u.voice = giong; u.lang = giong.lang; u.rate = 1;
+    tts.speak(u);
+  }
+  if (tts) {
+    try { doc_to = localStorage.getItem(KHOA_DOC) === "1"; } catch (e) { /* bỏ qua */ }
+    giong = tim_giong();
+    if ("onvoiceschanged" in tts) tts.addEventListener("voiceschanged", function () { giong = tim_giong(); });
+  }
+  cap_nhat_nut_doc();
+  if (nut_doc) nut_doc.addEventListener("click", function () {
+    doc_to = !doc_to;
+    try { localStorage.setItem(KHOA_DOC, doc_to ? "1" : "0"); } catch (e) { /* bỏ qua */ }
+    cap_nhat_nut_doc();
+    if (!doc_to) { tts.cancel(); return; }
+    giong = giong || tim_giong();
+    if (!giong) {
+      ve_tra_loi({ loai: "khong_hieu", dong: ["Máy này chưa có giọng đọc tiếng Việt. Trên Windows: Cài đặt > Thời gian và ngôn ngữ > Giọng nói > Thêm giọng nói > Tiếng Việt (Microsoft An), rồi tải lại trang."] });
+      cuon();
+    }
+  });
   try { lich_su = JSON.parse(sessionStorage.getItem(KHOA) || "[]"); } catch (e) { lich_su = []; }
 
   function luu() {
@@ -93,10 +139,11 @@
     gui(cau).then(function (kq) {
       cho.remove();
       lich_su.push({ ai: "tro_ly", kq: kq }); luu();
-      ve_tra_loi(kq); cuon();
+      ve_tra_loi(kq); cuon(); doc(kq);
     });
   }
   function mo(mo_ra) {
+    if (!mo_ra && tts) tts.cancel();
     khung.hidden = !mo_ra;
     nut.setAttribute("aria-expanded", mo_ra ? "true" : "false");
     goc.classList.toggle("dang-mo", mo_ra);
