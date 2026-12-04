@@ -28,6 +28,8 @@ class QuetQrHoSoTest(KiemKeCoSo):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(sorted(n["hs"].pk for n in r.context["nhan"]), sorted(h.pk for h in self.hs))
         self.assertTrue(NhatKyHeThong.objects.filter(hanh_dong="IN_NHAN", doi_tuong="ho_so.HoSo").exists())
+        self.assertContains(r, "Thời hạn:")
+        self.assertNotContains(r, "Hết hạn")
         # Người dùng thường không in nhãn
         self.client.force_login(self.nguoi_dung)
         self.assertEqual(self.client.get(reverse("ho_so_nhan_qr"), {"id": self.hs[0].pk}).status_code, 403)
