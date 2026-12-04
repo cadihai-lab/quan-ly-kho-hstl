@@ -57,6 +57,17 @@ def kho_ds(request):
         tang[v.pk] = (v.loai == ViTri.Loai.NGAN) + sum(tang[c.pk] for c in con)
 
     goc = [v for k, ds in theo_cha.items() if k is None or k not in tat_ca for v in ds]
+    tim, tim_thay, tim_loi = (request.GET.get("tim") or "").strip(), None, ""
+    if tim:  # tìm một hồ sơ (trong phạm vi được xem) để tô vị trí của nó trên sơ đồ
+        from apps.ho_so.views import ho_so_trong_pham_vi
+
+        tim_thay = (ho_so_trong_pham_vi(request.user).filter(ma__iexact=tim)
+                    .select_related("hop__vi_tri", "vi_tri").first())
+        if tim_thay is None:
+            tim_loi = "Không thấy hồ sơ có mã này trong phạm vi anh/chị được xem."
+        elif tim_thay.vi_tri_thuc is None:
+            tim_loi = "Hồ sơ này chưa được xếp vào vị trí nào trong kho."
+    vt_tim = tim_thay.vi_tri_thuc if tim_thay and not tim_loi else None
     ds_kho = []
     for g in goc:
         dem(g)
@@ -71,11 +82,17 @@ def kho_ds(request):
             duyet(c, 0)
         so_do = None
         if g.loai == ViTri.Loai.KHO and g.so_do:
-            so_do = {"ve": g.so_do, "o": dich_vu.so_lieu_so_do(g), "url": reverse("vi_tri_chi_tiet", args=[0])}
+            o = dich_vu.so_lieu_so_do(g, vt_tim if vt_tim is not None and vt_tim.kho_goc.pk == g.pk else None)
+            so_do = {"ve": g.so_do, "o": o, "url": reverse("vi_tri_chi_tiet", args=[0]),
+                     "url_tra_cuu": reverse("ho_so_ds"), "url_nhan": reverse("vi_tri_nhan_qr", args=[0])}
         ds_kho.append({"kho": g, "so_hop": tong[g.pk], "so_ho_so": tong_hs[g.pk], "so_tang": tang[g.pk],
                        "cay": cay, "so_do": so_do, "id_du_lieu": f"so-do-{g.pk}"})
     ds_kho.sort(key=lambda k: (k["so_do"] is None, k["kho"].ma))  # kho đã có sơ đồ lên trước
-    return render(request, "kho/kho_ds.html", {"ds_kho": ds_kho, "co_quyen_sua": co_quyen(request.user, QK.VI_TRI)})
+    if vt_tim is not None:  # kho chứa hồ sơ tìm thấy lên đầu
+        ds_kho.sort(key=lambda k: k["kho"].pk != vt_tim.kho_goc.pk)
+    return render(request, "kho/kho_ds.html", {
+        "ds_kho": ds_kho, "co_quyen_sua": co_quyen(request.user, QK.VI_TRI),
+        "tim": tim, "tim_thay": tim_thay if vt_tim is not None else None, "vt_tim": vt_tim, "tim_loi": tim_loi})
 
 
 @yeu_cau_quyen(QK.XEM)

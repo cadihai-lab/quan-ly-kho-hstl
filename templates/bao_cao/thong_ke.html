@@ -1,32 +1,66 @@
 {% extends "base.html" %}
 {% block title %}Thống kê{% endblock %}
 {% block content %}
-<h1 class="h4">Thống kê lưu trữ</h1>
-<p class="small text-muted">Số liệu lấy trực tiếp từ hệ thống tại thời điểm xem.</p>
-<form method="get" class="row g-2 align-items-end mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+  <div><h1 class="h4 m-0">Thống kê lưu trữ</h1>
+  <p class="small text-muted m-0">Số liệu lấy trực tiếp từ hệ thống tại thời điểm xem.</p></div>
+</div>
+<form method="get" class="thanh-loc mb-3">
+  <div class="row g-2 align-items-end">
   {% for f in form %}<div class="col-6 col-md-3"><label class="form-label small" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}</div>{% endfor %}
-  <div class="col-12 col-md-3 d-flex gap-2"><button class="btn btn-primary">Xem</button>{% if sl %}<button class="btn btn-outline-success" name="xuat" value="excel">Xuất Excel</button>{% endif %}</div>
+  <div class="col-12 col-md-3 d-flex gap-2"><button class="btn btn-primary flex-fill">Xem</button>{% if sl %}<button class="btn btn-outline-success flex-fill" name="xuat" value="excel">Xuất Excel</button>{% endif %}</div>
   {% if form.non_field_errors %}<div class="col-12 text-danger small">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  </div>
 </form>
 {% if sl %}
 <p class="small text-muted">Phạm vi: {{ sl.don_vi|default:"toàn chi nhánh" }} · Lấy số liệu lúc {{ sl.thoi_diem|date:"H:i d/m/Y" }}</p>
 
-<div class="row g-2 mb-3">
-  <div class="col-6 col-md-3"><div class="bg-white rounded p-2 h-100"><div class="small text-muted">Hồ sơ đang quản lý</div><div class="fs-4">{{ sl.tong_dv.tong|default:0 }}</div></div></div>
-  <div class="col-6 col-md-3"><div class="bg-white rounded p-2 h-100"><div class="small text-muted">Vĩnh viễn</div><div class="fs-4">{{ sl.tong_dv.vinh_vien|default:0 }}</div></div></div>
-  <div class="col-6 col-md-3"><div class="bg-white rounded p-2 h-100"><div class="small text-muted">Hết hạn, chưa xét hủy</div><div class="fs-4">{{ sl.hien_tai.het_han_chua_xet }}</div></div></div>
-  <div class="col-6 col-md-3"><div class="bg-white rounded p-2 h-100"><div class="small text-muted">Phiếu quá hạn trả</div><div class="fs-4">{{ sl.hien_tai.qua_han_tra }}</div></div></div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl"><div class="the-so chinh"><span class="the-so-bt"><svg class="bt" aria-hidden="true"><use href="#bt-ho-so"></use></svg></span><div><div class="so">{{ sl.tong_dv.tong|default:0 }}</div><div class="ten">Hồ sơ đang quản lý</div></div></div></div>
+  <div class="col-6 col-xl"><div class="the-so chinh"><span class="the-so-bt"><svg class="bt" aria-hidden="true"><use href="#bt-kho"></use></svg></span><div><div class="so">{{ sl.tong_dv.vinh_vien|default:0 }}</div><div class="ten">Vĩnh viễn</div></div></div></div>
+  <div class="col-6 col-xl"><div class="the-so xanh"><span class="the-so-bt"><svg class="bt" aria-hidden="true"><use href="#bt-danh-muc"></use></svg></span><div><div class="so">{{ sl.tong_dv.co_thoi_han|default:0 }}</div><div class="ten">Có thời hạn</div></div></div></div>
+  <div class="col-6 col-xl"><div class="the-so vang"><span class="the-so-bt"><svg class="bt" aria-hidden="true"><use href="#bt-xet-huy"></use></svg></span><div><div class="so">{{ sl.hien_tai.het_han_chua_xet }}</div><div class="ten">Hết hạn, chưa xét hủy</div></div></div></div>
+  <div class="col-12 col-xl"><div class="the-so"><span class="the-so-bt"><svg class="bt" aria-hidden="true"><use href="#bt-khai-thac"></use></svg></span><div><div class="so">{{ sl.hien_tai.qua_han_tra }}</div><div class="ten">Phiếu quá hạn trả</div></div></div></div>
 </div>
 
-<h2 class="h6">Hồ sơ đang quản lý theo đơn vị</h2>
+<div class="row g-3 mb-4">
+  <div class="col-lg-6 col-xl-4"><div class="card h-100"><div class="card-body">
+    <h2 class="tieu-de-the">Hồ sơ đang quản lý theo đơn vị</h2>
+    {% include "_bieu_do_ngang.html" with dong=bd.theo_dv toi_da=bd.toi_da_dv %}
+  </div></div></div>
+  <div class="col-lg-6 col-xl-4"><div class="card h-100"><div class="card-body">
+    <h2 class="tieu-de-the">Cơ cấu thời hạn bảo quản</h2>
+    {% include "_bieu_do_tron.html" with phan=bd.thoi_han tong=bd.tong chu="hồ sơ" %}
+  </div></div></div>
+  <div class="col-lg-12 col-xl-4"><div class="card h-100"><div class="card-body">
+    <h2 class="tieu-de-the">Hoạt động nghiệp vụ trong kỳ</h2>
+    {% include "_bieu_do_ngang.html" with dong=bd.hoat_dong toi_da=bd.toi_da_hd %}
+  </div></div></div>
+  {% if bd.theo_nam %}<div class="col-12"><div class="card"><div class="card-body">
+    <h2 class="tieu-de-the">Hồ sơ đang quản lý theo năm kết thúc</h2>
+    {% include "_bieu_do_cot.html" with cot=bd.theo_nam toi_da=bd.toi_da_nam %}
+  </div></div></div>{% endif %}
+</div>
+
+<div class="card"><div class="card-body">
+<ul class="nav nav-tabs tab-thong-ke mb-3" role="tablist">
+  <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-dv" type="button" role="tab" aria-controls="tab-dv" aria-selected="true">Theo đơn vị</button></li>
+  <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-hd" type="button" role="tab" aria-controls="tab-hd" aria-selected="false">Hoạt động nghiệp vụ</button></li>
+  {% if sl.kho is not None %}<li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-kho" type="button" role="tab" aria-controls="tab-kho" aria-selected="false">Sức chứa kho</button></li>{% endif %}
+  <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-nam" type="button" role="tab" aria-controls="tab-nam" aria-selected="false">Theo năm kết thúc</button></li>
+</ul>
+<div class="tab-content">
+<div class="tab-pane fade show active" id="tab-dv" role="tabpanel">
 <p class="small text-muted mb-1">Gồm hồ sơ đã nộp lưu (kể cả chưa vào kho), trong kho, chờ tiêu hủy. Không gồm hồ sơ đã tiêu hủy, đã chuyển ra ngoài chi nhánh.</p>
-<div class="table-responsive mb-3"><table class="table table-sm bg-white bang-gon text-end"><thead><tr><th class="text-start">Đơn vị</th><th>Tổng</th><th>Vĩnh viễn</th><th>Có thời hạn</th><th>Khác</th><th class="d-none d-md-table-cell">Giấy</th><th class="d-none d-md-table-cell">Điện tử</th><th class="d-none d-md-table-cell">Chưa vào kho</th><th class="d-none d-md-table-cell">Chờ tiêu hủy</th><th class="d-none d-md-table-cell">Số tờ/trang</th></tr></thead><tbody>
+<div class="table-responsive bang-cuon mb-0"><table class="table table-sm bang-gon bang-dinh mb-0 text-end"><thead><tr><th class="text-start">Đơn vị</th><th>Tổng</th><th>Vĩnh viễn</th><th>Có thời hạn</th><th>Khác</th><th class="d-none d-md-table-cell">Giấy</th><th class="d-none d-md-table-cell">Điện tử</th><th class="d-none d-md-table-cell">Chưa vào kho</th><th class="d-none d-md-table-cell">Chờ tiêu hủy</th><th class="d-none d-md-table-cell">Số tờ/trang</th></tr></thead><tbody>
 {% for d in sl.theo_dv %}<tr><td class="text-start">{{ d.ten }}</td><td>{{ d.tong }}</td><td>{{ d.vinh_vien }}</td><td>{{ d.co_thoi_han }}</td><td>{{ d.khac }}</td><td class="d-none d-md-table-cell">{{ d.giay }}</td><td class="d-none d-md-table-cell">{{ d.dien_tu }}</td><td class="d-none d-md-table-cell">{{ d.chua_vao_kho }}</td><td class="d-none d-md-table-cell">{{ d.cho_huy }}</td><td class="d-none d-md-table-cell">{{ d.so_to }}</td></tr>
 {% empty %}<tr><td colspan="10" class="text-start text-muted">Chưa có hồ sơ.</td></tr>{% endfor %}</tbody>
 {% if sl.theo_dv %}<tfoot><tr class="fw-bold"><td class="text-start">Cộng</td><td>{{ sl.tong_dv.tong }}</td><td>{{ sl.tong_dv.vinh_vien }}</td><td>{{ sl.tong_dv.co_thoi_han }}</td><td>{{ sl.tong_dv.khac }}</td><td class="d-none d-md-table-cell">{{ sl.tong_dv.giay }}</td><td class="d-none d-md-table-cell">{{ sl.tong_dv.dien_tu }}</td><td class="d-none d-md-table-cell">{{ sl.tong_dv.chua_vao_kho }}</td><td class="d-none d-md-table-cell">{{ sl.tong_dv.cho_huy }}</td><td class="d-none d-md-table-cell">{{ sl.tong_dv.so_to }}</td></tr></tfoot>{% endif %}</table></div>
 
-<h2 class="h6">Hoạt động từ {{ sl.tu|date:"d/m/Y" }} đến {{ sl.den|date:"d/m/Y" }}</h2>
-<div class="table-responsive mb-3"><table class="table table-sm bg-white bang-gon"><tbody>
+</div>
+<div class="tab-pane fade" id="tab-hd" role="tabpanel">
+<p class="small text-muted mb-1">Từ {{ sl.tu|date:"d/m/Y" }} đến {{ sl.den|date:"d/m/Y" }}.</p>
+<div class="table-responsive bang-cuon mb-0"><table class="table table-sm bang-gon bang-dinh mb-0"><tbody>
 <tr><td>Hồ sơ tiếp nhận nộp lưu</td><td class="text-end">{{ sl.ky.tiep_nhan }}</td></tr>
 <tr><td>Hồ sơ nhập kho</td><td class="text-end">{{ sl.ky.nhap_kho }}</td></tr>
 <tr><td>Hồ sơ nhập từ dữ liệu cũ</td><td class="text-end">{{ sl.ky.du_lieu_cu }}</td></tr>
@@ -38,14 +72,19 @@
 {% for k in sl.ky.dieu_chuyen %}<tr><td>Điều chuyển {{ k.loai|lower }}: số đợt / số hồ sơ</td><td class="text-end text-nowrap">{{ k.so_dot }} / {{ k.so_ho_so }}</td></tr>{% endfor %}
 </tbody></table></div>
 
-{% if sl.kho is not None %}<h2 class="h6">Sức chứa kho</h2>
-<div class="table-responsive mb-3"><table class="table table-sm bg-white bang-gon text-end"><thead><tr><th class="text-start">Kho</th><th>Hộp đang dùng</th><th>Sức chứa</th><th>Tỷ lệ</th><th>Hồ sơ</th></tr></thead><tbody>
+</div>
+{% if sl.kho is not None %}<div class="tab-pane fade" id="tab-kho" role="tabpanel">
+<div class="table-responsive bang-cuon mb-0"><table class="table table-sm bang-gon bang-dinh mb-0 text-end"><thead><tr><th class="text-start">Kho</th><th>Hộp đang dùng</th><th>Sức chứa</th><th>Tỷ lệ</th><th>Hồ sơ</th></tr></thead><tbody>
 {% for k in sl.kho %}<tr><td class="text-start">{{ k.kho.ten }}</td><td>{{ k.so_hop }}</td><td>{{ k.suc_chua|default:"–" }}</td><td>{% if k.ty_le is not None %}{{ k.ty_le }}%{% else %}–{% endif %}</td><td>{{ k.so_ho_so }}</td></tr>
-{% empty %}<tr><td colspan="5" class="text-start text-muted">Chưa khai báo kho.</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% empty %}<tr><td colspan="5" class="text-start text-muted">Chưa khai báo kho.</td></tr>{% endfor %}</tbody></table></div>
 
-<h2 class="h6">Theo năm kết thúc</h2>
-<div class="table-responsive mb-3"><table class="table table-sm bg-white bang-gon text-end"><thead><tr><th class="text-start">Năm</th><th>Tổng</th><th>Vĩnh viễn</th><th>Có thời hạn</th><th>Khác</th></tr></thead><tbody>
+</div>{% endif %}
+<div class="tab-pane fade" id="tab-nam" role="tabpanel">
+<div class="table-responsive bang-cuon mb-0"><table class="table table-sm bang-gon bang-dinh mb-0 text-end"><thead><tr><th class="text-start">Năm</th><th>Tổng</th><th>Vĩnh viễn</th><th>Có thời hạn</th><th>Khác</th></tr></thead><tbody>
 {% for d in sl.theo_nam %}<tr><td class="text-start">{{ d.nam_ket_thuc|default:"Chưa rõ" }}</td><td>{{ d.tong }}</td><td>{{ d.vinh_vien }}</td><td>{{ d.co_thoi_han }}</td><td>{{ d.khac }}</td></tr>
 {% empty %}<tr><td colspan="5" class="text-start text-muted">Chưa có hồ sơ.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+</div>
+</div></div>
 {% endif %}
 {% endblock %}

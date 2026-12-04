@@ -1,27 +1,35 @@
 {% extends "base.html" %}
 {% block title %}Tổng quan{% endblock %}
 {% block content %}
-<div class="chao">
-  <div><h1 class="h4">Xin chào, {{ user.ho_ten|default:user.username }}</h1>
-    <div class="ngay">Tổng quan hệ thống lưu trữ · số liệu tại thời điểm mở trang, trong phạm vi bạn được xem</div></div>
-  <div class="ngay">{% now "d/m/Y H:i" %}</div>
-</div>
+<section class="bang-chao mb-4">
+  <div class="bang-chao-trai">
+    <div class="bang-chao-don-vi">Agribank · Chi nhánh Khánh Hòa</div>
+    <h1>Xin chào, {{ user.ho_ten|default:user.username }}</h1>
+    <div class="bang-chao-phu">{% for pc in phan_cong|slice:":2" %}{{ pc.vai_tro.ten }}{% if not forloop.last %} · {% endif %}{% empty %}Chưa được giao vai trò{% endfor %}{% if phan_cong|length > 2 %} · +{{ phan_cong|length|add:"-2" }} vai trò{% endif %}</div>
+  </div>
+  <div class="bang-chao-phai">
+    <div class="bang-chao-ngay">{% now "l, d/m/Y" %}<span>{% now "H:i" %}</span></div>
+    {% if so_viec %}<a class="bang-chao-viec" href="#viec">{{ so_viec }} nhóm việc cần xử lý</a>{% else %}<span class="bang-chao-viec xong">Không có việc chờ xử lý</span>{% endif %}
+  </div>
+</section>
 
 {% if the_so %}
 <div class="row g-3 mb-4">
   {% for t in the_so %}
-  <div class="col-6 col-xl-3"><a class="the-so {{ t.kieu }}" href="{{ t.url }}"><div class="so">{{ t.so }}</div><div class="ten">{{ t.ten }}</div></a></div>
+  <div class="col-6 col-xl-3"><a class="the-so {{ t.kieu }}" href="{{ t.url }}">
+    <span class="the-so-bt"><svg class="bt"><use href="#bt-{{ t.bt }}"/></svg></span>
+    <div><div class="so">{{ t.so }}</div><div class="ten">{{ t.ten }}</div></div></a></div>
   {% endfor %}
 </div>
 {% endif %}
 
-<div class="row g-4">
+<div class="row g-4 mb-4">
   <div class="col-12 col-lg-7">
-    <h2 class="h6 text-uppercase text-secondary fw-bold mb-2">Truy cập nhanh</h2>
-    <div class="truy-cap-nhanh mb-4">
+    <h2 class="tieu-de-khoi">Truy cập nhanh</h2>
+    <div class="truy-cap-nhanh">
       {% if user.don_vi_id or 'ho_so.xem_tat_ca' in quyen or 'ho_so.xem_don_vi' in quyen or 'ho_so.lap_nop_luu' in quyen or 'ho_so.tiep_nhan' in quyen %}
-      <a href="{% url 'ho_so_ds' %}"><svg class="bt"><use href="#bt-tim"/></svg>Tra cứu hồ sơ</a>{% endif %}
-      {% if 'ho_so.lap_nop_luu' in quyen %}<a href="{% url 'dot_nop_luu_them' %}"><svg class="bt"><use href="#bt-nop-luu"/></svg>Lập đợt nộp lưu</a>{% endif %}
+      <a href="{% url 'ho_so_ds' %}"><svg class="bt"><use href="#bt-tim"/></svg>Tra cứu hồ sơ</a>
+      <a href="{% url 'dot_nop_luu_ds' %}"><svg class="bt"><use href="#bt-nop-luu"/></svg>Nộp lưu</a>{% endif %}
       {% if 'ho_so.tiep_nhan' in quyen or 'kho.nhap_kho' in quyen %}<a href="{% url 'nhap_kho_ds' %}"><svg class="bt"><use href="#bt-nhap-kho"/></svg>Nhập kho</a>{% endif %}
       {% if user.don_vi_id or 'khai_thac.lap_phieu_thay' in quyen %}<a href="{% url 'phieu_them' %}"><svg class="bt"><use href="#bt-khai-thac"/></svg>Lập phiếu yêu cầu</a>{% endif %}
       {% if 'kho.xem' in quyen %}<a href="{% url 'kho_ds' %}"><svg class="bt"><use href="#bt-kho"/></svg>Sơ đồ kho</a>{% endif %}
@@ -29,21 +37,9 @@
       {% if 'bao_cao.xem' in quyen %}<a href="{% url 'bao_cao_thong_ke' %}"><svg class="bt"><use href="#bt-thong-ke"/></svg>Thống kê</a>{% endif %}
       {% if 'he_thong.quan_ly_nguoi_dung' in quyen %}<a href="{% url 'nguoi_dung_ds' %}"><svg class="bt"><use href="#bt-nguoi-dung"/></svg>Người dùng</a>{% endif %}
     </div>
-
-    <div class="card">
-      <div class="card-header">Vai trò đang được giao</div>
-      <ul class="list-group list-group-flush">
-        {% for pc in phan_cong %}
-        <li class="list-group-item">{{ pc.vai_tro.ten }} <span class="text-muted small">· {% if pc.don_vi_pham_vi %}{{ pc.don_vi_pham_vi.ten }}{% else %}toàn chi nhánh{% endif %}</span></li>
-        {% empty %}
-        <li class="list-group-item text-muted">Chưa được giao vai trò nào. Liên hệ quản trị hệ thống.</li>
-        {% endfor %}
-      </ul>
-    </div>
   </div>
-
-  <div class="col-12 col-lg-5 order-first order-lg-last">
-    <h2 class="h6 text-uppercase text-secondary fw-bold mb-2">Công việc cần xử lý</h2>
+  <div class="col-12 col-lg-5 order-first order-lg-last" id="viec">
+    <h2 class="tieu-de-khoi">Công việc cần xử lý</h2>
     <div class="card ds-viec">
       <div class="list-group list-group-flush">
         {% for v in viec %}
@@ -56,4 +52,22 @@
     </div>
   </div>
 </div>
+
+{% if bd and bd.tong %}
+<div class="row g-4 mb-4">
+  <div class="col-12 col-xl-5"><div class="card h-100"><div class="card-body">
+    <h2 class="tieu-de-the">Hồ sơ đang quản lý theo đơn vị</h2>
+    {% include "_bieu_do_ngang.html" with dong=bd.theo_dv toi_da=bd.toi_da_dv %}
+  </div></div></div>
+  <div class="col-12 col-md-7 col-xl-4"><div class="card h-100"><div class="card-body">
+    <h2 class="tieu-de-the">Theo năm kết thúc hồ sơ</h2>
+    {% include "_bieu_do_cot.html" with cot=bd.theo_nam toi_da=bd.toi_da_nam %}
+  </div></div></div>
+  <div class="col-12 col-md-5 col-xl-3"><div class="card h-100"><div class="card-body">
+    <h2 class="tieu-de-the">Cơ cấu thời hạn bảo quản</h2>
+    {% include "_bieu_do_tron.html" with phan=bd.thoi_han tong=bd.tong chu="hồ sơ" %}
+  </div></div></div>
+</div>
+<p class="small text-muted">Số liệu lấy trực tiếp từ hệ thống lúc mở trang, chỉ trong phạm vi bạn được xem. Hồ sơ đang quản lý gồm hồ sơ đã nộp lưu, trong kho và chờ tiêu hủy.</p>
+{% endif %}
 {% endblock %}

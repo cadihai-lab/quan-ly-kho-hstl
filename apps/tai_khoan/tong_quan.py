@@ -35,11 +35,11 @@ def chi_so(user):
             ra_soat=Count("id", filter=~Q(can_ra_soat="")),
         )
         the_so = [
-            {"ten": "Hồ sơ đang quản lý", "so": d["quan_ly"], "url": ds, "kieu": "chinh"},
-            {"ten": "Trong kho", "so": d["trong_kho"], "url": f"{ds}?trang_thai={HS.TRONG_KHO}", "kieu": "xanh"},
+            {"ten": "Hồ sơ đang quản lý", "so": d["quan_ly"], "url": ds, "kieu": "chinh", "bt": "ho-so", "phu": "Tổng hồ sơ"},
+            {"ten": "Trong kho", "so": d["trong_kho"], "url": f"{ds}?trang_thai={HS.TRONG_KHO}", "kieu": "xanh", "bt": "kho", "phu": "Đã xếp lên kệ"},
             {"ten": "Đã nộp lưu, chưa vào kho", "so": d["chua_vao_kho"], "url": f"{ds}?trang_thai={HS.DA_NOP_LUU}",
-             "kieu": "vang"},
-            {"ten": "Cần rà soát", "so": d["ra_soat"], "url": f"{ds}?ra_soat=1", "kieu": "xam"},
+             "kieu": "vang", "bt": "nhap-kho", "phu": "Chờ xếp vào kho"},
+            {"ten": "Cần rà soát", "so": d["ra_soat"], "url": f"{ds}?ra_soat=1", "kieu": "xam", "bt": "kiem-ke", "phu": "Thiếu thông tin"},
         ]
         if co_quyen(user, "ho_so.tiep_nhan"):
             n = dot_trong_pham_vi(user).filter(trang_thai=DotNopLuu.TrangThai.CHO_TIEP_NHAN).count()
@@ -68,3 +68,34 @@ def chi_so(user):
         viec.append(_viec("Tài liệu đang cho sử dụng", dp["dang_dung"], f"{url}?loc={PT.DANG_SU_DUNG}"))
         viec.append(_viec("Phiếu quá hạn trả", qua_han, f"{url}?loc=qua_han", "nguy" if qua_han else "thuong"))
     return the_so, viec
+
+
+def bieu_do(user):
+    """Biểu đồ trang Tổng quan: hồ sơ đang quản lý theo đơn vị, theo năm kết thúc, cơ cấu thời hạn.
+
+    Chỉ trong phạm vi người dùng được xem hồ sơ; None nếu không xem được hồ sơ nào.
+    """
+    from urllib.parse import urlencode
+
+    from apps.ho_so.views import _co_the_xem, ho_so_trong_pham_vi
+
+    from .bieu_do import co_cau_thoi_han
+
+    if not _co_the_xem(user):
+        return None
+    qs = ho_so_trong_pham_vi(user).filter(trang_thai__in=(HS.DA_NOP_LUU, HS.TRONG_KHO, HS.CHO_HUY))
+    ds = reverse("ho_so_ds")
+    dv = list(qs.values("don_vi_id", "don_vi__ten").annotate(so=Count("id")).order_by("-so", "don_vi__ten")[:8])
+    theo_dv = [{"nhan": d["don_vi__ten"], "so": d["so"], "url": f"{ds}?{urlencode({'don_vi': d['don_vi_id']})}"}
+               for d in dv]
+    nam = list(qs.exclude(nam_ket_thuc__isnull=True).values("nam_ket_thuc").annotate(so=Count("id"))
+               .order_by("-nam_ket_thuc")[:20])
+    theo_nam = [{"nhan": d["nam_ket_thuc"], "so": d["so"]} for d in reversed(nam)]
+    th = qs.aggregate(vv=Count("id", filter=Q(thoi_han_loai="VINH_VIEN")),
+                      sn=Count("id", filter=Q(thoi_han_loai="SO_NAM")), tong=Count("id"))
+    phan, tong = co_cau_thoi_han(th["vv"], th["sn"], th["tong"] - th["vv"] - th["sn"])
+    return {
+        "theo_dv": theo_dv, "toi_da_dv": max([d["so"] for d in theo_dv] or [0]),
+        "theo_nam": theo_nam, "toi_da_nam": max([d["so"] for d in theo_nam] or [0]),
+        "thoi_han": phan, "tong": tong,
+    }

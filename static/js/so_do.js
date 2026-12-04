@@ -32,10 +32,24 @@
                          "text-anchor": c.giua ? "middle" : "start"});
     t.textContent = c.noi_dung;
   });
+  var khung = svg.getAttribute("data-khung") && document.getElementById(svg.getAttribute("data-khung"));
+  var lon_nhat = 0, o_chon = null;
+  for (var m in d.o) lon_nhat = Math.max(lon_nhat, d.o[m].ho_so || 0);
   (ve.o || []).forEach(function (o) {
     var s = d.o[o.ma];
     if (!s) return;
-    var a = tao("a", {href: d.url.replace(/0\/?$/, s.pk + "/"), "class": "sd-o" + (s.hop || s.ho_so ? " sd-co-hop" : "") + (s.chon ? " sd-chon" : "")});
+    // Mức đậm nhạt theo số hồ sơ (0: trống, 1-4: tăng dần) để nhìn nhanh kệ nào đầy
+    var muc = s.ho_so && lon_nhat ? Math.max(1, Math.ceil(s.ho_so * 4 / lon_nhat)) : 0;
+    var a = tao("a", {href: d.url.replace(/0\/?$/, s.pk + "/"), "data-ma": o.ma,
+                      "class": "sd-o sd-muc-" + muc + (s.hop || s.ho_so ? " sd-co-hop" : "") + (s.chon ? " sd-chon" : "")});
+    if (khung) {
+      a.addEventListener("click", function (e) {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;  // giữ cách mở tab mới
+        e.preventDefault();
+        chon_o(a, o, s);
+      });
+      if (s.chon && !o_chon) o_chon = [a, o, s];
+    }
     var tieu_de = tao("title", {}, a);
     tieu_de.textContent = o.ma + ": " + s.tang + " tầng kệ, " + s.ho_so + " hồ sơ trong kho, " + s.hop + " hộp/cặp/bìa";
     tao("rect", {x: o.x, y: o.y, width: o.w, height: o.h}, a);
@@ -43,5 +57,50 @@
     chu(cx, cy - 3, o.nhan || o.ma, co, "sd-nhan", a);
     chu(cx, cy + co, s.ho_so + " hồ sơ", co * 0.78, "sd-phu", a);
   });
+  if (o_chon) chon_o.apply(null, o_chon);
+
+  // Khung thông tin bên cạnh sơ đồ: dựng bằng createElement/textContent
+  function the(ten, lop, noi_dung, cha) {
+    var e = document.createElement(ten);
+    if (lop) e.className = lop;
+    if (noi_dung != null) e.textContent = noi_dung;
+    if (cha) cha.appendChild(e);
+    return e;
+  }
+  function lien_ket(href, lop, noi_dung, cha) {
+    var e = the("a", lop, noi_dung, cha);
+    e.href = href;
+    return e;
+  }
+  function chon_o(a, o, s) {
+    svg.querySelectorAll(".sd-dang-chon").forEach(function (x) { x.classList.remove("sd-dang-chon"); });
+    a.classList.add("sd-dang-chon");
+    var url_vt = function (pk) { return d.url.replace(/0\/?$/, pk + "/"); };
+    khung.textContent = "";
+    the("div", "sd-tt-nhan", "Vị trí đang chọn", khung);
+    the("div", "sd-tt-ma", s.ma || o.ma, khung);
+    var so = the("div", "sd-tt-so", null, khung);
+    [[s.ho_so, "hồ sơ"], [s.tang, "tầng kệ"], [s.hop, "hộp/cặp/bìa"]].forEach(function (x) {
+      var o2 = the("div", "", null, so);
+      the("b", "", String(x[0]), o2);
+      the("span", "", x[1], o2);
+    });
+    var nut = the("div", "sd-tt-nut", null, khung);
+    lien_ket(url_vt(s.pk), "btn btn-sm btn-primary", "Xem chi tiết kệ", nut);
+    if (d.url_tra_cuu) lien_ket(d.url_tra_cuu + "?hop=" + encodeURIComponent(s.ma || o.ma), "btn btn-sm btn-outline-secondary", "Tra cứu hồ sơ ở kệ", nut);
+    if (d.url_nhan && s.tang) lien_ket(d.url_nhan.replace(/0\/nhan-qr\/?$/, s.pk + "/nhan-qr/"), "btn btn-sm btn-outline-secondary", "In nhãn QR tầng", nut);
+    if ((s.ds_tang || []).length) {
+      the("div", "sd-tt-nhan mt-3", "Các tầng kệ", khung);
+      var ds = the("ul", "sd-tt-tang list-unstyled m-0", null, khung);
+      s.ds_tang.forEach(function (t) {
+        var li = the("li", t.chon ? "chon" : "", null, ds);
+        var l = lien_ket(url_vt(t.pk), "", null, li);
+        the("span", "ma", t.ma, l);
+        the("span", "so", t.ho_so + " hồ sơ" + (t.hop ? " · " + t.hop + " hộp" : ""), l);
+      });
+    }
+    if (window.matchMedia("(max-width: 1199.98px)").matches && khung.getBoundingClientRect().top > window.innerHeight)
+      khung.scrollIntoView({behavior: "smooth", block: "start"});
+  }
   }
 })();

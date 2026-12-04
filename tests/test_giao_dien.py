@@ -72,3 +72,32 @@ class LoiCsrfTest(KhaiThacCoSo):
         r = c.post(reverse("dang_nhap"), {"username": "x", "password": "y"})
         self.assertEqual(r.status_code, 403)
         self.assertContains(r, "Mở lại trang đăng nhập", status_code=403)
+
+    def test_bieu_do_tong_quan(self):
+        self.client.force_login(self.luu_tru)
+        bd = self.client.get(reverse("trang_chu")).context["bd"]
+        self.assertEqual(bd["tong"], 2)
+        self.assertEqual(sum(d["so"] for d in bd["theo_dv"]), 2)
+        self.assertEqual(sum(p["so"] for p in bd["thoi_han"]), 2)
+        self.assertEqual(bd["thoi_han"][-1]["pt_cuoi"], 100)
+
+
+class KhoThongKeGiaoDienTest(KhaiThacCoSo):
+    def test_tim_ho_so_tren_so_do(self):
+        self.client.force_login(self.ql_kho)
+        hs = self.hs[0]
+        r = self.client.get(reverse("kho_ds"), {"tim": hs.ma.lower()})
+        self.assertEqual(r.context["tim_thay"], hs)
+        self.assertEqual(r.context["vt_tim"], self.hop.vi_tri)
+        self.assertContains(r, "Vị trí được tô đỏ")
+        r = self.client.get(reverse("kho_ds"), {"tim": "KHONG-CO-MA-NAY"})
+        self.assertIsNone(r.context["tim_thay"])
+        self.assertContains(r, "Không thấy hồ sơ")
+
+    def test_thong_ke_giu_du_bang_va_co_bieu_do(self):
+        self.client.force_login(self.luu_tru)
+        r = self.client.get(reverse("bao_cao_thong_ke"))
+        for chu in ("Theo đơn vị", "Hoạt động nghiệp vụ", "Theo năm kết thúc", "Chờ tiêu hủy", "Số tờ/trang",
+                    "Hồ sơ tiếp nhận nộp lưu", "Đợt kiểm kê hoàn tất", "Hết hạn, chưa xét hủy", "Phiếu quá hạn trả"):
+            self.assertContains(r, chu)
+        self.assertEqual(r.context["bd"]["tong"], r.context["sl"]["tong_dv"]["tong"])

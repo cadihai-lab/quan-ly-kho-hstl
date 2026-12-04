@@ -3,18 +3,56 @@
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
   <h1 class="h4 m-0">Kho lưu trữ</h1>
-  {% if co_quyen_sua %}<a class="btn btn-success" href="{% url 'vi_tri_them' %}">Thêm kho</a>{% endif %}
+  <div class="d-flex flex-wrap gap-2">
+    <form method="get" class="d-flex gap-2" role="search">
+      <input class="form-control" name="tim" value="{{ tim }}" placeholder="Mã hồ sơ cần tìm trên sơ đồ" aria-label="Mã hồ sơ cần tìm trên sơ đồ" style="min-width: 15rem">
+      <button class="btn btn-primary">Tìm</button>
+    </form>
+    {% if co_quyen_sua %}<a class="btn btn-success" href="{% url 'vi_tri_them' %}">Thêm kho</a>{% endif %}
+  </div>
 </div>
+{% if tim_loi %}<div class="alert alert-warning">{{ tim_loi }} <a href="{% url 'kho_ds' %}">Bỏ tìm</a></div>
+{% elif tim_thay %}<div class="alert alert-success">Hồ sơ <a href="{% url 'ho_so_chi_tiet' tim_thay.pk %}"><b>{{ tim_thay.ma }}</b></a> đang ở <b>{{ tim_thay.noi_dat }}</b> ({{ vt_tim.kho_goc.ten }}). Vị trí được tô đỏ trên sơ đồ. <a href="{% url 'kho_ds' %}">Bỏ tìm</a></div>{% endif %}
+
+{% if ds_kho %}
+<div class="row g-3 mb-4">
+{% for k in ds_kho %}<div class="col-sm-6 col-xl-4">
+  <a class="the-kho" href="#kho-{{ k.kho.pk }}">
+    <h2>{{ k.kho.ten }} <span class="text-muted small fw-normal">{{ k.kho.ma }}</span>{% if not k.kho.con_su_dung %} <span class="badge bg-secondary">Ngừng</span>{% endif %}</h2>
+    <div class="the-kho-so">
+      <div><b>{{ k.so_ho_so }}</b><span>hồ sơ</span></div>
+      <div><b>{{ k.so_tang }}</b><span>tầng kệ</span></div>
+      <div><b>{{ k.cay|length }}</b><span>vị trí</span></div>
+      <div><b>{{ k.so_hop }}</b><span>hộp/cặp/bìa</span></div>
+    </div>
+  </a>
+</div>{% endfor %}
+</div>
+{% endif %}
+
 {% for k in ds_kho %}
-<section class="card mb-4"><div class="card-body">
+<section class="card mb-4" id="kho-{{ k.kho.pk }}"><div class="card-body">
 <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
   <h2 class="h5 m-0"><a href="{% url 'vi_tri_chi_tiet' k.kho.pk %}">{{ k.kho.ten }}</a> <span class="text-muted small">({{ k.kho.ma }})</span>{% if not k.kho.con_su_dung %} <span class="badge bg-secondary">Ngừng</span>{% endif %}</h2>
   <div class="small"><b>{{ k.so_ho_so }}</b> hồ sơ trong kho · {{ k.so_tang }} tầng kệ · {{ k.so_hop }} hộp/cặp/bìa{% if k.kho.suc_chua_hop is not None %} / sức chứa {{ k.kho.suc_chua_hop }}{% endif %}</div>
 </div>
 {% if k.so_do %}
-<p class="small text-muted mb-1">Bấm vào một kệ để xem từng tầng. Số trên kệ là số hồ sơ đang nằm ở kệ đó.</p>
-<div class="so-do-khung mb-2"><svg data-so-do="{{ k.id_du_lieu }}" role="img" aria-label="Sơ đồ mặt bằng {{ k.kho.ten }}"></svg></div>
-{{ k.so_do|json_script:k.id_du_lieu }}
+<div class="row g-3 mb-2">
+  <div class="col-xl-8">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+      <p class="small text-muted m-0">Bấm vào một kệ để xem thông tin và từng tầng. Màu càng đậm, kệ càng nhiều hồ sơ.</p>
+      <span class="sd-thang-mau">Ít <i style="background:#F6E3E8"></i><i style="background:#EBC1CC"></i><i style="background:#DC93A6"></i><i style="background:#C9677F"></i> Nhiều</span>
+    </div>
+    <div class="so-do-khung"><svg data-so-do="{{ k.id_du_lieu }}" data-khung="tt-{{ k.kho.pk }}" role="img" aria-label="Sơ đồ mặt bằng {{ k.kho.ten }}"></svg></div>
+    {{ k.so_do|json_script:k.id_du_lieu }}
+  </div>
+  <div class="col-xl-4">
+    <aside class="sd-tt" id="tt-{{ k.kho.pk }}" aria-live="polite">
+      <div class="sd-tt-nhan">Vị trí đang chọn</div>
+      <p class="sd-tt-trong mt-2 mb-0">Chưa chọn kệ nào. Bấm vào một kệ trên sơ đồ để xem số hồ sơ, các tầng kệ và thao tác.</p>
+    </aside>
+  </div>
+</div>
 {% else %}<p class="small text-muted mb-2">Chưa có sơ đồ mặt bằng cho kho này.</p>{% endif %}
 {% if k.cay %}<details><summary class="small">Danh sách dãy, kệ, tầng ({{ k.cay|length }} vị trí)</summary>
 <div class="table-responsive mt-2"><table class="table table-sm table-hover bang-gon mb-0">

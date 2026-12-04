@@ -282,7 +282,11 @@ def so_lieu_so_do(kho, vi_tri_dang_xem=None):
             bien = [c for b in bien for c in con.get(b["pk"], [])]
             cay += bien
         ids = {c["pk"] for c in cay}
-        kq[o["ma"]] = {"pk": v["pk"], "hop": sum(hop.get(i, 0) for i in ids), "ho_so": sum(hs.get(i, 0) for i in ids),
+        ds_tang = sorted((c for c in cay if c["loai"] == ViTri.Loai.NGAN), key=lambda c: c["ma"])
+        kq[o["ma"]] = {"pk": v["pk"], "ma": v["ma"],
+                       "ds_tang": [{"pk": c["pk"], "ma": c["ma"], "ho_so": hs.get(c["pk"], 0), "hop": hop.get(c["pk"], 0),
+                                    "chon": c["pk"] in dang_xem} for c in ds_tang],
+                       "hop": sum(hop.get(i, 0) for i in ids), "ho_so": sum(hs.get(i, 0) for i in ids),
                        "tang": sum(c["loai"] == ViTri.Loai.NGAN for c in cay),
                        "chon": bool(vi_tri_dang_xem) and vi_tri_dang_xem.pk != kho.pk
                        and (v["pk"] in dang_xem or vi_tri_dang_xem.pk in to_tien(v["pk"]))}
