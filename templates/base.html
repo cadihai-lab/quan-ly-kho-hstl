@@ -61,7 +61,8 @@
 </main>
 {% if user.is_authenticated %}</div>{% endif %}
 <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
-{% if user.is_authenticated %}<script src="{% static 'js/khung.js' %}"></script>
+{% if user.is_authenticated %}{% include "_tro_ly.html" %}<script src="{% static 'js/khung.js' %}"></script>
+<script src="{% static 'js/tro_ly.js' %}"></script>
 <script src="{% static 'js/quet_qr.js' %}" data-jsqr="{% static 'vendor/jsqr/jsQR.js' %}"></script>{% endif %}
 </body>
 </html>
