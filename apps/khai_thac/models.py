@@ -27,7 +27,13 @@ class PhieuYeuCau(models.Model):
         DA_HUY = "DA_HUY", "Người lập đã hủy"
 
     # Người sử dụng tài liệu
-    nguoi_lap = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    nguoi_lap = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", null=True,
+                                  blank=True, help_text="Trống khi phiếu lập không đăng nhập.")
+    # Chi nhánh xác nhận 04/12/2026: người không có tài khoản được lập phiếu từ máy trong mạng nội bộ; tự khai danh tính,
+    # người quản lý kho đối chiếu người thật khi giao (ký M14).
+    khong_dang_nhap = models.BooleanField("Lập không đăng nhập", default=False, editable=False)
+    so_dien_thoai = models.CharField("Số điện thoại liên hệ", max_length=30, blank=True)
+    ip_lap = models.GenericIPAddressField("Địa chỉ máy lập phiếu", null=True, blank=True, editable=False)
     nguoi_su_dung = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="Người sử dụng (có tài khoản)",
                                       on_delete=models.PROTECT, related_name="+", null=True, blank=True)
     ho_ten = models.CharField("Họ và tên người sử dụng tài liệu", max_length=150)
@@ -72,6 +78,9 @@ class PhieuYeuCau(models.Model):
         verbose_name_plural = "Phiếu yêu cầu sử dụng tài liệu"
         ordering = ["-ngay_tao", "-id"]
         default_permissions = ()
+        constraints = [models.CheckConstraint(name="phieu_co_nguoi_lap_hoac_khong_dang_nhap",
+                                              condition=models.Q(nguoi_lap__isnull=False)
+                                              | models.Q(khong_dang_nhap=True))]
 
     def __str__(self):
         return f"Phiếu yêu cầu số {self.pk}"
@@ -100,6 +109,11 @@ class PhieuYeuCau(models.Model):
                 raise ValidationError({"giay_to_tuy_than": "Ghi loại, số giấy tờ tùy thân (QĐ 424 Đ14)."})
         elif not self.don_vi_id:
             raise ValidationError({"don_vi": "Chọn đơn vị công tác."})
+        if self.khong_dang_nhap:
+            if self.ben_ngoai:
+                raise ValidationError("Người ngoài Agribank liên hệ cán bộ lưu trữ để lập phiếu.")
+            if not (self.so_dien_thoai or "").strip():
+                raise ValidationError({"so_dien_thoai": "Ghi số điện thoại để cán bộ lưu trữ liên hệ."})
         if self.can_hoan_tra and not self.han_tra:
             raise ValidationError({"han_tra": "Ghi thời gian sử dụng đến ngày nào."})
 

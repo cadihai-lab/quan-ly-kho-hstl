@@ -11,7 +11,7 @@
   <dt class="col-sm-4">Mục đích</dt><dd class="col-sm-8">{{ p.muc_dich|linebreaksbr }}</dd>
   <dt class="col-sm-4">Hồ sơ, tài liệu yêu cầu</dt><dd class="col-sm-8">{{ p.noi_dung|linebreaksbr }}</dd>
   <dt class="col-sm-4">Văn bản/Tờ trình</dt><dd class="col-sm-8">{% if p.da_duyet_van_ban %}<span class="badge text-bg-success">Lãnh đạo đã duyệt</span>{% else %}<span class="badge text-bg-secondary">Chưa xác nhận lãnh đạo duyệt</span>{% endif %} {{ p.so_van_ban|default:"" }} {% if p.van_ban_de_nghi %}<a href="{% url 'tep_xem' p.pk 'de_nghi' %}">Xem PDF</a>{% endif %}</dd>
-  <dt class="col-sm-4">Người lập</dt><dd class="col-sm-8">{{ p.nguoi_lap.ho_ten|default:p.nguoi_lap.username }} · {{ p.ngay_tao|date:"d/m/Y H:i" }}</dd>
+  <dt class="col-sm-4">Người lập</dt><dd class="col-sm-8">{% if p.khong_dang_nhap %}<span class="badge text-bg-warning">Lập không đăng nhập</span> người sử dụng tự khai · SĐT {{ p.so_dien_thoai }} · máy {{ p.ip_lap }}{% else %}{{ p.nguoi_lap.ho_ten|default:p.nguoi_lap.username }}{% endif %} · {{ p.ngay_tao|date:"d/m/Y H:i" }}</dd>
   {% if p.nguoi_kiem_tra %}<dt class="col-sm-4">Người quản lý kho kiểm tra</dt><dd class="col-sm-8">{{ p.nguoi_kiem_tra.ho_ten|default:p.nguoi_kiem_tra.username }} · {{ p.thoi_diem_kiem_tra|date:"d/m/Y H:i" }}</dd>{% endif %}
   {% if p.nguoi_duyet %}<dt class="col-sm-4">Người duyệt</dt><dd class="col-sm-8">{{ p.nguoi_duyet.ho_ten|default:p.nguoi_duyet.username }} · {{ p.thoi_diem_duyet|date:"d/m/Y H:i" }}</dd>{% endif %}
   {% if p.ghi_chu %}<dt class="col-sm-4">Ghi chú</dt><dd class="col-sm-8">{{ p.ghi_chu|linebreaksbr }}</dd>{% endif %}
@@ -29,6 +29,7 @@
 <details class="mb-3"><summary class="small">Hủy phiếu</summary><form method="post" action="{% url 'phieu_huy' p.pk %}" class="mt-2 col-md-6">{% csrf_token %}<input class="form-control form-control-sm mb-2" name="ly_do" placeholder="Lý do (không bắt buộc)"><button class="btn btn-sm btn-outline-danger">Hủy phiếu</button></form></details>{% endif %}
 {% if kiem_tra %}<div class="card mb-3"><div class="card-body"><h2 class="h6">Kiểm tra phiếu (người quản lý kho)</h2>
 <p class="small text-muted">Đối chiếu phiếu với Văn bản/Tờ trình đã được duyệt; với người ngoài đơn vị, kiểm tra giấy giới thiệu và giấy tờ tùy thân (QĐ 424 Điều 14).</p>
+{% if p.khong_dang_nhap %}<p class="small text-warning-emphasis">Phiếu lập không đăng nhập: danh tính do người sử dụng tự khai. Gọi số {{ p.so_dien_thoai }} để xác nhận nếu cần. Phiếu không đạt sẽ kết thúc (không trả lại để sửa); người sử dụng lập phiếu mới.</p>{% endif %}
 <form method="post" action="{% url 'phieu_kiem_tra' p.pk %}">{% csrf_token %}<textarea class="form-control mb-2" name="y_kien" rows="2" placeholder="Ý kiến (bắt buộc khi trả lại)"></textarea>
 <button class="btn btn-sm btn-success" name="ket_qua" value="dat">Đạt, trình Lãnh đạo duyệt</button> <button class="btn btn-sm btn-outline-danger" name="ket_qua" value="tra_lai">Trả lại để bổ sung</button></form></div></div>{% endif %}
 {% if duyet %}<div class="card mb-3"><div class="card-body"><h2 class="h6">Duyệt phiếu (Lãnh đạo lưu trữ)</h2>

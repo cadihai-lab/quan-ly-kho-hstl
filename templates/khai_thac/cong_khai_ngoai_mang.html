@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Cần đăng nhập{% endblock %}
+{% block content %}
+{% include "khai_thac/_dau_cong_khai.html" %}
+<h1 class="h5">Tra cứu không đăng nhập chỉ dùng trong mạng nội bộ</h1>
+<p>Máy của anh/chị đang truy cập từ ngoài mạng nội bộ chi nhánh. Vui lòng <a href="{% url 'dang_nhap' %}">đăng nhập</a>, hoặc dùng máy trong chi nhánh để tra cứu và lập phiếu.</p>
+{% endblock %}

@@ -1,5 +1,6 @@
 from django.urls import include, path
 
+from apps.khai_thac import cong_khai as kt_cong_khai
 from apps.tai_khoan import views as tk_views
 
 urlpatterns = [
@@ -10,6 +11,8 @@ urlpatterns = [
     path("kho/", include("apps.kho.urls")),
     path("ho-so/", include("apps.ho_so.urls")),
     path("khai-thac/", include("apps.khai_thac.urls")),
+    path("tra-cuu/", kt_cong_khai.tra_cuu, name="tra_cuu_cong_khai"),
+    path("tra-cuu/lap-phieu/", kt_cong_khai.lap_phieu, name="lap_phieu_cong_khai"),
     path("xet-huy/", include("apps.xet_huy.urls")),
     path("kiem-ke/", include("apps.kiem_ke.urls")),
     path("dieu-chuyen/", include("apps.dieu_chuyen.urls")),

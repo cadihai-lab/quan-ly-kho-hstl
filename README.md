@@ -181,6 +181,16 @@ khoản) mà không cần phiếu; xem phòng khác cần quyền theo phân cô
    Hư hỏng/mất: lập **biên bản M15**, in, xin ý kiến Lãnh đạo lưu trữ.
 6. **Quá hạn trả**: danh sách "Quá hạn trả" để người quản lý kho báo cáo Lãnh đạo (hệ thống không tự đặt hạn).
 
+**Không có tài khoản** (chi nhánh xác nhận 04/12/2026): trang `/tra-cuu/` (liên kết ở trang đăng nhập) cho cán bộ
+chưa có tài khoản tra cứu và lập phiếu, **chỉ từ máy trong mạng nội bộ** (`MANG_NOI_BO`, mặc định các dải địa chỉ
+riêng 10/8, 172.16/12, 192.168/16 và 127/8); ngoài mạng phải đăng nhập. Tra cứu cần từ khóa (ít nhất 2 ký tự) hoặc
+năm, tối đa `TRA_CUU_CONG_KHAI_TOI_DA` (100) kết quả, chỉ hiện hồ sơ đã nộp lưu/trong kho/chờ hủy với mã, tiêu đề,
+đơn vị, năm, thời hạn (không hiện nơi đặt, ghi chú, nội dung sổ cũ). Phiếu tự khai họ tên, chức vụ, đơn vị, số điện
+thoại, không tải tệp; vào thẳng bước người quản lý kho kiểm tra, mang nhãn "không đăng nhập"; kiểm tra không đạt thì
+phiếu kết thúc (không trả lại vì không ai sửa được). Mỗi máy tối đa `PHIEU_KHONG_DANG_NHAP_MOI_GIO` (3) phiếu/giờ;
+nhật ký ghi địa chỉ máy. Người quản lý kho đối chiếu người thật khi giao (ký M14). Người ngoài Agribank vẫn do cán bộ
+lưu trữ lập thay.
+
 Các bản M13, M14, M15 in ra để ký tay, quét PDF tải lên phiếu. Không xóa phiếu, sổ giao nhận, biên bản (ứng dụng và
 trigger CSDL); phiếu chưa kiểm tra chỉ được người lập hủy. Mọi bước đều ghi nhật ký hệ thống.
 
