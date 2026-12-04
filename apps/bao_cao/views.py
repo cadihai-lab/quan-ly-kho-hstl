@@ -57,7 +57,26 @@ def thong_ke(request):
                     doi_tuong="Báo cáo thống kê", mo_ta=f"Xuất Excel {sl['tu']:%d/%m/%Y}–{sl['den']:%d/%m/%Y}"
                     + (f", đơn vị {sl['don_vi']}" if sl["don_vi"] else ""))
         return _excel(sl)
-    return render(request, "bao_cao/thong_ke.html", {"form": form, "sl": sl})
+    return render(request, "bao_cao/thong_ke.html", {"form": form, "sl": sl, "bd": _bieu_do(sl) if sl else None})
+
+
+def _bieu_do(sl):
+    """Số liệu cho biểu đồ HTML/CSS trên trang, dựng lại từ đúng các bảng đã có (không thêm chỉ tiêu)."""
+    from apps.tai_khoan.bieu_do import co_cau_thoi_han
+
+    t = sl["tong_dv"]
+    theo_dv = sorted(({"nhan": d["ten"] or d["ma"], "so": d["tong"]} for d in sl["theo_dv"]), key=lambda d: -d["so"])
+    theo_nam = [{"nhan": d["nam_ket_thuc"], "so": d["tong"]} for d in sl["theo_nam"] if d["nam_ket_thuc"]][-20:]
+    k = sl["ky"]
+    hoat_dong = [{"nhan": "Tiếp nhận nộp lưu", "so": k["tiep_nhan"]}, {"nhan": "Nhập kho", "so": k["nhap_kho"]},
+                 {"nhan": "Nhập từ dữ liệu cũ", "so": k["du_lieu_cu"]},
+                 {"nhan": "Phiếu khai thác đã giao", "so": k["khai_thac_phieu"]},
+                 {"nhan": "Hồ sơ đã tiêu hủy", "so": k["da_huy"]}]
+    phan, tong = co_cau_thoi_han(t.get("vinh_vien", 0), t.get("co_thoi_han", 0), t.get("khac", 0))
+    return {"theo_dv": theo_dv, "toi_da_dv": max([d["so"] for d in theo_dv] or [0]),
+            "theo_nam": theo_nam, "toi_da_nam": max([d["so"] for d in theo_nam] or [0]),
+            "hoat_dong": hoat_dong, "toi_da_hd": max(d["so"] for d in hoat_dong),
+            "thoi_han": phan, "tong": tong}
 
 
 def _excel(sl):

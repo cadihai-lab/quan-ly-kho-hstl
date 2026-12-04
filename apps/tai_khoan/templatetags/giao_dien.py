@@ -18,3 +18,15 @@ _MAU = {
 def lop_trang_thai(ma):
     """Lớp CSS cho nhãn trạng thái; trạng thái chưa khai báo dùng màu xám."""
     return _MAU.get(ma, "")
+
+
+@register.filter
+def ty_le(gia_tri, toi_da):
+    """Phần trăm (0-100, số nguyên) của gia_tri so với toi_da, dùng cho độ dài thanh biểu đồ."""
+    try:
+        gia_tri, toi_da = float(gia_tri or 0), float(toi_da or 0)
+    except (TypeError, ValueError):
+        return 0
+    if toi_da <= 0:
+        return 0
+    return max(0, min(100, round(gia_tri * 100 / toi_da)))

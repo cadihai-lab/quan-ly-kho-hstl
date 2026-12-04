@@ -1,0 +1,8 @@
+{% load l10n %}{# Biểu đồ vành khuyên bằng CSS conic-gradient. Tham số: phan = [{nhan, so, mau, pt_dau, pt_cuoi}], tong, chu #}
+<div class="bd-tron-khung">
+  <div class="bd-tron" role="img" aria-label="{% for p in phan %}{{ p.nhan }} {{ p.so }}{% if not forloop.last %}, {% endif %}{% endfor %}"
+       style="background: conic-gradient({% for p in phan %}{{ p.mau }} {{ p.pt_dau|unlocalize }}% {{ p.pt_cuoi|unlocalize }}%{% if not forloop.last %}, {% endif %}{% empty %}#E3E5E8 0 100%{% endfor %});">
+    <div class="bd-tron-giua"><b>{{ tong }}</b><span>{{ chu }}</span></div>
+  </div>
+  <ul class="bd-chu-giai list-unstyled m-0">{% for p in phan %}<li><i style="background: {{ p.mau }}"></i>{{ p.nhan }} <b>{{ p.so }}</b></li>{% endfor %}</ul>
+</div>

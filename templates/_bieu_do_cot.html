@@ -1,0 +1,8 @@
+{% load giao_dien %}{# Biểu đồ cột bằng HTML/CSS. Tham số: cot = [{nhan, so, url?}], toi_da #}
+<div class="bd-cot" role="list">
+{% for c in cot %}<div class="bd-cot-muc" role="listitem" title="{{ c.nhan }}: {{ c.so }}">
+  <span class="bd-cot-so">{{ c.so }}</span>
+  <span class="bd-cot-thanh"><span style="height: {{ c.so|ty_le:toi_da }}%"></span></span>
+  <span class="bd-cot-nhan">{{ c.nhan }}</span>
+</div>{% empty %}<div class="text-muted small">Chưa có số liệu.</div>{% endfor %}
+</div>

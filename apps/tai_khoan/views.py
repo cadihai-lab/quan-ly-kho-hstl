@@ -26,11 +26,12 @@ class DangNhapView(LoginView):
 
 @login_required
 def trang_chu(request):
-    from .tong_quan import chi_so
+    from .tong_quan import bieu_do, chi_so
 
     the_so, viec = chi_so(request.user)
     return render(request, "trang_chu.html", {"phan_cong": phan_cong_hieu_luc(request.user), "the_so": the_so,
-                                               "viec": viec})
+                                               "viec": viec, "so_viec": sum(1 for v in viec if v["so"] and v["ten"] != "Tài liệu đang cho sử dụng"),
+                                               "bd": bieu_do(request.user)})
 
 
 @login_required
