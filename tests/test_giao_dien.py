@@ -62,3 +62,13 @@ class NhanTangQrTest(KhaiThacCoSo):
     def test_o_quet_qr_co_tren_trang_kiem_ke(self):
         self.client.force_login(self.ql_kho)
         self.assertContains(self.client.get(reverse("hop_ds")), "data-quet-qr")
+
+
+class LoiCsrfTest(KhaiThacCoSo):
+    def test_trang_loi_csrf_tieng_viet(self):
+        from django.test import Client
+
+        c = Client(enforce_csrf_checks=True)
+        r = c.post(reverse("dang_nhap"), {"username": "x", "password": "y"})
+        self.assertEqual(r.status_code, 403)
+        self.assertContains(r, "Mở lại trang đăng nhập", status_code=403)
