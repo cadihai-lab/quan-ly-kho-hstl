@@ -28,7 +28,6 @@ không thay nhãn, bìa theo mẫu của QT 2719. Bấm Ctrl+P để in, chọn 
 {% for n in nhan %}
 <div class="nhan">{{ n.qr }}<div class="chu"><div class="dv">{{ n.hs.don_vi.ten }}</div><div class="ma">{{ n.hs.ma }}</div><div class="td">{{ n.hs.tieu_de }}</div>
 <div class="tt"><div>Thời hạn: <b>{% if n.hs.can_ra_soat %}cần rà soát{% else %}{{ n.hs.thoi_han_hien_thi|default:"chưa xác định" }}{% endif %}</b></div>
-<div>{% if n.hs.thoi_han_loai == "VINH_VIEN" and not n.hs.can_ra_soat %}Không hết hạn{% elif n.hs.nam_het_han %}Hết hạn: <b>31/12/{{ n.hs.nam_het_han|add:"-1"|stringformat:"d" }}</b>{% else %}Hết hạn: chưa tính được{% endif %}</div>
 {% if n.hs.ma_noi_dat %}<div>Nơi đặt: {{ n.hs.ma_noi_dat }}</div>{% endif %}</div></div></div>
 {% endfor %}
 </div>
