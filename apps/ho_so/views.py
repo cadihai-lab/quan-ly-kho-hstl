@@ -15,7 +15,7 @@ from apps.tai_khoan.models import NguoiDung
 from apps.tai_khoan.phan_quyen import (_pham_vi_cua, co_quyen, don_vi_trong_pham_vi, phan_cong_hieu_luc, tu_choi,
                                        yeu_cau_quyen)
 
-from . import dich_vu
+from . import dich_vu, thoi_han
 from .forms import BanQuetForm, DotNhapKhoForm, DotNopLuuForm, HoSoForm, NhapTepHoSoForm, PhongForm
 from .models import DotNhapKho, DotNopLuu, HoSo, Phong
 
@@ -158,7 +158,8 @@ def ho_so_ds(request):
         "ds_don_vi": ds_don_vi.order_by("ma"), "ds_thoi_han": LOC_THOI_HAN,
         "ky_nhap": khoang_ngay(v["nhap_tu"], v["nhap_den"]), "ky_huy": khoang_ngay(v["huy_tu"], v["huy_den"]),
         "ds_hinh_thuc": HoSo.HinhThuc.choices, "ds_nguon": HoSo.Nguon.choices,
-        "tham_so": urlencode({k: x for k, x in v.items() if x})})
+        "tham_so": urlencode({k: x for k, x in v.items() if x}),
+        "sua_thoi_han": co_quyen(request.user, QH.TIEP_NHAN)})
 
 
 _DUOC_IN_NHAN = (QH.TIEP_NHAN, QH.NHAP_KHO, "kho.quan_ly_hop")
@@ -222,6 +223,8 @@ def ho_so_chi_tiet(request, pk):
     return render(request, "ho_so/ho_so_chi_tiet.html", {"hs": hs, "sua_duoc": _sua_duoc(u, hs),
                                                          "lich_su": lich_su, "dang_dung": dang_dung,
                                                          "xet_huy": xet_huy, "doi_noi_dat": doi_noi_dat,
+                                                         "sua_thoi_han": co_quyen(u, QH.TIEP_NHAN)
+                                                         and thoi_han.ly_do_khong_sua(hs) is None,
                                                          "in_nhan": bool(hs.ma) and any(co_quyen(u, m)
                                                                                         for m in _DUOC_IN_NHAN)})
 
@@ -837,3 +840,93 @@ def nhap_kho_tu_tep(request):
     return render(request, "ho_so/nhap_kho_tu_tep_xem.html", {
         "phien": phien, "ket_qua": ket_qua, "loi": loi, "so_dong": len(ds),
         "so_ra_soat": sum(bool(k["ra_soat"]) for k in ket_qua)})
+
+
+# ---------------- Sửa thời hạn bảo quản (từng hồ sơ / theo lô) ----------------
+
+def _yeu_cau_sua_thoi_han(view):
+    def _v(request, *a, **kw):
+        from django.contrib.auth.views import redirect_to_login
+
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path())
+        if not co_quyen(request.user, QH.TIEP_NHAN):
+            return tu_choi(request, "Thiếu quyền sửa thời hạn bảo quản")
+        return view(request, *a, **kw)
+
+    _v.__name__ = view.__name__
+    return _v
+
+
+@_yeu_cau_sua_thoi_han
+def ho_so_sua_thoi_han(request, pk):
+    from .forms import ThoiHanForm
+
+    hs = get_object_or_404(ho_so_trong_pham_vi(request.user).select_related("loai_ho_so"), pk=pk)
+    if (ly_do := thoi_han.ly_do_khong_sua(hs)) is not None:
+        messages.error(request, f"Không sửa được thời hạn. {ly_do}")
+        return redirect("ho_so_chi_tiet", pk=hs.pk)
+    form = ThoiHanForm(request.POST or None, initial={"can_cu": hs.thoi_han_can_cu})
+    if request.method == "POST" and form.is_valid():
+        try:
+            so = thoi_han.ap_dung([hs.pk], nguoi_dung=request.user, **form.gia_tri())
+        except ValidationError as e:
+            messages.error(request, " ".join(e.messages))
+        else:
+            messages.success(request, "Đã sửa thời hạn bảo quản." if so else "Thời hạn không thay đổi.")
+            return redirect("ho_so_chi_tiet", pk=hs.pk)
+    return render(request, "ho_so/thoi_han.html", {"form": form, "hs": hs})
+
+
+def _ho_so_cua_lo(request, du_lieu):
+    """Tập hồ sơ được chọn: danh sách id, hoặc mọi hồ sơ khớp bộ lọc (tham số 'loc' dạng query string)."""
+    from django.http import QueryDict
+
+    base = ho_so_trong_pham_vi(request.user)
+    if du_lieu.get("tat_ca") == "1":
+        loc = QueryDict(du_lieu.get("loc", ""))
+        qs, _ = loc_ho_so(base, loc, _pham_vi_xem(request.user))
+        return qs, loc.urlencode()
+    ids = [int(i) for i in du_lieu.getlist("id") if i.isdigit()][:thoi_han.TOI_DA_MOT_LO + 1]
+    return base.filter(pk__in=ids), ""
+
+
+@_yeu_cau_sua_thoi_han
+def ho_so_thoi_han_lo(request):
+    """Bước 1 (GET từ danh sách): chọn thời hạn. Bước 2 (POST xem_truoc): xem trước. Bước 3 (POST ap_dung): ghi."""
+    from collections import Counter
+
+    from .forms import ThoiHanForm
+
+    du_lieu = request.POST if request.method == "POST" else request.GET
+    qs, loc = _ho_so_cua_lo(request, du_lieu)
+    duoc, khong = thoi_han.tach_sua_duoc(qs)
+    so_duoc, so_khong = duoc.count(), khong.count()
+    ctx = {"tat_ca": du_lieu.get("tat_ca") == "1", "loc": loc,
+           "ds_id": [] if du_lieu.get("tat_ca") == "1" else list(qs.values_list("pk", flat=True)),
+           "so_duoc": so_duoc, "so_khong": so_khong, "toi_da": thoi_han.TOI_DA_MOT_LO,
+           "khong_mau": khong.select_related("don_vi")[:20],
+           "quay_lai": reverse("ho_so_ds") + (f"?{loc}" if loc else "")}
+    form = ThoiHanForm(request.POST or None)
+    if request.method == "POST" and form.is_valid() and so_duoc:
+        if "ap_dung" in request.POST:
+            if str(so_duoc) != request.POST.get("so_xac_nhan"):
+                messages.error(request, f"Số hồ sơ đã thay đổi từ lúc xem trước (nay còn {so_duoc}). Xem trước lại.")
+            else:
+                try:
+                    so = thoi_han.ap_dung(list(duoc.values_list("pk", flat=True)), nguoi_dung=request.user,
+                                          mo_ta_lo=f"sửa theo lô {so_duoc} hồ sơ", **form.gia_tri())
+                except ValidationError as e:
+                    messages.error(request, " ".join(e.messages))
+                else:
+                    messages.success(request, f"Đã sửa thời hạn {so} hồ sơ"
+                                     + (f"; {so_duoc - so} hồ sơ đã đúng thời hạn này." if so < so_duoc else "."))
+                    return redirect(ctx["quay_lai"])
+        ctx["xem_truoc"] = {
+            "moi": form.hien_thi_moi(),
+            "nhom_cu": Counter(duoc.values_list("thoi_han_hien_thi", flat=True)).most_common(),
+            "mau": duoc.select_related("don_vi").order_by("nam_ket_thuc", "id")[:100]}
+    elif request.method == "POST" and not so_duoc:
+        messages.error(request, "Không có hồ sơ nào sửa được thời hạn trong lựa chọn này.")
+    ctx["form"] = form
+    return render(request, "ho_so/thoi_han_lo.html", ctx)

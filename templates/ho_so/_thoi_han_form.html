@@ -1,0 +1,23 @@
+{% if not form.co_danh_muc %}<div class="alert alert-info small">Chưa có danh mục hồ sơ nào đang hiệu lực, nên chỉ nhập tay được. Khi danh mục được ghi nhận ban hành, có thể chọn thẳng mục danh mục.</div>{% endif %}
+{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+<div class="mb-3" data-thoi-han-cach>
+  <div class="form-label">{{ form.cach.label }} *</div>
+  {% for r in form.cach %}<div class="form-check">{{ r.tag }} <label class="form-check-label" for="{{ r.id_for_label }}">{{ r.choice_label }}</label></div>{% endfor %}
+  {% for e in form.cach.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+</div>
+<div class="mb-3" data-thoi-han-nhom="DANH_MUC">
+  <label class="form-label" for="{{ form.loai_ho_so.id_for_label }}">{{ form.loai_ho_so.label }}</label>{{ form.loai_ho_so }}
+  <div class="form-text">{{ form.loai_ho_so.help_text }}</div>
+  {% for e in form.loai_ho_so.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+</div>
+<div class="row g-2 mb-3" data-thoi-han-nhom="NHAP_TAY">
+  <div class="col-6"><label class="form-label" for="{{ form.thoi_han.id_for_label }}">{{ form.thoi_han.label }}</label>{{ form.thoi_han }}
+    {% for e in form.thoi_han.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+  <div class="col-6"><label class="form-label" for="{{ form.so_nam.id_for_label }}">{{ form.so_nam.label }}</label>{{ form.so_nam }}
+    <div class="form-text">{{ form.so_nam.help_text }}</div>
+    {% for e in form.so_nam.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+</div>
+<div class="mb-3"><label class="form-label" for="{{ form.can_cu.id_for_label }}">{{ form.can_cu.label }} *</label>{{ form.can_cu }}
+  <div class="form-text">{{ form.can_cu.help_text }}</div>
+  {% for e in form.can_cu.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+<div class="mb-3 form-check">{{ form.xong_ra_soat }} <label class="form-check-label" for="{{ form.xong_ra_soat.id_for_label }}">{{ form.xong_ra_soat.label }}</label></div>

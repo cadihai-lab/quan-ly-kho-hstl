@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Sửa thời hạn theo lô{% endblock %}
+{% block content %}
+<h1 class="h4">Sửa thời hạn bảo quản theo lô</h1>
+<p class="small mb-2">{% if tat_ca %}Mọi hồ sơ khớp bộ lọc{% else %}Các hồ sơ đã tích chọn{% endif %}: <strong>{{ so_duoc }}</strong> hồ sơ sửa được{% if so_khong %}, <strong>{{ so_khong }}</strong> hồ sơ sẽ bị bỏ qua (xem bên dưới){% endif %}. <a href="{{ quay_lai }}">Quay lại danh sách</a></p>
+{% if so_duoc > toi_da %}<div class="alert alert-danger small">Mỗi lần sửa tối đa {{ toi_da }} hồ sơ. Hãy lọc hẹp hơn (ví dụ theo năm) rồi làm nhiều lần.</div>{% endif %}
+<form method="post">{% csrf_token %}
+{% if tat_ca %}<input type="hidden" name="tat_ca" value="1"><input type="hidden" name="loc" value="{{ loc }}">{% else %}{% for i in ds_id %}<input type="hidden" name="id" value="{{ i }}">{% endfor %}{% endif %}
+{% if xem_truoc %}
+<div class="card mb-3 border-warning"><div class="card-body">
+  <h2 class="h6">Xem trước: {{ so_duoc }} hồ sơ sẽ có thời hạn <strong>{{ xem_truoc.moi }}</strong></h2>
+  <p class="small mb-1">Thời hạn hiện tại của các hồ sơ này:</p>
+  <ul class="small">{% for th, so in xem_truoc.nhom_cu %}<li>{{ th|default:"Chưa có" }}: {{ so }} hồ sơ{% if th == "Vĩnh viễn" and th != xem_truoc.moi %} <span class="badge text-bg-danger">bỏ Vĩnh viễn</span>{% endif %}</li>{% endfor %}</ul>
+  <p class="small mb-1">Căn cứ: {{ form.cleaned_data.can_cu }}{% if form.cleaned_data.xong_ra_soat %} · xóa nội dung "Cần rà soát"{% endif %}</p>
+  <div class="table-responsive" style="max-height:20rem"><table class="table table-sm small bg-white mb-2"><thead><tr><th>Hồ sơ</th><th>Đơn vị</th><th>Năm KT</th><th>Thời hạn cũ → mới</th></tr></thead><tbody>
+  {% for h in xem_truoc.mau %}<tr><td>{{ h.ma|default:h.pk }} · {{ h.tieu_de|truncatechars:60 }}</td><td>{{ h.don_vi.ma }}</td><td>{{ h.nam_ket_thuc|default:"–" }}</td><td>{{ h.thoi_han_hien_thi|default:"–" }} → {{ xem_truoc.moi }}</td></tr>{% endfor %}
+  {% if so_duoc > 100 %}<tr><td colspan="4" class="text-muted">… và {{ so_duoc|add:"-100" }} hồ sơ khác</td></tr>{% endif %}
+  </tbody></table></div>
+  <input type="hidden" name="so_xac_nhan" value="{{ so_duoc }}">
+  <button class="btn btn-danger" name="ap_dung" value="1" type="submit">Áp dụng cho {{ so_duoc }} hồ sơ</button>
+  <span class="small text-muted ms-2">Mỗi hồ sơ được ghi một dòng nhật ký.</span>
+</div></div>
+{% endif %}
+<div class="col-md-8">
+{% include "ho_so/_thoi_han_form.html" %}
+<button class="btn btn-success" name="xem_truoc" value="1" type="submit" {% if not so_duoc %}disabled{% endif %}>Xem trước</button>
+</div>
+</form>
+{% if so_khong %}<h2 class="h6 mt-4">Hồ sơ bị bỏ qua ({{ so_khong }})</h2>
+<p class="small text-muted">Chỉ sửa được hồ sơ chờ tiếp nhận, đã nộp lưu hoặc đang trong kho, và không nằm trong danh mục của đợt xét hủy chưa xong.</p>
+<ul class="small">{% for h in khong_mau %}<li><a href="{% url 'ho_so_chi_tiet' h.pk %}">{{ h.ma|default:h.pk }}</a> · {{ h.tieu_de|truncatechars:60 }} · {{ h.get_trang_thai_display }}</li>{% endfor %}{% if so_khong > 20 %}<li class="text-muted">…</li>{% endif %}</ul>{% endif %}
+<script src="{% static 'js/thoi_han.js' %}"></script>
+{% endblock %}
