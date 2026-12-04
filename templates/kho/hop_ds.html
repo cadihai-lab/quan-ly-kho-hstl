@@ -5,7 +5,7 @@
   <h1 class="h4 m-0">Hộp/cặp/bìa tài liệu</h1>
   {% if co_quyen_hop %}<a class="btn btn-success" href="{% url 'hop_them' %}">Thêm hộp</a>{% endif %}
 </div>
-<form class="mb-3" method="get"><input class="form-control" name="q" value="{{ tu_khoa }}" placeholder="Nhập hoặc quét mã QR số hộp, mã vị trí" autofocus></form>
+<form class="mb-3 d-flex flex-wrap gap-2" method="get"><input class="form-control" style="max-width:28rem" name="q" value="{{ tu_khoa }}" placeholder="Nhập hoặc quét mã QR số hộp, mã vị trí" autofocus data-quet-qr></form>
 <form method="get" action="{% url 'hop_nhan' %}" target="_blank">
 <div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon">
 <thead><tr>{% if co_quyen_hop %}<th></th>{% endif %}<th>Số hộp</th><th>Vị trí</th><th>Đơn vị</th><th>Từ – đến hồ sơ số</th></tr></thead><tbody>

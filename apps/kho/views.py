@@ -232,6 +232,26 @@ def hop_di_chuyen(request, pk):
 
 
 @yeu_cau_quyen(QK.HOP)
+def vi_tri_nhan_qr(request, pk):
+    """Nhãn QR cho tầng kệ (ngăn): dán ở mép tầng để quét khi kiểm kê, giao nhận hồ sơ để rời.
+
+    Đây là nhãn nội bộ của ứng dụng, không phải mẫu M08 của QT 2719 (M08 dành cho hộp/cặp). QR chỉ chứa mã vị trí.
+    """
+    vt = get_object_or_404(ViTri.objects.select_related("kho"), pk=pk)
+    if (r := _trong_pham_vi(request, QK.HOP, vt)) is not None:
+        return r
+    ids = vt.ds_id_hau_due() | {vt.pk}
+    ds = list(ViTri.objects.filter(pk__in=ids, loai=ViTri.Loai.NGAN, con_su_dung=True).order_by("ma")[:600])
+    kho = vt.kho_goc
+    nhan = [{"vt": n, "qr": mark_safe(segno.make_qr(n.ma, error="m").svg_inline(omitsize=True, border=4))} for n in ds]
+    if ds:
+        nhat_ky.ghi(NhatKyHeThong.HanhDong.IN_NHAN, nguoi_dung=request.user, dia_chi_ip=lay_ip(request),
+                    doi_tuong="kho.ViTri", doi_tuong_id=vt.pk,
+                    mo_ta=f"In nhãn QR cho {len(ds)} tầng kệ thuộc {vt.ma}")
+    return render(request, "kho/nhan_tang_qr.html", {"nhan": nhan, "kho": kho, "vt": vt})
+
+
+@yeu_cau_quyen(QK.HOP)
 def hop_nhan(request):
     """Trang in nhãn M08 (QT 2719): 120 x 90 mm, thêm mã QR chứa số hộp."""
     ids = [int(i) for i in request.GET.getlist("id") if i.isdigit()][:200]

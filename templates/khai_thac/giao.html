@@ -5,8 +5,9 @@
 <div class="alert alert-light small"><strong>Yêu cầu:</strong> {{ p.noi_dung|linebreaksbr }}<br>{{ p.get_hinh_thuc_display }} · số lượng {{ p.so_luong }}{% if p.han_tra %} · đến {{ p.han_tra|date:"d/m/Y" }}{% endif %}</div>
 <form method="get" class="row g-2 mb-3">{% for i in chon %}<input type="hidden" name="chon" value="{{ i }}">{% endfor %}
 <div class="col-12 col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Từ khóa, mã hồ sơ, hồ sơ số" aria-label="Từ khóa"></div>
-<div class="col-8 col-md-3"><input class="form-control" name="hop" value="{{ hop }}" placeholder="Số hộp/cặp/bìa (quét QR) hoặc mã tầng" aria-label="Số hộp hoặc mã tầng"></div>
-<div class="col-4 col-md-3"><button class="btn btn-outline-success w-100">Tìm</button></div></form>
+<div class="col-8 col-md-3"><input class="form-control" name="hop" value="{{ hop }}" placeholder="Số hộp/cặp/bìa (quét QR) hoặc mã tầng" aria-label="Số hộp hoặc mã tầng" data-quet-qr data-quet-qr-sau="#cho-nut-quet"></div>
+<div class="col-4 col-md-3"><button class="btn btn-outline-success w-100">Tìm</button></div>
+<div class="col-12" id="cho-nut-quet"></div></form>
 <form method="post">{% csrf_token %}
 <div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th></th><th>Hồ sơ</th><th>Hộp/nơi đặt</th><th>Trạng thái</th></tr></thead><tbody>
 {% for h in da_chon %}<tr class="table-success"><td><input class="form-check-input" type="checkbox" name="ho_so" value="{{ h.pk }}" checked aria-label="Chọn"></td><td>{{ h }}</td><td>{{ h.ma_noi_dat|default:"–" }}</td><td class="small">{{ h.get_trang_thai_display }}</td></tr>{% endfor %}

@@ -4,6 +4,7 @@ from . import views as v
 
 urlpatterns = [
     path("", v.ho_so_ds, name="ho_so_ds"),
+    path("nhan-qr/", v.ho_so_nhan_qr, name="ho_so_nhan_qr"),
     path("<int:pk>/", v.ho_so_chi_tiet, name="ho_so_chi_tiet"),
     path("<int:pk>/sua/", v.ho_so_sua, name="ho_so_sua"),
     path("<int:pk>/huy-nhap/", v.ho_so_huy_nhap, name="ho_so_huy_nhap"),
