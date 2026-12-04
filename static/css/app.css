@@ -292,3 +292,46 @@ a.bd-cot-muc { text-decoration: none; cursor: pointer; } a.bd-cot-muc:hover .bd-
 .bang-cuon { max-height: 70vh; overflow: auto; border: 1px solid var(--vien); border-radius: 8px; }
 .bang-dinh thead th { position: sticky; top: 0; z-index: 1; background: #F6F7F8; box-shadow: inset 0 -1px 0 var(--vien); }
 .bang-dinh tfoot td { position: sticky; bottom: 0; background: #FBF3F5; }
+
+/* Trợ lý lưu trữ (templates/_tro_ly.html, static/js/tro_ly.js) */
+.tro-ly { position: fixed; right: 20px; bottom: 20px; z-index: 1040; }
+.tro-ly-nut { width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--mau-chinh); color: #fff;
+  box-shadow: 0 6px 18px rgba(174, 28, 63, .35); display: flex; align-items: center; justify-content: center; }
+.tro-ly-nut:hover { background: var(--mau-chinh-dam); } .tro-ly-nut svg { width: 28px; height: 28px; }
+.tro-ly.dang-mo .tro-ly-nut { display: none; }
+.tro-ly-khung { position: fixed; right: 20px; bottom: 20px; width: 400px; max-width: calc(100vw - 32px);
+  height: min(600px, calc(100vh - 110px)); background: #fff; border: 1px solid var(--vien); border-radius: 14px;
+  box-shadow: 0 18px 48px rgba(20, 24, 31, .22); display: flex; flex-direction: column; overflow: hidden; }
+.tro-ly-khung[hidden] { display: none; }
+.tro-ly-dau { display: flex; align-items: center; gap: .5rem; padding: .7rem .9rem; color: #fff;
+  background: linear-gradient(120deg, var(--mau-chinh), var(--mau-chinh-dam)); border-bottom: 3px solid var(--mau-vang); }
+.tro-ly-dau div { flex: 1; display: flex; flex-direction: column; line-height: 1.2; }
+.tro-ly-dau span { font-size: .72rem; opacity: .85; }
+.tro-ly-dong { background: none; border: 0; color: #fff; font-size: 1.6rem; line-height: 1; padding: 0 .2rem; }
+.tro-ly-xoa { background: rgba(255,255,255,.15); border: 0; color: #fff; font-size: .75rem; border-radius: 999px; padding: .2rem .6rem; }
+.tro-ly-noi-dung { flex: 1; overflow-y: auto; padding: .9rem; background: var(--nen); display: flex; flex-direction: column; gap: .6rem; font-size: .9rem; }
+.tl-nguoi { align-self: flex-end; max-width: 85%; background: var(--mau-chinh); color: #fff; padding: .5rem .75rem;
+  border-radius: 14px 14px 4px 14px; white-space: pre-wrap; word-break: break-word; }
+.tl-tro-ly { align-self: flex-start; max-width: 94%; background: #fff; border: 1px solid var(--vien); padding: .6rem .8rem;
+  border-radius: 14px 14px 14px 4px; }
+.tl-tro-ly p { margin: 0 0 .35rem; } .tl-tro-ly p:last-child { margin-bottom: 0; }
+.tl-khong-hieu { border-color: #F1D38A; background: #FFFBEA; }
+.tl-dang-nghi { color: var(--chu-phu); font-style: italic; }
+.tl-ds { list-style: none; margin: .45rem 0 0; padding: 0; border-top: 1px solid var(--vien); }
+.tl-ds li a { display: flex; flex-direction: column; padding: .4rem 0; border-bottom: 1px solid var(--vien); text-decoration: none; color: inherit; }
+.tl-ds li a:hover .tl-ds-nhan { color: var(--mau-chinh); text-decoration: underline; }
+.tl-ds-nhan { font-weight: 600; font-size: .86rem; } .tl-ds-phu { font-size: .76rem; color: var(--chu-phu); }
+.tl-nut { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem; }
+.tl-goi-y { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .55rem; }
+.tl-goi-y button { border: 1px solid #E8C3CD; background: var(--mau-chinh-nhat); color: var(--mau-chinh-dam);
+  border-radius: 999px; padding: .25rem .65rem; font-size: .8rem; text-align: left; }
+.tl-goi-y button:hover { background: #F1D3DB; }
+.tro-ly-hoi { display: flex; gap: .4rem; padding: .6rem; border-top: 1px solid var(--vien); background: #fff; }
+.tro-ly-hoi input { flex: 1; border: 1px solid var(--vien); border-radius: 999px; padding: .45rem .85rem; font-size: .9rem; min-width: 0; }
+.tro-ly-hoi input:focus { outline: 2px solid rgba(174, 28, 63, .25); border-color: var(--mau-chinh); }
+.tro-ly-hoi .btn { border-radius: 999px; padding-left: 1rem; padding-right: 1rem; }
+@media (max-width: 575.98px) {
+  .tro-ly { right: 14px; bottom: 14px; }
+  .tro-ly-khung { inset: 0; width: 100%; max-width: none; height: 100%; border-radius: 0; border: 0; }
+}
+@media print { .tro-ly { display: none !important; } }

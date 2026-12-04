@@ -1,0 +1,19 @@
+{# Trợ lý lưu trữ: nút tròn góc dưới phải + khung chat. Chỉ hiện khi đã đăng nhập. Logic ở static/js/tro_ly.js #}
+<div id="tro-ly" class="tro-ly" data-url="{% url 'tro_ly_hoi' %}" data-csrf="{{ csrf_token }}" data-nguoi="{{ user.pk }}">
+  <button type="button" class="tro-ly-nut" id="tro-ly-mo" aria-expanded="false" aria-controls="tro-ly-khung" title="Trợ lý lưu trữ">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6A.5.5 0 0 1 5 19.2V16h0A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8.5" cy="9.6" r="1.1" fill="currentColor"/><circle cx="12" cy="9.6" r="1.1" fill="currentColor"/><circle cx="15.5" cy="9.6" r="1.1" fill="currentColor"/></svg>
+    <span class="visually-hidden">Mở Trợ lý lưu trữ</span>
+  </button>
+  <section class="tro-ly-khung" id="tro-ly-khung" role="dialog" aria-label="Trợ lý lưu trữ" hidden>
+    <header class="tro-ly-dau">
+      <div><b>Trợ lý lưu trữ</b><span>Trả lời bằng số liệu thật, chạy trong mạng nội bộ</span></div>
+      <button type="button" class="tro-ly-xoa" id="tro-ly-moi" title="Bắt đầu lại">Làm mới</button>
+      <button type="button" class="tro-ly-dong" id="tro-ly-dong" aria-label="Đóng trợ lý">&times;</button>
+    </header>
+    <div class="tro-ly-noi-dung" id="tro-ly-noi-dung" aria-live="polite"></div>
+    <form class="tro-ly-hoi" id="tro-ly-form" autocomplete="off">
+      <input type="text" id="tro-ly-cau" maxlength="300" placeholder="Hỏi về hồ sơ, kho, thời hạn, nghiệp vụ…" aria-label="Câu hỏi">
+      <button type="submit" class="btn btn-success btn-sm">Gửi</button>
+    </form>
+  </section>
+</div>
