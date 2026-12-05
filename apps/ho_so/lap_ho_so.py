@@ -75,9 +75,37 @@ def ten_don_vi_tren_bia(don_vi):
 
 @yeu_cau_quyen(QH.LAP)
 def ho_so_dang_lap(request):
+    """Hồ sơ phòng đang lập, chưa vào đợt nộp lưu. Hồ sơ rời danh sách khi được đưa vào một đợt nộp lưu.
+
+    Lọc theo đơn vị (mặc định: đơn vị của người xem, nếu trong phạm vi), tình trạng và tiêu đề; chia trang.
+    """
+    from urllib.parse import urlencode
+
+    from django.core.paginator import Paginator
+
+    from apps.danh_muc.dich_vu import _khong_dau
+
+    pham_vi = don_vi_trong_pham_vi(request.user, QH.LAP)
     qs = _dang_lap(HoSo.objects.select_related("don_vi", "chung_tu_ket_thuc", "nguoi_tao", "lap_khong_dang_nhap"))
-    qs = qs.filter(don_vi__in=don_vi_trong_pham_vi(request.user, QH.LAP))
-    return render(request, "ho_so/dang_lap_ds.html", {"ds": qs.order_by("-ngay_mo", "-id")[:500]})
+    qs = qs.filter(don_vi__in=pham_vi)
+    ds_don_vi = list(pham_vi.order_by("ma"))
+    dv = request.GET.get("don_vi")
+    if dv is None:  # lần đầu mở trang: đơn vị của người xem
+        dv = str(request.user.don_vi_id) if any(d.pk == request.user.don_vi_id for d in ds_don_vi) else ""
+    if dv.isdigit():
+        qs = qs.filter(don_vi_id=int(dv))
+    tt = request.GET.get("tinh_trang", "")
+    if tt == "dang_lap":
+        qs = qs.filter(chung_tu_ket_thuc__isnull=True)
+    elif tt == "da_ket_thuc":
+        qs = qs.filter(chung_tu_ket_thuc__isnull=False)
+    q = request.GET.get("q", "").strip()[:100]
+    if q:
+        qs = qs.filter(tim_kiem__contains=_khong_dau(q))
+    trang = Paginator(qs.order_by("-ngay_mo", "-id"), 50).get_page(request.GET.get("trang"))
+    return render(request, "ho_so/dang_lap_ds.html", {
+        "ds": trang, "trang": trang, "ds_don_vi": ds_don_vi, "dv": dv, "tt": tt, "q": q,
+        "tham_so": urlencode({"don_vi": dv, "tinh_trang": tt, "q": q})})
 
 
 @yeu_cau_quyen(QH.LAP)

@@ -42,6 +42,9 @@ class HoSoForm(FormBootstrap, forms.ModelForm):
         elif not dang_lap:  # hồ sơ phòng đang lập (chưa vào đợt): các mục này bắt buộc khi kết thúc hồ sơ
             for ten in ("ma", "thoi_gian_bat_dau", "thoi_gian_ket_thuc", "so_to_trang"):
                 self.fields[ten].required = True
+        if not du_lieu_cu and self.instance.trang_thai == HoSo.TrangThai.NHAP:
+            # Quyết định 05/12/2026: ký hiệu thông tin do cán bộ lưu trữ ghi khi tiếp nhận; phòng để trống.
+            del self.fields["ma"]
         self.fields["loai_ho_so"].queryset = LoaiHoSo.objects.filter(
             bang__trang_thai=BangDanhMuc.TrangThai.HIEU_LUC).order_by("stt")
         if not sua_loai:
@@ -168,13 +171,16 @@ class ThoiHanForm(FormBootstrap, forms.Form):
 # ---------------- Phòng lập hồ sơ (QT 2719 Điều 5, mẫu M01–M03) ----------------
 
 class MoHoSoForm(FormBootstrap, forms.ModelForm):
-    """Bước 1: mở hồ sơ khi bắt đầu công việc: tên đơn vị, ngày mở, tiêu đề (và ký hiệu nếu đã có)."""
+    """Bước 1: mở hồ sơ khi bắt đầu công việc: tên đơn vị, ngày mở, tiêu đề.
+
+    Ký hiệu thông tin (mã hồ sơ) không có ở đây: cán bộ lưu trữ ghi khi tiếp nhận (quyết định 05/12/2026).
+    """
 
     loai_ho_so = LoaiHoSoChoice(label="Loại hồ sơ theo danh mục", queryset=LoaiHoSo.objects.none())
 
     class Meta:
         model = HoSo
-        fields = ["don_vi", "loai_ho_so", "ma", "tieu_de", "ngay_mo", "hinh_thuc", "ghi_chu"]
+        fields = ["don_vi", "loai_ho_so", "tieu_de", "ngay_mo", "hinh_thuc", "ghi_chu"]
         widgets = {"tieu_de": forms.Textarea(attrs={"rows": 3}),
                    "ngay_mo": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
                    "ghi_chu": forms.Textarea(attrs={"rows": 2})}
@@ -186,7 +192,6 @@ class MoHoSoForm(FormBootstrap, forms.ModelForm):
             qs = qs.filter(pk__in=don_vi_cho_phep)
         self.fields["don_vi"].queryset = qs
         self.fields["ngay_mo"].required = True
-        self.fields["ma"].help_text = "Có thể ghi sau; khi kết thúc hồ sơ thì bắt buộc (Bước 4 được chỉnh sửa)."
         self.fields["loai_ho_so"].queryset = LoaiHoSo.objects.filter(
             bang__trang_thai=BangDanhMuc.TrangThai.HIEU_LUC).order_by("stt")
 
@@ -212,9 +217,11 @@ class VanBanForm(FormBootstrap, forms.ModelForm):
 
 
 class KetThucHoSoForm(FormBootstrap, forms.ModelForm):
-    """Bước 4: kết thúc hồ sơ. Các trường của hồ sơ (ký hiệu, tiêu đề, thời gian, số tờ) cùng chứng từ kết thúc."""
+    """Bước 4: kết thúc hồ sơ. Các trường của hồ sơ (tiêu đề, thời gian, số tờ) cùng chứng từ kết thúc.
 
-    ma = forms.CharField(label="Ký hiệu thông tin (mã hồ sơ)", max_length=60)
+    Ký hiệu thông tin do cán bộ lưu trữ ghi khi tiếp nhận (quyết định 05/12/2026), phòng không ghi.
+    """
+
     tieu_de = forms.CharField(label="Tiêu đề hồ sơ", widget=forms.Textarea(attrs={"rows": 3}))
     thoi_gian_bat_dau = forms.CharField(label="Thời gian bắt đầu", max_length=10,
                                         help_text="Ngày sớm nhất của tài liệu trong hồ sơ: 15/03/2024, 03/2024 "
@@ -234,15 +241,15 @@ class KetThucHoSoForm(FormBootstrap, forms.ModelForm):
     def __init__(self, *args, ho_so, **kwargs):
         super().__init__(*args, **kwargs)
         self.ho_so = ho_so
-        for ten in ("ma", "tieu_de", "thoi_gian_bat_dau", "thoi_gian_ket_thuc", "so_to_trang"):
+        for ten in ("tieu_de", "thoi_gian_bat_dau", "thoi_gian_ket_thuc", "so_to_trang"):
             self.fields[ten].initial = getattr(ho_so, ten)
         # sắp các trường của hồ sơ lên đầu
-        self.order_fields(["ma", "tieu_de", "thoi_gian_bat_dau", "thoi_gian_ket_thuc", "so_to_trang"])
+        self.order_fields(["tieu_de", "thoi_gian_bat_dau", "thoi_gian_ket_thuc", "so_to_trang"])
 
     def clean(self):
         cd = super().clean()
         hs = self.ho_so
-        for ten in ("ma", "tieu_de", "thoi_gian_bat_dau", "thoi_gian_ket_thuc", "so_to_trang"):
+        for ten in ("tieu_de", "thoi_gian_bat_dau", "thoi_gian_ket_thuc", "so_to_trang"):
             if ten in cd:
                 setattr(hs, ten, cd[ten].strip() if isinstance(cd[ten], str) else cd[ten])
         try:

@@ -24,7 +24,7 @@ class LapHoSo(CoSo):
         return self.client.post(reverse("ho_so_lap", args=[hs.pk]), d)
 
     def ket_thuc(self, hs, **kw):
-        d = {"ma": "TH-2026-01", "tieu_de": hs.tieu_de, "thoi_gian_bat_dau": "01/12/2026",
+        d = {"tieu_de": hs.tieu_de, "thoi_gian_bat_dau": "01/12/2026",
              "thoi_gian_ket_thuc": "03/12/2026", "so_to_trang": 12, "ghi_muc_luc": "on", "tu_so": "1", "den_so": "12",
              "so_trung": "5a", "ngay_lap": "2026-12-05"}
         d.update(kw)
@@ -43,16 +43,17 @@ class LapHoSo(CoSo):
         self.client.post(reverse("dot_ho_so_da_lap", args=[dot.pk]), {"id": [hs.pk]})
         hs.refresh_from_db()
         self.assertIsNone(hs.dot_nop_luu_id)
-        r = self.ket_thuc(hs, ma="")
+        r = self.ket_thuc(hs, so_to_trang="")
         self.assertEqual(r.status_code, 200)
-        self.ket_thuc(hs)
+        self.assertNotContains(r, 'name="ma"')  # phòng không ghi ký hiệu
+        self.ket_thuc(hs, ma="TH-2026-01")  # có gửi lên cũng bỏ qua
         hs.refresh_from_db()
-        self.assertEqual((hs.ma, hs.so_to_trang, hs.nam_ket_thuc), ("TH-2026-01", 12, 2026))
+        self.assertEqual((hs.ma, hs.so_to_trang, hs.nam_ket_thuc), ("", 12, 2026))
         self.assertTrue(ChungTuKetThuc.objects.get(ho_so=hs).ghi_muc_luc)
         # in
         r = self.client.get(reverse("ho_so_in_lap", args=[hs.pk, "m01"]))
         self.assertContains(r, "Mẫu: M01")
-        self.assertContains(r, "<svg")
+        self.assertNotContains(r, 'class="qr"')  # chưa có ký hiệu thì chưa có QR
         self.assertContains(r, "CHI NHÁNH THỬ")
         self.assertContains(r, "PHÒNG TỔNG HỢP")
         r = self.client.get(reverse("ho_so_in_lap", args=[hs.pk, "m02"]))
@@ -112,6 +113,21 @@ class LapHoSo(CoSo):
         self.assertEqual(doc_so(21), "Hai mươi mốt")
         self.assertEqual(doc_so(105), "Một trăm lẻ năm")
         self.assertEqual(doc_so(1015), "Một nghìn không trăm mười lăm")
+
+    def test_ds_dang_lap_loc_va_roi_khi_vao_dot(self):
+        hs = self.mo()
+        url = reverse("ho_so_dang_lap")
+        r = self.client.get(url)
+        self.assertContains(r, "Hồ sơ đang lập thử")
+        self.assertContains(r, "1 hồ sơ")
+        self.assertNotContains(self.client.get(url, {"tinh_trang": "da_ket_thuc"}), "Hồ sơ đang lập thử")
+        self.assertNotContains(self.client.get(url, {"q": "khong co"}), "Hồ sơ đang lập thử")
+        self.assertContains(self.client.get(url, {"q": "dang lap"}), "Hồ sơ đang lập thử")
+        self.ket_thuc(hs)
+        self.assertContains(self.client.get(url, {"tinh_trang": "da_ket_thuc"}), "Hồ sơ đang lập thử")
+        dot = DotNopLuu.objects.create(don_vi=self.th, nguoi_lap=self.lap_th)
+        self.client.post(reverse("dot_ho_so_da_lap", args=[dot.pk]), {"id": [hs.pk]})
+        self.assertNotContains(self.client.get(url), "Hồ sơ đang lập thử")
 
 
 class MauCongKhai(CoSo):
