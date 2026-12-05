@@ -1,0 +1,4 @@
+<div class="btn-group mb-3" role="group" aria-label="Lưu hay chỉ in">
+  <a class="btn btn-sm {% if chon == 'luu' %}btn-success{% else %}btn-outline-success{% endif %}" href="{% if user.is_authenticated %}{% url 'ho_so_mo' %}{% else %}{% url 'mo_cong_khai' %}{% endif %}"{% if chon == 'luu' %} aria-current="page"{% endif %}>Lưu trên hệ thống</a>
+  <a class="btn btn-sm {% if chon == 'in' %}btn-success{% else %}btn-outline-success{% endif %}" href="{% url 'mau_ho_so_cong_khai' %}"{% if chon == 'in' %} aria-current="page"{% endif %}>Chỉ in, không lưu</a>
+</div>

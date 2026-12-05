@@ -110,7 +110,7 @@ def _sua_duoc(hs):
 
 def _urls(ma):
     goc = reverse("lap_cong_khai", args=[ma])
-    return {"lap": goc, "ket_thuc": goc + "ket-thuc/", "bo_goc": goc + "van-ban/",
+    return {"lap": goc, "ket_thuc": goc + "ket-thuc/", "bo_goc": goc + "van-ban/", "thao_tac": goc + "viec/",
             "in": {m: goc + f"in/{m}/" for m in ("m01", "m02", "m03")}}
 
 
@@ -153,6 +153,13 @@ def mo_cong_khai(request):
 def lap_cong_khai(request, ma):
     hs = _lay_theo_ma(ma)
     return lap_ho_so.trang_lap(request, hs, _sua_duoc(hs), _urls(ma), them={"cong_khai": True})
+
+
+@_chi_noi_bo
+@require_http_methods(["POST"])
+def thao_tac_cong_khai(request, ma, viec):
+    hs = _lay_theo_ma(ma)
+    return lap_ho_so.thao_tac_lap(request, hs, viec, reverse("lap_cong_khai", args=[ma]))
 
 
 @_chi_noi_bo

@@ -213,3 +213,111 @@ class LapKhongDangNhapTest(CoSo):
     def test_ngoai_mang(self):
         self.assertEqual(self.mo().status_code, 403)
         self.assertFalse(HoSo.objects.filter(tieu_de="Hồ sơ mở ngoài").exists())
+
+
+class NoiQuyTrinhTest(CoSo):
+    """Nút Nộp lưu / Rút khỏi đợt / Hủy hồ sơ trên trang lập, trang chung không đăng nhập, nhập kho từ đợt."""
+
+    def mo_ngoai(self, tieu_de="Hồ sơ nối quy trình"):
+        r = self.client.post(reverse("mo_cong_khai"), {
+            "don_vi": self.th.pk, "loai_ho_so": self.loai_5.pk, "tieu_de": tieu_de, "ngay_mo": "2026-12-01",
+            "hinh_thuc": "GIAY", "ho_ten": "Người Thử", "so_dien_thoai": "0900000000"})
+        self.assertEqual(r.status_code, 302)
+        return r["Location"], HoSo.objects.get(tieu_de=tieu_de)
+
+    def ket_thuc(self, url, hs):
+        self.client.post(url + "ket-thuc/", {"tieu_de": hs.tieu_de, "thoi_gian_bat_dau": "12/2026",
+                                             "thoi_gian_ket_thuc": "12/2026", "so_to_trang": 3,
+                                             "ngay_lap": "2026-12-05"})
+
+    def test_trang_chung_khong_dang_nhap(self):
+        r = self.client.get(reverse("trang_chu"))
+        self.assertContains(r, "Tra cứu hồ sơ")
+        self.assertContains(r, reverse("lap_phieu_cong_khai"))
+        self.assertContains(r, reverse("mo_cong_khai"))
+        self.assertContains(self.client.get(reverse("mo_cong_khai")), "Chỉ in, không lưu")
+        self.assertContains(self.client.get(reverse("mau_ho_so_cong_khai")), "Lưu trên hệ thống")
+        with override_settings(MANG_NOI_BO=["10.9.9.0/24"]):
+            r = self.client.get(reverse("trang_chu"))
+            self.assertEqual(r.status_code, 302)
+            self.assertIn(reverse("dang_nhap"), r["Location"])
+
+    def test_nop_luu_khong_dang_nhap_tao_dot_roi_rut(self):
+        url, hs = self.mo_ngoai()
+        # chưa kết thúc: không nộp được
+        self.client.post(url + "viec/nop/")
+        hs.refresh_from_db()
+        self.assertIsNone(hs.dot_nop_luu_id)
+        self.ket_thuc(url, hs)
+        self.assertContains(self.client.get(url), "Nộp lưu")
+        self.client.post(url + "viec/nop/")
+        hs.refresh_from_db()
+        dot = DotNopLuu.objects.get()
+        self.assertEqual((hs.dot_nop_luu_id, dot.don_vi_id, dot.nguoi_lap_id, dot.trang_thai),
+                         (dot.pk, self.th.pk, None, "NHAP"))
+        # hồ sơ thứ hai vào cùng đợt đang lập, không tạo đợt mới
+        url2, hs2 = self.mo_ngoai("Hồ sơ thứ hai")
+        self.ket_thuc(url2, hs2)
+        self.client.post(url2 + "viec/nop/")
+        self.assertEqual(DotNopLuu.objects.count(), 1)
+        self.assertEqual(dot.ho_so.count(), 2)
+        # rút khỏi đợt chưa gửi
+        self.client.post(url2 + "viec/rut/")
+        hs2.refresh_from_db()
+        self.assertIsNone(hs2.dot_nop_luu_id)
+        # đã vào đợt thì không hủy được
+        self.client.post(url + "viec/huy/")
+        hs.refresh_from_db()
+        self.assertEqual(hs.trang_thai, "NHAP")
+        # người có tài khoản của phòng gửi đợt; người không đăng nhập không gửi được
+        self.assertNotEqual(self.client.post(reverse("dot_gui", args=[dot.pk])).status_code, 200)
+        dot.refresh_from_db()
+        self.assertEqual(dot.trang_thai, "NHAP")
+        self.client.force_login(self.lap_th)
+        self.client.post(reverse("dot_gui", args=[dot.pk]))
+        dot.refresh_from_db()
+        self.assertEqual(dot.trang_thai, "CHO_TIEP_NHAN")
+
+    def test_huy_giu_vet(self):
+        from apps.nhat_ky.models import NhatKyHeThong
+
+        url, hs = self.mo_ngoai()
+        self.client.post(url, {"stt": 1, "trich_yeu": "Tờ trình", "ngay": "2026-12-02"})
+        self.client.post(url + "viec/huy/")
+        hs.refresh_from_db()
+        self.assertEqual(hs.trang_thai, "HUY_NHAP")
+        self.assertEqual(hs.van_ban.count(), 1)  # không xóa dữ liệu
+        self.assertTrue(NhatKyHeThong.objects.filter(mo_ta__startswith="Hủy hồ sơ đang lập").exists())
+        self.client.force_login(self.lap_th)
+        self.assertNotContains(self.client.get(reverse("ho_so_dang_lap")), "Hồ sơ nối quy trình")
+        # việc không hợp lệ
+        self.assertEqual(self.client.post(reverse("ho_so_thao_tac_lap", args=[hs.pk, "xoa"])).status_code, 404)
+
+    def test_dang_nhap_nop_luu_va_nhap_kho_tu_dot(self):
+        url, hs = self.mo_ngoai()
+        self.ket_thuc(url, hs)
+        self.client.force_login(self.lap_th)
+        r = self.client.post(reverse("ho_so_thao_tac_lap", args=[hs.pk, "nop"]))
+        self.assertRedirects(r, reverse("ho_so_lap", args=[hs.pk]))
+        hs.refresh_from_db()
+        dot = hs.dot_nop_luu
+        self.assertEqual(dot.nguoi_lap_id, self.lap_th.pk)
+        # phòng khác không thao tác được
+        self.client.force_login(self.lap_kt)
+        self.client.post(reverse("ho_so_thao_tac_lap", args=[hs.pk, "rut"]))
+        hs.refresh_from_db()
+        self.assertEqual(hs.dot_nop_luu_id, dot.pk)
+        self.client.force_login(self.lap_th)
+        self.client.post(reverse("dot_gui", args=[dot.pk]))
+        self.client.force_login(self.luu_tru)
+        tiep = {"phong": self.phong.pk, f"sql_{hs.pk}": "1", f"shs_{hs.pk}": "1", f"ma_{hs.pk}": "TH-NQT-1"}
+        self.client.post(reverse("dot_tiep_nhan", args=[dot.pk]), tiep)
+        r = self.client.get(reverse("dot_nop_luu_chi_tiet", args=[dot.pk]))
+        self.assertContains(r, "Lập đợt nhập kho cho 1 hồ sơ này")
+        hs.refresh_from_db()
+        self.assertContains(self.client.get(reverse("ho_so_lap", args=[hs.pk])), "Lưu trữ đã tiếp nhận")
+        du_lieu = {"nguoi_nhan": self.ql_kho.pk, "tinh_trang": "Tốt"}
+        r = self.client.post(reverse("nhap_kho_them") + f"?tu_dot={dot.pk}", du_lieu)
+        self.assertEqual(r.status_code, 302)
+        hs.refresh_from_db()
+        self.assertIsNotNone(hs.dot_nhap_kho_id)

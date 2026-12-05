@@ -12,6 +12,7 @@ urlpatterns = [
     path("<int:pk>/lap/", lap.ho_so_lap, name="ho_so_lap"),
     path("<int:pk>/lap/van-ban/<int:vb>/bo/", lap.van_ban_xoa, name="van_ban_xoa"),
     path("<int:pk>/ket-thuc/", lap.ho_so_ket_thuc, name="ho_so_ket_thuc"),
+    path("<int:pk>/lap/<str:viec>/", lap.ho_so_thao_tac, name="ho_so_thao_tac_lap"),
     path("<int:pk>/in/<str:mau>/", lap.ho_so_in_lap, name="ho_so_in_lap"),
     path("nop-luu/<int:pk>/ho-so-da-lap/", lap.dot_ho_so_da_lap, name="dot_ho_so_da_lap"),
     path("<int:pk>/sua/", v.ho_so_sua, name="ho_so_sua"),

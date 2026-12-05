@@ -19,6 +19,7 @@ urlpatterns = [
     path("lap-ho-so/<str:ma>/", hs_cong_khai.lap_cong_khai, name="lap_cong_khai"),
     path("lap-ho-so/<str:ma>/van-ban/<int:vb>/bo/", hs_cong_khai.bo_van_ban_cong_khai, name="bo_van_ban_cong_khai"),
     path("lap-ho-so/<str:ma>/ket-thuc/", hs_cong_khai.ket_thuc_cong_khai, name="ket_thuc_cong_khai"),
+    path("lap-ho-so/<str:ma>/viec/<str:viec>/", hs_cong_khai.thao_tac_cong_khai, name="thao_tac_cong_khai"),
     path("lap-ho-so/<str:ma>/in/<str:mau>/", hs_cong_khai.in_cong_khai, name="in_cong_khai"),
     path("xet-huy/", include("apps.xet_huy.urls")),
     path("kiem-ke/", include("apps.kiem_ke.urls")),

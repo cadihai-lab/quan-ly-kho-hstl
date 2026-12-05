@@ -16,8 +16,24 @@
     {% if urls.chi_tiet %}<a class="btn btn-sm btn-link" href="{{ urls.chi_tiet }}">Chi tiết</a>{% endif %}
   </div>
 </div>
+<ol class="buoc-lap small d-flex flex-wrap gap-1 list-unstyled mb-2" aria-label="Các bước">
+{% with tt=hs.trang_thai %}
+  <li class="badge {% if tt == 'NHAP' and not ct %}text-bg-primary{% else %}text-bg-light{% endif %}">1. Đang lập</li>
+  <li class="badge {% if tt == 'NHAP' and ct and not hs.dot_nop_luu_id %}text-bg-primary{% else %}text-bg-light{% endif %}">2. Đã kết thúc</li>
+  <li class="badge {% if tt == 'NHAP' and hs.dot_nop_luu_id %}text-bg-primary{% else %}text-bg-light{% endif %}">3. Trong đợt nộp lưu, phòng chưa gửi</li>
+  <li class="badge {% if tt == 'CHO_TIEP_NHAN' %}text-bg-primary{% else %}text-bg-light{% endif %}">4. Đã gửi, chờ lưu trữ tiếp nhận</li>
+  <li class="badge {% if tt != 'NHAP' and tt != 'CHO_TIEP_NHAN' and tt != 'HUY_NHAP' %}text-bg-primary{% else %}text-bg-light{% endif %}">5. Lưu trữ đã tiếp nhận</li>
+{% endwith %}</ol>
+{% if hs.trang_thai == 'HUY_NHAP' %}<div class="alert alert-secondary small">Hồ sơ đã hủy (không nộp lưu). Thông tin vẫn được giữ trên hệ thống.</div>
+{% elif hs.trang_thai != 'NHAP' %}<div class="alert alert-info small">Hồ sơ {{ hs.get_trang_thai_display|lower }}{% if hs.dot_nop_luu_id %} (đợt nộp lưu số {{ hs.dot_nop_luu_id }}){% endif %}. Phòng không sửa được nữa.</div>{% endif %}
+{% if hs.trang_thai == 'NHAP' and urls.thao_tac %}{% if duoc_sua or cong_khai %}<div class="d-flex flex-wrap gap-2 mb-3">
+  {% if ct and not hs.dot_nop_luu_id %}<form method="post" action="{{ urls.thao_tac }}nop/">{% csrf_token %}<button class="btn btn-success">Nộp lưu</button></form>{% endif %}
+  {% if hs.dot_nop_luu_id and hs.dot_nop_luu.sua_duoc %}<span class="small align-self-center">Đã vào đợt nộp lưu số {{ hs.dot_nop_luu_id }}{% if not cong_khai %} (<a href="{% url 'dot_nop_luu_chi_tiet' hs.dot_nop_luu_id %}">xem đợt, gửi lưu trữ</a>){% else %}; người có tài khoản của phòng gửi đợt cho lưu trữ{% endif %}.</span>
+  <form method="post" action="{{ urls.thao_tac }}rut/">{% csrf_token %}<button class="btn btn-outline-secondary btn-sm">Rút khỏi đợt</button></form>{% endif %}
+  {% if not hs.dot_nop_luu_id %}<form method="post" action="{{ urls.thao_tac }}huy/" onsubmit="return confirm('Hủy hồ sơ này? Hồ sơ sẽ không còn trong danh sách đang lập.')">{% csrf_token %}<button class="btn btn-outline-danger btn-sm">Hủy hồ sơ</button></form>{% endif %}
+</div>{% endif %}{% endif %}
 {% if ct %}<div class="alert alert-success small mb-3">Đã kết thúc ngày {{ ct.ngay_lap|date:"d/m/Y" }}: gồm {{ hs.so_to_trang }} tờ, đánh từ số {{ ct.tu_so|default:"…" }} đến số {{ ct.den_so|default:"…" }}{% if ct.so_trung %}, số trùng {{ ct.so_trung }}{% endif %}{% if ct.so_khuyet %}, số khuyết {{ ct.so_khuyet }}{% endif %}. {% if ct.ghi_muc_luc %}Có ghi mục lục văn bản: in M02.{% else %}Không ghi mục lục văn bản: in chứng từ kết thúc M03.{% endif %}</div>
-{% else %}<p class="small text-muted">Nhập dần văn bản khi giải quyết công việc. Khi công việc xong, bấm "Kết thúc hồ sơ" (QT 2719 Điều 5 Bước 4).</p>{% endif %}
+{% elif hs.trang_thai == 'NHAP' %}<p class="small text-muted">Nhập dần văn bản khi giải quyết công việc. Khi công việc xong, bấm "Kết thúc hồ sơ" (QT 2719 Điều 5 Bước 4), sau đó bấm "Nộp lưu".</p>{% endif %}
 <h2 class="h6">Mục lục văn bản (M02)</h2>
 <div class="table-responsive"><table class="table table-sm bg-white bang-gon">
 <thead><tr><th>Số TT</th><th>Số và ký hiệu</th><th>Ngày</th><th>Tên loại và trích yếu nội dung</th><th>Tác giả</th><th>Tờ số</th><th>Ghi chú</th>{% if duoc_sua %}<th></th>{% endif %}</tr></thead><tbody>
