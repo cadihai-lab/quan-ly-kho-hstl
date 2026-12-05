@@ -1,0 +1,9 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+  <h1 class="h4 m-0">{{ tieu_de }} <small class="text-muted">(mẫu {{ mau }}, QT 2719)</small></h1>
+  <a class="btn btn-outline-primary btn-sm" target="_blank" href="?in=1{% if kho %}&kho={{ kho }}{% endif %}">In sổ</a>
+</div>
+<p class="small text-muted mb-3">Sổ nhập trên hệ thống theo ghi chú Phụ lục mẫu biểu QT 2719. Dòng đã ghi không sửa, không xóa được; mọi thao tác ghi nhật ký. Duyệt, xác nhận trên hệ thống là xác nhận điện tử, chưa phải chữ ký số.</p>
+<form class="mb-3 d-flex flex-wrap gap-2" method="get">
+  <select class="form-select" style="max-width:24rem" name="kho" onchange="this.form.submit()"><option value="">Tất cả kho</option>{% for k in ds_kho %}<option value="{{ k.pk }}"{% if kho == k.pk|stringformat:"s" %} selected{% endif %}>{{ k.ma }} · {{ k.ten }}</option>{% endfor %}</select>
+  {% if mau == "M09" %}<label class="form-check align-self-center"><input class="form-check-input" type="checkbox" name="cho_duyet" value="1" onchange="this.form.submit()"{% if request.GET.cho_duyet %} checked{% endif %}> Chỉ dòng chờ duyệt</label>{% endif %}
+</form>

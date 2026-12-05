@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ tieu_de }}{% endblock %}
+{% block content %}
+{% include "kho/_so_dau.html" %}
+{% if form %}<details class="mb-3"{% if form.errors %} open{% endif %}><summary class="btn btn-success btn-sm">Ghi bàn giao chìa khóa</summary>
+<div class="col-md-8 mt-2"><form method="post">{% include "_form.html" %}<button class="btn btn-success" type="submit">Ghi vào sổ</button></form></div></details>{% endif %}
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon align-middle">
+<thead><tr><th>Kho</th><th>Thời gian bàn giao</th><th>Loại chìa khóa</th><th>Lý do</th><th>Người quản lý kho</th><th>Người giữ chìa khóa dự phòng</th><th>Địa chỉ gửi</th><th>Bên nhận xác nhận</th><th>Ghi chú</th></tr></thead><tbody>
+{% for o in trang %}<tr>
+<td>{{ o.kho.ma }}</td><td>{{ o.thoi_gian|date:"d/m/Y H:i" }}</td><td>{{ o.get_loai_display }}</td><td>{{ o.ly_do }}</td>
+<td>{{ o.nguoi_quan_ly_kho }}</td><td>{{ o.nguoi_giu_du_phong }}</td><td>{{ o.dia_chi_gui }}</td>
+<td>{% if not o.nguoi_nhan_id %}<span class="text-muted">Không chỉ định</span>{% elif o.thoi_diem_xac_nhan %}<span class="badge text-bg-success">Đã xác nhận</span><br><small>{{ o.nguoi_nhan.ho_ten }}, {{ o.thoi_diem_xac_nhan|date:"d/m/Y H:i" }}</small>
+{% elif o.nguoi_nhan_id == request.user.pk %}<form method="post" action="{% url 'so_chia_khoa_xac_nhan' o.pk %}">{% csrf_token %}<input type="hidden" name="tiep" value="{{ request.get_full_path }}"><button class="btn btn-sm btn-success">Xác nhận đã nhận</button></form>
+{% else %}<span class="badge text-bg-warning">Chờ {{ o.nguoi_nhan.ho_ten }} xác nhận</span>{% endif %}</td>
+<td>{{ o.ghi_chu }}</td></tr>
+{% empty %}<tr><td colspan="9" class="text-muted">Sổ chưa có dòng nào.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include "_phan_trang.html" %}
+{% endblock %}

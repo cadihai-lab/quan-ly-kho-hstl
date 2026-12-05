@@ -1,8 +1,9 @@
 """Kho lưu trữ: cây vị trí (Kho > Phòng > Giá > Kệ > Ngăn) và hộp/cặp/bìa tài liệu; hồ sơ có thể để rời trên tầng kệ.
-
 Mã vị trí, mã hộp do người dùng nhập (chi nhánh chưa có quy ước); hệ thống chỉ chặn trùng.
 Sức chứa tính theo số hộp. Không xóa vị trí, hộp: chỉ ngừng sử dụng.
 """
+import uuid
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -172,3 +173,102 @@ class DiChuyenHop(models.Model):
 
     def delete(self, *args, **kwargs):
         raise ValidationError("Lịch sử di chuyển không xóa được.")
+
+
+class SoRaVaoKho(models.Model):
+    """Sổ đăng ký ra vào kho (QT 2719 Điều 10 k2, mẫu M09), nhập trên phần mềm theo ghi chú Phụ lục mẫu biểu.
+
+    Chỉ ghi thêm; giờ ra ghi bổ sung một lần khi rời kho. Lãnh đạo duyệt trên hệ thống (xác nhận điện tử, không phải
+    chữ ký số); sổ in vẫn chừa chỗ ký tay ở cột (6), (8).
+    """
+
+    class TrangThai(models.TextChoices):
+        CHO_DUYET = "CHO_DUYET", "Chờ duyệt"
+        DA_DUYET = "DA_DUYET", "Đã duyệt"
+        TU_CHOI = "TU_CHOI", "Từ chối"
+
+    kho = models.ForeignKey(ViTri, verbose_name="Kho", on_delete=models.PROTECT, related_name="so_ra_vao",
+                            limit_choices_to={"loai": "KHO"})
+    ngay = models.DateField("Ngày tháng năm")
+    gio_vao = models.TimeField("Giờ vào")
+    gio_ra = models.TimeField("Giờ ra", null=True, blank=True)
+    muc_dich = models.CharField("Mục đích", max_length=500)
+    ho_ten = models.CharField("Họ và tên người ra vào kho", max_length=300,
+                              help_text="Nhiều người thì ghi cách nhau bằng dấu phẩy.")
+    ghi_chu = models.CharField("Ghi chú", max_length=500, blank=True)
+    nguoi_ghi = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    thoi_diem_ghi = models.DateTimeField(auto_now_add=True)
+    trang_thai = models.CharField("Trạng thái", max_length=20, choices=TrangThai.choices,
+                                  default=TrangThai.CHO_DUYET, db_index=True)
+    nguoi_duyet = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="Lãnh đạo duyệt", null=True, blank=True,
+                                    on_delete=models.PROTECT, related_name="+")
+    lanh_dao_duyet = models.CharField("Lãnh đạo duyệt: họ và tên, chức danh", max_length=300, blank=True,
+                                      help_text="Ghi lại họ tên, chức vụ tại thời điểm duyệt.")
+    thoi_diem_duyet = models.DateTimeField("Thời điểm duyệt", null=True, blank=True)
+    ly_do_tu_choi = models.CharField("Lý do từ chối", max_length=500, blank=True)
+    ma_xac_minh = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+
+    class Meta:
+        verbose_name = "Sổ đăng ký ra vào kho (M09)"
+        verbose_name_plural = "Sổ đăng ký ra vào kho (M09)"
+        ordering = ["ngay", "gio_vao", "id"]
+        default_permissions = ()
+
+    def clean(self):
+        super().clean()
+        if self.kho_id and self.kho.loai != ViTri.Loai.KHO:
+            raise ValidationError({"kho": "Chọn kho."})
+        if self.gio_ra and self.gio_vao and self.gio_ra < self.gio_vao:
+            raise ValidationError({"gio_ra": "Giờ ra trước giờ vào."})
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("Sổ ra vào kho không xóa được.")
+
+
+class SoBanGiaoChiaKhoa(models.Model):
+    """Sổ bàn giao chìa khóa (QT 2719 Điều 9, mẫu M11), nhập trên phần mềm. Chỉ ghi thêm."""
+
+    class Loai(models.TextChoices):
+        HANG_NGAY = "HANG_NGAY", "Chìa khóa hàng ngày"
+        DU_PHONG = "DU_PHONG", "Chìa khóa dự phòng"
+
+    kho = models.ForeignKey(ViTri, verbose_name="Kho", on_delete=models.PROTECT, related_name="so_chia_khoa",
+                            limit_choices_to={"loai": "KHO"})
+    thoi_gian = models.DateTimeField("Thời gian bàn giao")
+    loai = models.CharField("Loại chìa khóa", max_length=20, choices=Loai.choices)
+    ly_do = models.CharField("Lý do bàn giao", max_length=500)
+    nguoi_quan_ly_kho = models.CharField("Người quản lý kho (họ tên)", max_length=200)
+    nguoi_giu_du_phong = models.CharField("Người giữ chìa khóa dự phòng (họ tên, chức vụ, đơn vị)", max_length=300,
+                                          blank=True)
+    dia_chi_gui = models.CharField("Địa chỉ gửi chìa khóa dự phòng", max_length=300, blank=True)
+    ghi_chu = models.CharField("Ghi chú", max_length=500, blank=True)
+    nguoi_ghi = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    thoi_diem_ghi = models.DateTimeField(auto_now_add=True)
+    nguoi_nhan = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="Tài khoản bên nhận xác nhận", null=True,
+                                   blank=True, on_delete=models.PROTECT, related_name="+",
+                                   help_text="Bên nhận đăng nhập và bấm Xác nhận. Bỏ trống nếu không có tài khoản.")
+    thoi_diem_xac_nhan = models.DateTimeField("Thời điểm bên nhận xác nhận", null=True, blank=True)
+    ma_xac_minh = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+
+    class Meta:
+        verbose_name = "Sổ bàn giao chìa khóa (M11)"
+        verbose_name_plural = "Sổ bàn giao chìa khóa (M11)"
+        ordering = ["thoi_gian", "id"]
+        default_permissions = ()
+
+    def clean(self):
+        super().clean()
+        if self.kho_id and self.kho.loai != ViTri.Loai.KHO:
+            raise ValidationError({"kho": "Chọn kho."})
+        if self.loai == self.Loai.DU_PHONG and not (self.nguoi_giu_du_phong or "").strip():
+            raise ValidationError({"nguoi_giu_du_phong": "Bàn giao chìa khóa dự phòng phải ghi người giữ."})
+        if self.nguoi_nhan_id and self.nguoi_nhan_id == self.nguoi_ghi_id:
+            raise ValidationError({"nguoi_nhan": "Bên nhận phải là người khác người ghi sổ."})
+
+    def save(self, *args, **kwargs):
+        if self.pk:
+            raise ValidationError("Sổ bàn giao chìa khóa không sửa được.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("Sổ bàn giao chìa khóa không xóa được.")
