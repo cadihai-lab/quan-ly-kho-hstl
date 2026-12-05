@@ -104,6 +104,7 @@ class NopLuuTest(CoSo):
         self.assertNotContains(r, "<th>(8)</th>")
         self.assertNotContains(r, "Ký hiệu thông tin")
         self.assertContains(r, "LÃNH ĐẠO BỘ PHẬN<br>LƯU TRỮ HIỆN HÀNH")
+        self.assertContains(r, '<b class="ten-dv">CHI NHÁNH THỬ</b>')  # tên chi nhánh, không phải tên phòng
         r = c.get(reverse("dot_in", args=[dot.pk, "m05"]))
         self.assertContains(r, "Tổng số hồ sơ/đơn vị bảo quản: 1")
         self.assertNotContains(r, "Công cụ tra cứu")
@@ -228,6 +229,7 @@ class NhapKhoTest(CoSo):
         self.assertContains(r, "Hồ sơ thử 2")
         self.assertContains(r, "<th>(8)</th>")
         self.assertContains(r, "(PHỤ TRÁCH KHO)")
+        self.assertContains(r, '<b class="ten-dv">CHI NHÁNH THỬ</b>')
         # cán bộ lưu trữ không xác nhận thay người quản lý kho
         self.assertEqual(c.get(reverse("nhap_kho_xac_nhan", args=[dot.pk])).status_code, 403)
         c.force_login(self.ql_kho)

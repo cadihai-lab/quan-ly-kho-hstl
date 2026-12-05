@@ -1,6 +1,6 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><title>M05 Biên bản giao nhận hồ sơ, tài liệu</title>{% include "ho_so/_in_dau.html" %}</head><body>
 <div class="huong-dan">Mẫu M05 (QT 2719): Biên bản giao nhận hồ sơ, tài liệu, lập 02 bản. Phần chấm ghi tay. Đối chiếu với mẫu giấy trước khi dùng chính thức.</div>
-{% include "ho_so/_in_quoc_hieu.html" with mau="M05" ten_don_vi=dot.don_vi.ten|upper %}
+{% include "ho_so/_in_quoc_hieu.html" with mau="M05" ten_don_vi=dot.don_vi.ten_tren_mau|upper %}
 <h1>Biên bản giao nhận hồ sơ, tài liệu</h1>
 <p>Căn cứ {% if dot.can_cu %}{{ dot.can_cu }}{% else %}……………………………………{% endif %};</p>
 <p>Chúng tôi gồm:</p>

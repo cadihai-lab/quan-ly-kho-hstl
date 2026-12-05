@@ -652,8 +652,11 @@ def nhap_kho_in(request, pk, mau):
     if mau not in ("m06", "m07"):
         raise Http404
     ds = list(dot.ho_so.select_related("phong").order_by("phong", "ho_so_so"))
-    don_vi = sorted({h.don_vi.ten for h in dot.ho_so.select_related("don_vi")})
-    return render(request, f"ho_so/in_{mau}.html", {"dot": dot, "ds": ds, "tk": _thong_ke(ds), "don_vi": don_vi})
+    ds_dv = {h.don_vi for h in dot.ho_so.select_related("don_vi")}
+    don_vi = sorted(d.ten for d in ds_dv)
+    ten_tren_mau = sorted({d.ten_tren_mau for d in ds_dv})
+    return render(request, f"ho_so/in_{mau}.html", {"dot": dot, "ds": ds, "tk": _thong_ke(ds), "don_vi": don_vi,
+                                                     "ten_tren_mau": ", ".join(ten_tren_mau)})
 
 
 @_yeu_cau_nhap_kho

@@ -32,6 +32,20 @@ class DonVi(models.Model):
     ngay_tao = models.DateTimeField(auto_now_add=True)
     ngay_cap_nhat = models.DateTimeField(auto_now=True)
 
+    @property
+    def ten_tren_mau(self):
+        """Tên ghi ở dòng "TÊN ĐƠN VỊ" của mẫu biểu QT 2719: chi nhánh chứa đơn vị này (phòng thì lấy chi nhánh
+        cấp trên), không có chi nhánh thì lấy đơn vị cấp cao nhất. Chi nhánh yêu cầu 05/12/2026."""
+        dv, da_qua = self, set()
+        while dv is not None and dv.pk not in da_qua:
+            if dv.loai == self.Loai.CHI_NHANH:
+                return dv.ten
+            da_qua.add(dv.pk)
+            if dv.don_vi_cha_id is None:
+                return dv.ten
+            dv = dv.don_vi_cha
+        return self.ten
+
     class Meta:
         verbose_name = "Đơn vị"
         verbose_name_plural = "Đơn vị"
