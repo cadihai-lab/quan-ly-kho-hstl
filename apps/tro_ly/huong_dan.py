@@ -56,9 +56,9 @@ CHU_DE = [
         "ma": "xet_huy",
         "tu_khoa": ["huy", "xet huy", "tieu huy", "huy ho so", "het han", "hoi dong", "m16", "m17"],
         "ten": "Xét hủy tài liệu hết thời hạn bảo quản",
-        "can_cu": "QT 2719 Điều 13 (mẫu M16 đến M21); QĐ 424 Điều 9, 17, 18, Điều 33",
+        "can_cu": "QT 2719 Điều 13 (mẫu M16 đến M21); QĐ 424 Điều 9, 17, 18",
         "buoc": [
-            "Hằng năm, xem danh sách hồ sơ đã hết thời hạn bảo quản (QĐ 424 Điều 33).",
+            "Xem danh sách hồ sơ đã hết thời hạn bảo quản (thời hạn theo QĐ 424 Điều 9 và Danh mục hồ sơ).",
             "Lập đợt xét hủy, đưa hồ sơ vào Danh mục tài liệu hết thời hạn (M16) và lập thuyết minh (M17).",
             "Trình người có thẩm quyền, Hội đồng xem xét và cho ý kiến (QĐ 424 Điều 17).",
             "Có quyết định hủy thì thực hiện hủy và ghi kết quả; hồ sơ về việc hủy được lưu tối thiểu 20 năm "

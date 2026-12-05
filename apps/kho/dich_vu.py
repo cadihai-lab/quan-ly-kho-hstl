@@ -145,6 +145,46 @@ def doi_noi_dat(ho_so, noi_den, ly_do, nguoi_dung):
     return h
 
 
+@transaction.atomic
+def xep_ho_so_du_lieu_cu(ho_so, noi_den, ly_do, nguoi_dung):
+    """Ghi nơi đặt cho hồ sơ dữ liệu cũ (sổ, tệp Excel) đã nộp lưu nhưng chưa có vị trí, chuyển sang Trong kho.
+
+    Giống nhập từ tệp Excel hồ sơ đã nằm trên kệ: không qua đợt nhập kho. Hồ sơ nộp lưu trên hệ thống vẫn phải
+    nhập kho qua đợt (biên bản giao nhận). Dòng "Chưa có vị trí..." trong điểm cần rà soát được bỏ đi.
+    """
+    from apps.ho_so.dich_vu import cap_nhat_tu_den
+    from apps.ho_so.models import HoSo
+
+    h = HoSo.objects.select_for_update(of=("self",)).get(pk=ho_so.pk)
+    ly_do = (ly_do or "").strip()
+    if not ly_do:
+        raise ValidationError("Phải ghi lý do.")
+    if h.trang_thai != HoSo.TrangThai.DA_NOP_LUU or h.nguon != HoSo.Nguon.DU_LIEU_CU:
+        raise ValidationError("Chỉ xếp trực tiếp hồ sơ dữ liệu cũ đã nộp lưu, chưa vào kho.")
+    if h.dot_nhap_kho_id:
+        raise ValidationError(f"Hồ sơ đang thuộc {h.dot_nhap_kho}: xếp chỗ khi xác nhận đợt đó.")
+    if isinstance(noi_den, Hop):
+        noi_den = Hop.objects.select_for_update().select_related("vi_tri").get(pk=noi_den.pk)
+        if not noi_den.con_su_dung:
+            raise ValidationError(f"{noi_den} đã ngừng sử dụng.")
+        h.hop, h.vi_tri = noi_den, None
+    else:
+        kiem_tra_noi_de_roi(noi_den)
+        h.hop, h.vi_tri = None, noi_den
+    h.trang_thai = HoSo.TrangThai.TRONG_KHO
+    h.can_ra_soat = "\n".join(d for d in h.can_ra_soat.splitlines()
+                              if not d.strip().lower().startswith("chưa có vị trí")).strip()
+    h.save()
+    if h.hop_id:
+        cap_nhat_tu_den(h.hop)
+    sau = h.noi_dat
+    nhat_ky.ghi(NhatKyHeThong.HanhDong.DI_CHUYEN, nguoi_dung=nguoi_dung, dia_chi_ip=lay_ip(yeu_cau_hien_tai()),
+                doi_tuong="ho_so.HoSo", doi_tuong_id=h.pk, mo_ta=f"{h}: chưa có nơi đặt → {sau}. Lý do: {ly_do}",
+                du_lieu_truoc={"noi_dat": "", "trang_thai": "DA_NOP_LUU"},
+                du_lieu_sau={"noi_dat": sau, "trang_thai": "TRONG_KHO"})
+    return h
+
+
 def vi_tri_trong_pham_vi(nguoi_dung, ma_quyen):
     """Vị trí thuộc các kho có đơn vị quản lý nằm trong phạm vi được giao.
 

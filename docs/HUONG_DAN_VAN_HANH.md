@@ -280,3 +280,21 @@ Chưa cài thì khung chat chỉ ẩn nút micro, mọi chức năng khác vẫn
 Trình duyệt chỉ cho dùng micro trên trang HTTPS mà máy tin chứng chỉ (máy khác trong mạng cần cài chứng chỉ gốc của Caddy,
 giống như điện thoại). Đọc to câu trả lời dùng giọng tiếng Việt cài sẵn trên máy người dùng; Windows: Cài đặt > Thời gian
 và ngôn ngữ > Giọng nói > Thêm giọng nói > Tiếng Việt.
+
+### 7.1. Xếp hồ sơ lên kệ bằng câu nói
+
+Người có quyền nhập kho nói hoặc gõ, ví dụ "xếp chứng từ kế toán năm 2010 số 123 lên dãy 1 kệ 2 tầng 3" hoặc
+"đặt hồ sơ VH-KTNQ-CTKT-2010-0123 vào VH-D01-K02-T03". Trợ lý kiểm tra trước, đọc lại mã hồ sơ và nơi đặt nghe được,
+và chỉ lưu khi bấm **Xác nhận** (nút có hiệu lực 5 phút). Mỗi lần lưu ghi nhật ký hệ thống.
+
+- Hồ sơ đang trong kho: đổi nơi đặt trong cùng kho (như nút "Đổi nơi đặt" trên trang hồ sơ).
+- Hồ sơ dữ liệu cũ đã nộp lưu nhưng chưa có vị trí: ghi nơi đặt và chuyển sang "Trong kho" (cần thêm quyền nhập dữ
+  liệu cũ), đồng thời bỏ dòng "Chưa có vị trí..." trong điểm cần rà soát.
+- Hồ sơ nộp lưu trên hệ thống chưa vào kho vẫn phải nhập kho qua đợt nhập kho (biên bản giao nhận).
+
+### 7.2. Tra cứu nội dung QĐ 424
+
+Trợ lý trích nguyên văn điều khoản của QĐ 424/QyĐ-HĐTV-VP (Quy định Hoạt động Lưu trữ), ví dụ "QĐ 424 điều 18" hoặc
+"hủy tài liệu chậm nhất mấy ngày". Nội dung ở `apps/tro_ly/du_lieu/qd_424.json`, đọc tự động từ bản scan rồi sửa lỗi
+chữ, nên câu trả lời luôn nhắc đối chiếu bản gốc khi trích dẫn chính thức. Thêm văn bản khác: đặt tệp JSON cùng cấu
+trúc vào thư mục đó và khai báo trong `VAN_BAN` ở `apps/tro_ly/van_ban.py`.

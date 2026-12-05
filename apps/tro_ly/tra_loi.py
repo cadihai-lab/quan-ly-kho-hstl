@@ -4,6 +4,7 @@ Chỉ đọc. Mọi truy vấn hồ sơ đi qua ho_so_trong_pham_vi và loc_ho_s
 qua vi_tri_trong_pham_vi, phiếu qua phieu_trong_pham_vi; nên con số trợ lý đưa ra trùng với con số người hỏi
 thấy khi bấm sang trang tương ứng, và không lộ dữ liệu ngoài quyền.
 """
+import re
 from urllib.parse import urlencode
 
 from django.conf import settings
@@ -15,7 +16,7 @@ from django.utils import timezone
 from apps.ho_so.models import HoSo
 from apps.tai_khoan.phan_quyen import co_quyen
 
-from . import huong_dan
+from . import huong_dan, van_ban, xep_cho
 from .nhan_dang import co, tach, tim_don_vi, tim_kho
 
 HS = HoSo.TrangThai
@@ -48,8 +49,10 @@ def goi_y_mau(user):
                 "Hồ sơ vĩnh viễn có bao nhiêu?"]
     if co_quyen(user, "kho.xem"):
         mau.append("Kho Vĩnh Hiệp có bao nhiêu hồ sơ?")
-    mau += ["Hôm nay tôi cần làm gì?", "Cách mượn hồ sơ?", "Cách tính thời hạn bảo quản?"]
-    return mau[:6]
+    mau += ["Hôm nay tôi cần làm gì?", "Cách mượn hồ sơ?", "Theo QĐ 424 hủy tài liệu chậm nhất mấy ngày?"]
+    if co_quyen(user, "kho.nhap_kho"):
+        mau.append("Xếp hồ sơ năm 2010 số 123 lên dãy 1 kệ 2 tầng 3")
+    return mau[:7]
 
 
 def chao(user):
@@ -58,7 +61,9 @@ def chao(user):
     return _kq([f"Chào {ten}. Em là {TEN_TRO_LY}, trả lời bằng số liệu thật trong hệ thống, trong phạm vi anh/chị "
                 "được xem.",
                 "Anh/chị có thể hỏi: tìm hồ sơ theo mã, đếm hồ sơ theo đơn vị, năm, thời hạn; hồ sơ hết hạn; "
-                "tình trạng kho; việc cần làm; cách làm một nghiệp vụ."],
+                "tình trạng kho; việc cần làm; cách làm một nghiệp vụ; nội dung QĐ 424 (trích nguyên văn). "
+                "Người có quyền nhập kho có thể nói \"xếp hồ sơ ... lên dãy ... kệ ... tầng ...\", "
+                "trợ lý hỏi lại rồi mới lưu."],
                goi_y=goi_y_mau(user), loai="chao")
 
 
@@ -76,13 +81,22 @@ def tra_loi(user, cau):
             and len(t.split()) <= 6:
         return chao(user)
 
+    # 0. Hỏi thẳng một văn bản: "QĐ 424 điều 9", "theo QĐ 424 ai quyết định hủy"
+    if van_ban.van_ban_nhac_toi(t) or van_ban.chua_co_nhac_toi(t):
+        return van_ban.tra_loi(t, ch.goc, bat_buoc=True)
+
     # 1. Hướng dẫn nghiệp vụ: "cách ...", "thủ tục ...", "quy trình ..."
     cd = _chu_de(t)
     if cd and (co(t, *huong_dan.TU_HOI_CACH) or len(t.split()) <= 3):
         return _huong_dan(user, cd)
 
     xem_hs = _co_the_xem(user)
-    # 2. Mã cụ thể: hồ sơ hoặc vị trí kho
+    # 2a. Xếp hồ sơ lên kệ: "xếp hồ sơ ... lên dãy 1 kệ 2 tầng 3" (hỏi lại, bấm Xác nhận mới lưu)
+    if xem_hs and (kq := xep_cho.tra_loi_xep(user, ch)) is not None:
+        return kq
+    # 2. Mã cụ thể: hồ sơ hoặc vị trí kho; hoặc nói "hồ sơ năm 2010 số 123 ở đâu"
+    if xem_hs and not ch.ma and (kq := _tra_ho_so_noi(user, ch)) is not None:
+        return kq
     if ch.ma:
         if xem_hs and (kq := _tra_ma_ho_so(user, ch)) is not None:
             return kq
@@ -102,6 +116,10 @@ def tra_loi(user, cau):
     if co_quyen(user, "kho.xem"):
         ch.kho = tim_kho(ch, vi_tri_trong_pham_vi(user, "kho.xem").filter(vi_tri_cha__isnull=True))
 
+    # 3b. Câu hỏi về quy định (không nhắc tên văn bản): trích điều khớp trong QĐ 424 nếu đủ rõ
+    if co(t, *van_ban.HOI_QUY_DINH) and (kq := van_ban.tra_loi(t, ch.goc)) is not None:
+        return kq
+
     # 4. Thời hạn, hết hạn, xét hủy
     if xem_hs and co(t, "het han", "den han", "xet huy", "huy nam", "duoc huy", "co the huy", "nam het han"):
         return _het_han(user, ch)
@@ -120,6 +138,8 @@ def tra_loi(user, cau):
 
     if cd:
         return _huong_dan(user, cd)
+    if (kq := van_ban.tra_loi(t, ch.goc)) is not None:
+        return kq
     return khong_hieu(user)
 
 
@@ -148,7 +168,16 @@ def _huong_dan(user, cd):
     dong += [f"{i}. {b}" for i, b in enumerate(cd["buoc"], 1)]
     dong.append(huong_dan.CHU_Y)
     nut = [{"nhan": n, "url": reverse(u)} for n, u, q in cd["nut"] if _duoc(user, q)]
-    return _kq(dong, nut=nut, loai="huong_dan")
+    # Các điều QĐ 424 được dẫn: bấm để đọc nguyên văn.
+    ds = []
+    if (m := re.search(r"QĐ 424 Điều ([\d, đếnv]+)", cd["can_cu"])):
+        so = [int(x) for x in re.findall(r"\d+", m.group(1))]
+        if "đến" in m.group(1) and len(so) == 2:
+            so = list(range(so[0], so[1] + 1))
+        for n in so:
+            if (x := van_ban.dieu("424", n)) is not None:
+                ds.append({"nhan": f"QĐ 424, Điều {n}. {x['ten']}", "phu": "Đọc nguyên văn", "url": f"#hoi:QĐ 424 điều {n}"})
+    return _kq(dong, ds=ds, nut=nut, loai="huong_dan")
 
 
 # ---------------- Hồ sơ theo mã ----------------
@@ -193,6 +222,21 @@ def _tra_ma_ho_so(user, ch):
                    nut=[{"nhan": "Xem tất cả", "url": f"{reverse('ho_so_ds')}?{urlencode({'q': ch.ma[0]})}"}],
                    loai="ho_so")
     return None
+
+
+def _tra_ho_so_noi(user, ch):
+    """Hồ sơ nói theo năm và số thứ tự (giọng nói không đọc được cả mã). Một hồ sơ: trả như tra mã; nhiều: liệt kê."""
+    from apps.ho_so.views import ho_so_trong_pham_vi
+
+    ds, _ = xep_cho.tim_ho_so_noi(user, ch, ho_so_trong_pham_vi(user).select_related("don_vi"))
+    if not ds:
+        return None
+    if len(ds) == 1:
+        ch.ma = [ds[0].ma]
+        return _tra_ma_ho_so(user, ch)
+    return _kq(["Có nhiều hồ sơ khớp năm và số này:"],
+               ds=[dict(_dong_ho_so(h), phu=h.noi_dat or _dong_ho_so(h)["phu"]) for h in ds[:TOI_DA_DONG]],
+               loai="ho_so")
 
 
 def _tra_ma_vi_tri(user, ch):

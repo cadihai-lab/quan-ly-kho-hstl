@@ -99,7 +99,10 @@
     }
     if (kq.nut && kq.nut.length) {
       var n = tao("div", "tl-nut");
-      kq.nut.forEach(function (x) { var a = tao("a", "btn btn-sm btn-outline-success", x.nhan); lien_ket(a, x.url); n.appendChild(a); });
+      kq.nut.forEach(function (x) {
+        if ("xac_nhan" in x) { n.appendChild(nut_xac_nhan(x)); return; }
+        var a = tao("a", "btn btn-sm btn-outline-success", x.nhan); lien_ket(a, x.url); n.appendChild(a);
+      });
       b.appendChild(n);
     }
     if (kq.goi_y && kq.goi_y.length) {
@@ -112,6 +115,30 @@
       b.appendChild(g);
     }
     noi.appendChild(b);
+  }
+  // Nút Xác nhận xếp hồ sơ: chỉ khi bấm mới gửi mã xác nhận để máy chủ lưu. Bấm một lần, xong thì khóa nút.
+  function nut_xac_nhan(x) {
+    var bt = tao("button", "btn btn-sm btn-success", x.nhan); bt.type = "button";
+    if (!x.xac_nhan) { bt.disabled = true; return bt; }
+    bt.addEventListener("click", function () {
+      bt.disabled = true; bt.textContent = "Đang lưu…";
+      fetch(goc.dataset.urlXep, {
+        method: "POST", credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": CSRF },
+        body: JSON.stringify({ ma: x.xac_nhan })
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          return r.ok ? j : { loai: "loi", dong: [j.loi || "Có lỗi khi lưu (mã " + r.status + ")."] };
+        });
+      }).catch(function () { return { loai: "loi", dong: ["Không kết nối được máy chủ, chưa lưu."] }; })
+        .then(function (kq) {
+          bt.textContent = kq.loai === "da_xep" ? "Đã lưu" : "Chưa lưu";
+          x.xac_nhan = null; x.nhan = bt.textContent;  // lịch sử không còn nút bấm lại được
+          lich_su.push({ ai: "tro_ly", kq: kq }); luu();
+          ve_tra_loi(kq); cuon(); doc(kq);
+        });
+    });
+    return bt;
   }
   function cuon() { noi.scrollTop = noi.scrollHeight; }
   function ve_lai() {

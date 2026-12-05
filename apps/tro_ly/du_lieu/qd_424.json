@@ -1,0 +1,621 @@
+{
+ "van_ban": "QĐ 424/QyĐ-HĐTV-VP",
+ "ten": "Quy định Hoạt động Lưu trữ (Hội đồng thành viên Agribank, 2026)",
+ "nguon": "Đọc tự động (OCR) từ bản scan 424-QyĐ-HĐTV-VP_1.pdf do chi nhánh gửi ngày 05/12/2026",
+ "dieu": [
+  {
+   "dieu": 1,
+   "ten": "Phạm vi điều chỉnh, đối tượng áp dụng",
+   "chuong": "Chương I. Quy định chung",
+   "doan": [
+    "1. Phạm vi điều chỉnh: Quy định này quy định về quản lý tài liệu lưu trữ và cơ sở dữ liệu tài liệu lưu trữ, nghiệp vụ lưu trữ đối với hồ sơ, tài liệu lưu trữ hình thành trong hoạt động của Agribank.",
+    "2. Đối tượng áp dụng: Đơn vị và cá nhân có liên quan thuộc cơ cấu tổ chức của Agribank."
+   ]
+  },
+  {
+   "dieu": 2,
+   "ten": "Giải thích từ ngữ",
+   "chuong": "Chương I. Quy định chung",
+   "doan": [
+    "Trong Quy định này, các từ ngữ dưới đây được hiểu như sau:",
+    "1. Bản chính văn bản giấy là bản hoàn chỉnh về nội dung, thể thức văn bản, được tạo từ bản có chữ ký trực tiếp của người có thẩm quyền.",
+    "2. Bản gốc văn bản là bản hoàn chỉnh về nội dung, thể thức văn bản, được người có thẩm quyền trực tiếp ký trên văn bản giấy hoặc ký số trên văn bản điện tử.",
+    "3. Bản sao tài liệu lưu trữ là bản chụp, in, số hóa, trích xuất nguyên văn toàn bộ hoặc một phần nội dung thông tin từ tài liệu lưu trữ.",
+    "4. Cơ sở dữ liệu tài liệu lưu trữ là tập hợp các dữ liệu chủ của tài liệu lưu trữ được sắp xếp, tổ chức để truy cập, khai thác, chia sẻ, quản lý và cập nhật thông qua phương tiện điện tử.",
+    "5. Danh mục hồ sơ là bảng kê có hệ thống những hồ sơ dự kiến được lập của Agribank.",
+    "6. Dữ liệu chủ của tài liệu lưu trữ là dữ liệu chứa thông tin cơ bản để mô tả về tài liệu lưu trữ và đặc tính của tài liệu lưu trữ, làm cơ sở để tham chiếu, đồng bộ giữa các cơ sở dữ liệu tài liệu lưu trữ hoặc các tập dữ liệu tài liệu lưu trữ khác nhau.",
+    "7. Hồ sơ là tập hợp các văn bản, tài liệu có liên quan với nhau về một vấn đề, một sự việc, một đối tượng cụ thể hoặc có đặc điểm chung, hình thành trong quá trình theo dõi, giải quyết công việc thuộc phạm vi chức năng, nhiệm vụ của Agribank.",
+    "8. Lập hồ sơ là việc tập hợp, sắp xếp văn bản, tài liệu hình thành trong quá trình theo dõi, giải quyết công việc của Agribank theo những nguyên tắc và phương pháp nhất định.",
+    "9. Lưu trữ hiện hành là đơn vị; bộ phận thực hiện lưu trữ đối với tài liệu lưu trữ của Agribank.",
+    "10. Mã lưu trữ hồ sơ là dãy ký hiệu do Agribank cấp cho mỗi hồ sơ từ khi tiếp nhận vào hệ thống lưu trữ, không lặp lại ở hồ sơ khác, được dùng để kết nối, cập nhật, chia sẻ, khai thác thông tin trong cơ sở dữ liệu tài liệu lưu trữ.",
+    "11. Mã lưu trữ tài liệu là dãy ký hiệu do Agribank cấp cho mỗi tài liệu từ khi tiếp nhận vào hệ thống lưu trữ, không lặp lại ở tài liệu khác, được dùng để kết nối, cập nhật, chia sẻ, khai thác thông tin trong cơ sở dữ liệu tài liệu lưu trữ. Trường hợp tài liệu thuộc hồ sơ, mã lưu trữ tài liệu được đặt là Mã lưu trữ hồ sơ và số thứ tự của tài liệu trong hồ sơ.",
+    "12. Nghiệp vụ lưu trữ là việc xác định giá trị, thu nộp, bảo quản, thống kê, số hóa, tạo lập cơ sở dữ liệu và tổ chức sử dụng tài liệu lưu trữ.",
+    "13. Phông lưu trữ Agribank là toàn bộ tài liệu lưu trữ hình thành trong quá trình hoạt động của Agribank có mối quan hệ hệ thống và lịch sử.",
+    "14. Tài liệu là thông tin gắn liền với vật mang tin có nội dung và hình thức thể hiện không thay đổi khi chuyển đổi vật mang tin. Tài liệu bao gồm tài liệu giấy, tài liệu trên vật mang tin khác và tài liệu điện tử.",
+    "15. Tài liệu giấy, tài liệu trên vật mang tin khác là tài liệu tạo lập trên giấy, trên vật mang tin khác.",
+    "16. Tài liệu điện tử là tài liệu tạo lập ở dạng thông điệp dữ liệu.",
+    "17. Tài liệu lưu trữ là tài liệu hình thành trong hoạt động của Agribank được lưu trữ theo quy định của pháp luật.",
+    "18. Tài liệu lưu trữ gốc là tài liệu lưu trữ được đưa ra số hóa hoặc chuyển đổi.",
+    "19. Tài liệu lưu trữ số hết giá trị là tài liệu lưu trữ số hết thời hạn lưu trữ hoặc tài liệu lưu trữ số trùng lặp trong hệ thống.",
+    "20. Thu nộp là quá trình lựa chọn, giao nộp hồ sơ, tài liệu lưu trữ vào lưu trữ hiện hành của Agribank.",
+    "21. Xác định giá trị tài liệu là việc đánh giá tài liệu để xác định những tài liệu có giá trị lưu trữ, thời hạn lưu trữ, tài liệu hết giá trị và tài liệu không có giá trị lưu trữ.",
+    "22. Người có thẩm quyền bao gồm: Tổng Giám đốc (tại Trụ sở chính); Trưởng Văn phòng đại diện (tại Văn phòng đại diện); Giám đốc (tại Chi nhánh, Đơn vị sự nghiệp); hoặc Người được ủy quyền về lĩnh vực lưu trữ.",
+    "23. Lưu trữ lịch sử là cơ quan thực hiện lưu trữ đối với tài liệu lưu trữ vĩnh viễn được tiếp nhận từ cơ quan, tổ chức và tài liệu lưu trữ khác theo quy định của pháp luật.",
+    "24. Các từ ngữ khác không được giải thích trong Quy định này được hiểu theo quy định của pháp luật và quy định khác của Agribank có liên quan."
+   ]
+  },
+  {
+   "dieu": 3,
+   "ten": "Nguyên tắc lưu trữ",
+   "chuong": "Chương I. Quy định chung",
+   "doan": [
+    "1. Hồ sơ, tài liệu lưu trữ, cơ sở dữ liệu tài liệu lưu trữ hình thành trong hoạt động của Agribank được quản lý tập trung thống nhất theo các quy định của pháp luật về lưu trữ; phù hợp với đặc thù của hệ thống Agribank.",
+    "2. Bảo đảm mục tiêu phát huy giá trị tài liệu lưu trữ để phục vụ hoạt động của Agribank.",
+    "3. Bảo đảm quyền tiếp cận thông tin của các cơ quan, tổ chức, cá nhân theo quy định của pháp luật và của Agribank.",
+    "4. Bảo đảm công khai, minh bạch, đúng thẩm quyền theo quy định của pháp luật Việt Nam, phù hợp với chuẩn mực và thông lệ quốc tế.",
+    "5. Quản lý tài liệu lưu trữ theo phông lưu trữ, bảo đảm tính khoa học, hệ thống, khách quan, toàn diện và tính liên tục lịch sử của tài liệu lưu trữ.",
+    "6. Bảo đảm an toàn, toàn vẹn, gìn giữ lâu dài tài liệu lưu trữ, thực hiện lưu trữ dự phòng tài liệu lưu trữ và xây dựng cơ sở dữ liệu tài liệu lưu trữ đáp ứng các yêu cầu của chuyển đổi số tại Agribank.",
+    "7. Mọi hoạt động lưu trữ của các đơn vị, cá nhân thuộc Agribank phải thực hiện theo đúng các quy định của pháp luật và của Agribank về bảo vệ bí mật nhà nước."
+   ]
+  },
+  {
+   "dieu": 4,
+   "ten": "Các hành vi bị nghiêm cấm",
+   "chuong": "Chương I. Quy định chung",
+   "doan": [
+    "1. Chuyển giao, cung cấp, hủy trái phép hoặc cố ý làm hư hỏng, mua bán, chiếm đoạt, làm mất tài liệu lưu trữ do Agribank quản lý.",
+    "2. Làm giả, sai lệch nội dung, làm mất tính toàn vẹn của tài liệu lưu trữ và dữ liệu chủ của tài liệu lưu trữ; truy cập, sao chép, chia sẻ trái phép tài liệu lưu trữ, cơ sở dữ liệu tài liệu lưu trữ.",
+    "3. Sử dụng tài liệu lưu trữ để xâm phạm lợi ích quốc gia, dân tộc, lợi ích công cộng, quyền và lợi ích hợp pháp của các đơn vị, cá nhân thuộc Agribank; cản trở quyền tiếp cận, sử dụng hợp pháp tài liệu lưu trữ của cơ quan, tổ chức, cá nhân.",
+    "4. Mang tài liệu lưu trữ ra nước ngoài, ra ngoài lưu trữ hiện hành trái quy định của pháp luật và Agribank.",
+    "5. Các hành vi và hình thức vi phạm hành chính trong lĩnh vực lưu trữ áp dụng theo quy định của pháp luật hiện hành."
+   ]
+  },
+  {
+   "dieu": 5,
+   "ten": "Danh mục hồ sơ",
+   "chuong": "Chương II. Nghiệp vụ lưu trữ tài liệu giấy",
+   "doan": [
+    "Văn phòng Trụ sở chính xây dựng danh mục hồ sơ mẫu trình Tổng Giám đốc phê duyệt ban hành áp dụng tại Agribank."
+   ]
+  },
+  {
+   "dieu": 6,
+   "ten": "Lập hồ sơ",
+   "chuong": "Chương II. Nghiệp vụ lưu trữ tài liệu giấy",
+   "doan": [
+    "1. Yêu cầu đối với mỗi hồ sơ được lập",
+    "a) Phản ánh đúng chức năng, nhiệm vụ của đơn vị.",
+    "b) Các văn bản, tài liệu trong một hồ sơ phải có sự liên quan chặt chẽ với nhau và phản ánh đúng trình tự diễn biến của sự việc hoặc trình tự giải quyết công việc.",
+    "2. Nội dung lập hồ sơ",
+    "a) Mở hồ sơ",
+    "- Cán bộ được giao nhiệm vụ giải quyết công việc có trách nhiệm mở hồ sơ theo danh mục hồ sơ.",
+    "- Cập nhật những thông tin ban đầu về hồ sơ theo danh mục hồ sơ đã ban hành.",
+    "- Trường hợp các hồ sơ không có trong Danh mục hồ sơ, cá nhân được giao nhiệm vụ giải quyết công việc tự xác định các thông tin: Tiêu đề hồ sơ, số và ký hiệu hồ sơ, thời hạn bảo quản hồ sơ, người lập hồ sơ và thời gian bắt đầu.",
+    "b) Thu thập và quản lý hồ sơ, tài liệu",
+    "Cán bộ được giao nhiệm vụ có trách nhiệm thu thập, cập nhật tất cả văn bản, tài liệu hình thành trong quá trình theo dõi, giải quyết công việc vào hồ sơ đã mở, bao gồm tài liệu phim, ảnh, ghi âm (nếu có) bảo đảm sự toàn vẹn, đầy đủ của hồ sơ, tránh bị thất lạc.",
+    "c) Kết thúc hồ sơ",
+    "- Hồ sơ được kết thúc khi công việc đã giải quyết xong.",
+    "- Cán bộ lập hồ sơ có trách nhiệm: Rà soát lại toàn bộ văn bản, tài liệu có trong hồ sơ; loại ra khỏi hồ sơ bản trùng, bản nháp; xác định lại thời hạn bảo quản của hồ sơ; chỉnh sửa tiêu đề, số và ký hiệu hồ sơ cho phù hợp; hoàn thiện, kết thúc hồ sơ.",
+    "- Cán bộ lập hồ sơ thực hiện đánh số tờ, viết chứng từ kết thúc đối với tất cả hồ sơ; viết mục lục văn bản đối với hồ sơ có thời hạn bảo quản vĩnh viễn; viết mục lục văn bản đối với hồ sơ có thời hạn bảo quản khi được người có thẩm quyền quy định.",
+    "- Lãnh đạo đơn vị trực tiếp quản lý cán bộ (phòng, ban, ủy ban hoặc tương đương) có trách nhiệm hướng dẫn, chỉ đạo, kiểm tra việc lập hồ sơ, giao nộp hồ sơ vào lưu trữ hiện hành, ký tên đầy đủ và ghi rõ họ tên vào tờ mục lục văn bản sau khi kiểm tra đảm bảo tính đầy đủ, toàn vẹn của hồ sơ."
+   ]
+  },
+  {
+   "dieu": 7,
+   "ten": "Thời hạn, yêu cầu và thủ tục thu nộp hồ sơ, tài liệu vào lưu trữ",
+   "chuong": "Chương II. Nghiệp vụ lưu trữ tài liệu giấy",
+   "doan": [
+    "1. Yêu cầu",
+    "a) Đơn vị và cán bộ thuộc cơ cấu tổ chức của Agribank có trách nhiệm nộp lưu những hồ sơ, tài liệu được xác định thời hạn bảo quản từ 02 năm trở lên vào lưu trữ hiện hành:",
+    "b) Tài liệu nộp là bản gốc, bản chính; trường hợp không còn bản gốc, bản chính thì được thay thế bằng bản sao hợp pháp.",
+    "c) Hồ sơ phải có đầy đủ các thông tin: tiêu đề hồ sơ, số và ký hiệu hồ sơ, thời hạn bảo quản hồ sơ, cán bộ lập hồ sơ, thời gian bắt đầu, thời gian kết thúc; đánh số tờ; lập mục lục văn bản đối với hồ sơ lưu trữ vĩnh viễn và những hồ sơ có thời hạn được người có thẩm quyền quy định.",
+    "d) Hồ sơ nộp cần đảm bảo các yêu cầu tại khoản 1 Điều 6 của Quy định này.",
+    "đ) Trường hợp một tài liệu đồng thời được tạo lập trên giấy, trên vật mang tin khác hoặc ở dạng thông điệp dữ liệu thì thu nộp tất cả các loại.",
+    "2. Thời hạn nộp hồ sơ, tài liệu vào lưu trữ hiện hành",
+    "a) Đối với hồ sơ, tài liệu xây dựng cơ bản: Trong thời hạn 90 ngày làm việc kể từ ngày công trình đã được quyết toán.",
+    "b) Đối với hồ sơ, tài liệu khác: Trong thời hạn 01 năm kể từ năm công việc kết thúc.",
+    "c) Trường hợp đơn vị hoặc cán bộ có nhu cầu giữ lại hồ sơ, tài liệu đã đến hạn nộp lưu để phục vụ công việc thì phải được người có thẩm quyền đồng ý bằng văn bản và phải lập mục lục hồ sơ, tài liệu nộp lưu gửi lưu trữ hiện hành. Thời hạn giữ lại hồ sơ, tài liệu của đơn vị, cá nhân không quá 02 năm kể từ ngày đến hạn nộp lưu.",
+    "3. Thời hạn nộp hồ sơ, tài liệu vào lưu trữ lịch sử",
+    "a) Thời hạn nộp hồ sơ, tài liệu vào lưu trữ lịch sử tối đa là 05 năm, tính từ năm nộp vào lưu trữ hiện hành. Hồ sơ có tài liệu đóng dấu chỉ độ mật hoặc tài liệu có đóng dấu chỉ độ mật chỉ được nộp vào lưu trữ lịch sử sau khi tài liệu được giải mật theo quy định của pháp luật về bảo vệ bí mật nhà nước.",
+    "b) Trường hợp luật khác có quy định về thời hạn nộp hồ sơ, tài liệu vào lưu trữ lịch sử thì thời hạn nộp hồ sơ, tài liệu vào lưu trữ lịch sử tối đa là 30 năm, kể từ năm nộp vào lưu trữ hiện hành.",
+    "4. Thủ tục thu nộp",
+    "Hàng năm, lưu trữ hiện hành cùng phối hợp với các đơn vị có liên quan để thu nộp hồ sơ, tài liệu đến hạn nộp lưu, cụ thể:",
+    "a) Lập kế hoạch thu nộp hồ sơ, tài liệu, xác định danh sách các đơn vị nộp lưu, thời hạn nộp lưu để chuẩn bị, tiếp nhận ngay khi đến thời hạn thu nộp hồ sơ, tài liệu.",
+    "b) Phối hợp với các đơn vị có liên quan xác định những loại hồ sơ, tài liệu cần nộp lưu, chuẩn bị hồ sơ, tài liệu, lập mục lục hồ sơ, tài liệu nộp lưu theo quy định của Agribank và quy định của pháp luật.",
+    "c) Chuẩn bị kho và các phương tiện bảo quản để tiếp nhận hồ sơ, tài liệu theo kế hoạch đã xây dựng.",
+    "d) Tổ chức tiếp nhận hồ sơ, tài liệu, kiểm tra đối chiếu giữa mục lục hồ sơ, tài liệu nộp lưu với thực tế tài liệu và lập biên bản giao nhận tài liệu.",
+    "đ) Khi giao nộp hồ sơ, tài liệu cho lưu trữ hiện hành thì đơn vị bàn giao phải lập 02 (hai) bản Mục lục hồ sơ, tài liệu nộp lưu và 02 (hai) bản Biên bản giao nhận hồ sơ, tài liệu; lưu trữ hiện hành và đơn vị bàn giao mỗi bên giữ mỗi loại 01 (một) bản.",
+    "e) Nộp tài liệu lưu trữ vào lưu trữ lịch sử thực hiện theo kế hoạch và thủ tục của đơn vị tiếp nhận tài liệu."
+   ]
+  },
+  {
+   "dieu": 8,
+   "ten": "Nguyên tắc và tiêu chuẩn xác định giá trị tài liệu",
+   "chuong": "Chương II. Nghiệp vụ lưu trữ tài liệu giấy",
+   "doan": [
+    "1. Bảo đảm nguyên tắc lịch sử, toàn diện và tổng hợp.",
+    "2. Xác định giá trị tài liệu phải căn cứ vào các tiêu chuẩn: nội dung của tài liệu; vị trí của đơn vị, cá nhân có tài liệu hình thành trong quá trình hoạt động; ý nghĩa của sự kiện, thời gian và địa điểm hình thành tài liệu; mức độ toàn vẹn của phông lưu trữ; hình thức của tài liệu; tình trạng vật lý của tài liệu.",
+    "3. Xác định thời hạn lưu trữ tài liệu không được thấp hơn thời hạn lưu trữ tài liệu theo quy định của pháp luật và Ngân hàng Nhà nước."
+   ]
+  },
+  {
+   "dieu": 9,
+   "ten": "Thời hạn lưu trữ hồ sơ, tài liệu",
+   "chuong": "Chương II. Nghiệp vụ lưu trữ tài liệu giấy",
+   "doan": [
+    "1. Thời hạn lưu trữ hồ sơ, tài liệu bao gồm lưu trữ vĩnh viễn, lưu trữ có thời hạn và quy định cụ thể tại Bảng thời hạn bảo quản hồ sơ, tài liệu hình thành trong hoạt động của Agribank.",
+    "2. Hồ sơ, tài liệu lưu trữ vĩnh viễn bao gồm: hồ sơ, tài liệu gắn với chủ trương, chính sách phát triển, chức năng, nhiệm vụ của Agribank; hồ sơ, tài liệu lưu trữ vĩnh viễn khác theo quy định của pháp luật:",
+    "3. Hồ sơ, tài liệu lưu trữ có thời hạn là hồ sơ, tài liệu không thuộc trường hợp quy định tại điểm b khoản này. Thời hạn lưu trữ hồ sơ, tài liệu quy định tại điểm này được tính theo năm, tối thiểu là 02 năm và tối đa là 70 năm kể từ năm kết thúc công việc.",
+    "4. Trường hợp hồ sơ có các tài liệu lưu trữ với thời hạn khác nhau thì thời hạn lưu trữ hồ sơ được xác định theo thời hạn của tài liệu có thời hạn lưu trữ dài nhất trong hồ sơ."
+   ]
+  },
+  {
+   "dieu": 10,
+   "ten": "Yêu cầu đối với việc bảo quản hồ sơ, tài liệu lưu trữ",
+   "chuong": "Chương II. Nghiệp vụ lưu trữ tài liệu giấy",
+   "doan": [
+    "1. Hồ sơ, tài liệu lưu trữ phải được bảo quản trong kho lưu trữ phù hợp với quy mô, yêu cầu lưu trữ, điều kiện cơ sở vật chất của đơn vị và phải đáp ứng các yêu cầu cơ bản dưới đây:",
+    "a) Lập các loại sổ sách để quản lý hồ sơ, tài liệu trong kho.",
+    "b) Thực hiện các biện pháp phòng chống cháy, nổ, phòng chống thiên tai, phòng gian, bảo mật đối với kho lưu trữ và tài liệu lưu trữ.",
+    "c) Trang bị đầy đủ các thiết bị kỹ thuật, phương tiện bảo quản an toàn tài liệu lưu trữ.",
+    "đ) Thực hiện chế độ bảo quản thường xuyên đối với hồ sơ, tài liệu lưu trữ trong kho: kiểm tra, vệ sinh định kỳ, đột xuất kho và hồ sơ, tài liệu lưu trữ.",
+    "e) Thiết kế, bố trí giá để tài liệu hợp lý, liên hoàn phù hợp với các loại hình tài liệu và các quy trình nghiệp vụ lưu trữ.",
+    "2. Cán bộ làm công tác lưu trữ có trách nhiệm thực hiện đúng các quy định về bảo quản hồ sơ, tài liệu lưu trữ. Thường xuyên kiểm tra tình trạng kho, tình hình tài liệu có trong kho để nắm được số lượng, chất lượng bảo quản hồ sơ; tài liệu, kịp thời báo cáo, đề xuất biện pháp xử lý các vấn đề liên quan đến bảo quản tài liệu lưu trữ thuộc phạm vi của mình quản lý."
+   ]
+  },
+  {
+   "dieu": 11,
+   "ten": "Yêu cầu về kho lưu trữ",
+   "chuong": "Chương II. Nghiệp vụ lưu trữ tài liệu giấy",
+   "doan": [
+    "1. Kho tài liệu phải bảo đảm an toàn, toàn vẹn, gìn giữ lâu dài tài liệu lưu trữ và thuận lợi cho việc sử dụng, phát huy giá trị của tài liệu lưu trữ,",
+    "2. Vị trí đặt kho lưu trữ phải thuận tiện giao thông và tránh các khu vực dễ gây cháy, nổ, ô nhiễm.",
+    "3. Thiết kế kho lưu trữ bảo đảm hợp lý, liên hoàn, thuận tiện trong việc thực hiện các quy trình nghiệp vụ và bảo vệ, bảo quản an toàn các loại hình tài liệu lưu trữ, phù hợp với quy định của pháp luật về xây dựng, phòng cháy, chữa cháy, phòng, chống thiên tai.",
+    "4. Có biện pháp bảo vệ, bảo đảm an toàn công trình kho lưu trữ 24/7.",
+    "5. Kho lưu trữ bao gồm: khu vực bảo quản hồ sơ, tài liệu; khu vực phục vụ sử dụng tài liệu; khu vực hành chính và các khu vực khác.",
+    "6. Trong thời gian chưa có kho lưu trữ chuyên dụng, tùy theo điều kiện cụ thể của từng đơn vị cần bố trí kho lưu trữ phù hợp, phải đảm bảo được các yêu cầu về quản lý, sử dụng đối với hồ sơ, tài liệu."
+   ]
+  },
+  {
+   "dieu": 12,
+   "ten": "Lưu trữ dự phòng",
+   "chuong": "Chương II. Nghiệp vụ lưu trữ tài liệu giấy",
+   "doan": [
+    "1. Lưu trữ dự phòng là việc lập và bảo quản tài liệu lưu trữ theo phương pháp, tiêu chuẩn đặc biệt để sử dụng trong trường hợp tài liệu lưu trữ gốc bị mất hoặc không sử dụng được. Thông tin trong tài liệu lưu trữ dự phòng có giá trị thay thế thông tin trong tài liệu lưu trữ gốc trong trường hợp tài liệu lưu trữ gốc bị mất hoặc không sử dụng được.",
+    "2. Lưu trữ dự phòng thực hiện khi đáp ứng các yêu cầu về mặt tài liệu, kho chuyên dụng, công nghệ thiết bị tiên tiến tạo lập lưu trữ tài liệu lưu trữ dự phòng theo quy định của pháp luật và Ngân hàng Nhà nước."
+   ]
+  },
+  {
+   "dieu": 13,
+   "ten": "Hình thức sử dụng tài liệu lưu trữ",
+   "chuong": "Chương II. Nghiệp vụ lưu trữ tài liệu giấy",
+   "doan": [
+    "1. Phục vụ sử dụng tài liệu lưu trữ tại chỗ (Phòng đọc).",
+    "2. Cấp bản sao tài liệu lưu trữ."
+   ]
+  },
+  {
+   "dieu": 14,
+   "ten": "Quản lý sử dụng tài liệu lưu trữ",
+   "chuong": "Chương II. Nghiệp vụ lưu trữ tài liệu giấy",
+   "doan": [
+    "1. Quyền và trách nhiệm của người sử dụng tài liệu lưu trữ",
+    "a) Đối tượng sử dụng",
+    "- Cá nhân, đơn vị tại Agribank được phép tiếp cận và sử dụng tài liệu lưu trữ phục vụ mục đích công việc, trừ các tài liệu chứa bí mật nhà nước theo quy định của pháp luật và Agribank.",
+    "- Các cơ quan Nhà nước có thẩm quyền được sử dụng tài liệu lưu trữ của Agribank theo quy định của pháp luật.",
+    "b) Quyền và trách nhiệm",
+    "- Được tiếp cận thông tin trong tài liệu lưu trữ chính xác, đầy đủ, kịp thời, đúng quy định.",
+    "- Sử dụng thông tin trong tài liệu lưu trữ để phục vụ công việc và các nhu cầu hợp pháp khác.",
+    "- Người sử dụng tài liệu lưu trữ phải chấp hành đúng quy định về khai thác, sử dụng tài liệu của Agribank. không làm hỏng, thất lạc, không sử dụng tài liệu lưu trữ xâm phạm lợi ích của Nhà nước, Agribank và các quyền, lợi ích hợp pháp khác.",
+    "- Chỉ dẫn số lưu trữ, độ gốc của tài liệu lưu trữ và đơn vị quản lý tài liệu lưu trữ; tôn trọng tính nguyên bản của thông tin trong tài liệu lưu trữ khi giới thiệu, trích dẫn tài liệu lưu trữ.",
+    "- Không được phép mang tài liệu lưu trữ ra khỏi phòng, kho lưu trữ khi chưa được sự đồng ý của người có thẩm quyền.",
+    "2. Yêu cầu sử dụng tài liệu lưu trữ",
+    "a) Lưu trữ hiện hành tiếp nhận phiếu đề nghị của người sử dụng đã được người có thẩm quyền phê duyệt, thống kê và quản lý người sử dụng.",
+    "b) Người sử dụng tài liệu ở đơn vị khác trong Agribank cần bổ sung giấy giới thiệu của đơn vị và trình căn cước công dân hoặc giấy tờ tùy thân hợp pháp khác cho lưu trữ hiện hành.",
+    "c) Các cán bộ, cơ quan Nhà nước có thẩm quyền có nhu cầu sử dụng tài liệu lưu trữ của Agribank ngoài các thủ tục theo điểm a và b khoản này cần có công văn đề nghị của đơn vị.",
+    "d) Khi mang tài liệu ra khỏi phòng, kho lưu trữ phải ghi rõ thời gian sử dụng. Cán bộ lưu trữ và đơn vị, cá nhân sử dụng tài liệu phải chịu trách nhiệm về tính toàn vẹn của tài liệu và bảo mật thông tin khi sử dụng."
+   ]
+  },
+  {
+   "dieu": 15,
+   "ten": "Cấp bản sao tài liệu lưu trữ",
+   "chuong": "Chương II. Nghiệp vụ lưu trữ tài liệu giấy",
+   "doan": [
+    "1. Thẩm quyền cho phép sao tài liệu lưu trữ: Người có thẩm quyền quyết định việc sao tài liệu lưu trữ và quy định thẩm quyền ký các bản sao.",
+    "2. Cá nhân thực hiện sao tài liệu phải thực hiện theo quy định của pháp luật và Agribank về sử dụng tài liệu lưu trữ.",
+    "3. Đơn vị thực hiện sao tài liệu phải chịu trách nhiệm pháp lý về bản sao.",
+    "4. Giá trị pháp lý của bản sao: Bản sao có giá trị pháp lý như tài liệu lưu trữ gốc nếu đáp ứng đầy đủ các quy định về sao tài liệu của pháp luật và quy định của Agribank.",
+    "5. Hình thức bản sao",
+    "a) Sao y gồm:",
+    "- Sao y từ tài liệu giấy sang tài liệu giấy, sao y từ tài liệu điện tử sang tài liệu giấy, sao y từ tài liệu giấy sang tài liệu điện tử.",
+    "- Sao y từ tài liệu giấy sang tài liệu giấy được thực hiện bằng việc chụp từ bản gốc hoặc bản chính tài liệu giấy sang giấy.",
+    "- Sao y từ tài liệu điện tử sang tài liệu giấy được thực hiện bằng việc in từ bản gốc tài liệu điện tử ra giấy.",
+    "- Sao y từ tài liệu giấy sang tài liệu điện tử được thực hiện bằng việc số hóa tài liệu giấy và ký số của cơ quan, tổ chức.",
+    "b) Sao lục gồm:",
+    "- Sao lục từ tài liệu giấy sang tài liệu giấy, sao lục từ tài liệu giấy sang tài liệu điện tử, sao lục từ tài liệu điện tử sang tài liệu giấy.",
+    "- Sao lục được thực hiện bằng việc in, chụp từ bản sao y.",
+    "c) Trích sao gồm:",
+    "- Trích sao từ tài liệu giấy sang tài liệu giấy, trích sao từ tài liệu giấy sang tài liệu điện tử, trích sao từ tài liệu điện tử sang tài liệu điện tử, trích sao từ tài liệu điện tử sang tài liệu giấy:",
+    "- Bản trích sao được thực hiện bằng việc tạo lập lại đầy đủ thể thức, phần nội dung tài liệu cần trích sao.",
+    "d) Thể thức và kỹ thuật trình bày bản sao y, sao lục, trích sao được thực hiện theo quy định của pháp luật và Agribank."
+   ]
+  },
+  {
+   "dieu": 16,
+   "ten": "Thống kê hồ sơ, tài liệu lưu trữ",
+   "chuong": "Chương II. Nghiệp vụ lưu trữ tài liệu giấy",
+   "doan": [
+    "1. Hồ sơ, tài liệu lưu trữ của Agribank phải được thống kê theo quy định của pháp luật về thống kê.",
+    "2. Văn phòng Trụ sở chính là đầu mối chịu trách nhiệm thống kê, báo cáo hồ sơ lưu trữ của toàn hệ thống Agribank.",
+    "3. Các đơn vị phải thực hiện chế độ thống kê, báo cáo lưu trữ của đơn vị mình theo quy định."
+   ]
+  },
+  {
+   "dieu": 17,
+   "ten": "Hội đồng xét hủy tài liệu lưu trữ",
+   "chuong": "Chương II. Nghiệp vụ lưu trữ tài liệu giấy",
+   "doan": [
+    "1. Hội đồng xét hủy tài liệu lưu trữ có trách nhiệm tham mưu trong việc xét hủy tài liệu lưu trữ. Hội đồng tự giải thể sau khi hoàn thành nhiệm vụ.",
+    "2. Thẩm quyền quyết định thành lập Hội đồng xét hủy tài liệu lưu trữ",
+    "a) Tổng Giám đốc hoặc người được ủy quyền quyết định thành lập Hội đồng xét hủy tài liệu tại Trụ sở chính.",
+    "b) Giám đốc (tại Chi nhánh, Đơn vị sự nghiệp); Trưởng Văn phòng đại diện (tại Văn phòng đại diện); hoặc Người được ủy quyền quyết định thành lập Hội đồng xét hủy tài liệu tại Văn phòng Đại diện, Chi nhánh, Đơn vị sự nghiệp.",
+    "3. Số lượng thành viên Hội đồng xét hủy tài liệu lưu trữ tối thiểu 05 người. Thành phần Hội đồng gồm:",
+    "a) Đối với Trụ sở chính, gồm:",
+    "- Tổng Giám đốc hoặc Người được ủy quyền là Chủ tịch Hội đồng:",
+    "- Đại diện Lãnh đạo Văn phòng Trụ sở chính là Ủy viên;",
+    "- Đại diện Lãnh đạo đơn vị và một cán bộ đơn vị có tài liệu là Ủy viên;",
+    "- Đại diện Ban Pháp chế; Ban Kiểm tra, giám sát nội bộ là Ủy viên;",
+    "- Đại diện Trung tâm Công nghệ thông tin là Ủy viên;",
+    "- Đại diện Trung tâm Quản lý dữ liệu là Ủy viên;",
+    "- Cán bộ làm công tác lưu trữ tại Trụ sở chính là Thư ký Hội đồng.",
+    "b) Đối với các Văn phòng Đại diện, Chi nhánh, Đơn vị sự nghiệp, gồm:",
+    "- Giám đốc (tại Chi nhánh, Đơn vị sự nghiệp); Trưởng Văn phòng đại diện (tại Văn phòng đại diện); hoặc Người được ủy quyền là Chủ tịch Hội đồng;",
+    "- Đại diện lãnh đạo các đơn vị, bộ phận có tài liệu là Ủy viên;",
+    "- Cán bộ làm công tác kiểm tra, giám sát của đơn vị là Ủy viên;",
+    "- Cán bộ làm công tác tin học của đơn vị là Ủy viên;",
+    "- Cán bộ làm công tác lưu trữ của đơn vị là Thư ký Hội đồng.",
+    "4. Hội đồng xem xét, đối chiếu danh mục tài liệu hết thời hạn lưu trữ, trùng lặp với mục lục hồ sơ, tài liệu giữ lại và quy định về thời hạn lưu trữ hồ sơ, tài liệu; kiểm tra trực tiếp tài liệu. Hội đồng thảo luận tập thể, kết luận theo đa số; các ý kiến khác nhau phải được ghi vào biên bản cuộc họp có đủ chữ ký của các thành viên Hội đồng.",
+    "5. Kết quả làm việc của Hội đồng được tổng hợp và trình Người có thẩm quyền quy định tại khoản 3 Điều 18 của Quy định này làm căn cứ để ra quyết định."
+   ]
+  },
+  {
+   "dieu": 18,
+   "ten": "Hủy tài liệu",
+   "chuong": "Chương II. Nghiệp vụ lưu trữ tài liệu giấy",
+   "doan": [
+    "1. Việc hủy tài liệu lưu trữ được thực hiện đối với các tài liệu sau đây:",
+    "a) Tài liệu lưu trữ hết thời hạn lưu trữ theo bảng thời hạn bảo quản hồ sơ tài liệu hình thành trong hoạt động của Agribank hiện hành.",
+    "b) Tài liệu lưu trữ có nội dung trùng lặp.",
+    "2. Khi hủy tài liệu lưu trữ phải bảo đảm hủy toàn bộ tài liệu và không thể khôi phục được.",
+    "3. Thẩm quyền quyết định hủy tài liệu lưu trữ",
+    "a) Tại Trụ sở chính",
+    "- Chủ tịch Hội đồng thành viên hoặc người được ủy quyền quyết định hủy tài liệu với những tài liệu do Hội đồng thành viên ban hành, phê duyệt.",
+    "- Tổng Giám đốc hoặc người được ủy quyền quyết định hủy tài liệu với:",
+    "(i) Tài liệu do Tổng giám đốc ban hành, phê duyệt; (ii) Tài liệu khác không thuộc thẩm quyền của Chủ tịch Hội đồng thành viên nêu trên.",
+    "b) Giám đốc (tại Chi nhánh, Đơn vị sự nghiệp); Trưởng Văn phòng đại diện (tại Văn phòng đại diện); hoặc Người được ủy quyền quyết định hủy tài liệu tại Văn phòng Đại diện, Chi nhánh, Đơn vị sự nghiệp.",
+    "4. Thời hạn hủy tài liệu chậm nhất là 15 ngày kể từ ngày có quyết định của người có thẩm quyền về hủy tài liệu.",
+    "5. Lập và lưu hồ sơ về việc hủy tài liệu hết thời hạn lưu trữ, trùng lặp",
+    "a) Việc hủy tài liệu lưu trữ phải được lập thành hồ sơ, bao gồm:",
+    "- Danh mục tài liệu hết thời hạn lưu trữ, trùng lặp;",
+    "- Bản thuyết minh tài liệu hết thời hạn lưu trữ, trùng lặp;",
+    "- Quyết định thành lập Hội đồng xét hủy tài liệu lưu trữ;",
+    "- Biên bản họp Hội đồng xét hủy tài liệu lưu trữ;",
+    "- Văn bản của cấp có thẩm quyền về việc thẩm định, cho ý kiến đối với tài liệu hết thời hạn lưu trữ, trùng lặp;",
+    "- Quyết định của người có thẩm quyền về hủy tài liệu hết thời hạn lưu trữ, trùng lặp;",
+    "- Biên bản bàn giao tài liệu hết thời hạn lưu trữ, trùng lặp;",
+    "- Biên bản về việc hủy tài liệu hết thời hạn lưu trữ, trùng lặp; các tài liệu có liên quan khác.",
+    "b) Hồ sơ về việc hủy tài liệu hết thời hạn lưu trữ, trùng lặp phải được bảo quản tại đơn vị có tài liệu lưu trữ hủy trong thời hạn ít nhất 20 năm kể từ ngày hủy tài liệu lưu trữ."
+   ]
+  },
+  {
+   "dieu": 19,
+   "ten": "Tài liệu lưu trữ điện tử",
+   "chuong": "Chương III. Nghiệp vụ lưu trữ tài liệu điện tử",
+   "doan": [
+    "1. Tài liệu lưu trữ điện tử bao gồm tài liệu lưu trữ số và các tài liệu lưu trữ điện tử khác hình thành trong hoạt động của Agribank.",
+    "2. Tài liệu lưu trữ số là tài liệu được tạo lập bằng phương pháp dùng tín hiệu số bao gồm:",
+    "a) Tài liệu lưu trữ tạo lập dạng số.",
+    "b) Bản số hóa tài liệu lưu trữ.",
+    "3. Tài liệu lưu trữ điện tử khác là tài liệu được tạo lập, gửi, nhận và lưu trữ bằng các phương tiện hoạt động dựa trên công nghệ thông tin, công nghệ điện, điện tử, từ tính, truyền dẫn không dây, quang học, điện từ hoặc công nghệ khác tương tự, không bao gồm tài liệu được tạo lập bằng phương pháp dùng tín hiệu số quy định tại khoản 2 Điều này."
+   ]
+  },
+  {
+   "dieu": 20,
+   "ten": "Lập hồ sơ điện tử",
+   "chuong": "Chương III. Nghiệp vụ lưu trữ tài liệu điện tử",
+   "doan": [
+    "1. Lập hồ sơ điện tử phải đáp ứng các yêu cầu tại khoản 1 Điều 6 Quy định này.",
+    "2. Căn cứ quy trình giải quyết công việc phát sinh văn bản trên hệ thống phần mềm quản lý chung của Agribank. cán bộ có trách nhiệm cập nhật vào hệ thống các thông tin văn bản còn thiếu vào hồ sơ. Việc biên mục văn bản trong hồ sơ được thực hiện bằng chức năng của hệ thống.",
+    "3. Trong trường hợp công việc phát sinh tài liệu giấy và tài liệu điện tử, cán bộ có trách nhiệm chuyển tài liệu giấy sang định dạng tài liệu điện tử (Số hóa) trước khi lập hồ sơ trên hệ thống. Các tài liệu giấy được thu nộp đồng thời cùng tài liệu điện tử vào lưu trữ hiện hành, sử dụng thống nhất mã hồ sơ trên hệ thống, thu nộp theo thời hạn nộp tài liệu số hóa."
+   ]
+  },
+  {
+   "dieu": 21,
+   "ten": "Hồ sơ, tài liệu lưu trữ tạo lập dạng số",
+   "chuong": "Chương III. Nghiệp vụ lưu trữ tài liệu điện tử",
+   "doan": [
+    "1. Hồ sơ, tài liệu lưu trữ tạo lập dạng số là hồ sơ, tài liệu được tạo ra, gửi, nhận, lưu trữ và sử dụng ở định dạng số hình thành trong hoạt động của Agribank.",
+    "2. Hồ sơ, tài liệu lưu trữ tạo lập dạng số phải đáp ứng các yêu cầu sau đây:",
+    "a) Được xác thực số bởi cơ quan, tổ chức, cá nhân tạo ra tài liệu hoặc có yếu tố xác định được nguồn gốc của tài liệu.",
+    "b) Bảo đảm toàn vẹn từ lúc khởi tạo hoàn chỉnh đến trước khi đưa ra sử dụng. Tài liệu được bảo đảm toàn vẹn khi thông tin chưa bị thay đổi, trừ những thay đổi về hình thức phát sinh trong quá trình gửi, nhận, lưu trữ hoặc hiển thị.",
+    "c) Được lưu trữ đồng thời với dữ liệu chủ của tài liệu lưu trữ số.",
+    "đ) Truy cập và sử dụng được dưới dạng hoàn chỉnh.",
+    "3. Hồ sơ, tài liệu lưu trữ dạng số phải tuân thủ các quy định nội bộ của Agribank về lưu trữ, quản trị dữ liệu, an toàn bảo mật, bảo đảm khả năng quản lý và khai thác."
+   ]
+  },
+  {
+   "dieu": 22,
+   "ten": "Số hóa tài liệu lưu trữ",
+   "chuong": "Chương III. Nghiệp vụ lưu trữ tài liệu điện tử",
+   "doan": [
+    "1. Bản số hóa tài liệu lưu trữ có giá trị pháp lý như tài liệu lưu trữ được số hóa khi đáp ứng các yêu cầu sau đây:",
+    "a) Thông tin trong bản số hóa tài liệu lưu trữ bảo đảm toàn vẹn như thông tin trong tài liệu lưu trữ được số hóa.",
+    "b) Có khả năng truy cập và sử dụng.",
+    "c) Có dấu hiệu nhận biết do được số hóa và được tổ chức, cá nhân có thẩm quyền xác thực bằng chữ ký số.",
+    "2. Lựa chọn tài liệu số hóa",
+    "a) Số hóa các hồ sơ, tài liệu có thời hạn bảo quản vĩnh viễn.",
+    "b) Không số hóa tài liệu thuộc danh mục bí mật khi chưa được giải mật.",
+    "c) Quyết định lựa chọn loại tài liệu số hóa do người có thẩm quyền quyết định dựa trên kế hoạch và nguồn lực được phê duyệt hàng năm cho việc số hóa tài liệu.",
+    "3. Chuẩn bị các điều kiện để số hóa tài liệu lưu trữ",
+    "a) Địa điểm thực hiện số hóa.",
+    "b) Phương tiện vận chuyển tài liệu lưu trữ từ kho bảo quản đến địa điểm thực hiện số hóa.",
+    "c) Các giải pháp bảo đảm an toàn tài liệu lưu trữ trong quá trình số hóa.",
+    "d) Trang thiết bị, phần mềm phục vụ số hoá.",
+    "đ) Trang thiết bị, phần mềm quản lý tài liệu lưu trữ số hoá.",
+    "e) Nhân lực thực hiện số hóa.",
+    "4. Bảo đảm an toàn tài liệu lưu trữ trong quá trình số hoá.",
+    "5. Bảo đảm an toàn thông tin trong quá trình số hoá."
+   ]
+  },
+  {
+   "dieu": 23,
+   "ten": "Thể thức, kỹ thuật trình bày và cấu trúc dữ liệu tài liệu lưu trữ số hóa",
+   "chuong": "Chương III. Nghiệp vụ lưu trữ tài liệu điện tử",
+   "doan": [
+    "1. Yêu cầu chung",
+    "a) Tỷ lệ số hóa: 100%; trường hợp cần phóng to, thu nhỏ phải bảo đảm thông tin rõ ràng, chính xác, tỷ lệ tương ứng với tài liệu lưu trữ gốc.",
+    "b) Chất lượng: rõ ràng, trung thực với bản gốc, đủ sáng để nhận dạng các ký tự và nội dung tài liệu.",
+    "c) Chữ ký số của cơ quan, tổ chức, cá nhân có thẩm quyền quản lý tài liệu lưu trữ gốc trên tệp tin tài liệu lưu trữ số hóa, thông tin hiển thị gồm: tên cơ quan, tổ chức, cá nhân; thời gian ký (ngày, tháng, năm; giờ, phút, giây; múi giờ Việt Nam theo Tiêu chuẩn ISO 8601); được trình bày bằng phông chữ Times New Roman, chữ in thường, kiểu chữ đứng, cỡ chữ 10, màu đen; không hiển thị hình ảnh dấu của cơ quan, tổ chức.",
+    "d) Tên tệp tin tối thiểu gồm: mã hồ sơ và số thứ tự của tài liệu trong hồ sơ, cách nhau bởi dấu chấm; trường hợp hồ sơ không tách từng tài liệu khi số hóa, tên tệp tin là mã hồ sơ.",
+    "2. Yêu cầu cụ thể",
+    "a) Tài liệu lưu trữ số hóa từ tài liệu lưu trữ giấy: định dạng PDF/A hai lớp; màu sắc: ảnh màu, theo màu tài liệu đáp ứng yêu cầu nhận dạng thông tin (text, sinh trắc...) trên dữ liệu số hóa; độ sâu màu tối thiểu 24 bit; độ phân giải tối thiểu: 200 dpi đối với tài liệu hành chính, 300 dpi đối với tài liệu bản đồ, bản vẽ; thông tin chữ ký số hiển thị tại góc trên, bên phải, trang đầu tệp tin tài liệu số hóa.",
+    "b) Tài liệu lưu trữ số hóa từ tài liệu lưu trữ ảnh (dương bản) hoặc phim âm bản: định dạng: .JPEG, .PDF, .TIFF, .PNG; màu sắc: theo màu tài liệu gốc; độ phân giải tối thiểu: 200 dpi. Thông tin chữ ký số hiển thị tại góc trên, bên phải của tệp tin tài liệu số hóa.",
+    "c) Tài liệu lưu trữ số hóa từ tài liệu lưu trữ ghi âm và ghi hình (video): định dạng: MPEG-4, .AVI, .WMA; .WAV không nén; bit rate tối thiểu: 1500 kbps; màu sắc: theo màu tài liệu gốc. Thông tin chữ ký số hiển thị đáp ứng quy định của pháp luật.",
+    "đ) Tài liệu lưu trữ số hóa từ tài liệu lưu trữ ghi âm: định dạng: .MP3, .wma; bit rate tối thiểu: 128kbps. Thông tin chữ ký số hiển thị đáp ứng quy định của pháp luật.",
+    "3. Cấu trúc dữ liệu tài liệu lưu trữ số hóa được thực hiện theo cấu trúc dữ liệu tài liệu gói AIP_hoso hoặc AIP_tailieu phù hợp quy định của pháp luật và của Agribank."
+   ]
+  },
+  {
+   "dieu": 24,
+   "ten": "Thời hạn thu nộp",
+   "chuong": "Chương III. Nghiệp vụ lưu trữ tài liệu điện tử",
+   "doan": [
+    "1. Đơn vị, cán bộ nộp hồ sơ, tài liệu số vào lưu trữ hiện hành trên hệ thống trong thời hạn 60 ngày kể từ ngày kết thúc công việc.",
+    "2. Trường hợp đơn vị, cán bộ có nhu cầu sử dụng hồ sơ, tài liệu đã đến hạn nộp để phục vụ công việc thì vẫn phải thực hiện nộp theo đúng quy định và được cấp quyền sử dụng thường xuyên, không qua xét duyệt của người có thẩm quyền trong thời hạn 360 ngày kể từ ngày đến hạn nộp hồ sơ, tài liệu."
+   ]
+  },
+  {
+   "dieu": 25,
+   "ten": "Thực hiện thu nộp",
+   "chuong": "Chương III. Nghiệp vụ lưu trữ tài liệu điện tử",
+   "doan": [
+    "1. Trách nhiệm của đơn vị nộp: Cán bộ được giao nhiệm vụ giải quyết công việc lập hồ sơ và thực hiện nộp lưu hồ sơ số vào lưu trữ hiện hành trên hệ thống.",
+    "2. Trách nhiệm của lưu trữ hiện hành",
+    "a) Rà soát tiêu đề hồ sơ, tài liệu; thời hạn lưu trữ của hồ sơ, tài liệu; thành phần tài liệu trong hồ sơ; các trường thông tin mô tả hồ sơ, tài liệu:",
+    "b) Hiệu chỉnh lại các trường thông tin mô tả hồ sơ, tài liệu nộp bảo đảm đúng quy định của pháp luật, quy định của đơn vị về hồ sơ, tài liệu nộp.",
+    "c) Xác nhận “đồng ý” đối với hồ sơ, tài liệu đáp ứng yêu cầu và “trả lại” đối với hồ sơ, tài liệu chưa đáp ứng yêu cầu, nêu rõ lý do và yêu cầu để đơn vị, cá nhân nộp hoàn thiện, thực hiện nộp lại.",
+    "3. Thời gian xác nhận của lưu trữ hiện hành không quá 60 ngày kể từ ngày đơn vị, cá nhân nộp hồ sơ, tài liệu trên hệ thống."
+   ]
+  },
+  {
+   "dieu": 26,
+   "ten": "Nguyên tắc bảo quản tài liệu lưu trữ số",
+   "chuong": "Chương III. Nghiệp vụ lưu trữ tài liệu điện tử",
+   "doan": [
+    "1. Tài liệu lưu trữ số phải được bảo quản an toàn, xác thực, bảo mật cùng cơ sở dữ liệu tài liệu lưu trữ trên các phương tiện lưu trữ và được chuyển đổi theo công nghệ phù hợp.",
+    "2. Tài liệu lưu trữ số và cơ sở dữ liệu tài liệu lưu trữ phải được kiểm tra, sao lưu để bảo đảm an toàn, tính toàn vẹn, khả năng truy cập và sử dụng các biện pháp kỹ thuật để việc phân loại, lưu trữ được thuận lợi nhưng phải bảo đảm không thay đổi nội dung tài liệu.",
+    "3. Thiết bị, phương tiện lưu trữ tài liệu lưu trữ số, cơ sở dữ liệu tài liệu lưu trữ được quản lý và bảo quản an toàn theo quy định về kho lưu trữ số và quản lý dữ liệu của Agribank. Bảo đảm khả năng truy cập, quản lý, tìm kiếm, cập nhật, chia sẻ tài liệu lưu trữ số và cơ sở dữ liệu tài liệu lưu trữ."
+   ]
+  },
+  {
+   "dieu": 27,
+   "ten": "Yêu cầu bảo quản tài liệu lưu trữ số",
+   "chuong": "Chương III. Nghiệp vụ lưu trữ tài liệu điện tử",
+   "doan": [
+    "1. Tài liệu lưu trữ số và cơ sở dữ liệu tài liệu lưu trữ phải được sao lưu ít nhất hai bộ, mỗi bộ trên một phương tiện lưu trữ độc lập, việc sao lưu phải bảo đảm đầy đủ, chính xác, kịp thời, an toàn.",
+    "2. Bảo đảm thống nhất quy trình kiểm tra, sao lưu, phục hồi tài liệu lưu trữ số với kiểm tra, sao lưu, phục hồi với cơ sở dữ liệu tài liệu lưu trữ.",
+    "3. Tài liệu lưu trữ số được kiểm tra, sao lưu, phục hồi đồng thời với cơ sở dữ liệu tài liệu lưu trữ.",
+    "4. Quy trình, thủ tục, cách thức kiểm tra, sao lưu, phục hồi tài liệu lưu trữ số được thực hiện đồng bộ với quy trình, thủ tục, cách thức kiểm tra, sao lưu, phục hồi cơ sở dữ liệu tài liệu lưu trữ.",
+    "5. Hạ tầng kỹ thuật, phần mềm bảo quản tài liệu lưu trữ số thực hiện theo quy định về Kho lưu trữ số và quản lý dữ liệu của Agribank."
+   ]
+  },
+  {
+   "dieu": 28,
+   "ten": "Sao lưu tài liệu lưu trữ số",
+   "chuong": "Chương III. Nghiệp vụ lưu trữ tài liệu điện tử",
+   "doan": [
+    "1. Thời gian và phương thức sao lưu",
+    "a) Đơn vị có tài liệu lưu trữ số và cơ sở dữ liệu tài liệu lưu trữ phải sao lưu hằng ngày theo phương thức sao lưu gia tăng, định kỳ hằng tháng phải sao lưu theo phương thức sao lưu đầy đủ theo hướng dẫn của Trung tâm Công nghệ thông tin.",
+    "b) Trung tâm Quản lý dữ liệu có trách nhiệm sao lưu tài liệu lưu trữ số và cơ sở dữ liệu tài liệu lưu trữ của kho lưu trữ số 03 năm/01 lần theo phương thức sao lưu đầy đủ; dữ liệu chủ của hồ sơ, tài liệu lưu trữ được sao lưu.",
+    "2. Hệ thống sao lưu cần được kiểm tra định kỳ mỗi quý và phải báo cáo Tổng Giám đốc để dự báo tình huống, kịp thời xử lý các sự cố và có giải pháp khắc phục hư hỏng.",
+    "3. Thực hiện việc sao lưu định kỳ tài liệu lưu trữ số và cơ sở dữ liệu tài liệu lưu trữ như sau:",
+    "a) Xác định nguồn dữ liệu sao lưu.",
+    "b) Chuẩn bị, kiểm tra phương tiện sao lưu.",
+    "c) Thực hiện sao lưu đối với mã nguồn phần mềm và cơ sở dữ liệu tài liệu lưu trữ vào phương tiện lưu trữ.",
+    "d) Kiểm tra kết quả sao lưu sau khi hoàn thành sao lưu. Trường hợp kết quả sao lưu không đạt yêu cầu thì đề xuất biện pháp khắc phục lỗi và báo cáo người có trách nhiệm xử lý. Trường hợp việc sao lưu đạt yêu cầu thì chuyển phương tiện lưu trữ chứa cơ sở dữ liệu tài liệu lưu trữ sao lưu vào nơi bảo quản.",
+    "đ) Bảo quản phương tiện lưu trữ chứa cơ sở dữ liệu tài liệu lưu trữ sao lưu theo quy định; có ghi rõ thời gian sao lưu tài liệu.",
+    "e) Ghi nhật ký và lập Biên bản sao lưu theo quy định.",
+    "g) Lập hồ sơ quá trình sao lưu.",
+    "4. Chuyển đổi phương tiện lưu trữ",
+    "Tài liệu lưu trữ số phải được chuyển đổi phương tiện lưu trữ trong thời hạn ngắn hơn ít nhất 01 năm so với thời hạn độ bền của phương tiện lưu trữ hoặc theo khuyến cáo của nhà sản xuất phương tiện lưu trữ."
+   ]
+  },
+  {
+   "dieu": 29,
+   "ten": "Xử lý sự cố và phục hồi tài liệu lưu trữ số",
+   "chuong": "Chương III. Nghiệp vụ lưu trữ tài liệu điện tử",
+   "doan": [
+    "1. Khi có sự cố tin học, đơn vị cần xác định nguyên nhân xảy ra sự cố do lỗi phần cứng hoặc lỗi phần mềm để tìm giải pháp khắc phục.",
+    "2. Thực hiện cách ly tài liệu lưu trữ số với nguồn gây hỏng dữ liệu, khắc phục sự cố phần cứng, chặn tấn công xâm nhập mạng, tắt tiến trình phần mềm bảo đảm hệ thống vận hành bình thường.",
+    "3. Kiểm tra lỗi phần mềm đối với hệ điều hành, kiểm tra cơ sở dữ liệu hệ thống quản lý tài liệu lưu trữ số để xác định các biện pháp phục hồi:",
+    "4. Khi đã xác định nguồn tài liệu lưu trữ số cần phục hồi, người được giao nhiệm vụ xử lý lấy tệp tin sao lưu gần nhất trước thời điểm xảy ra sự cố để tiến hành phục hồi.",
+    "a) Trường hợp tài liệu lưu trữ số và cơ sở dữ liệu tài liệu lưu trữ gặp sự cố, người được giao nhiệm vụ thực hiện khôi phục lại dữ liệu bằng cách sử dụng tệp tin sao lưu dữ liệu gần nhất trước thời điểm xảy ra sự cố bằng chức năng Backup/Restore của hệ quản trị cơ sở dữ liệu hoặc chức năng phục hồi dữ liệu của phần mềm ứng dụng.",
+    "b) Trường hợp phần mềm quản trị cơ sở dữ liệu gặp sự cố thì thực hiện lưu lại dữ liệu tài liệu lưu trữ và tiến hành cài đặt lại hệ quản trị cơ sở dữ liệu, sử dụng chức năng Attach Database của hệ quản trị cơ sở dữ liệu để phục hồi lại dữ liệu đã lưu lại ở bước trên hoặc sử dụng dữ liệu sao lưu gần nhất trước thời điểm xảy ra sự cố để tiến hành phục hồi dữ liệu.",
+    "c) Trường hợp phần mềm ứng dụng gặp sự cố thì thực hiện khôi phục lại bằng cách sử dụng phần mềm:-ứng dụng đã được sao lưu gần nhất trước thời điểm xảy ra sự cố.",
+    "5. Khi hệ thống hoạt động trở lại, người được giao xử lý sự cố thực hiện kiểm tra dữ liệu để bảo đảm dữ liệu sau khi phục hồi hoàn toàn đầy đủ, chính xác so với trước thời điểm xảy ra sự cố.",
+    "6. Lập biên bản xử lý sự cố và phục hồi cơ sở dữ liệu tài liệu lưu trữ theo quy định.",
+    "7. Lập hồ sơ về xử lý sự cố và phục hồi cơ sở dữ liệu tài liệu lưu trữ.",
+    "8. Trung tâm Quản lý dữ liệu hướng dẫn xử lý sự cố và ban hành hướng dẫn quy trình khôi phục dữ liệu tài liệu lưu trữ số."
+   ]
+  },
+  {
+   "dieu": 30,
+   "ten": "Yêu cầu sử dụng tài liệu lưu trữ số",
+   "chuong": "Chương III. Nghiệp vụ lưu trữ tài liệu điện tử",
+   "doan": [
+    "1. Các hình thức sử dụng tài liệu lưu trữ số được thực hiện trên cổng thông tin điện tử hoặc hệ thống quản lý tài liệu lưu trữ số của Agribank.",
+    "2. Tài liệu lưu trữ số được tạo bản sao cung cấp cho người sử dụng (người dùng) bằng định dạng số hoặc định dạng giấy.",
+    "3. Bản dành cho người sử dụng của tài liệu lưu trữ số được nhân bản từ bản gốc tài liệu lưu trữ số, theo định dạng gói tin sử dụng (DIP) để cung cấp cho người dùng theo mục đích sử dụng.",
+    "4. Việc sử dụng tài liệu lưu trữ số của người dùng được thực hiện sau khi được cấp tài khoản đăng nhập vào hệ thống.",
+    "5. Đối với tài liệu lưu trữ giấy hoặc tài liệu lưu trữ trên vật mang tin khác đã có dữ liệu chủ trong hệ thống nhưng chưa được số hóa, thủ tục đăng ký, tiếp nhận, xét duyệt yêu cầu đọc, cấp bản sao được thực hiện trên hệ thống của Agribank."
+   ]
+  },
+  {
+   "dieu": 31,
+   "ten": "Đọc tài liệu lưu trữ số",
+   "chuong": "Chương III. Nghiệp vụ lưu trữ tài liệu điện tử",
+   "doan": [
+    "1. Quản lý đọc tài liệu lưu trữ số: Theo quy định tại Điều 14 của Quy định này.",
+    "2. Yêu cầu đối với tài liệu dành cho người sử dụng đọc trên hệ thống",
+    "a) Tài liệu sử dụng được nhân bản từ tài liệu lưu trữ gốc.",
+    "b) Không kiểm tra được các yếu tố xác thực số đối với tài liệu lưu trữ gốc.",
+    "c) Tên cơ quan, tổ chức được hiển thị tại lề dưới, chính giữa các trang tài liệu; chèn vào tài liệu ghi hình; ghi chú trước hoặc sau tài liệu ghi âm.",
+    "d) Không cho phép người dùng tải tài liệu.",
+    "đ) Hệ thống tự động xóa sau 05 ngày kể từ ngày hết hạn đọc tài liệu của người dùng.",
+    "3. Quy trình xét đọc tài liệu lưu trữ số",
+    "a) Người dùng lựa chọn những hồ sơ, tài liệu cần đọc và gửi yêu cầu đọc tài liệu lưu trữ.",
+    "b) Hệ thống hiển thị thông tin tổng quan về yêu cầu đọc của người dùng, yêu cầu người dùng nhập mục đích sử dụng tài liệu lưu trữ.",
+    "c) Người dùng nhập mục đích sử dụng tài liệu, cung cấp bằng chứng trong trường hợp đặc biệt hoặc được ưu tiên, rà soát thông tin về yêu cầu đọc và gửi yêu cầu đọc trên hệ thống."
+   ]
+  },
+  {
+   "dieu": 32,
+   "ten": "Cấp bản sao tài liệu lưu trữ số",
+   "chuong": "Chương III. Nghiệp vụ lưu trữ tài liệu điện tử",
+   "doan": [
+    "1. Thủ tục cấp bản sao tài liệu lưu trữ số",
+    "a) Người dùng lựa chọn tài liệu cần nhận bản sao và gửi yêu cầu cấp bản sao tài liệu lưu trữ.",
+    "b) Hệ thống hiển thị thông tin tổng quan về yêu cầu cấp bản sao, mục đích sử dụng tài liệu, hình thức nhận bản sao (định dạng số hoặc định dạng giấy), loại bản sao (không có xác thực hoặc có xác thực).",
+    "c) Người dùng có thể nhận bản sao định dạng số thông qua tài khoản trong hệ thống, thư điện tử hoặc nhận bản sao định dạng giấy tại đơn vị xét duyệt.",
+    "2. Hình thức bản sao tài liệu lưu trữ số",
+    "a) Bản sao tài liệu lưu trữ số không có xác thực",
+    "- Được nhân bản từ tài liệu lưu trữ gốc, bảo đảm định dạng phù hợp với định dạng của tài liệu lưu trữ gốc.",
+    "- Không kiểm tra được các yếu tố xác thực số đối với tài liệu lưu trữ gốc.",
+    "- Tên đơn vị cấp bản sao được hiển thị tại lề dưới, chính giữa các trang tài liệu; chèn vào tài liệu ghi hình; ghi chú trước hoặc sau tài liệu ghi âm.",
+    "- Hiển thị chữ “BẢN SAO” tại góc trên, bên phải, trang đầu tài liệu, được trình bày bằng phông chữ Times New Roman, chữ in hoa, kiểu chữ đứng, cỡ chữ 10, màu đen. Quy định này không áp dụng đối với bản sao từ tài liệu ghi âm, ghi hình, video.",
+    "- Cho phép người dùng tải tài liệu từ tài khoản được cấp trong Hệ thống hoặc gửi cho người dùng qua địa chỉ thư điện tử trong thời hạn 15 ngày kể từ ngày được xét duyệt.",
+    "- Hệ thống tự động xóa sau 05 ngày kể từ ngày hết hạn tải tài liệu.",
+    "b) Bản sao tài liệu lưu trữ số có xác thực",
+    "- Thể thức và kỹ thuật trình bày của bản sao tài liệu lưu trữ số có xác thực như bản sao tài liệu lưu trữ số không có xác thực và có chữ ký số của đơn vị cấp bản sao.",
+    "- Chữ ký số của đơn vị trên bản sao tài liệu ghi âm hoặc video thực hiện theo quy định của pháp luật hiện hành."
+   ]
+  },
+  {
+   "dieu": 33,
+   "ten": "Danh mục tài liệu lưu trữ số hết giá trị",
+   "chuong": "Chương III. Nghiệp vụ lưu trữ tài liệu điện tử",
+   "doan": [
+    "1. Danh mục tài liệu lưu trữ số hết giá trị là tập hợp một số thông tin cơ bản về hồ sơ, tài liệu trùng lặp và hồ sơ, tài liệu hết thời hạn lưu trữ trong hệ thống.",
+    "2. Trường hợp hệ thống phát hiện hồ sơ, tài liệu trùng lặp, hệ thống tự động đưa hồ sơ, tài liệu trùng lặp vào danh mục tài liệu lưu trữ số hết giá trị, chuyển trạng thái những hồ sơ, tài liệu này thành “Xem xét hủy” và hiển thị thông báo cho người có trách nhiệm xử lý.",
+    "3. Định kỳ hàng năm, hệ thống tự động thông báo hồ sơ, tài liệu hết thời hạn lưu trữ và đưa vào danh mục tài liệu lưu trữ số hết giá trị, chuyển trạng thái “Xem xét hủy” trong hệ thống và hiển thị thông báo cho người có trách nhiệm xử lý.",
+    "4. Danh mục tài liệu lưu trữ số hết giá trị",
+    "a) Danh mục tài liệu lưu trữ số hết giá trị được kết xuất từ hệ thống theo định kỳ hàng năm để làm thủ tục hủy.",
+    "b) Thông tin trên danh mục tài liệu lưu trữ số hết giá trị đối với hồ sơ gồm: số thứ tự, mã lưu trữ hồ sơ, tiêu đề hồ sơ, thời hạn lưu trữ, tổng số tài liệu trong hồ sơ, tổng số trang, lý do hủy, ghi chú.",
+    "c) Thông tin trên danh mục tài liệu lưu trữ số hết giá trị đối với tài liệu gồm: số thứ tự, mã lưu trữ tài liệu, tên loại và trích yếu nội dung, thời hạn lưu trữ, tổng số trang, lý do hủy, ghi chú.",
+    "5. Trường hợp hồ sơ, tài liệu trong danh mục tài liệu lưu trữ số hết giá trị được kết xuất từ hệ thống có tài liệu giấy hoặc tài liệu trên vật mang tin khác, đơn vị phải ghi chú vào danh mục."
+   ]
+  },
+  {
+   "dieu": 34,
+   "ten": "Hủy tài liệu lưu trữ số hết giá trị",
+   "chuong": "Chương III. Nghiệp vụ lưu trữ tài liệu điện tử",
+   "doan": [
+    "1. Lưu trữ hiện hành có trách nhiệm rà soát danh mục tài liệu lưu trữ số hết giá trị, thực hiện thủ tục thành lập Hội đồng xét hủy tài liệu lưu trữ số hết giá trị theo quy định tại khoản 2, khoản 3 Điều 17 của Quy định này.",
+    "2. Hội đồng xét hủy tài liệu lưu trữ số hết giá trị",
+    "a) Căn cứ quyết định thành lập Hội đồng xét hủy tài liệu lưu trữ số hết giá trị, người được giao nhiệm vụ tạo tài khoản và gán quyền xem xét danh mục, tài liệu cho các thành viên trong Hội đồng.",
+    "b) Các thành viên Hội đồng xem xét danh mục, thực hiện việc kiểm tra tài liệu lưu trữ số hết giá trị và thực hiện các nội dung liên quan đến xét hủy tài liệu lưu trữ số hết giá trị theo các quy định tại Điều 17 của Quy định này.",
+    "3. Hủy tài liệu lưu trữ số hết giá trị",
+    "a) Căn cứ Quyết định hủy tài liệu lưu trữ số hết giá trị, lưu trữ hiện hành thực hiện thao tác hủy tài liệu lưu trữ số hết giá trị đồng thời hủy toàn bộ dữ liệu chủ của tài liệu đó.",
+    "b) Hệ thống lưu vết toàn bộ quá trình hủy tài liệu lưu trữ số hết giá trị.",
+    "c) Hội đồng xét hủy tài liệu giám sát quá trình hủy tài liệu lưu trữ số hết giá trị."
+   ]
+  },
+  {
+   "dieu": 35,
+   "ten": "Nguyên tắc chung",
+   "chuong": "Chương IV. Quản lý tài liệu lưu trữ trong trường hợp kết thúc hoạt động hoặc tổ chức lại",
+   "doan": [
+    "1. Toàn bộ hồ sơ, tài liệu hình thành trong quá trình hoạt động của đơn vị trước khi kết thúc hoạt động, tổ chức lại phải được nộp, chỉnh lý, thống kê, bàn giao theo quy định của pháp luật về lưu trữ. Tài liệu của đơn vị nào phải được quản lý theo phông lưu trữ của đơn vị đó, bảo đảm nguyên tắc tập trung, không phân tán phông lưu trữ. Thực hiện việc đóng phông lưu trữ của đơn vị kể từ ngày kết thúc hoạt động.",
+    "2. Tổ chức, cá nhân không được chiếm giữ, hủy trái phép tài liệu; không làm hỏng, thất lạc tài liệu, bảo đảm an toàn tài liệu trong quá trình bàn giao, quản lý và sử dụng.",
+    "3. Đối với những công việc chưa giải quyết xong, đơn vị bàn giao hồ sơ, tài liệu cho đơn vị mới thành lập hoặc đơn vị có nhiệm vụ giải quyết công việc đó.",
+    "4. Trách nhiệm của người có thẩm quyền",
+    "a) Chỉ đạo các đơn vị, cá nhân lập hồ sơ, thống kê danh mục hồ sơ, tài liệu giao nộp vào lưu trữ hiện hành.",
+    "b) Chỉ đạo tổ chức chỉnh lý tài liệu đang bảo quản tại lưu trữ hiện hành.",
+    "c) Bố trí nhân sự, kho tàng, trang thiết bị cần thiết để bảo vệ, bảo quản an toàn tài liệu cho đến khi tài liệu được bàn giao."
+   ]
+  },
+  {
+   "dieu": 36,
+   "ten": "Trường hợp kết thúc hoạt động",
+   "chuong": "Chương IV. Quản lý tài liệu lưu trữ trong trường hợp kết thúc hoạt động hoặc tổ chức lại",
+   "doan": [
+    "Tài liệu được bàn giao cho đơn vị cấp trên trực tiếp để quản lý hoặc bàn giao cho chủ sở hữu hoặc đại diện chủ sở hữu quản lý."
+   ]
+  },
+  {
+   "dieu": 37,
+   "ten": "Trường hợp tổ chức lại",
+   "chuong": "Chương IV. Quản lý tài liệu lưu trữ trong trường hợp kết thúc hoạt động hoặc tổ chức lại",
+   "doan": [
+    "1. Trường hợp chia đơn vị thành các đơn vị mới, đồng thời chấm dứt sự tồn tại của đơn vị cũ, bàn giao hồ sơ, tài liệu theo quyết định của Chủ tịch Hội đồng thành viên/Tổng Giám đốc.",
+    "2. Trường hợp tách đơn vị của một đơn vị mà không chấm dứt sự tồn tại của đơn vị, nộp tài liệu của đơn vị trước khi được tách ra vào lưu trữ hiện hành của đơn vị.",
+    "3. Trường hợp sáp nhập, hợp nhất các đơn vị hoặc chuyển đổi, điều chỉnh chức năng, nhiệm vụ của đơn vị để hình thành đơn vị mới, bàn giao tài liệu cho đơn vị hình thành sau chuyển đổi, điều chỉnh, sáp nhập, hợp nhất quản lý."
+   ]
+  },
+  {
+   "dieu": 38,
+   "ten": "Trách nhiệm thi hành",
+   "chuong": "Chương V. Điều khoản thi hành",
+   "doan": [
+    "1. Tổng Giám đốc: Chỉ đạo tổ chức triển khai, hướng dẫn và kiểm tra, giám sát quá trình thực hiện Quy định này trong toàn hệ thống, đảm bảo tuân thủ quy định của pháp luật, Ngân hàng Nhà nước và Agribank.",
+    "2. Văn phòng Trụ sở chính",
+    "a) Tham mưu về các biện pháp quản lý về nghiệp vụ lưu trữ của Agribank.",
+    "b) Hướng dẫn thực hiện thống nhất nghiệp vụ lưu trữ cho các đơn vị trực thuộc Agribank.",
+    "c) Đầu mối tổ chức quản lý, bảo quản, sử dụng và phục vụ khai thác hồ sơ, tài liệu lưu trữ hình thành trong hoạt động của Trụ sở chính.",
+    "3. Trung tâm Công nghệ thông tin",
+    "a) Đầu mối kỹ thuật xây dựng, quản lý và vận hành hệ thống dữ liệu lưu trữ số của Agribank.",
+    "b) Duy trì hệ thống hoạt động ổn định và xử lý các vấn đề kỹ thuật phát sinh.",
+    "c) Đảm bảo an toàn bảo mật hệ thống, tuân thủ quy định của pháp luật, Ngân hàng Nhà nước và Agribank về an toàn, bảo mật hệ thống công nghệ thông tin trong hoạt động ngân hàng.",
+    "d) Thực hiện nâng cấp, cải tiến và chỉnh sửa phần mềm theo yêu cầu của đơn vị nghiệp vụ đầu mối.",
+    "4. Trung tâm Quản lý dữ liệu",
+    "a) Đầu mối quản lý, vận hành dữ liệu tài liệu lưu trữ số.",
+    "b) Đảm bảo an toàn, bảo mật dữ liệu tài liệu lưu trữ trên hệ thống lưu trữ, tuân thủ các quy định của pháp luật, Ngân hàng Nhà nước và Agribank về an toàn, bảo mật dữ liệu trong hoạt động ngân hàng.",
+    "5. Lãnh đạo các đơn vị trực thuộc Agribank",
+    "a) Chịu trách nhiệm trước Tổng Giám đốc về việc triển khai các biện pháp quản lý và thực hiện công tác lưu trữ tại đơn vị theo Quy định này.",
+    "b) Bố trí nhân sự và cơ sở vật chất thực hiện công tác lưu trữ phù hợp với yêu cầu và điều kiện của đơn vị.",
+    "6. Cán bộ Agribank",
+    "Trong quá trình giải quyết, theo dõi công việc, cán bộ Agribank phải tuân thủ quy định của pháp luật, Ngân hàng Nhà nước và Agribank về lưu trữ."
+   ]
+  },
+  {
+   "dieu": 39,
+   "ten": "Hiệu lực thi hành",
+   "chuong": "Chương V. Điều khoản thi hành",
+   "doan": [
+    "1. Quy định này có hiệu lực thi hành kể từ ngày …/…/2026 (ngày ghi tay, bản đọc tự động không đọc được; xem bản gốc). Quyết định số 295/QĐ-HĐTV-TTLT ngày 15/5/2015 ban hành quy định về hoạt động lưu trữ của Ngân hàng Nông nghiệp và Phát triển Nông thôn Việt Nam; Quyết định số 635/QĐ-HĐTV-TTLT ngày 15/10/2020 về sửa đổi một số điều của Quy định về hoạt động lưu trữ của Agribank; Quyết định số 350/QĐ-HĐTV-TTLT ngày 31/5/2023 về sửa đổi một số điều của Quyết định số 295/QĐ-HĐTV-TTLT ngày 15/5/2015 của Hội đồng thành viên ban hành Quy định về hoạt động lưu trữ của Agribank hết hiệu lực thi hành.",
+    "2. Trường hợp sau ngày Quy định này có hiệu lực thi hành có sự thay đổi của văn bản quy phạm pháp luật dẫn đến việc áp dụng Quy định này trái với quy định của pháp luật hiện hành thì Agribank thực hiện theo quy định của pháp luật.",
+    "3. Hội đồng thành viên, Tổng Giám đốc, Chánh Văn phòng Trụ sở chính, Giám đốc Trung tâm Công nghệ Thông tin, Giám đốc Trung tâm Quản lý Dữ liệu, Giám đốc các chi nhánh loại I và các đơn vị, cá nhân liên quan trong hệ thống Agribank chịu trách nhiệm thi hành Quy định này./."
+   ]
+  }
+ ]
+}
