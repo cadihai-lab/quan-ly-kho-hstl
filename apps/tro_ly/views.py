@@ -1,4 +1,6 @@
-"""Điểm vào của Trợ lý lưu trữ: nhận câu hỏi (POST JSON), trả câu trả lời (JSON). Chỉ đọc."""
+"""Điểm vào của Trợ lý lưu trữ: nhận câu hỏi (POST JSON), trả câu trả lời (JSON).
+
+Chỉ đọc, trừ `xep`: lưu nơi đặt hồ sơ sau khi người dùng bấm Xác nhận (xem xep_cho.py)."""
 import json
 import logging
 import re
@@ -64,3 +66,23 @@ def nghe(request):
     cau = giong.nhan_dang(du_lieu)
     log.info("tro_ly nghe %d byte", len(du_lieu))
     return JsonResponse({"cau": cau})
+
+
+@require_POST
+def xep(request):
+    """Người dùng bấm Xác nhận xếp hồ sơ: nhận mã xác nhận đã ký, lưu qua dịch vụ kho."""
+    from . import xep_cho
+
+    if not request.user.is_authenticated:
+        return JsonResponse({"loi": "Phiên đăng nhập đã hết, vui lòng đăng nhập lại."}, status=401)
+    try:
+        ma = str(json.loads(request.body or b"{}").get("ma", ""))
+    except (ValueError, AttributeError):
+        return JsonResponse({"loi": "Dữ liệu gửi lên không hợp lệ."}, status=400)
+    if not ma or len(ma) > 500:
+        return JsonResponse({"loi": "Thiếu mã xác nhận."}, status=400)
+    if _qua_gioi_han(request.user):
+        return JsonResponse({"loi": "Anh/chị thao tác nhanh quá, đợi một phút rồi thử lại."}, status=429)
+    kq = xep_cho.xac_nhan(request.user, ma)
+    log.info("tro_ly xep %s", kq["loai"])
+    return JsonResponse(kq)

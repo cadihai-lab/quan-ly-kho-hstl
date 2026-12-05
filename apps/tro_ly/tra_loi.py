@@ -15,7 +15,7 @@ from django.utils import timezone
 from apps.ho_so.models import HoSo
 from apps.tai_khoan.phan_quyen import co_quyen
 
-from . import huong_dan
+from . import huong_dan, xep_cho
 from .nhan_dang import co, tach, tim_don_vi, tim_kho
 
 HS = HoSo.TrangThai
@@ -82,7 +82,12 @@ def tra_loi(user, cau):
         return _huong_dan(user, cd)
 
     xem_hs = _co_the_xem(user)
-    # 2. Mã cụ thể: hồ sơ hoặc vị trí kho
+    # 2a. Xếp hồ sơ lên kệ: "xếp hồ sơ ... lên dãy 1 kệ 2 tầng 3" (hỏi lại, bấm Xác nhận mới lưu)
+    if xem_hs and (kq := xep_cho.tra_loi_xep(user, ch)) is not None:
+        return kq
+    # 2. Mã cụ thể: hồ sơ hoặc vị trí kho; hoặc nói "hồ sơ năm 2010 số 123 ở đâu"
+    if xem_hs and not ch.ma and (kq := _tra_ho_so_noi(user, ch)) is not None:
+        return kq
     if ch.ma:
         if xem_hs and (kq := _tra_ma_ho_so(user, ch)) is not None:
             return kq
@@ -193,6 +198,21 @@ def _tra_ma_ho_so(user, ch):
                    nut=[{"nhan": "Xem tất cả", "url": f"{reverse('ho_so_ds')}?{urlencode({'q': ch.ma[0]})}"}],
                    loai="ho_so")
     return None
+
+
+def _tra_ho_so_noi(user, ch):
+    """Hồ sơ nói theo năm và số thứ tự (giọng nói không đọc được cả mã). Một hồ sơ: trả như tra mã; nhiều: liệt kê."""
+    from apps.ho_so.views import ho_so_trong_pham_vi
+
+    ds, _ = xep_cho.tim_ho_so_noi(user, ch, ho_so_trong_pham_vi(user).select_related("don_vi"))
+    if not ds:
+        return None
+    if len(ds) == 1:
+        ch.ma = [ds[0].ma]
+        return _tra_ma_ho_so(user, ch)
+    return _kq(["Có nhiều hồ sơ khớp năm và số này:"],
+               ds=[dict(_dong_ho_so(h), phu=h.noi_dat or _dong_ho_so(h)["phu"]) for h in ds[:TOI_DA_DONG]],
+               loai="ho_so")
 
 
 def _tra_ma_vi_tri(user, ch):
