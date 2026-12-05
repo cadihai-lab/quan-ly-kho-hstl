@@ -4,7 +4,7 @@
 <h1 class="h5">Tra tìm và giao tài liệu, phiếu số {{ p.pk }}</h1>
 <div class="alert alert-light small"><strong>Yêu cầu:</strong> {{ p.noi_dung|linebreaksbr }}<br>{{ p.get_hinh_thuc_display }} · số lượng {{ p.so_luong }}{% if p.han_tra %} · đến {{ p.han_tra|date:"d/m/Y" }}{% endif %}</div>
 <form method="get" class="row g-2 mb-3">{% for i in chon %}<input type="hidden" name="chon" value="{{ i }}">{% endfor %}
-<div class="col-12 col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Từ khóa, mã hồ sơ, hồ sơ số" aria-label="Từ khóa"></div>
+<div class="col-12 col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Từ khóa, mã hồ sơ (quét QR trên hồ sơ), hồ sơ số" aria-label="Từ khóa" data-quet-qr data-quet-qr-sau="#cho-nut-quet"></div>
 <div class="col-8 col-md-3"><input class="form-control" name="hop" value="{{ hop }}" placeholder="Số hộp/cặp/bìa (quét QR) hoặc mã tầng" aria-label="Số hộp hoặc mã tầng" data-quet-qr data-quet-qr-sau="#cho-nut-quet"></div>
 <div class="col-4 col-md-3"><button class="btn btn-outline-success w-100">Tìm</button></div>
 <div class="col-12" id="cho-nut-quet"></div></form>

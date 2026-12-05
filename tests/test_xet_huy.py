@@ -279,3 +279,16 @@ class GiaoDienTest(XetHuyCoSo):
         self.client.force_login(self.lanh_dao)
         self.assertEqual(self.client.get(reverse("het_han")).status_code, 200)
         self.assertEqual(self.client.post(reverse("dot_xet_huy_trinh", args=[dot.pk])).status_code, 403)
+
+
+class DoiChieuQR(XetHuyCoSo):
+    def test_doi_chieu_qr_khi_ban_giao(self):
+        dot = self.den_da_hop(self.dot(), giu_lai=[self.chua])
+        self.tep(dot, "M19")
+        xh.ghi_quyet_dinh(dot, self.luu_tru, so="5", ngay=timezone.localdate(), nguoi_ky="Giám đốc")
+        self.client.force_login(self.luu_tru)
+        r = self.client.get(reverse("dot_xet_huy_chi_tiet", args=[dot.pk]))
+        self.assertContains(r, "data-doi-chieu")
+        self.assertContains(r, f'data-ma="{self.het.ma}"')
+        self.assertContains(r, 'data-giu-lai="1"')
+        self.assertContains(r, "doi_chieu_qr.js")

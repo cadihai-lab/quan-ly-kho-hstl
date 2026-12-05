@@ -162,7 +162,8 @@ def ho_so_ds(request):
         "sua_thoi_han": co_quyen(request.user, QH.TIEP_NHAN)})
 
 
-_DUOC_IN_NHAN = (QH.TIEP_NHAN, QH.NHAP_KHO, "kho.quan_ly_hop")
+# Phòng lập hồ sơ in được nhãn QR cho hồ sơ của mình ngay khi lập danh sách nộp lưu (người dùng yêu cầu 05/12/2026).
+_DUOC_IN_NHAN = (QH.TIEP_NHAN, QH.NHAP_KHO, "kho.quan_ly_hop", QH.LAP)
 
 
 @_yeu_cau_xem
@@ -351,6 +352,7 @@ def dot_nop_luu_chi_tiet(request, pk):
         "tiep_nhan": dot.trang_thai == DotNopLuu.TrangThai.CHO_TIEP_NHAN and co_quyen(u, QH.TIEP_NHAN),
         "tai_ban_quet": co_quyen(u, QH.LAP, dot.don_vi_id) or co_quyen(u, QH.TIEP_NHAN),
         "form_ban_quet": BanQuetForm(),
+        "in_nhan": any(co_quyen(u, m) for m in _DUOC_IN_NHAN),
     })
 
 
