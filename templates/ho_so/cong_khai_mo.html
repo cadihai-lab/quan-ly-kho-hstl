@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Mở hồ sơ{% endblock %}
+{% block content %}
+{% include "khai_thac/_dau_cong_khai.html" %}
+<h1 class="h5">Mở hồ sơ (QT 2719 Điều 5 Bước 1, bìa M01)</h1>
+<p class="small text-muted">Không cần tài khoản, chỉ dùng trong mạng nội bộ. Hồ sơ được lưu trên hệ thống; sau khi mở, trang sẽ cho một đường dẫn riêng để nhập dần văn bản (M02), kết thúc hồ sơ (M03) và in. Chỉ cần in mà không lưu: <a href="{% url 'mau_ho_so_cong_khai' %}">điền và in nhanh</a>.</p>
+<div id="ho-so-tren-may" class="mb-3" hidden><div class="small fw-semibold">Hồ sơ đã mở trên máy này</div><ul class="small mb-0"></ul></div>
+<div class="col-md-8"><form method="post">{% include "_form.html" %}
+<button class="btn btn-success" type="submit">Mở hồ sơ</button></form></div>
+<script src="{% static 'js/lap_cong_khai.js' %}"></script>
+{% endblock %}

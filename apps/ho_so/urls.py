@@ -1,11 +1,19 @@
 from django.urls import path
 
+from . import lap_ho_so as lap
 from . import views as v
 
 urlpatterns = [
     path("", v.ho_so_ds, name="ho_so_ds"),
     path("nhan-qr/", v.ho_so_nhan_qr, name="ho_so_nhan_qr"),
     path("<int:pk>/", v.ho_so_chi_tiet, name="ho_so_chi_tiet"),
+    path("dang-lap/", lap.ho_so_dang_lap, name="ho_so_dang_lap"),
+    path("mo/", lap.ho_so_mo, name="ho_so_mo"),
+    path("<int:pk>/lap/", lap.ho_so_lap, name="ho_so_lap"),
+    path("<int:pk>/lap/van-ban/<int:vb>/bo/", lap.van_ban_xoa, name="van_ban_xoa"),
+    path("<int:pk>/ket-thuc/", lap.ho_so_ket_thuc, name="ho_so_ket_thuc"),
+    path("<int:pk>/in/<str:mau>/", lap.ho_so_in_lap, name="ho_so_in_lap"),
+    path("nop-luu/<int:pk>/ho-so-da-lap/", lap.dot_ho_so_da_lap, name="dot_ho_so_da_lap"),
     path("<int:pk>/sua/", v.ho_so_sua, name="ho_so_sua"),
     path("<int:pk>/huy-nhap/", v.ho_so_huy_nhap, name="ho_so_huy_nhap"),
     path("<int:pk>/thoi-han/", v.ho_so_sua_thoi_han, name="ho_so_sua_thoi_han"),

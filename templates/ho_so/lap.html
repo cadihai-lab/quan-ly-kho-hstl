@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Lập hồ sơ{% if cong_khai %}<span data-ho-so-cong-khai="{{ hs.tieu_de|truncatechars:80 }}" hidden></span><script src="{% static 'js/lap_cong_khai.js' %}"></script>{% endif %}
+{% endblock %}
+{% block content %}
+{% if cong_khai %}{% include "khai_thac/_dau_cong_khai.html" %}
+<div class="alert alert-warning small">Hồ sơ mở không đăng nhập bởi {{ hs.lap_khong_dang_nhap.ho_ten }}. <b>Lưu lại đường dẫn của trang này</b> (đánh dấu trang hoặc gửi cho đồng nghiệp cùng làm): ai có đường dẫn đều sửa tiếp được; mất đường dẫn thì nhờ người có tài khoản của phòng mở trong mục Hồ sơ đang lập.</div>{% endif %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+  <div><h1 class="h5 m-0">{{ hs.tieu_de }}</h1>
+  <div class="small text-muted">{{ ten_dv|join:" · " }} · Ký hiệu: {{ hs.ma|default:"chưa ghi" }} · Ngày mở {{ hs.ngay_mo|date:"d/m/Y" }} · {{ hs.thoi_han_hien_thi }}{% if hs.dot_nop_luu_id %} · Thuộc đợt nộp lưu {{ hs.dot_nop_luu_id }}{% endif %}</div></div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{{ urls.in.m01 }}">In bìa M01</a>
+    <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{{ urls.in.m02 }}">In mục lục M02</a>
+    <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{{ urls.in.m03 }}">In chứng từ kết thúc M03</a>
+    {% if duoc_sua %}<a class="btn btn-sm btn-primary" href="{{ urls.ket_thuc }}">{% if ct %}Sửa thông tin kết thúc{% else %}Kết thúc hồ sơ{% endif %}</a>
+    {% if urls.sua_bia %}<a class="btn btn-sm btn-outline-success" href="{{ urls.sua_bia }}">Sửa bìa</a>{% endif %}{% endif %}
+    {% if urls.chi_tiet %}<a class="btn btn-sm btn-link" href="{{ urls.chi_tiet }}">Chi tiết</a>{% endif %}
+  </div>
+</div>
+{% if ct %}<div class="alert alert-success small mb-3">Đã kết thúc ngày {{ ct.ngay_lap|date:"d/m/Y" }}: gồm {{ hs.so_to_trang }} tờ, đánh từ số {{ ct.tu_so|default:"…" }} đến số {{ ct.den_so|default:"…" }}{% if ct.so_trung %}, số trùng {{ ct.so_trung }}{% endif %}{% if ct.so_khuyet %}, số khuyết {{ ct.so_khuyet }}{% endif %}. {% if ct.ghi_muc_luc %}Có ghi mục lục văn bản: in M02.{% else %}Không ghi mục lục văn bản: in chứng từ kết thúc M03.{% endif %}</div>
+{% else %}<p class="small text-muted">Nhập dần văn bản khi giải quyết công việc. Khi công việc xong, bấm "Kết thúc hồ sơ" (QT 2719 Điều 5 Bước 4).</p>{% endif %}
+<h2 class="h6">Mục lục văn bản (M02)</h2>
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon">
+<thead><tr><th>Số TT</th><th>Số và ký hiệu</th><th>Ngày</th><th>Tên loại và trích yếu nội dung</th><th>Tác giả</th><th>Tờ số</th><th>Ghi chú</th>{% if duoc_sua %}<th></th>{% endif %}</tr></thead><tbody>
+{% for v in ds %}<tr><td>{{ v.stt }}</td><td>{{ v.so_ky_hieu }}</td><td>{{ v.ngay|date:"d/m/Y" }}</td><td>{{ v.trich_yeu }}</td><td>{{ v.tac_gia }}</td><td>{{ v.to_so }}</td><td>{{ v.ghi_chu }}</td>
+{% if duoc_sua %}<td><form method="post" action="{{ urls.bo_goc }}{{ v.pk }}/bo/">{% csrf_token %}<button class="btn btn-sm btn-link text-danger p-0">Bỏ dòng</button></form></td>{% endif %}</tr>
+{% empty %}<tr><td colspan="8" class="text-muted">Chưa có văn bản.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if form %}<details class="mt-2"{% if form.errors %} open{% endif %}><summary class="btn btn-sm btn-success">Thêm văn bản</summary>
+<div class="col-md-8 mt-2"><form method="post">{% include "_form.html" %}<button class="btn btn-success" type="submit">Thêm</button></form></div></details>{% endif %}
+{% if cong_khai %}<span data-ho-so-cong-khai="{{ hs.tieu_de|truncatechars:80 }}" hidden></span><script src="{% static 'js/lap_cong_khai.js' %}"></script>{% endif %}
+{% endblock %}

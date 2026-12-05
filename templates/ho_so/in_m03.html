@@ -1,0 +1,19 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>M03 Chứng từ kết thúc</title>{% include "ho_so/_in_dau.html" %}{% include "ho_so/_in_bieu_mau.html" %}
+<style>.khung { border: 1px solid #000; padding: 8mm 12mm; } .khung h1 { margin-top: 0; }</style></head><body>
+<div class="huong-dan">Mẫu M03 (QT 2719): chứng từ kết thúc, viết với hồ sơ không ghi mục lục văn bản. Kiểm tra lại với mẫu giấy trước khi dùng chính thức.</div>
+<div class="mau">Mẫu: M03</div><div style="clear:both"></div>
+<div class="khung">
+<h1>Chứng từ kết thúc</h1>
+<div class="dong">Hồ sơ/đơn vị bảo quản này gồm có: {{ hs.so_to_trang|default:"……………" }} tờ</div>
+<div class="dong">(Viết bằng chữ: {{ so_to_chu|default:"………………………………………" }}{% if so_to_chu %} tờ{% endif %})</div>
+<div class="dong">Được đánh từ số {{ ct.tu_so|default:"……………" }} đến số {{ ct.den_so|default:"……………" }}</div>
+<div class="dong">Số trùng: {{ ct.so_trung|default:"……………" }}</div>
+<div class="dong">Số khuyết: {{ ct.so_khuyet|default:"……………" }}</div>
+<div class="dong">Đặc điểm tài liệu bên trong hồ sơ/đơn vị bảo quản: {{ ct.dac_diem|default:"……………" }}</div>
+<div class="dong" style="text-align:right;margin-top:4mm"><i>…………, ngày {{ ct.ngay_lap|date:"d"|default:"……" }} tháng {{ ct.ngay_lap|date:"m"|default:"……" }} năm {{ ct.ngay_lap|date:"Y"|default:"……" }}</i></div>
+<div class="ky" style="justify-content:flex-end;margin-top:2mm"><div><b>NGƯỜI LẬP</b><i>&nbsp;</i></div></div>
+<div style="text-align:center;margin-top:4mm"><b>PHẦN BỔ SUNG</b></div>
+<div class="dong">{{ ct.phan_bo_sung|linebreaksbr|default:"………………………………………………………………………………" }}</div>
+</div>
+<div class="small" style="margin-top:3mm;font-size:10pt"><i>Hồ sơ: {{ hs.ma }} · {{ hs.tieu_de }}</i></div>
+</body></html>

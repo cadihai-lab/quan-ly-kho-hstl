@@ -167,6 +167,8 @@ MANG_NOI_BO = [m.strip() for m in env(
     "MANG_NOI_BO", "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,127.0.0.0/8,::1/128").split(",") if m.strip()]
 # Số phiếu tối đa một máy được lập không đăng nhập trong 60 phút.
 PHIEU_KHONG_DANG_NHAP_MOI_GIO = int(env("PHIEU_KHONG_DANG_NHAP_MOI_GIO", "3"))
+# Số hồ sơ tối đa một máy được mở không đăng nhập trong 60 phút (phòng lập hồ sơ, M01–M03).
+LAP_HO_SO_KHONG_DANG_NHAP_MOI_GIO = int(env("LAP_HO_SO_KHONG_DANG_NHAP_MOI_GIO", "20"))
 # Số kết quả tối đa mỗi lần tra cứu không đăng nhập.
 TRA_CUU_CONG_KHAI_TOI_DA = int(env("TRA_CUU_CONG_KHAI_TOI_DA", "100"))
 

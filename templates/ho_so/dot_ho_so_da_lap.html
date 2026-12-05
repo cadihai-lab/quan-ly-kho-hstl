@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Thêm hồ sơ đã lập{% endblock %}
+{% block content %}
+<h1 class="h5">Đợt nộp lưu số {{ dot.pk }} · thêm hồ sơ {{ dot.don_vi.ten }} đã lập</h1>
+<p class="small text-muted">Chỉ hiện hồ sơ của {{ dot.don_vi.ten }} đã kết thúc (Bước 4) và chưa thuộc đợt nào.</p>
+<form method="post">{% csrf_token %}
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th></th><th>Mã</th><th>Tiêu đề</th><th>Thời gian</th><th>Thời hạn</th><th>Số tờ</th></tr></thead><tbody>
+{% for h in ds %}<tr><td><input class="form-check-input" type="checkbox" name="id" value="{{ h.pk }}" aria-label="Chọn {{ h.ma }}"></td><td>{{ h.ma }}</td><td>{{ h.tieu_de|truncatechars:120 }}</td><td class="small">{{ h.thoi_gian_bat_dau }} – {{ h.thoi_gian_ket_thuc }}</td><td>{{ h.thoi_han_hien_thi }}</td><td>{{ h.so_to_trang }}</td></tr>
+{% empty %}<tr><td colspan="6" class="text-muted">Không có hồ sơ đã kết thúc chờ nộp lưu.</td></tr>{% endfor %}</tbody></table></div>
+{% if ds %}<button class="btn btn-success">Đưa vào đợt</button>{% endif %} <a class="btn btn-link" href="{% url 'dot_nop_luu_chi_tiet' dot.pk %}">Quay lại</a>
+</form>
+{% endblock %}
