@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ tieu_de }}{% endblock %}
+{% block content %}
+{% include "kho/_so_dau.html" %}
+{% if form %}<details class="mb-3"{% if form.errors %} open{% endif %}><summary class="btn btn-success btn-sm">Ghi đăng ký ra vào kho</summary>
+<div class="col-md-8 mt-2"><form method="post">{% include "_form.html" %}<button class="btn btn-success" type="submit">Ghi vào sổ</button></form>
+<p class="small text-muted mt-2">Dòng mới ở trạng thái Chờ duyệt. Lãnh đạo có quyền duyệt đăng nhập và bấm Duyệt; người ghi sổ không tự duyệt.</p></div></details>{% endif %}
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon align-middle">
+<thead><tr><th>Kho</th><th>Ngày</th><th>Giờ vào</th><th>Giờ ra</th><th>Mục đích</th><th>Người ra vào kho</th><th>Lãnh đạo duyệt</th><th>Ghi chú</th></tr></thead><tbody>
+{% for o in trang %}<tr>
+<td>{{ o.kho.ma }}</td><td>{{ o.ngay|date:"d/m/Y" }}</td><td>{{ o.gio_vao|time:"H:i" }}</td>
+<td>{% if o.gio_ra %}{{ o.gio_ra|time:"H:i" }}{% elif duoc_ghi %}<form method="post" action="{% url 'so_ra_vao_gio_ra' o.pk %}" class="d-flex gap-1">{% csrf_token %}<input type="hidden" name="tiep" value="{{ request.get_full_path }}"><input type="time" name="gio_ra" class="form-control form-control-sm" style="width:7rem" required aria-label="Giờ ra"><button class="btn btn-sm btn-outline-secondary">Ghi</button></form>{% endif %}</td>
+<td>{{ o.muc_dich }}</td><td>{{ o.ho_ten }}</td>
+<td>{% if o.trang_thai == "DA_DUYET" %}<span class="badge text-bg-success">Đã duyệt</span><br><small>{{ o.lanh_dao_duyet }}, {{ o.thoi_diem_duyet|date:"d/m/Y H:i" }}</small>
+{% elif o.trang_thai == "TU_CHOI" %}<span class="badge text-bg-danger">Từ chối</span><br><small>{{ o.lanh_dao_duyet }}: {{ o.ly_do_tu_choi }}</small>
+{% else %}<span class="badge text-bg-warning">Chờ duyệt</span>
+{% if duoc_duyet and o.nguoi_ghi_id != request.user.pk %}<form method="post" action="{% url 'so_ra_vao_duyet' o.pk %}" class="d-flex flex-wrap gap-1 mt-1">{% csrf_token %}<input type="hidden" name="tiep" value="{{ request.get_full_path }}">
+<button class="btn btn-sm btn-success" name="ket_qua" value="duyet">Duyệt</button>
+<input name="ly_do" class="form-control form-control-sm" style="width:10rem" placeholder="Lý do nếu từ chối" aria-label="Lý do từ chối"><button class="btn btn-sm btn-outline-danger" name="ket_qua" value="tu_choi">Từ chối</button></form>{% endif %}{% endif %}</td>
+<td>{{ o.ghi_chu }}</td></tr>
+{% empty %}<tr><td colspan="8" class="text-muted">Sổ chưa có dòng nào.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include "_phan_trang.html" %}
+{% endblock %}

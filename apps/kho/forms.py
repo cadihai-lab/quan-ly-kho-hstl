@@ -64,3 +64,43 @@ class DiChuyenForm(FormBootstrap, forms.Form):
             qs = qs & vi_tri_cho_phep
         self.fields["den_vi_tri"].queryset = qs.order_by("ma")
         self.fields["den_vi_tri"].label_from_instance = lambda v: f"{v.ma} · {v.duong_dan}"
+
+
+class SoRaVaoForm(FormBootstrap, forms.ModelForm):
+    class Meta:
+        from .models import SoRaVaoKho
+
+        model = SoRaVaoKho
+        fields = ["kho", "ngay", "gio_vao", "gio_ra", "muc_dich", "ho_ten", "ghi_chu"]
+        widgets = {"ngay": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+                   "gio_vao": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
+                   "gio_ra": forms.TimeInput(attrs={"type": "time"}, format="%H:%M")}
+
+    def __init__(self, *args, ds_kho=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["kho"].queryset = ds_kho
+        self.fields["kho"].label_from_instance = lambda v: f"{v.ma} · {v.ten}"
+        if "nguoi_nhan" in self.fields:
+            from django.contrib.auth import get_user_model
+
+            self.fields["nguoi_nhan"].queryset = get_user_model().objects.filter(is_active=True).order_by("ho_ten")
+        self.fields["gio_ra"].help_text = "Để trống nếu chưa ra; ghi bổ sung một lần khi ra khỏi kho."
+
+
+class SoChiaKhoaForm(FormBootstrap, forms.ModelForm):
+    class Meta:
+        from .models import SoBanGiaoChiaKhoa
+
+        model = SoBanGiaoChiaKhoa
+        fields = ["kho", "thoi_gian", "loai", "ly_do", "nguoi_quan_ly_kho", "nguoi_giu_du_phong", "dia_chi_gui",
+                  "ghi_chu", "nguoi_nhan"]
+        widgets = {"thoi_gian": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M")}
+
+    def __init__(self, *args, ds_kho=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["kho"].queryset = ds_kho
+        self.fields["kho"].label_from_instance = lambda v: f"{v.ma} · {v.ten}"
+        if "nguoi_nhan" in self.fields:
+            from django.contrib.auth import get_user_model
+
+            self.fields["nguoi_nhan"].queryset = get_user_model().objects.filter(is_active=True).order_by("ho_ten")

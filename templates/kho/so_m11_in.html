@@ -1,0 +1,15 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>M11 Sổ bàn giao chìa khóa</title>{% include "ho_so/_in_dau.html" with huong="landscape" %}{% include "kho/_so_in_dau.html" %}</head><body>
+<div class="huong-dan">Mẫu M11 (QT 2719). Cột (5), (6) vẫn để chỗ ký tay. Xác nhận của bên nhận trên hệ thống là xác nhận điện tử (không phải chữ ký số); quét QR để đối chiếu (phải đăng nhập). Cột "Đối chiếu" không có trong mẫu, hệ thống thêm vào.</div>
+<div class="tren"><span class="mau">Mẫu: M11</span><div class="dv"><span>NGÂN HÀNG NÔNG NGHIỆP</span><span>VÀ PHÁT TRIỂN NÔNG THÔN VIỆT NAM</span><b><u>{{ ten_don_vi|upper|default:"TÊN ĐƠN VỊ" }}</u></b></div><h1>Sổ bàn giao chìa khóa</h1></div>
+<table class="in" style="margin-top:6mm"><thead>
+<tr><th rowspan="2">STT</th><th rowspan="2">Thời gian bàn giao</th><th colspan="2">Loại chìa khóa</th><th rowspan="2">Lý do bàn giao</th><th rowspan="2">Người quản lý kho (ký, ghi họ tên)</th><th rowspan="2">Người giữ chìa khoá dự phòng (ký ghi họ tên)</th><th rowspan="2">Địa chỉ gửi chìa khóa dự phòng</th><th rowspan="2">Ghi chú</th><th rowspan="2">Đối chiếu</th></tr>
+<tr><th>Chìa khóa hàng ngày</th><th>Chìa khóa dự phòng</th></tr>
+<tr><th>(1)</th><th>(2)</th><th colspan="2">(3)</th><th>(4)</th><th>(5)</th><th>(6)</th><th>(7)</th><th>(8)</th><th></th></tr></thead><tbody>
+{% for o in ds %}<tr><td class="giua">{{ forloop.counter }}</td><td class="giua">{{ o.thoi_gian|date:"d/m/Y H:i" }}</td>
+<td class="giua">{% if o.loai == "HANG_NGAY" %}X{% endif %}</td><td class="giua">{% if o.loai == "DU_PHONG" %}X{% endif %}</td>
+<td>{{ o.ly_do }}{% if not kho %} ({{ o.kho.ma }}){% endif %}</td><td><br><br>{{ o.nguoi_quan_ly_kho }}</td><td><br><br>{{ o.nguoi_giu_du_phong }}</td><td>{{ o.dia_chi_gui }}</td>
+<td>{{ o.ghi_chu }}{% if o.thoi_diem_xac_nhan %}<div class="dien-tu">Bên nhận {{ o.nguoi_nhan.ho_ten }} xác nhận trên hệ thống {{ o.thoi_diem_xac_nhan|date:"d/m/Y H:i" }}</div>{% endif %}</td><td class="qr">{{ o.qr }}</td></tr>
+{% empty %}{% for i in "12345678" %}<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>{% endfor %}{% endfor %}
+</tbody></table>
+<div class="gc"><i><b>Ghi chú: Sổ được đánh số trang, đóng dấu giáp lai</b></i></div>
+</body></html>

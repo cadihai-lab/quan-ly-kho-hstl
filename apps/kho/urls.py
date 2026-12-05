@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import so_kho, views
 
 urlpatterns = [
     path("", views.kho_ds, name="kho_ds"),
@@ -14,4 +14,10 @@ urlpatterns = [
     path("hop/<int:pk>/", views.hop_chi_tiet, name="hop_chi_tiet"),
     path("hop/<int:pk>/sua/", views.hop_sua, name="hop_sua"),
     path("hop/<int:pk>/di-chuyen/", views.hop_di_chuyen, name="hop_di_chuyen"),
+    path("so-ra-vao/", so_kho.so_ra_vao, name="so_ra_vao"),
+    path("so-ra-vao/<int:pk>/gio-ra/", so_kho.so_ra_vao_gio_ra, name="so_ra_vao_gio_ra"),
+    path("so-ra-vao/<int:pk>/duyet/", so_kho.so_ra_vao_duyet, name="so_ra_vao_duyet"),
+    path("so-chia-khoa/", so_kho.so_chia_khoa, name="so_chia_khoa"),
+    path("so-chia-khoa/<int:pk>/xac-nhan/", so_kho.so_chia_khoa_xac_nhan, name="so_chia_khoa_xac_nhan"),
+    path("xac-minh/<uuid:ma>/", so_kho.so_kho_xac_minh, name="so_kho_xac_minh"),
 ]

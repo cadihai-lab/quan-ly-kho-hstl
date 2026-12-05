@@ -13,6 +13,8 @@
   <li class="nhom">Kho lưu trữ</li>
   <li><a class="muc" href="{% url 'kho_ds' %}"><svg class="bt"><use href="#bt-kho"/></svg><span>Kho và sơ đồ</span></a></li>
   <li><a class="muc" href="{% url 'hop_ds' %}"><svg class="bt"><use href="#bt-hop"/></svg><span>Hộp, cặp, bìa</span></a></li>
+  <li><a class="muc" href="{% url 'so_ra_vao' %}"><svg class="bt"><use href="#bt-kiem-ke"/></svg><span>Sổ ra vào kho (M09)</span></a></li>
+  <li><a class="muc" href="{% url 'so_chia_khoa' %}"><svg class="bt"><use href="#bt-khoa"/></svg><span>Sổ chìa khóa (M11)</span></a></li>
   {% endif %}
   {% if user.don_vi_id or 'khai_thac.lap_phieu_thay' in quyen or 'khai_thac.xem_tat_ca' in quyen or 'khai_thac.giao_nhan' in quyen or 'khai_thac.phe_duyet' in quyen %}
   <li class="nhom">Khai thác</li>

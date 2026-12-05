@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Đối chiếu sổ kho{% endblock %}
+{% block content %}
+<h1 class="h4">Đối chiếu dòng sổ kho</h1>
+{% if not o %}<div class="alert alert-danger">Không tìm thấy dòng sổ này hoặc bạn không có quyền xem. Bản in có thể không khớp với hệ thống.</div>
+{% else %}
+<p class="text-muted small">Dữ liệu dưới đây lấy trực tiếp từ hệ thống. So với bản in; nếu khác nhau thì bản in không đúng. Đây là xác nhận điện tử trong hệ thống, không phải chữ ký số.</p>
+<table class="table table-sm bg-white" style="max-width:48rem"><tbody>
+<tr><th>Sổ</th><td>{% if m09 %}Sổ đăng ký ra vào kho (M09){% else %}Sổ bàn giao chìa khóa (M11){% endif %}</td></tr>
+<tr><th>Kho</th><td>{{ o.kho.ma }} · {{ o.kho.ten }}</td></tr>
+{% if m09 %}
+<tr><th>Thời gian</th><td>{{ o.ngay|date:"d/m/Y" }}, vào {{ o.gio_vao|time:"H:i" }}{% if o.gio_ra %}, ra {{ o.gio_ra|time:"H:i" }}{% endif %}</td></tr>
+<tr><th>Mục đích</th><td>{{ o.muc_dich }}</td></tr>
+<tr><th>Người ra vào kho</th><td>{{ o.ho_ten }}</td></tr>
+<tr><th>Duyệt</th><td>{{ o.get_trang_thai_display }}{% if o.nguoi_duyet %}: {{ o.lanh_dao_duyet }} (tài khoản {{ o.nguoi_duyet.username }}), {{ o.thoi_diem_duyet|date:"d/m/Y H:i:s" }}{% endif %}{% if o.ly_do_tu_choi %}. Lý do: {{ o.ly_do_tu_choi }}{% endif %}</td></tr>
+{% else %}
+<tr><th>Thời gian bàn giao</th><td>{{ o.thoi_gian|date:"d/m/Y H:i" }}</td></tr>
+<tr><th>Loại chìa khóa</th><td>{{ o.get_loai_display }}</td></tr>
+<tr><th>Lý do</th><td>{{ o.ly_do }}</td></tr>
+<tr><th>Người quản lý kho</th><td>{{ o.nguoi_quan_ly_kho }}</td></tr>
+<tr><th>Người giữ chìa khóa dự phòng</th><td>{{ o.nguoi_giu_du_phong|default:"—" }}</td></tr>
+<tr><th>Bên nhận xác nhận</th><td>{% if o.thoi_diem_xac_nhan %}{{ o.nguoi_nhan.ho_ten }} (tài khoản {{ o.nguoi_nhan.username }}), {{ o.thoi_diem_xac_nhan|date:"d/m/Y H:i:s" }}{% elif o.nguoi_nhan %}Chưa xác nhận{% else %}Không chỉ định{% endif %}</td></tr>
+{% endif %}
+<tr><th>Ghi sổ</th><td>{{ o.nguoi_ghi.ho_ten|default:o.nguoi_ghi.username }}, {{ o.thoi_diem_ghi|date:"d/m/Y H:i:s" }}</td></tr>
+<tr><th>Ghi chú</th><td>{{ o.ghi_chu }}</td></tr>
+</tbody></table>
+{% endif %}
+{% endblock %}
