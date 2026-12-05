@@ -1,15 +1,21 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>M05 Biên bản giao nhận hồ sơ</title>{% include "ho_so/_in_dau.html" %}</head><body>
-<div class="huong-dan">Mẫu M05 (QT 2719): Biên bản giao nhận hồ sơ, tài liệu, lập 2 bản. Phần chữ chấm để trống cho người lập ghi tay; hệ thống không tự soạn nội dung căn cứ. Đối chiếu với mẫu giấy trước khi dùng chính thức.</div>
-<div class="dau"><div><b>{{ dot.don_vi.ten|upper }}</b></div><div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><b>Độc lập - Tự do - Hạnh phúc</b></div></div>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>M05 Biên bản giao nhận hồ sơ, tài liệu</title>{% include "ho_so/_in_dau.html" %}</head><body>
+<div class="huong-dan">Mẫu M05 (QT 2719): Biên bản giao nhận hồ sơ, tài liệu, lập 02 bản. Phần chấm ghi tay. Đối chiếu với mẫu giấy trước khi dùng chính thức.</div>
+{% include "ho_so/_in_quoc_hieu.html" with mau="M05" ten_don_vi=dot.don_vi.ten|upper %}
 <h1>Biên bản giao nhận hồ sơ, tài liệu</h1>
-<p>Căn cứ: {% if dot.can_cu %}{{ dot.can_cu }}{% else %}<span class="cham"></span>{% endif %}</p>
-<p>Hôm nay, ngày ...... tháng ...... năm ......, tại <span class="cham"></span></p>
-<p><b>Bên giao:</b> {{ dot.don_vi.ten }}, đại diện là ông (bà) <span class="cham"></span> chức vụ <span class="cham"></span></p>
-<p><b>Bên nhận:</b> Bộ phận lưu trữ, đại diện là ông (bà) <span class="cham"></span> chức vụ <span class="cham"></span></p>
-<p>Thống nhất lập biên bản giao nhận hồ sơ, tài liệu với nội dung:</p>
-<p>1. Số lượng: {{ tk.tong }} hồ sơ (đơn vị bảo quản), trong đó {{ tk.vinh_vien }} hồ sơ bảo quản vĩnh viễn, {{ tk.co_thoi_han }} hồ sơ bảo quản có thời hạn; tổng số tờ/số trang: {{ tk.tong_to }}.</p>
-<p>2. Tình trạng hồ sơ, tài liệu giao nộp: <span class="cham"></span></p>
-<p>3. Công cụ tra cứu kèm theo: Mục lục hồ sơ nộp lưu (mẫu M04), 02 bản.</p>
-<p>Biên bản lập thành 02 bản; bên giao giữ 01 bản, bên nhận giữ 01 bản.</p>
-<div class="ky"><div><b>ĐẠI DIỆN BÊN GIAO</b><i>(Ký, ghi rõ họ tên)</i></div><div><b>ĐẠI DIỆN BÊN NHẬN</b><i>(Ký, ghi rõ họ tên)</i></div></div>
+<p>Căn cứ {% if dot.can_cu %}{{ dot.can_cu }}{% else %}……………………………………{% endif %};</p>
+<p>Chúng tôi gồm:</p>
+<p><b>BÊN GIAO:</b> <i>(đơn vị/ bộ phận giao nộp hồ sơ, tài liệu)</i> {{ dot.don_vi.ten }}, đại diện là:<br>
+- Ông (bà): ………………………………… Chức vụ công tác/chức danh: …………………………<br>
+- Ông (bà): ………………………………… Chức vụ công tác/chức danh: …………………………</p>
+<p><b>BÊN NHẬN:</b> <i>(lưu trữ hiện hành)</i>, đại diện là:<br>
+- Ông (bà): ………………………………… Chức vụ công tác/chức danh: …………………………<br>
+- Ông (bà): ………………………………… Chức vụ công tác/chức danh: …………………………</p>
+<p>Thống nhất lập biên bản bàn giao tài liệu với những nội dung như sau:</p>
+<p>1. Số lượng tài liệu:<br>- Tổng số hồ sơ/đơn vị bảo quản: {{ tk.tong }}<br>&nbsp;&nbsp;Bằng chữ: ……………………………………………………</p>
+<p>2. Mục lục hồ sơ, tài liệu nộp lưu kèm theo.</p>
+<p>3. Ghi chú: ……………………………………………………………………</p>
+<p>Biên bản này được lập thành hai bản, có giá trị như nhau; bên giao giữ một bản, bên nhận giữ một bản./.</p>
+<div class="bang-ky">
+<div><b>LÃNH ĐẠO ĐƠN VỊ/BỘ PHẬN</b><i>(Chức vụ, ký và ghi rõ họ tên)</i></div><div><b>LÃNH ĐẠO ĐƠN VỊ/BỘ PHẬN<br>LƯU TRỮ HIỆN HÀNH</b><i>(Chức vụ, ký và ghi rõ họ tên)</i></div>
+</div>
 </body></html>

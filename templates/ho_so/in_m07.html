@@ -1,10 +1,18 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>M07 Mục lục hồ sơ nhập kho</title>{% include "ho_so/_in_dau.html" with huong="landscape" %}</head><body>
-<div class="huong-dan">Mẫu M07 (QT 2719): Mục lục hồ sơ nhập kho. Đối chiếu với mẫu giấy trước khi dùng chính thức.</div>
-<h1>Mục lục hồ sơ nhập kho</h1>
-<div class="phu">Đợt bàn giao số {{ dot.pk }} · Đơn vị: {{ don_vi|join:", " }}</div>
-<table class="in"><thead><tr><th>STT</th><th>Phông số</th><th>Số hồ sơ</th><th>Tiêu đề hồ sơ</th><th>Thời gian bắt đầu</th><th>Thời gian kết thúc</th><th>Thời hạn bảo quản</th><th>Số tờ/ số trang</th><th>Ghi chú</th></tr></thead><tbody>
-{% for h in ds %}<tr><td class="giua">{{ forloop.counter }}</td><td class="giua">{{ h.phong.so }}</td><td class="giua">{{ h.ho_so_so|default:"" }}</td><td>{{ h.tieu_de }}</td><td class="giua">{{ h.thoi_gian_bat_dau }}</td><td class="giua">{{ h.thoi_gian_ket_thuc }}</td><td class="giua">{{ h.thoi_han_hien_thi }}</td><td class="giua">{{ h.so_to_trang|default:"" }}</td><td>{% if h.hop %}Hộp {{ h.ma_noi_dat }}{% endif %}</td></tr>{% endfor %}
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>M07 Mục lục hồ sơ, tài liệu nhập kho</title>{% include "ho_so/_in_dau.html" with huong="landscape" %}</head><body>
+<div class="huong-dan">Mẫu M07 (QT 2719): Mục lục hồ sơ, tài liệu nhập kho. Phần chấm ghi tay. Đối chiếu với mẫu giấy trước khi dùng chính thức.</div>
+{% include "ho_so/_in_quoc_hieu.html" with mau="M07" ten_don_vi="" %}
+<h1>Mục lục hồ sơ, tài liệu nhập kho</h1>
+<table class="in"><thead><tr><th>STT</th><th>Số hồ sơ/đơn vị bảo quản</th><th>Tiêu đề hồ sơ/đơn vị bảo quản</th><th>Thời gian bắt đầu</th><th>Thời gian kết thúc</th><th>Thời hạn bảo quản</th><th>Số tờ(a)/ Trang số(b)</th><th>Ghi chú</th></tr>
+<tr class="giua"><th>(1)</th><th>(2)</th><th>(3)</th><th>(4)</th><th>(5)</th><th>(6)</th><th>(7)</th><th>(8)</th></tr></thead><tbody>
+{% for h in ds %}<tr><td class="giua">{{ forloop.counter }}</td><td class="giua">{{ h.ho_so_so|default:"" }}{% if h.so_tap_hien_thi %} ({{ h.so_tap_hien_thi }}){% endif %}</td><td>{{ h.tieu_de }}</td><td class="giua">{{ h.thoi_gian_bat_dau }}</td><td class="giua">{{ h.thoi_gian_ket_thuc }}</td><td class="giua">{{ h.thoi_han_hien_thi }}</td><td class="giua">{{ h.so_to_trang|default:"" }}</td><td>{{ h.ghi_chu }}</td></tr>{% endfor %}
 </tbody></table>
-<p>Tổng: {{ tk.tong }} hồ sơ; {{ tk.vinh_vien }} vĩnh viễn, {{ tk.co_thoi_han }} có thời hạn.</p>
-<div class="ky"><div><b>NGƯỜI BÀN GIAO</b><i>(Ký, ghi rõ họ tên)</i></div><div><b>NGƯỜI QUẢN LÝ KHO</b><i>(Ký, ghi rõ họ tên)</i></div></div>
+<p>Mục lục này gồm: {{ tk.tong }} hồ sơ/đơn vị bảo quản.<br>
+Viết bằng chữ: …………………………………… hồ sơ/đơn vị bảo quản.<br>
+Trong đó có:<br>
+{{ tk.vinh_vien }} hồ sơ/đơn vị bảo quản bảo quản vĩnh viễn;<br>
+{{ tk.co_thoi_han }} hồ sơ/đơn vị bảo quản bảo quản có thời hạn.</p>
+<div class="bang-ky">
+<div><b>CÁN BỘ LƯU TRỮ HIỆN HÀNH</b><i>(Ký, ghi rõ họ tên)</i></div><div><b>NGƯỜI QUẢN LÝ KHO</b><i>(Ký, ghi rõ họ tên)</i></div>
+<div class="ca-hang"><b>LÃNH ĐẠO BỘ PHẬN LƯU TRỮ HIỆN HÀNH<br>(PHỤ TRÁCH KHO)</b><i>(Ký, ghi rõ họ tên)</i></div>
+</div>
 </body></html>

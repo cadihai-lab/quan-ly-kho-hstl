@@ -1,12 +1,18 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>M04 Mục lục hồ sơ nộp lưu</title>{% include "ho_so/_in_dau.html" with huong="landscape" %}</head><body>
-<div class="huong-dan">Mẫu M04 (QT 2719): Mục lục hồ sơ nộp lưu, lập 2 bản. In, ký, sau đó tải bản quét lên đợt nộp lưu. Bố cục bản in theo các cột của mẫu; đối chiếu lại với mẫu giấy trước khi dùng chính thức.</div>
-<div class="dau"><div><b>{{ dot.don_vi.ten|upper }}</b></div><div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><b>Độc lập - Tự do - Hạnh phúc</b></div></div>
-<h1>Mục lục hồ sơ nộp lưu</h1>
-<div class="phu">Đơn vị nộp lưu: {{ dot.don_vi.ten }}{% if dot.can_cu %} · Căn cứ: {{ dot.can_cu }}{% endif %}</div>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>M04 Mục lục hồ sơ, tài liệu nộp lưu</title>{% include "ho_so/_in_dau.html" with huong="landscape" %}</head><body>
+<div class="huong-dan">Mẫu M04 (QT 2719): Mục lục hồ sơ, tài liệu nộp lưu, lập 02 bản. In, ký, sau đó tải bản quét lên đợt nộp lưu. Phần chấm (địa danh, ngày, viết bằng chữ) ghi tay. Đối chiếu với mẫu giấy trước khi dùng chính thức.</div>
+{% include "ho_so/_in_quoc_hieu.html" with mau="M04" ten_don_vi=dot.don_vi.ten|upper %}
+<h1>Mục lục hồ sơ, tài liệu nộp lưu</h1>
 <table class="in"><thead><tr><th>STT</th><th>Tiêu đề hồ sơ/đơn vị bảo quản</th><th>Thời gian bắt đầu</th><th>Thời gian kết thúc</th><th>Thời hạn bảo quản</th><th>Số tờ(a)/ Số trang(b)</th><th>Ghi chú</th></tr>
 <tr class="giua"><th>(1)</th><th>(2)</th><th>(3)</th><th>(4)</th><th>(5)</th><th>(6)</th><th>(7)</th></tr></thead><tbody>
 {% for h in ds %}<tr><td class="giua">{{ forloop.counter }}</td><td>{{ h.tieu_de }}{% if h.so_tap_hien_thi %} ({{ h.so_tap_hien_thi }}){% endif %}</td><td class="giua">{{ h.thoi_gian_bat_dau }}</td><td class="giua">{{ h.thoi_gian_ket_thuc }}</td><td class="giua">{{ h.thoi_han_hien_thi }}</td><td class="giua">{{ h.so_to_trang }}</td><td>{{ h.ghi_chu }}</td></tr>{% endfor %}
 </tbody></table>
-<p>Mục lục này gồm {{ tk.tong }} hồ sơ, trong đó: {{ tk.vinh_vien }} hồ sơ bảo quản vĩnh viễn; {{ tk.co_thoi_han }} hồ sơ bảo quản có thời hạn.</p>
-<div class="ky"><div><b>LÃNH ĐẠO ĐƠN VỊ</b><i>(Ký, ghi rõ họ tên)</i></div><div><b>NGƯỜI LẬP</b><i>(Ký, ghi rõ họ tên)</i></div><div><b>LÃNH ĐẠO BỘ PHẬN LƯU TRỮ</b><i>(Ký, ghi rõ họ tên)</i></div><div><b>CÁN BỘ LƯU TRỮ</b><i>(Ký, ghi rõ họ tên)</i></div></div>
+<p>Mục lục này gồm: {{ tk.tong }} hồ sơ/đơn vị bảo quản.<br>
+Viết bằng chữ: …………………………………… hồ sơ/đơn vị bảo quản.<br>
+Trong đó có:<br>
+{{ tk.vinh_vien }} hồ sơ/đơn vị bảo quản bảo quản vĩnh viễn;<br>
+{{ tk.co_thoi_han }} hồ sơ/đơn vị bảo quản bảo quản có thời hạn.</p>
+<div class="bang-ky">
+<div><b>LÃNH ĐẠO ĐƠN VỊ/BỘ PHẬN</b><i>(Chức vụ, ký và ghi rõ họ tên)</i></div><div><b>NGƯỜI LẬP</b><i>(Ký, ghi rõ họ tên)</i></div>
+<div><b>LÃNH ĐẠO BỘ PHẬN<br>LƯU TRỮ HIỆN HÀNH</b><i>(Chức vụ, ký và ghi rõ họ tên)</i></div><div><b>CÁN BỘ LƯU TRỮ HIỆN HÀNH</b><i>(Ký, ghi rõ họ tên)</i></div>
+</div>
 </body></html>
