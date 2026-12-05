@@ -233,4 +233,4 @@ def xac_nhan(user, ma):
     nut = [{"nhan": "Mở hồ sơ", "url": reverse("ho_so_chi_tiet", args=[h.pk])}]
     if co_quyen(user, "kho.xem"):
         nut.append({"nhan": "Xem trên sơ đồ kho", "url": f"{reverse('kho_ds')}?{urlencode({'tim': h.ma})}"})
-    return _kq([f"Đã xếp hồ sơ **{h.ma}** vào {h.noi_dat}.", "Đã ghi nhật ký hệ thống."], nut=nut, loai="da_xep")
+    return _kq([f"Đã xếp hồ sơ **{h.ma}**. Nơi đặt mới: {h.noi_dat}.", "Đã ghi nhật ký hệ thống."], nut=nut, loai="da_xep")
