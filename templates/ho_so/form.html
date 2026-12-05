@@ -2,6 +2,7 @@
 {% block title %}{{ tieu_de }}{% endblock %}
 {% block content %}
 <h1 class="h4">{{ tieu_de }}</h1>
+{% if chon_luu %}{% include "ho_so/_chon_luu.html" with chon="luu" %}{% endif %}
 <div class="col-md-7"><form method="post">{% include "_form.html" %}
 <button class="btn btn-success" type="submit">Lưu</button> <a class="btn btn-link" href="javascript:history.back()">Hủy</a></form></div>
 {% endblock %}

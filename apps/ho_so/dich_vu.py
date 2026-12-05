@@ -76,6 +76,42 @@ def bo_khoi_dot_nop_luu(ho_so, nguoi_dung):
     _ghi(NhatKyHeThong.HanhDong.SUA, nguoi_dung, ho_so, f"Bỏ hồ sơ {ho_so.ma} khỏi đợt nộp lưu {dot_id}")
 
 
+@transaction.atomic
+def nop_luu_ho_so_da_lap(ho_so, nguoi_dung=None):
+    """Nút "Nộp lưu" trên trang lập hồ sơ (người dùng yêu cầu 05/12/2026): hồ sơ đã kết thúc vào đợt nộp lưu đang lập
+    của đơn vị; đơn vị chưa có đợt đang lập thì tạo một đợt. Ai mở được trang lập hồ sơ đều bấm được (kể cả không đăng
+    nhập). Gửi đợt cho lưu trữ vẫn cần tài khoản có quyền lập hồ sơ của đơn vị. Trả về (đợt, có tạo đợt mới không)."""
+    from .models import ChungTuKetThuc
+
+    hs = HoSo.objects.select_for_update(of=("self",)).get(pk=ho_so.pk)
+    if hs.trang_thai != TT.NHAP or hs.dot_nop_luu_id:
+        raise ValidationError("Hồ sơ đã ở trong đợt nộp lưu hoặc không còn ở bước lập.")
+    if not ChungTuKetThuc.objects.filter(ho_so=hs).exists():
+        raise ValidationError("Kết thúc hồ sơ trước khi nộp lưu.")
+    DonVi.objects.select_for_update().get(pk=hs.don_vi_id)  # hai người cùng bấm: chỉ tạo một đợt
+    dot = DotNopLuu.objects.filter(don_vi_id=hs.don_vi_id, trang_thai=DotNopLuu.TrangThai.NHAP).order_by(
+        "-ngay_tao", "-id").first()
+    tao_moi = dot is None
+    if tao_moi:
+        dot = DotNopLuu.objects.create(don_vi_id=hs.don_vi_id, nguoi_lap=nguoi_dung,
+                                       ghi_chu="Tạo khi bấm Nộp lưu trên trang lập hồ sơ.")
+    hs.dot_nop_luu = dot
+    hs.save(update_fields=["dot_nop_luu"])
+    return dot, tao_moi
+
+
+@transaction.atomic
+def huy_ho_so_dang_lap(ho_so):
+    """Hủy hồ sơ phòng mở nhầm hoặc không dùng (quyết định 05/12/2026: hủy, vẫn giữ vết). Chỉ khi chưa vào đợt nộp
+    lưu. Không xóa khỏi cơ sở dữ liệu: chuyển trạng thái "Hủy nhập", văn bản và nhật ký còn nguyên."""
+    hs = HoSo.objects.select_for_update(of=("self",)).get(pk=ho_so.pk)
+    if hs.trang_thai != TT.NHAP or hs.dot_nop_luu_id:
+        raise ValidationError("Chỉ hủy được hồ sơ đang lập, chưa đưa vào đợt nộp lưu.")
+    hs.trang_thai = TT.HUY_NHAP
+    hs.save(update_fields=["trang_thai"])
+    return hs
+
+
 # ---------------- Nộp lưu ----------------
 
 @transaction.atomic

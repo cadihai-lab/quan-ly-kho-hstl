@@ -3,7 +3,8 @@
 {% block content %}
 {% include "khai_thac/_dau_cong_khai.html" %}
 <h1 class="h5">Điền và in bìa hồ sơ (M01), mục lục văn bản (M02), chứng từ kết thúc (M03)</h1>
-<div class="alert alert-info small">Không cần tài khoản, chỉ dùng trong mạng nội bộ. Trang này <b>không lưu</b> nội dung lên hệ thống: chỉ dựng bản in theo QT 2719. Nội dung đang gõ được giữ tạm trên trình duyệt của máy này. Muốn lưu hồ sơ trên hệ thống: <a href="{% url 'mo_cong_khai' %}">mở hồ sơ</a> (không cần tài khoản).</div>
+{% include "ho_so/_chon_luu.html" with chon="in" %}
+<div class="alert alert-info small">Không cần tài khoản, chỉ dùng trong mạng nội bộ. Trang này <b>không lưu</b> nội dung lên hệ thống: chỉ dựng bản in theo QT 2719. Nội dung đang gõ được giữ tạm trên trình duyệt của máy này. Muốn lưu hồ sơ trên hệ thống: bấm "Lưu trên hệ thống" ở trên.</div>
 <form method="post" id="mau-ho-so">{% csrf_token %}
 <div class="row g-2">
   <div class="col-md-6"><label class="form-label small">(1) Tên đơn vị hình thành hồ sơ</label>

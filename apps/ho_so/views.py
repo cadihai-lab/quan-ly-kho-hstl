@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Count, Exists, OuterRef, Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -362,6 +363,8 @@ def dot_nop_luu_chi_tiet(request, pk):
         "tai_ban_quet": co_quyen(u, QH.LAP, dot.don_vi_id) or co_quyen(u, QH.TIEP_NHAN),
         "form_ban_quet": BanQuetForm(),
         "in_nhan": any(co_quyen(u, m) for m in _DUOC_IN_NHAN),
+        "cho_nhap_kho": co_quyen(u, QH.TIEP_NHAN) and dot.trang_thai == DotNopLuu.TrangThai.DA_TIEP_NHAN
+        and dot.ho_so.filter(trang_thai=TT.DA_NOP_LUU, dot_nhap_kho__isnull=True).count(),
     })
 
 
@@ -539,13 +542,24 @@ def nhap_kho_ds(request):
 
 @yeu_cau_quyen(QH.TIEP_NHAN)
 def nhap_kho_them(request):
+    """?tu_dot=<đợt nộp lưu>: lập đợt nhập kho và đưa sẵn các hồ sơ đã tiếp nhận của đợt đó (chưa nhập kho)."""
     form = DotNhapKhoForm(request.POST or None, nguoi_nhan_hop_le=_nguoi_nhap_kho())
+    tu_dot = request.GET.get("tu_dot", "")
+    ds_tu_dot = list(HoSo.objects.filter(dot_nop_luu_id=int(tu_dot), trang_thai=TT.DA_NOP_LUU,
+                                         dot_nhap_kho__isnull=True)) if tu_dot.isdigit() else []
     if request.method == "POST" and form.is_valid():
-        dot = form.save(commit=False)
-        dot.nguoi_ban_giao = request.user
-        dot.save()
+        with transaction.atomic():
+            dot = form.save(commit=False)
+            dot.nguoi_ban_giao = request.user
+            dot.save()
+            if ds_tu_dot:
+                dich_vu.them_vao_dot_nhap_kho(dot, ds_tu_dot)
+        if ds_tu_dot:
+            messages.success(request, f"Đã đưa {len(ds_tu_dot)} hồ sơ của đợt nộp lưu số {tu_dot} vào đợt nhập kho.")
         return redirect("nhap_kho_chi_tiet", pk=dot.pk)
-    return render(request, "ho_so/form.html", {"form": form, "tieu_de": "Lập đợt bàn giao nhập kho"})
+    tieu_de = "Lập đợt bàn giao nhập kho" + (f" cho {len(ds_tu_dot)} hồ sơ của đợt nộp lưu số {tu_dot}"
+                                              if ds_tu_dot else "")
+    return render(request, "ho_so/form.html", {"form": form, "tieu_de": tieu_de})
 
 
 @_yeu_cau_nhap_kho

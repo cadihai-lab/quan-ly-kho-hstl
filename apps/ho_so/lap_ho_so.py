@@ -46,6 +46,7 @@ def urls_dang_nhap(hs):
     return {"ket_thuc": reverse("ho_so_ket_thuc", args=[hs.pk]), "sua_bia": reverse("ho_so_sua", args=[hs.pk]),
             "bo_goc": reverse("ho_so_lap", args=[hs.pk]) + "van-ban/",
             "in": {m: reverse("ho_so_in_lap", args=[hs.pk, m]) for m in ("m01", "m02", "m03")},
+            "thao_tac": reverse("ho_so_thao_tac_lap", args=[hs.pk, "x"])[:-2],
             "chi_tiet": reverse("ho_so_chi_tiet", args=[hs.pk]), "lap": reverse("ho_so_lap", args=[hs.pk])}
 
 
@@ -128,7 +129,8 @@ def ho_so_mo(request):
             _nk(request, HD.TAO, hs, f"Mở hồ sơ (M01): {hs.tieu_de[:200]}")
             messages.success(request, "Đã mở hồ sơ. Nhập dần văn bản trong quá trình giải quyết công việc.")
             return redirect("ho_so_lap", pk=hs.pk)
-    return render(request, "ho_so/form.html", {"form": form, "tieu_de": "Mở hồ sơ (Bước 1, bìa M01)"})
+    return render(request, "ho_so/form.html", {"form": form, "tieu_de": "Mở hồ sơ (Bước 1, bìa M01)",
+                                               "chon_luu": True})
 
 
 def trang_lap(request, hs, duoc_sua, urls, them=None):
@@ -195,6 +197,35 @@ def trang_ket_thuc(request, hs, url_lap):
     return render(request, "ho_so/form.html", {"form": form, "tieu_de": f"Kết thúc hồ sơ (Bước 4): {hs.tieu_de[:80]}"})
 
 
+def thao_tac_lap(request, hs, viec, url_lap):
+    """Nút trên trang lập hồ sơ: "nop" nộp lưu (vào đợt đang lập của đơn vị), "rut" rút khỏi đợt chưa gửi,
+    "huy" hủy hồ sơ chưa vào đợt (giữ vết). Dùng chung cho người đăng nhập và đường dẫn không đăng nhập."""
+    try:
+        if viec == "nop":
+            dot, moi = dich_vu.nop_luu_ho_so_da_lap(hs, _nguoi(request))
+            _nk(request, HD.SUA, hs, f"Nộp lưu hồ sơ đã lập vào đợt nộp lưu {dot.pk}"
+                                     + (" (tạo đợt mới)" if moi else ""))
+            messages.success(request, f"Đã đưa hồ sơ vào đợt nộp lưu số {dot.pk} của {hs.don_vi.ten}. Người có tài "
+                                      "khoản của phòng kiểm tra đợt, in M04, M05 và bấm Gửi lưu trữ.")
+        elif viec == "rut":
+            dot_id = hs.dot_nop_luu_id
+            dich_vu.bo_khoi_dot_nop_luu(hs, _nguoi(request))
+            if not request.user.is_authenticated:
+                _nk(request, HD.SUA, hs, f"Rút hồ sơ khỏi đợt nộp lưu {dot_id}")
+            messages.success(request, "Đã rút hồ sơ khỏi đợt nộp lưu, hồ sơ trở về đang lập.")
+        elif viec == "huy":
+            dich_vu.huy_ho_so_dang_lap(hs)
+            _nk(request, HD.SUA, hs, f"Hủy hồ sơ đang lập (giữ vết): {hs.tieu_de[:200]}",
+                du_lieu_truoc={"trang_thai": TT.NHAP}, du_lieu_sau={"trang_thai": TT.HUY_NHAP})
+            messages.success(request, "Đã hủy hồ sơ. Hồ sơ không còn trong danh sách đang lập; thông tin vẫn được "
+                                      "giữ trên hệ thống.")
+        else:
+            raise Http404
+    except ValidationError as e:
+        messages.error(request, " ".join(e.messages))
+    return redirect(url_lap)
+
+
 def trang_in(request, hs, mau):
     if mau not in ("m01", "m02", "m03"):
         raise Http404
@@ -229,6 +260,15 @@ def ho_so_ket_thuc(request, pk):
     if not sua_duoc(request.user, hs):
         return tu_choi(request, "Hồ sơ không còn ở bước phòng lập")
     return trang_ket_thuc(request, hs, reverse("ho_so_lap", args=[hs.pk]))
+
+
+@require_POST
+@yeu_cau_quyen(QH.LAP)
+def ho_so_thao_tac(request, pk, viec):
+    hs = _lay(request, pk)
+    if not co_quyen(request.user, QH.LAP, hs.don_vi_id):
+        return tu_choi(request, "Hồ sơ thuộc đơn vị ngoài phạm vi")
+    return thao_tac_lap(request, hs, viec, reverse("ho_so_lap", args=[hs.pk]))
 
 
 @_yeu_cau_xem

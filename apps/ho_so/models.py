@@ -70,7 +70,9 @@ class DotNopLuu(models.Model):
     can_cu = models.CharField("Căn cứ", max_length=500, blank=True, help_text="Quyết định, kế hoạch thu nộp…")
     ghi_chu = models.TextField("Ghi chú", blank=True)
     trang_thai = models.CharField(max_length=20, choices=TrangThai.choices, default=TrangThai.NHAP)
-    nguoi_lap = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    # Trống khi đợt được tạo từ nút "Nộp lưu" của người lập hồ sơ không đăng nhập.
+    nguoi_lap = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", null=True,
+                                  blank=True)
     ngay_tao = models.DateTimeField(auto_now_add=True)
     nguoi_gui = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", null=True,
                                   blank=True)

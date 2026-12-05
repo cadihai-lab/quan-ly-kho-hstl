@@ -1,4 +1,5 @@
 {% load static %}{% if not user.is_authenticated %}<div class="dau-dang-nhap rounded px-3 py-2 mb-3 d-flex flex-wrap align-items-center gap-2">
-<img class="logo" src="{% static 'img/agribank-logo-tren-nen-do.png' %}" alt="Agribank" style="height:28px">
-<span class="ten-ngan-hang me-auto">CN Khánh Hòa · Tra cứu hồ sơ lưu trữ</span>
+<a href="{% url 'trang_chu' %}"><img class="logo" src="{% static 'img/agribank-logo-tren-nen-do.png' %}" alt="Agribank" style="height:28px"></a>
+<span class="ten-ngan-hang me-auto">CN Khánh Hòa · Hồ sơ lưu trữ</span>
+<a class="btn btn-sm btn-outline-light" href="{% url 'trang_chu' %}">Trang chung</a>
 <a class="btn btn-sm btn-light" href="{% url 'dang_nhap' %}">Đăng nhập</a></div>{% endif %}

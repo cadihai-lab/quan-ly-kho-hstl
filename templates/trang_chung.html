@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Trang chung{% endblock %}
+{% block content %}
+{% include "khai_thac/_dau_cong_khai.html" %}
+<h1 class="h4">Hồ sơ lưu trữ: những việc không cần tài khoản</h1>
+<p class="small text-muted">Chỉ dùng trong mạng nội bộ chi nhánh. Người có tài khoản đăng nhập để làm các việc theo phân quyền.</p>
+<div class="row g-3 mb-3">
+  <div class="col-sm-6 col-lg-4"><a class="the-viec card h-100 text-decoration-none" href="{% url 'tra_cuu_cong_khai' %}"><div class="card-body">
+    <div class="h6 mb-1">Tra cứu hồ sơ</div><div class="small text-muted">Tìm theo tiêu đề, mã, năm. Chọn hồ sơ cần dùng để lập phiếu.</div></div></a></div>
+  <div class="col-sm-6 col-lg-4"><a class="the-viec card h-100 text-decoration-none" href="{% url 'lap_phieu_cong_khai' %}"><div class="card-body">
+    <div class="h6 mb-1">Lập phiếu yêu cầu khai thác</div><div class="small text-muted">Đề nghị xem, mượn tài liệu. Lưu trữ kiểm tra, lãnh đạo duyệt, giao nhận ký biên bản.</div></div></a></div>
+  <div class="col-sm-6 col-lg-4"><a class="the-viec card h-100 text-decoration-none" href="{% url 'mo_cong_khai' %}"><div class="card-body">
+    <div class="h6 mb-1">Lập hồ sơ (M01–M03)</div><div class="small text-muted">Mở hồ sơ, nhập dần văn bản, kết thúc, in bìa và mục lục, nộp lưu. Có thể chỉ in, không lưu.</div></div></a></div>
+</div>
+<div id="ho-so-tren-may" class="card mb-3" hidden><div class="card-body"><div class="h6">Hồ sơ đã mở trên máy này</div><ul class="small mb-0"></ul></div></div>
+<a class="btn btn-outline-primary" href="{% url 'dang_nhap' %}">Đăng nhập</a>
+<script src="{% static 'js/lap_cong_khai.js' %}"></script>
+{% endblock %}

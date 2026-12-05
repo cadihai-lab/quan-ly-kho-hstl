@@ -11,6 +11,7 @@
   <a class="btn btn-sm btn-outline-success" href="{% url 'dot_nhap_tep' dot.pk %}">Nhập từ tệp</a>
   <form method="post" action="{% url 'dot_gui' dot.pk %}">{% csrf_token %}<button class="btn btn-sm btn-primary" {% if not ds %}disabled{% endif %}>Gửi lưu trữ</button></form>{% endif %}
   {% if tiep_nhan %}<a class="btn btn-sm btn-primary" href="{% url 'dot_tiep_nhan' dot.pk %}">Tiếp nhận và đánh số</a>{% endif %}
+  {% if cho_nhap_kho %}<a class="btn btn-sm btn-primary" href="{% url 'nhap_kho_them' %}?tu_dot={{ dot.pk }}">Lập đợt nhập kho cho {{ cho_nhap_kho }} hồ sơ này</a>{% endif %}
   <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_in' dot.pk 'm04' %}">In M04</a>
   <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_in' dot.pk 'm05' %}">In M05</a>
   {% if in_nhan and ds and dot.trang_thai == 'DA_TIEP_NHAN' %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'ho_so_nhan_qr' %}?{% for h in ds %}id={{ h.pk }}{% if not forloop.last %}&amp;{% endif %}{% endfor %}">In nhãn QR từng hồ sơ, từng tập</a>{% elif in_nhan and ds %}<span class="small text-muted align-self-center">Nhãn QR in sau khi lưu trữ tiếp nhận và ghi ký hiệu.</span>{% endif %}

@@ -24,8 +24,17 @@ class DangNhapView(LoginView):
     redirect_authenticated_user = True
 
 
-@login_required
 def trang_chu(request):
+    """Đã đăng nhập: trang Tổng quan. Chưa đăng nhập: trong mạng nội bộ thì trang chung (những việc ai cũng làm được,
+    người dùng yêu cầu 05/12/2026); ngoài mạng nội bộ thì về trang đăng nhập."""
+    if not request.user.is_authenticated:
+        from apps.khai_thac.cong_khai import trong_mang_noi_bo
+
+        if trong_mang_noi_bo(request):
+            return render(request, "trang_chung.html")
+        from django.contrib.auth.views import redirect_to_login
+
+        return redirect_to_login(request.get_full_path())
     from .tong_quan import bieu_do, chi_so
 
     the_so, viec = chi_so(request.user)
