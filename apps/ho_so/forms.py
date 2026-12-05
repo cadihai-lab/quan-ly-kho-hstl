@@ -11,7 +11,7 @@ from .models import DotNhapKho, DotNopLuu, HoSo, Phong
 
 class LoaiHoSoChoice(forms.ModelChoiceField):
     def label_from_instance(self, obj):
-        return f"{obj.ma} · {obj.ten[:90]} ({obj.thoi_han_hien_thi})"
+        return f"{obj.ma} · {obj.ten} ({obj.thoi_han_hien_thi})"
 
 
 class HoSoForm(FormBootstrap, forms.ModelForm):
