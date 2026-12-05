@@ -446,7 +446,8 @@ def dot_tiep_nhan(request, pk):
         try:
             danh_so = {h.pk: (int(request.POST.get(f"sql_{h.pk}", "")), int(request.POST.get(f"shs_{h.pk}", "")))
                        for h in ds}
-            dich_vu.tiep_nhan_dot(dot, request.user, phong, danh_so)
+            ky_hieu = {h.pk: request.POST.get(f"ma_{h.pk}", "") for h in ds}
+            dich_vu.tiep_nhan_dot(dot, request.user, phong, danh_so, ky_hieu)
         except ValueError:
             messages.error(request, "Số quản lý và hồ sơ số phải là số.")
         except ValidationError as e:
@@ -454,9 +455,10 @@ def dot_tiep_nhan(request, pk):
         else:
             messages.success(request, f"Đã tiếp nhận {len(ds)} hồ sơ vào phông {phong.so}.")
             return redirect("dot_nop_luu_chi_tiet", pk=dot.pk)
-    dong = [(h, sql, shs) for h, (sql, shs) in zip(ds, dich_vu.goi_y_so(phong, len(ds)))]
-    if request.method == "POST":  # giữ số người dùng đã sửa
-        dong = [(h, request.POST.get(f"sql_{h.pk}", sql), request.POST.get(f"shs_{h.pk}", shs)) for h, sql, shs in dong]
+    dong = [(h, sql, shs, h.ma) for h, (sql, shs) in zip(ds, dich_vu.goi_y_so(phong, len(ds)))]
+    if request.method == "POST":  # giữ số, ký hiệu người dùng đã ghi
+        dong = [(h, request.POST.get(f"sql_{h.pk}", sql), request.POST.get(f"shs_{h.pk}", shs),
+                 request.POST.get(f"ma_{h.pk}", ma)) for h, sql, shs, ma in dong]
     return render(request, "ho_so/tiep_nhan.html", {"dot": dot, "dong": dong, "phong": phong, "ds_phong": ds_phong})
 
 

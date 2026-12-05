@@ -3,7 +3,7 @@ import re
 
 from django.core.exceptions import ValidationError
 from django.db import connection, transaction
-from django.db.models import Max, Min
+from django.db.models import Max, Min, Q
 from django.utils import timezone
 
 from apps.danh_muc.dich_vu import _khong_dau
@@ -114,8 +114,12 @@ def goi_y_so(phong, so_luong):
 
 
 @transaction.atomic
-def tiep_nhan_dot(dot, nguoi_dung, phong, danh_so):
-    """danh_so: {ho_so_id: (so_quan_ly, ho_so_so)} do cán bộ lưu trữ xác nhận (gợi ý, sửa được)."""
+def tiep_nhan_dot(dot, nguoi_dung, phong, danh_so, ky_hieu=None):
+    """danh_so: {ho_so_id: (so_quan_ly, ho_so_so)} do cán bộ lưu trữ xác nhận (gợi ý, sửa được).
+
+    ky_hieu: {ho_so_id: ký hiệu thông tin (mã hồ sơ)}. Cán bộ lưu trữ ghi cho từng hồ sơ, từng tập khi tiếp nhận
+    (quyết định 05/12/2026); hệ thống không tự đặt, chỉ chặn trống và trùng. None: giữ ký hiệu đang có của hồ sơ.
+    """
     _khoa_danh_so()
     dot = DotNopLuu.objects.select_for_update(of=("self",)).get(pk=dot.pk)
     if dot.trang_thai != DotNopLuu.TrangThai.CHO_TIEP_NHAN:
@@ -125,8 +129,26 @@ def tiep_nhan_dot(dot, nguoi_dung, phong, danh_so):
     if not phong.con_su_dung:
         raise ValidationError("Phông đã ngừng sử dụng.")
     ds = list(dot.ho_so.filter(trang_thai=TT.CHO_TIEP_NHAN).select_for_update(of=("self",)))
-    if set(danh_so) != {h.pk for h in ds}:
+    if ky_hieu is None:
+        ky_hieu = {h.pk: h.ma for h in ds}
+    if set(danh_so) != {h.pk for h in ds} or set(ky_hieu) != set(danh_so):
         raise ValidationError("Danh sách đánh số không khớp với hồ sơ của đợt.")
+    ky_hieu = {k: (v or "").strip() for k, v in ky_hieu.items()}
+    if not all(ky_hieu.values()):
+        raise ValidationError("Ghi ký hiệu thông tin (mã hồ sơ) cho từng hồ sơ, từng tập.")
+    if any(len(v) > 60 for v in ky_hieu.values()):
+        raise ValidationError("Ký hiệu thông tin dài quá 60 ký tự.")
+    thap = [v.lower() for v in ky_hieu.values()]
+    lap = sorted({v for v in ky_hieu.values() if thap.count(v.lower()) > 1})
+    if lap:
+        raise ValidationError("Ký hiệu bị lặp trong đợt: " + ", ".join(lap))
+    dk = Q()
+    for v in ky_hieu.values():
+        dk |= Q(ma__iexact=v)
+    da_dung = sorted(HoSo.objects.filter(dk, don_vi_id=dot.don_vi_id).exclude(pk__in=ky_hieu).exclude(
+        trang_thai=TT.HUY_NHAP).values_list("ma", flat=True))
+    if da_dung:
+        raise ValidationError("Ký hiệu đã có trong đơn vị: " + ", ".join(da_dung))
     so_ql = [v[0] for v in danh_so.values()]
     so_hs = [v[1] for v in danh_so.values()]
     if any(not isinstance(x, int) or x <= 0 for x in so_ql + so_hs):
@@ -141,6 +163,7 @@ def tiep_nhan_dot(dot, nguoi_dung, phong, danh_so):
                                                     + [f"hồ sơ số {x}" for x in sorted(trung_hs)]))
     for h in ds:
         h.phong = phong
+        h.ma = ky_hieu[h.pk]
         h.so_quan_ly, h.ho_so_so = danh_so[h.pk]
         h.trang_thai = TT.DA_NOP_LUU
         h.save()
@@ -234,7 +257,7 @@ COT_HO_SO = {
 def doc_tep_ho_so(tep):
     from apps.danh_muc.dich_vu import doc_tep
 
-    return doc_tep(tep, cot=COT_HO_SO, bat_buoc=["ma", "tieu_de"])
+    return doc_tep(tep, cot=COT_HO_SO, bat_buoc=["tieu_de"])
 
 
 def _so_nguyen(gia_tri, ten, loi, n, bat_buoc=False):
@@ -253,8 +276,9 @@ def kiem_tra_dong_ho_so(ds, *, don_vi):
     """Danh sách M04 do đơn vị nhập từ tệp. Kiểm tra toàn bộ, không ghi gì. Trả về (HoSo chưa lưu, lỗi)."""
     loi, ket_qua = [], []
     loai_hl = {l.ma: l for l in LoaiHoSo.objects.filter(bang__trang_thai=BangDanhMuc.TrangThai.HIEU_LUC)}
-    ma_trong_tep = {}
-    can = ["ma", "tieu_de", "bat_dau", "ket_thuc", "so_to", "ma_loai"]
+    # Ký hiệu thông tin (mã hồ sơ) do cán bộ lưu trữ ghi khi tiếp nhận (quyết định 05/12/2026): cột mã trong tệp
+    # của đơn vị (nếu có) không được dùng.
+    can = ["tieu_de", "bat_dau", "ket_thuc", "so_to", "ma_loai"]
     for d in ds:
         n = d["_dong"]
         thieu = [k for k in can if not d.get(k)]
@@ -262,7 +286,7 @@ def kiem_tra_dong_ho_so(ds, *, don_vi):
             loi.append(f"Dòng {n}: thiếu {', '.join(thieu)}.")
             continue
         dv = don_vi
-        h = HoSo(don_vi=dv, ma=d["ma"], tieu_de=d["tieu_de"], thoi_gian_bat_dau=d["bat_dau"],
+        h = HoSo(don_vi=dv, ma="", tieu_de=d["tieu_de"], thoi_gian_bat_dau=d["bat_dau"],
                  thoi_gian_ket_thuc=d["ket_thuc"], ghi_chu=d.get("ghi_chu", ""))
         h.so_to_trang = _so_nguyen(d["so_to"], "số tờ/số trang", loi, n, True)
         h.tap_so = _so_nguyen(d.get("tap_so"), "tập số", loi, n)
@@ -275,10 +299,6 @@ def kiem_tra_dong_ho_so(ds, *, don_vi):
             loi.append(f"Dòng {n}: số ký hiệu '{ma_loai}' không có trong danh mục đang hiệu lực.")
             continue
         h.gan_thoi_han_tu_danh_muc()
-        khoa_ma = (dv.pk, d["ma"].lower())
-        if khoa_ma in ma_trong_tep:
-            loi.append(f"Dòng {n}: mã hồ sơ '{d['ma']}' trùng dòng {ma_trong_tep[khoa_ma]}.")
-        ma_trong_tep[khoa_ma] = n
         try:
             h.full_clean(exclude=["nguoi_tao", "loai_ho_so"])
         except ValidationError as e:

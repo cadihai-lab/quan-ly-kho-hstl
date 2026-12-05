@@ -91,9 +91,9 @@ class NopLuuTest(CoSo):
         self.assertEqual(c.post(reverse("dot_ho_so_them", args=[dot.pk]), du_lieu).status_code, 302)
         hs = HoSo.objects.get()
         self.assertEqual((hs.thoi_han_loai, hs.thoi_han_hien_thi, hs.nam_ket_thuc), ("VINH_VIEN", "Vĩnh viễn", 2025))
-        # trùng mã trong đơn vị bị chặn
-        r = c.post(reverse("dot_ho_so_them", args=[dot.pk]), du_lieu)
-        self.assertContains(r, "Mã hồ sơ đã có")
+        # Phòng không ghi ký hiệu: ô mã không có trên form, giá trị gửi lên bị bỏ qua.
+        self.assertEqual(hs.ma, "")
+        self.assertNotContains(c.get(reverse("dot_ho_so_them", args=[dot.pk])), 'name="ma"')
         c.post(reverse("dot_gui", args=[dot.pk]))
         dot.refresh_from_db()
         self.assertEqual(dot.trang_thai, "CHO_TIEP_NHAN")
@@ -114,10 +114,24 @@ class NopLuuTest(CoSo):
         c.force_login(self.luu_tru)
         r = c.get(reverse("dot_tiep_nhan", args=[dot.pk]))
         self.assertContains(r, f'name="shs_{hs.pk}" value="1"')
-        r = c.post(reverse("dot_tiep_nhan", args=[dot.pk]), {"phong": self.phong.pk, f"sql_{hs.pk}": "7",
-                                                             f"shs_{hs.pk}": "25"})
+        self.assertContains(r, f'name="ma_{hs.pk}" value=""')
+        tiep = {"phong": self.phong.pk, f"sql_{hs.pk}": "7", f"shs_{hs.pk}": "25"}
+        # thiếu ký hiệu: không tiếp nhận
+        r = c.post(reverse("dot_tiep_nhan", args=[dot.pk]), tiep)
+        self.assertContains(r, "Ghi ký hiệu thông tin")
         hs.refresh_from_db()
-        self.assertEqual((hs.trang_thai, hs.so_quan_ly, hs.ho_so_so), (TT.DA_NOP_LUU, 7, 25))
+        self.assertEqual(hs.trang_thai, TT.CHO_TIEP_NHAN)
+        # trùng ký hiệu đã có trong đơn vị: không tiếp nhận
+        HoSo.objects.create(don_vi=self.th, ma="TH-01", tieu_de="Hồ sơ khác", trang_thai=TT.DA_NOP_LUU)
+        r = c.post(reverse("dot_tiep_nhan", args=[dot.pk]), {**tiep, f"ma_{hs.pk}": "th-01"})
+        self.assertContains(r, "Ký hiệu đã có trong đơn vị")
+        r = c.post(reverse("dot_tiep_nhan", args=[dot.pk]), {**tiep, f"ma_{hs.pk}": " TH-02 "})
+        hs.refresh_from_db()
+        self.assertEqual((hs.trang_thai, hs.so_quan_ly, hs.ho_so_so, hs.ma), (TT.DA_NOP_LUU, 7, 25, "TH-02"))
+        # sau tiếp nhận: in nhãn QR, bìa M01 có ký hiệu
+        r = c.get(reverse("dot_nop_luu_chi_tiet", args=[dot.pk]))
+        self.assertContains(r, "In nhãn QR từng hồ sơ, từng tập")
+        self.assertContains(c.get(reverse("ho_so_chi_tiet", args=[hs.pk])), "In bìa M01")
         self.assertEqual(hs_dv.goi_y_so(self.phong, 1), [(8, 26)])
 
     def test_tra_lai_phai_co_ly_do(self):
@@ -170,7 +184,9 @@ class NopLuuTest(CoSo):
         self.assertEqual(HoSo.objects.count(), 0)
         self.client.post(reverse("dot_nhap_tep", args=[dot.pk]), {"tep": tep_csv(tot)})
         self.assertEqual(dot.ho_so.count(), 2)
-        self.assertEqual(dot.ho_so.get(ma="A2").thoi_han_hien_thi, "5 năm")
+        # cột mã trong tệp của phòng bị bỏ qua: lưu trữ ghi ký hiệu khi tiếp nhận
+        self.assertFalse(dot.ho_so.exclude(ma="").exists())
+        self.assertEqual(dot.ho_so.get(tieu_de="Hồ sơ B").thoi_han_hien_thi, "5 năm")
 
     def test_pham_vi_xem_theo_don_vi(self):
         dot = self.dot_co_ho_so(1)
@@ -431,6 +447,11 @@ class NhanQRDotNopLuu(CoSo):
     def test_phong_in_nhan_qr_tung_ho_so_tung_tap(self):
         dot = self.dot_co_ho_so(2)
         self.client.force_login(self.lap_th)
+        r = self.client.get(reverse("dot_nop_luu_chi_tiet", args=[dot.pk]))
+        # chưa tiếp nhận: chưa có nút in nhãn (ký hiệu do lưu trữ ghi khi tiếp nhận)
+        self.assertNotContains(r, "In nhãn QR từng hồ sơ, từng tập")
+        hs_dv.gui_dot(dot, self.lap_th)
+        self.tiep_nhan(dot)
         r = self.client.get(reverse("dot_nop_luu_chi_tiet", args=[dot.pk]))
         self.assertContains(r, "In nhãn QR từng hồ sơ, từng tập")
         ids = list(dot.ho_so.values_list("pk", flat=True))

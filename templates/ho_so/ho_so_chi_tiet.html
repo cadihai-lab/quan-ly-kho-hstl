@@ -5,7 +5,7 @@
   <h1 class="h5 m-0">{{ hs.tieu_de }}</h1>
   <div class="d-flex gap-2">{% if in_nhan %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'ho_so_nhan_qr' %}?id={{ hs.pk }}">In nhãn QR</a>{% endif %}
   {% if sua_thoi_han %}<a class="btn btn-sm btn-outline-success" href="{% url 'ho_so_sua_thoi_han' hs.pk %}">Sửa thời hạn</a>{% endif %}
-  {% if hs.trang_thai == "NHAP" %}<a class="btn btn-sm btn-outline-primary" href="{% url 'ho_so_lap' hs.pk %}">Lập hồ sơ, in M01–M03</a>{% endif %}
+  {% if hs.trang_thai == "NHAP" %}<a class="btn btn-sm btn-outline-primary" href="{% url 'ho_so_lap' hs.pk %}">Lập hồ sơ, in M01–M03</a>{% endif %}{% if hs.trang_thai != "NHAP" and hs.ma and hs.nguon != "DU_LIEU_CU" %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'ho_so_in_lap' hs.pk 'm01' %}">In bìa M01</a>{% endif %}
   {% if sua_duoc %}<a class="btn btn-sm btn-outline-success" href="{% url 'ho_so_sua' hs.pk %}">Sửa</a>{% endif %}</div>
 </div>
 {% for d in xet_huy %}<div class="alert alert-{% if d.da_huy %}secondary{% else %}warning{% endif %} small">{% if d.da_huy %}Đã tiêu hủy{% else %}Có trong danh mục xét hủy{% endif %} theo <a href="{% url 'dot_xet_huy_chi_tiet' d.dot_id %}">{{ d.dot }}</a> ({{ d.dot.get_trang_thai_display|lower }}){% if d.giu_lai %}: Hội đồng đề nghị giữ lại{% endif %}.</div>{% endfor %}

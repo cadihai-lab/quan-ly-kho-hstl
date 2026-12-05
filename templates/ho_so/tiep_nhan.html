@@ -4,10 +4,12 @@
 <h1 class="h5">Tiếp nhận đợt nộp lưu số {{ dot.pk }} · {{ dot.don_vi.ten }}</h1>
 <form method="get" class="mb-2 col-md-5"><label class="form-label small">Phông</label><select class="form-select" name="phong" onchange="this.form.submit()">
 {% for p in ds_phong %}<option value="{{ p.pk }}" {% if p == phong %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></form>
-<p class="small text-muted">Số gợi ý là số tiếp theo trong phông {{ phong.so }}. Sửa được; hệ thống chặn số đã dùng.</p>
+<p class="small text-muted">Số gợi ý là số tiếp theo trong phông {{ phong.so }}. Sửa được; hệ thống chặn số đã dùng.
+Ký hiệu thông tin (mã hồ sơ) do cán bộ lưu trữ ghi cho từng hồ sơ, từng tập; hệ thống không tự đặt, chỉ chặn trống và trùng trong đơn vị. Nhãn QR và bìa M01 in sau khi tiếp nhận.</p>
 <form method="post">{% csrf_token %}<input type="hidden" name="phong" value="{{ phong.pk }}">
-<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>Tiêu đề</th><th style="width:8rem">Số quản lý</th><th style="width:8rem">Hồ sơ số</th></tr></thead><tbody>
-{% for h, sql, shs in dong %}<tr><td>{{ h.tieu_de|truncatechars:90 }}<div class="small text-muted">{{ h.ma }} · {{ h.thoi_han_hien_thi }}</div></td>
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>Tiêu đề</th><th style="width:12rem">Ký hiệu thông tin</th><th style="width:8rem">Số quản lý</th><th style="width:8rem">Hồ sơ số</th></tr></thead><tbody>
+{% for h, sql, shs, ma in dong %}<tr><td>{{ h.tieu_de|truncatechars:90 }}{% if h.so_tap_hien_thi %} ({{ h.so_tap_hien_thi }}){% endif %}<div class="small text-muted">{{ h.thoi_han_hien_thi }}</div></td>
+<td><input class="form-control form-control-sm" name="ma_{{ h.pk }}" value="{{ ma }}" maxlength="60" required aria-label="Ký hiệu thông tin"></td>
 <td><input class="form-control form-control-sm" inputmode="numeric" name="sql_{{ h.pk }}" value="{{ sql }}" aria-label="Số quản lý"></td>
 <td><input class="form-control form-control-sm" inputmode="numeric" name="shs_{{ h.pk }}" value="{{ shs }}" aria-label="Hồ sơ số"></td></tr>{% endfor %}
 </tbody></table></div>
