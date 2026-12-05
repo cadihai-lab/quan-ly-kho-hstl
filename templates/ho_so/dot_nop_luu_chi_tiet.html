@@ -13,6 +13,7 @@
   {% if tiep_nhan %}<a class="btn btn-sm btn-primary" href="{% url 'dot_tiep_nhan' dot.pk %}">Tiếp nhận và đánh số</a>{% endif %}
   <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_in' dot.pk 'm04' %}">In M04</a>
   <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_in' dot.pk 'm05' %}">In M05</a>
+  {% if in_nhan and ds %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'ho_so_nhan_qr' %}?{% for h in ds %}id={{ h.pk }}{% if not forloop.last %}&amp;{% endif %}{% endfor %}">In nhãn QR từng hồ sơ, từng tập</a>{% endif %}
   {% if dot.ban_quet %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'dot_ban_quet_xem' dot.pk %}">Bản quét đã ký</a>{% endif %}
 </div>
 {% if tiep_nhan %}<details class="mb-3"><summary class="small">Trả lại đơn vị</summary>

@@ -412,3 +412,18 @@ class SoCuNhapTest(CoSo):
         tep_tam = Path(settings.MEDIA_ROOT) / "nhap_tam" / self.client.session["so_cu"]["tep_tam"]
         self.client.get(reverse("du_lieu_cu") + "?huy=1")
         self.assertFalse(tep_tam.exists())
+
+
+class NhanQRDotNopLuu(CoSo):
+    def test_phong_in_nhan_qr_tung_ho_so_tung_tap(self):
+        dot = self.dot_co_ho_so(2)
+        self.client.force_login(self.lap_th)
+        r = self.client.get(reverse("dot_nop_luu_chi_tiet", args=[dot.pk]))
+        self.assertContains(r, "In nhãn QR từng hồ sơ, từng tập")
+        ids = list(dot.ho_so.values_list("pk", flat=True))
+        r = self.client.get(reverse("ho_so_nhan_qr"), {"id": ids})
+        self.assertEqual(sorted(n["hs"].pk for n in r.context["nhan"]), sorted(ids))
+        # phòng khác không in được hồ sơ ngoài phạm vi
+        self.client.force_login(self.lap_kt)
+        r = self.client.get(reverse("ho_so_nhan_qr"), {"id": ids})
+        self.assertEqual(r.context["nhan"], [])

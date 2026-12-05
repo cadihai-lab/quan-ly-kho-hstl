@@ -9,10 +9,11 @@
 {% if che_do == 'tim' %}
 <p class="small text-muted">Dùng cho hồ sơ trùng lặp, hồ sơ có thời hạn ghi dạng chữ, chưa rõ năm kết thúc hoặc đang cần rà soát. Bắt buộc ghi giải trình. Hồ sơ vĩnh viễn không hiển thị và không được hủy.</p>
 <form method="get" class="row g-2 mb-3"><input type="hidden" name="che_do" value="tim">
-<div class="col-12 col-md-5"><input class="form-control" name="q" value="{{ g.q }}" placeholder="Từ khóa, mã hồ sơ, hồ sơ số" aria-label="Từ khóa"></div>
-<div class="col-6 col-md-2"><input class="form-control" name="hop" value="{{ g.hop }}" placeholder="Số hộp/cặp/bìa hoặc mã tầng" aria-label="Số hộp hoặc mã tầng"></div>
+<div class="col-12 col-md-5"><input class="form-control" name="q" value="{{ g.q }}" placeholder="Từ khóa, mã hồ sơ (quét QR), hồ sơ số" aria-label="Từ khóa" data-quet-qr data-quet-qr-sau="#cho-nut-quet"></div>
+<div class="col-6 col-md-2"><input class="form-control" name="hop" value="{{ g.hop }}" placeholder="Số hộp/cặp/bìa hoặc mã tầng (quét QR)" aria-label="Số hộp hoặc mã tầng" data-quet-qr data-quet-qr-sau="#cho-nut-quet"></div>
 <div class="col-6 col-md-3"><select class="form-select" name="thoi_han" aria-label="Thời hạn"><option value="">Mọi thời hạn</option><option value="SO_NAM" {% if g.thoi_han == 'SO_NAM' %}selected{% endif %}>Số năm</option><option value="KHAC" {% if g.thoi_han == 'KHAC' %}selected{% endif %}>Ghi dạng chữ</option></select></div>
-<div class="col-12 col-md-2"><button class="btn btn-outline-success w-100">Tìm</button></div></form>{% endif %}
+<div class="col-12 col-md-2"><button class="btn btn-outline-success w-100">Tìm</button></div>
+<div class="col-12" id="cho-nut-quet"></div></form>{% endif %}
 <form method="post">{% csrf_token %}
 <p class="small mb-1">{% if co_loc %}{{ tong }} hồ sơ{% if tong > 300 %}, hiển thị 300 đầu tiên{% endif %}{% if dot.phong %} thuộc {{ dot.phong }}{% endif %}.{% endif %}</p>
 <div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th><input class="form-check-input" type="checkbox" onclick="document.querySelectorAll('input[name=ho_so]').forEach(c=>c.checked=this.checked)" aria-label="Chọn tất cả"></th><th>Hồ sơ</th><th>Kết thúc</th><th>Thời hạn</th><th class="d-none d-md-table-cell">Hộp/nơi đặt</th></tr></thead><tbody>
