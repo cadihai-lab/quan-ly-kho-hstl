@@ -240,3 +240,48 @@ class XepHoSoTest(KhaiThacCoSo):
         self.assertIn("VH-KTNQ-CTKT-2010-0123", kq["dong"][0])
         # câu hỏi "để ở đâu" không bị hiểu là lệnh xếp
         self.assertEqual(self.hoi(f"hồ sơ {self.hs[0].ma} để ở đâu")["loai"], "ho_so")
+
+
+class VanBanTest(KhaiThacCoSo):
+    """Trích nguyên văn QĐ 424 (bản đọc từ scan), không tự viết quy định."""
+
+    def setUp(self):
+        super().setUp()
+        cache.clear()
+
+    def hoi(self, cau, user=None):
+        self.client.force_login(user or self.luu_tru)
+        r = self.client.post(reverse("tro_ly_hoi"), json.dumps({"cau": cau}), content_type="application/json")
+        self.assertEqual(r.status_code, 200, r.content)
+        return r.json()
+
+    def test_doc_dieu_theo_so(self):
+        kq = self.hoi("QĐ 424 điều 18")
+        self.assertEqual(kq["loai"], "van_ban")
+        self.assertIn("Điều 18. Hủy tài liệu", kq["dong"][0])
+        self.assertTrue(any("ít nhất 20 năm" in d for d in kq["dong"]))
+        self.assertIn("đối chiếu bản gốc", kq["dong"][-1])
+
+    def test_hoi_tu_do_trich_dung_dieu(self):
+        cap = {"hủy tài liệu chậm nhất mấy ngày": 18, "hội đồng xét hủy gồm những ai": 17,
+               "theo QĐ 424 hồ sơ vĩnh viễn gồm những gì": 9, "sao lưu dữ liệu bao lâu một lần": 28,
+               "mang tài liệu ra khỏi kho có được không": 14}
+        self.assertEqual(self.hoi("giá vàng hôm nay")["loai"], "khong_hieu")
+        for cau, so in cap.items():
+            kq = self.hoi(cau)
+            self.assertEqual(kq["loai"], "van_ban", cau)
+            self.assertIn(f"Điều {so}.", kq["dong"][0], cau)
+
+    def test_van_ban_chua_co_va_muc_luc(self):
+        self.assertIn("chưa có nội dung văn bản số 10989", self.hoi("văn bản 10989 quy định gì")["dong"][0])
+        self.assertIn("chưa có nội dung văn bản số 418", self.hoi("QĐ 418 nói gì")["dong"][0])
+        self.assertEqual(len(self.hoi("QĐ 424")["ds"]), 39)
+
+    def test_so_khong_bi_nham_la_van_ban(self):
+        # "424" là số thứ tự hồ sơ, không phải tên văn bản
+        self.assertNotEqual(self.hoi("hồ sơ năm 2010 số 424 ở đâu")["loai"], "van_ban")
+
+    def test_huong_dan_co_lien_ket_dieu(self):
+        kq = self.hoi("cách xét hủy")
+        self.assertEqual(kq["loai"], "huong_dan")
+        self.assertIn("#hoi:QĐ 424 điều 18", [x["url"] for x in kq["ds"]])
