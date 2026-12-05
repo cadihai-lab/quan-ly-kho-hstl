@@ -97,8 +97,17 @@ class NopLuuTest(CoSo):
         c.post(reverse("dot_gui", args=[dot.pk]))
         dot.refresh_from_db()
         self.assertEqual(dot.trang_thai, "CHO_TIEP_NHAN")
-        self.assertEqual(c.get(reverse("dot_in", args=[dot.pk, "m04"])).status_code, 200)
-        self.assertContains(c.get(reverse("dot_in", args=[dot.pk, "m05"])), "1 hồ sơ")
+        r = c.get(reverse("dot_in", args=[dot.pk, "m04"]))
+        # Đúng 7 cột của mẫu M04 (QT 2719), không thêm cột mã hồ sơ.
+        self.assertContains(r, "Tiêu đề hồ sơ/đơn vị bảo quản")
+        self.assertContains(r, "<th>(7)</th>")
+        self.assertNotContains(r, "<th>(8)</th>")
+        self.assertNotContains(r, "Ký hiệu thông tin")
+        self.assertContains(r, "LÃNH ĐẠO BỘ PHẬN<br>LƯU TRỮ HIỆN HÀNH")
+        self.assertContains(r, '<b class="ten-dv">CHI NHÁNH THỬ</b>')  # tên chi nhánh, không phải tên phòng
+        r = c.get(reverse("dot_in", args=[dot.pk, "m05"]))
+        self.assertContains(r, "Tổng số hồ sơ/đơn vị bảo quản: 1")
+        self.assertNotContains(r, "Công cụ tra cứu")
         # người lập không có quyền tiếp nhận
         self.assertEqual(c.get(reverse("dot_tiep_nhan", args=[dot.pk])).status_code, 403)
 
@@ -215,8 +224,12 @@ class NhapKhoTest(CoSo):
         ids = list(HoSo.objects.values_list("id", flat=True))
         c.post(reverse("nhap_kho_chi_tiet", args=[dot.pk]), {"them": "1", "ho_so": [str(i) for i in ids]})
         self.assertEqual(dot.ho_so.count(), 3)
-        self.assertEqual(c.get(reverse("nhap_kho_in", args=[dot.pk, "m06"])).status_code, 200)
-        self.assertContains(c.get(reverse("nhap_kho_in", args=[dot.pk, "m07"])), "Hồ sơ thử 2")
+        self.assertContains(c.get(reverse("nhap_kho_in", args=[dot.pk, "m06"])), "Người quản lý kho lưu trữ")
+        r = c.get(reverse("nhap_kho_in", args=[dot.pk, "m07"]))
+        self.assertContains(r, "Hồ sơ thử 2")
+        self.assertContains(r, "<th>(8)</th>")
+        self.assertContains(r, "(PHỤ TRÁCH KHO)")
+        self.assertContains(r, '<b class="ten-dv">CHI NHÁNH THỬ</b>')
         # cán bộ lưu trữ không xác nhận thay người quản lý kho
         self.assertEqual(c.get(reverse("nhap_kho_xac_nhan", args=[dot.pk])).status_code, 403)
         c.force_login(self.ql_kho)
