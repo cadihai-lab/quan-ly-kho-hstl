@@ -1,5 +1,6 @@
 from django.urls import include, path
 
+from apps.ho_so import cong_khai as hs_cong_khai
 from apps.khai_thac import cong_khai as kt_cong_khai
 from apps.tai_khoan import views as tk_views
 
@@ -13,6 +14,12 @@ urlpatterns = [
     path("khai-thac/", include("apps.khai_thac.urls")),
     path("tra-cuu/", kt_cong_khai.tra_cuu, name="tra_cuu_cong_khai"),
     path("tra-cuu/lap-phieu/", kt_cong_khai.lap_phieu, name="lap_phieu_cong_khai"),
+    path("mau-ho-so/", hs_cong_khai.mau_ho_so, name="mau_ho_so_cong_khai"),
+    path("lap-ho-so/", hs_cong_khai.mo_cong_khai, name="mo_cong_khai"),
+    path("lap-ho-so/<str:ma>/", hs_cong_khai.lap_cong_khai, name="lap_cong_khai"),
+    path("lap-ho-so/<str:ma>/van-ban/<int:vb>/bo/", hs_cong_khai.bo_van_ban_cong_khai, name="bo_van_ban_cong_khai"),
+    path("lap-ho-so/<str:ma>/ket-thuc/", hs_cong_khai.ket_thuc_cong_khai, name="ket_thuc_cong_khai"),
+    path("lap-ho-so/<str:ma>/in/<str:mau>/", hs_cong_khai.in_cong_khai, name="in_cong_khai"),
     path("xet-huy/", include("apps.xet_huy.urls")),
     path("kiem-ke/", include("apps.kiem_ke.urls")),
     path("dieu-chuyen/", include("apps.dieu_chuyen.urls")),

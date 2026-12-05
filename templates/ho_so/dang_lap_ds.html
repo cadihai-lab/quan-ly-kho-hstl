@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Hồ sơ đang lập{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+  <h1 class="h4 m-0">Hồ sơ đang lập</h1>
+  <a class="btn btn-success" href="{% url 'ho_so_mo' %}">Mở hồ sơ mới</a>
+</div>
+<p class="small text-muted">QT 2719 Điều 5: mở hồ sơ khi bắt đầu công việc (bìa M01), nhập dần văn bản (mục lục M02), kết thúc hồ sơ khi công việc giải quyết xong (M02 phần thông tin mô tả hoặc chứng từ kết thúc M03). Hồ sơ đã kết thúc được đưa vào đợt nộp lưu ở trang Nộp lưu. Người không có tài khoản vẫn <a href="{% url 'mau_ho_so_cong_khai' %}">điền và in mẫu</a> được (không lưu).</p>
+<div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon">
+<thead><tr><th>Ngày mở</th><th>Mã</th><th>Tiêu đề</th><th>Đơn vị</th><th>Người mở</th><th>Thời hạn</th><th>Tình trạng</th></tr></thead><tbody>
+{% for h in ds %}<tr><td>{{ h.ngay_mo|date:"d/m/Y" }}</td><td>{{ h.ma|default:"–" }}</td><td><a href="{% url 'ho_so_lap' h.pk %}">{{ h.tieu_de|truncatechars:120 }}</a></td><td>{{ h.don_vi.ten }}</td><td class="small">{% if h.nguoi_tao %}{{ h.nguoi_tao.ho_ten }}{% else %}{{ h.lap_khong_dang_nhap.ho_ten }} <span class="badge text-bg-light">không đăng nhập</span>{% endif %}</td><td>{{ h.thoi_han_hien_thi }}</td>
+<td>{% if h.chung_tu_ket_thuc %}<span class="badge text-bg-success">Đã kết thúc, chờ nộp lưu</span>{% else %}<span class="badge text-bg-secondary">Đang lập</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7" class="text-muted">Chưa có hồ sơ đang lập.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

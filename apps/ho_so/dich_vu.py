@@ -65,6 +65,17 @@ def huy_nhap(ho_so, nguoi_dung):
     ho_so.save()
 
 
+@transaction.atomic
+def bo_khoi_dot_nop_luu(ho_so, nguoi_dung):
+    ho_so = HoSo.objects.select_for_update(of=("self",)).select_related("dot_nop_luu").get(pk=ho_so.pk)
+    if ho_so.trang_thai != TT.NHAP or not ho_so.dot_nop_luu_id or not ho_so.dot_nop_luu.sua_duoc:
+        raise ValidationError("Chỉ bỏ được hồ sơ khỏi đợt chưa gửi.")
+    dot_id = ho_so.dot_nop_luu_id
+    ho_so.dot_nop_luu = None
+    ho_so.save(update_fields=["dot_nop_luu"])
+    _ghi(NhatKyHeThong.HanhDong.SUA, nguoi_dung, ho_so, f"Bỏ hồ sơ {ho_so.ma} khỏi đợt nộp lưu {dot_id}")
+
+
 # ---------------- Nộp lưu ----------------
 
 @transaction.atomic

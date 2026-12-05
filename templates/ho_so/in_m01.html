@@ -1,0 +1,27 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>M01 Bìa hồ sơ</title>{% include "ho_so/_in_dau.html" %}{% include "ho_so/_in_bieu_mau.html" %}
+<style>
+  .bia { border: 3px double #000; padding: 10mm 12mm; min-height: 235mm; position: relative; box-sizing: border-box; }
+  .bia .dv { font-size: 12pt; }
+  .hs { text-align: center; font-size: 34pt; font-weight: bold; margin: 30mm 0 2mm; }
+  .ngay-mo { text-align: center; font-size: 16pt; font-weight: bold; }
+  .tieu-de { margin-top: 10mm; font-size: 13pt; } .tieu-de b { font-size: 13pt; }
+  .duoi { position: absolute; left: 12mm; right: 12mm; bottom: 10mm; display: flex; justify-content: space-between; align-items: flex-end; }
+  .qr svg { width: 24mm; height: 24mm; display: block; } .qr div { font-size: 8pt; text-align: center; }
+</style></head><body>
+<div class="huong-dan">Mẫu M01 (QT 2719): bìa hồ sơ. Mục (7), (8), (9) do cán bộ lưu trữ ghi. Mã QR (chỉ chứa ký hiệu thông tin) do hệ thống thêm để quét tra cứu, không có trong mẫu. In khổ A4 dọc, kiểm tra lại với mẫu giấy trước khi dùng chính thức.</div>
+<div class="mau">Mẫu: M01</div><div style="clear:both"></div>
+<div class="bia">
+  <div class="dv"><span>NGÂN HÀNG NÔNG NGHIỆP</span><span>VÀ PHÁT TRIỂN NÔNG THÔN VIỆT NAM</span>{% for t in ten_dv %}{% if forloop.last %}<b><u>{{ t|upper }}</u></b>{% else %}<b>{{ t|upper }}</b>{% endif %}{% endfor %}</div>
+  <div class="dong" style="margin-top:10mm">Ký hiệu thông tin: <b>{{ hs.ma|default:"……………" }}</b></div>
+  <div class="hs">HỒ SƠ</div>
+  <div class="ngay-mo">Ngày mở {{ hs.ngay_mo|date:"d/m/Y"|default:"………" }}</div>
+  <div class="tieu-de"><b>Tiêu đề hồ sơ</b> {{ hs.tieu_de }}{% if hs.so_tap_hien_thi %} ({{ hs.so_tap_hien_thi }}){% endif %}</div>
+  <div class="dong" style="margin-top:6mm">Thời gian bắt đầu {{ hs.thoi_gian_bat_dau|default:"……………" }} &nbsp;&nbsp; Thời gian kết thúc {{ hs.thoi_gian_ket_thuc|default:"……………" }}</div>
+  <div class="dong" style="text-align:center">Gồm: {{ hs.so_to_trang|default:"………" }} tờ</div>
+  <div class="duoi">
+    <div><div>Phông số: {{ hs.phong.so|default:"………" }}</div><div>Số quản lý hồ sơ số: {{ hs.so_quan_ly|default:"………" }}</div><div>Hồ sơ số: {{ hs.ho_so_so|default:"………" }}</div></div>
+    {% if qr %}<div class="qr">{{ qr }}<div>{{ hs.ma }}</div></div>{% endif %}
+    <div>Thời hạn bảo quản<br><b>{{ hs.thoi_han_hien_thi|default:"……………" }}</b></div>
+  </div>
+</div>
+</body></html>

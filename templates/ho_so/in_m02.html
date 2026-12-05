@@ -1,0 +1,22 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>M02 Mục lục văn bản</title>{% include "ho_so/_in_dau.html" %}{% include "ho_so/_in_bieu_mau.html" %}</head><body>
+<div class="huong-dan">Mẫu M02 (QT 2719): mục lục văn bản, ghi với hồ sơ bảo quản vĩnh viễn; hồ sơ có thời hạn khi được người có thẩm quyền phê duyệt. Kiểm tra lại với mẫu giấy trước khi dùng chính thức.</div>
+<div class="mau">Mẫu: M02</div><div style="clear:both"></div>
+<div class="dau"><div><span style="display:block">NGÂN HÀNG NÔNG NGHIỆP</span><span style="display:block">VÀ PHÁT TRIỂN NÔNG THÔN VIỆT NAM</span>{% for t in ten_dv %}<b>{% if forloop.last %}<u>{{ t|upper }}</u>{% else %}{{ t|upper }}{% endif %}</b>{% endfor %}</div>
+<div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><b><u>Độc lập - Tự do - Hạnh phúc</u></b><i style="display:block;margin-top:2mm">…………, ngày …… tháng …… năm ……</i></div></div>
+<h1>Mục lục văn bản</h1>
+<div class="phu"><b>Tiêu đề hồ sơ:</b> {{ hs.tieu_de }}</div>
+<table class="in"><thead><tr><th>Số TT</th><th>Số và ký hiệu văn bản</th><th>Ngày tháng năm văn bản</th><th>Tên loại và trích yếu nội dung văn bản</th><th>Tác giả văn bản</th><th>Tờ số(a)/ Trang số(b)</th><th>Ghi chú</th></tr>
+<tr><th>(1)</th><th>(2)</th><th>(3)</th><th>(4)</th><th>(5)</th><th>(6)</th><th>(7)</th></tr></thead><tbody>
+{% for v in ds %}<tr><td class="giua">{{ v.stt }}</td><td>{{ v.so_ky_hieu }}</td><td class="giua">{{ v.ngay|date:"d/m/Y" }}</td><td>{{ v.trich_yeu }}</td><td>{{ v.tac_gia }}</td><td class="giua">{{ v.to_so }}</td><td>{{ v.ghi_chu }}</td></tr>
+{% empty %}{% for i in "123" %}<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>{% endfor %}{% endfor %}
+</tbody></table>
+<div style="margin-top:6mm"><b>THÔNG TIN MÔ TẢ</b>
+<div class="dong">Hồ sơ/đơn vị bảo quản này gồm có: {{ hs.so_to_trang|default:"……………" }} tờ</div>
+<div class="dong">(Viết bằng chữ: {{ so_to_chu|default:"………………………………………" }}{% if so_to_chu %} tờ{% endif %})</div>
+<div class="dong">Được đánh từ số {{ ct.tu_so|default:"……………" }} đến số {{ ct.den_so|default:"……………" }}</div>
+<div class="dong">Số trùng: {{ ct.so_trung|default:"……………" }}</div>
+<div class="dong">Số khuyết: {{ ct.so_khuyet|default:"……………" }}</div>
+<div class="dong">Đặc điểm tài liệu bên trong hồ sơ/đơn vị bảo quản: {{ ct.dac_diem|default:"……………" }}</div>
+<div class="dong">Phần bổ sung: {{ ct.phan_bo_sung|default:"……………" }}</div></div>
+<div class="ky"><div><b>LÃNH ĐẠO ĐƠN VỊ/BỘ PHẬN</b><i>(Chức vụ, ký và ghi rõ họ tên)</i></div><div><b>NGƯỜI LẬP</b><i>(Ký, ghi rõ họ tên)</i></div></div>
+</body></html>

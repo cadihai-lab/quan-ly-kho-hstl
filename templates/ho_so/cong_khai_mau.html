@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Điền và in mẫu hồ sơ{% endblock %}
+{% block content %}
+{% include "khai_thac/_dau_cong_khai.html" %}
+<h1 class="h5">Điền và in bìa hồ sơ (M01), mục lục văn bản (M02), chứng từ kết thúc (M03)</h1>
+<div class="alert alert-info small">Không cần tài khoản, chỉ dùng trong mạng nội bộ. Trang này <b>không lưu</b> nội dung lên hệ thống: chỉ dựng bản in theo QT 2719. Nội dung đang gõ được giữ tạm trên trình duyệt của máy này. Muốn lưu hồ sơ trên hệ thống: <a href="{% url 'mo_cong_khai' %}">mở hồ sơ</a> (không cần tài khoản).</div>
+<form method="post" id="mau-ho-so">{% csrf_token %}
+<div class="row g-2">
+  <div class="col-md-6"><label class="form-label small">(1) Tên đơn vị hình thành hồ sơ</label>
+    <select class="form-select" name="don_vi"><option value="">Chọn đơn vị…</option>{% for d in ds_don_vi %}<option value="{{ d.pk }}">{{ d.ten }}</option>{% endfor %}</select></div>
+  <div class="col-md-6"><label class="form-label small">hoặc tự ghi tên đơn vị (khi không có trong danh sách)</label><input class="form-control" name="ten_don_vi" maxlength="300"></div>
+  <div class="col-md-4"><label class="form-label small">(2) Ký hiệu thông tin (mã hồ sơ)</label><input class="form-control" name="ma" maxlength="60"></div>
+  <div class="col-md-4"><label class="form-label small">(3) Ngày mở</label><input class="form-control" type="date" name="ngay_mo"></div>
+  <div class="col-md-4"><label class="form-label small">(10) Thời hạn bảo quản (theo danh mục)</label><input class="form-control" name="thoi_han" maxlength="300" placeholder="Vĩnh viễn, 20 năm…"></div>
+  <div class="col-12"><label class="form-label small">(4) Tiêu đề hồ sơ</label><textarea class="form-control" name="tieu_de" rows="2" maxlength="2000"></textarea></div>
+  <div class="col-md-4"><label class="form-label small">(5) Thời gian bắt đầu</label><input class="form-control" name="thoi_gian_bat_dau" maxlength="10" placeholder="15/03/2024"></div>
+  <div class="col-md-4"><label class="form-label small">Thời gian kết thúc</label><input class="form-control" name="thoi_gian_ket_thuc" maxlength="10"></div>
+  <div class="col-md-4"><label class="form-label small">(6) Gồm (số tờ)</label><input class="form-control" name="so_to" inputmode="numeric" maxlength="7"></div>
+</div>
+<h2 class="h6 mt-4">Mục lục văn bản (M02)</h2>
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon" id="bang-vb"><thead><tr><th style="width:4rem">Số TT</th><th>Số và ký hiệu</th><th style="width:10rem">Ngày</th><th>Tên loại và trích yếu nội dung</th><th>Tác giả</th><th style="width:5rem">Tờ số</th><th>Ghi chú</th></tr></thead><tbody>
+<tr><td><input class="form-control form-control-sm" name="vb_stt" value="1"></td><td><input class="form-control form-control-sm" name="vb_so_ky_hieu"></td><td><input class="form-control form-control-sm" type="date" name="vb_ngay"></td><td><input class="form-control form-control-sm" name="vb_trich_yeu"></td><td><input class="form-control form-control-sm" name="vb_tac_gia"></td><td><input class="form-control form-control-sm" name="vb_to_so"></td><td><input class="form-control form-control-sm" name="vb_ghi_chu"></td></tr>
+</tbody></table></div>
+<button type="button" class="btn btn-sm btn-outline-success" id="them-dong">Thêm dòng</button>
+<h2 class="h6 mt-4">Thông tin mô tả / chứng từ kết thúc (M02, M03)</h2>
+<div class="row g-2">
+  <div class="col-md-3"><label class="form-label small">Được đánh từ số</label><input class="form-control" name="tu_so" maxlength="20"></div>
+  <div class="col-md-3"><label class="form-label small">đến số</label><input class="form-control" name="den_so" maxlength="20"></div>
+  <div class="col-md-3"><label class="form-label small">Số trùng</label><input class="form-control" name="so_trung" maxlength="500" placeholder="15a, 15b"></div>
+  <div class="col-md-3"><label class="form-label small">Số khuyết</label><input class="form-control" name="so_khuyet" maxlength="500"></div>
+  <div class="col-md-8"><label class="form-label small">Đặc điểm tài liệu bên trong hồ sơ</label><input class="form-control" name="dac_diem" maxlength="2000" placeholder="Tình trạng vật lý, mức độ mật, bút tích…"></div>
+  <div class="col-md-4"><label class="form-label small">Ngày lập (M03)</label><input class="form-control" type="date" name="ngay_lap"></div>
+  <div class="col-12"><label class="form-label small">Phần bổ sung</label><textarea class="form-control" name="phan_bo_sung" rows="2" maxlength="2000"></textarea></div>
+</div>
+<div class="d-flex flex-wrap gap-2 mt-3">
+  <button class="btn btn-primary" name="mau" value="m01" formtarget="_blank">In bìa M01</button>
+  <button class="btn btn-primary" name="mau" value="m02" formtarget="_blank">In mục lục M02</button>
+  <button class="btn btn-primary" name="mau" value="m03" formtarget="_blank">In chứng từ kết thúc M03</button>
+  <button type="button" class="btn btn-outline-danger ms-auto" id="xoa-nhap">Xóa nội dung đang gõ</button>
+</div>
+</form>
+<script src="{% static 'js/mau_ho_so.js' %}"></script>
+{% endblock %}

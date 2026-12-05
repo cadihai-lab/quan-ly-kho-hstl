@@ -5,6 +5,7 @@
   <li class="nhom">Hồ sơ</li>
   {% if user.don_vi_id or 'ho_so.xem_tat_ca' in quyen or 'ho_so.xem_don_vi' in quyen or 'ho_so.lap_nop_luu' in quyen or 'ho_so.tiep_nhan' in quyen %}
   <li><a class="muc" href="{% url 'ho_so_ds' %}"><svg class="bt"><use href="#bt-ho-so"/></svg><span>Tra cứu hồ sơ</span></a></li>
+  {% if 'ho_so.lap_nop_luu' in quyen %}<li><a class="muc" href="{% url 'ho_so_dang_lap' %}"><svg class="bt"><use href="#bt-them"/></svg><span>Hồ sơ đang lập</span></a></li>{% endif %}
   <li><a class="muc" href="{% url 'dot_nop_luu_ds' %}"><svg class="bt"><use href="#bt-nop-luu"/></svg><span>Nộp lưu</span></a></li>{% endif %}
   {% if 'ho_so.tiep_nhan' in quyen or 'kho.nhap_kho' in quyen %}<li><a class="muc" href="{% url 'nhap_kho_ds' %}"><svg class="bt"><use href="#bt-nhap-kho"/></svg><span>Nhập kho</span></a></li>{% endif %}
   {% if 'danh_muc.xem' in quyen %}<li><a class="muc" href="{% url 'danh_muc_ds' %}"><svg class="bt"><use href="#bt-danh-muc"/></svg><span>Danh mục hồ sơ</span></a></li>{% endif %}

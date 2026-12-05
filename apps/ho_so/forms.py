@@ -26,7 +26,7 @@ class HoSoForm(FormBootstrap, forms.ModelForm):
                    "thoi_gian_bat_dau": forms.TextInput(attrs={"placeholder": "15/03/2024, 03/2024 hoặc 2024"}),
                    "thoi_gian_ket_thuc": forms.TextInput(attrs={"placeholder": "15/03/2024, 03/2024 hoặc 2024"})}
 
-    def __init__(self, *args, sua_loai=True, du_lieu_cu=False, **kwargs):
+    def __init__(self, *args, sua_loai=True, du_lieu_cu=False, dang_lap=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.du_lieu_cu = du_lieu_cu
         if du_lieu_cu:
@@ -39,7 +39,7 @@ class HoSoForm(FormBootstrap, forms.ModelForm):
                 initial=self.instance.can_ra_soat, help_text="Xóa hết khi đã rà soát xong.")
             for f in self.fields.values():
                 f.widget.attrs.setdefault("class", "form-control")
-        else:
+        elif not dang_lap:  # hồ sơ phòng đang lập (chưa vào đợt): các mục này bắt buộc khi kết thúc hồ sơ
             for ten in ("ma", "thoi_gian_bat_dau", "thoi_gian_ket_thuc", "so_to_trang"):
                 self.fields[ten].required = True
         self.fields["loai_ho_so"].queryset = LoaiHoSo.objects.filter(
@@ -163,3 +163,105 @@ class ThoiHanForm(FormBootstrap, forms.Form):
 
         g = self.gia_tri()
         return thoi_han_moi(g["loai_ho_so"], g["loai"], g["so_nam"])[2]
+
+
+# ---------------- Phòng lập hồ sơ (QT 2719 Điều 5, mẫu M01–M03) ----------------
+
+class MoHoSoForm(FormBootstrap, forms.ModelForm):
+    """Bước 1: mở hồ sơ khi bắt đầu công việc: tên đơn vị, ngày mở, tiêu đề (và ký hiệu nếu đã có)."""
+
+    loai_ho_so = LoaiHoSoChoice(label="Loại hồ sơ theo danh mục", queryset=LoaiHoSo.objects.none())
+
+    class Meta:
+        model = HoSo
+        fields = ["don_vi", "loai_ho_so", "ma", "tieu_de", "ngay_mo", "hinh_thuc", "ghi_chu"]
+        widgets = {"tieu_de": forms.Textarea(attrs={"rows": 3}),
+                   "ngay_mo": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+                   "ghi_chu": forms.Textarea(attrs={"rows": 2})}
+
+    def __init__(self, *args, don_vi_cho_phep=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        qs = DonVi.objects.filter(con_hieu_luc=True)
+        if don_vi_cho_phep is not None:
+            qs = qs.filter(pk__in=don_vi_cho_phep)
+        self.fields["don_vi"].queryset = qs
+        self.fields["ngay_mo"].required = True
+        self.fields["ma"].help_text = "Có thể ghi sau; khi kết thúc hồ sơ thì bắt buộc (Bước 4 được chỉnh sửa)."
+        self.fields["loai_ho_so"].queryset = LoaiHoSo.objects.filter(
+            bang__trang_thai=BangDanhMuc.TrangThai.HIEU_LUC).order_by("stt")
+
+
+class VanBanForm(FormBootstrap, forms.ModelForm):
+    class Meta:
+        from .models import VanBanHoSo
+
+        model = VanBanHoSo
+        fields = ["stt", "so_ky_hieu", "ngay", "trich_yeu", "tac_gia", "to_so", "ghi_chu"]
+        widgets = {"ngay": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+                   "trich_yeu": forms.Textarea(attrs={"rows": 2})}
+
+    def __init__(self, *args, ho_so=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.ho_so = ho_so
+
+    def clean_stt(self):
+        stt = self.cleaned_data["stt"]
+        if self.ho_so is not None and self.ho_so.van_ban.filter(stt=stt).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError("Số TT này đã có trong hồ sơ.")
+        return stt
+
+
+class KetThucHoSoForm(FormBootstrap, forms.ModelForm):
+    """Bước 4: kết thúc hồ sơ. Các trường của hồ sơ (ký hiệu, tiêu đề, thời gian, số tờ) cùng chứng từ kết thúc."""
+
+    ma = forms.CharField(label="Ký hiệu thông tin (mã hồ sơ)", max_length=60)
+    tieu_de = forms.CharField(label="Tiêu đề hồ sơ", widget=forms.Textarea(attrs={"rows": 3}))
+    thoi_gian_bat_dau = forms.CharField(label="Thời gian bắt đầu", max_length=10,
+                                        help_text="Ngày sớm nhất của tài liệu trong hồ sơ: 15/03/2024, 03/2024 "
+                                                  "hoặc 2024.")
+    thoi_gian_ket_thuc = forms.CharField(label="Thời gian kết thúc", max_length=10,
+                                         help_text="Ngày muộn nhất của tài liệu trong hồ sơ.")
+    so_to_trang = forms.IntegerField(label="Hồ sơ/đơn vị bảo quản này gồm có (số tờ)", min_value=1)
+
+    class Meta:
+        from .models import ChungTuKetThuc
+
+        model = ChungTuKetThuc
+        fields = ["ghi_muc_luc", "tu_so", "den_so", "so_trung", "so_khuyet", "dac_diem", "ngay_lap", "phan_bo_sung"]
+        widgets = {"ngay_lap": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+                   "dac_diem": forms.Textarea(attrs={"rows": 2}), "phan_bo_sung": forms.Textarea(attrs={"rows": 2})}
+
+    def __init__(self, *args, ho_so, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.ho_so = ho_so
+        for ten in ("ma", "tieu_de", "thoi_gian_bat_dau", "thoi_gian_ket_thuc", "so_to_trang"):
+            self.fields[ten].initial = getattr(ho_so, ten)
+        # sắp các trường của hồ sơ lên đầu
+        self.order_fields(["ma", "tieu_de", "thoi_gian_bat_dau", "thoi_gian_ket_thuc", "so_to_trang"])
+
+    def clean(self):
+        cd = super().clean()
+        hs = self.ho_so
+        for ten in ("ma", "tieu_de", "thoi_gian_bat_dau", "thoi_gian_ket_thuc", "so_to_trang"):
+            if ten in cd:
+                setattr(hs, ten, cd[ten].strip() if isinstance(cd[ten], str) else cd[ten])
+        try:
+            hs.full_clean(exclude=["nguoi_tao", "loai_ho_so", "don_vi"])
+        except forms.ValidationError as e:
+            for k, v in e.message_dict.items():
+                self.add_error(k if k in self.fields else None, v)
+        return cd
+
+
+class MoHoSoCongKhaiForm(MoHoSoForm):
+    """Mở hồ sơ không đăng nhập (chỉ mạng nội bộ): thêm danh tính tự khai của người mở."""
+
+    ho_ten = forms.CharField(label="Họ và tên người mở hồ sơ", max_length=150)
+    chuc_vu = forms.CharField(label="Chức vụ", max_length=150, required=False)
+    so_dien_thoai = forms.RegexField(label="Số điện thoại", regex=r"^[0-9 +.()-]{8,20}$", max_length=20,
+                                     error_messages={"invalid": "Số điện thoại chưa đúng."})
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for ten in ("ho_ten", "chuc_vu", "so_dien_thoai"):
+            self.fields[ten].widget.attrs.setdefault("class", "form-control")

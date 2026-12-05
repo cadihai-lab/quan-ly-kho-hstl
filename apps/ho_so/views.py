@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
-from django.db.models import Count, Q
+from django.db.models import Count, Exists, OuterRef, Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -17,7 +17,7 @@ from apps.tai_khoan.phan_quyen import (_pham_vi_cua, co_quyen, don_vi_trong_pham
 
 from . import dich_vu, thoi_han
 from .forms import BanQuetForm, DotNhapKhoForm, DotNopLuuForm, HoSoForm, NhapTepHoSoForm, PhongForm
-from .models import DotNhapKho, DotNopLuu, HoSo, Phong
+from .models import ChungTuKetThuc, DotNhapKho, DotNopLuu, HoSo, Phong
 
 TT = HoSo.TrangThai
 
@@ -250,7 +250,9 @@ def ho_so_sua(request, pk):
     if not _sua_duoc(request.user, hs):
         return tu_choi(request, "Không có quyền sửa hồ sơ ở trạng thái này")
     form = HoSoForm(request.POST or None, instance=hs, sua_loai=hs.trang_thai == TT.NHAP,
-                    du_lieu_cu=hs.nguon == HoSo.Nguon.DU_LIEU_CU)
+                    du_lieu_cu=hs.nguon == HoSo.Nguon.DU_LIEU_CU,
+                    dang_lap=hs.trang_thai == TT.NHAP and hs.dot_nop_luu_id is None
+                    and not ChungTuKetThuc.objects.filter(ho_so=hs).exists())
     if request.method == "POST" and form.is_valid():
         hs = form.save(commit=False)
         if hs.trang_thai == TT.NHAP:
@@ -267,7 +269,13 @@ def ho_so_huy_nhap(request, pk):
     hs = get_object_or_404(HoSo, pk=pk)
     if not co_quyen(request.user, QH.LAP, hs.don_vi_id):
         return tu_choi(request, "Hồ sơ thuộc đơn vị ngoài phạm vi")
+    dot_id = hs.dot_nop_luu_id
     try:
+        if dot_id and ChungTuKetThuc.objects.filter(ho_so=hs).exists():
+            # Hồ sơ phòng đã lập trên hệ thống: chỉ bỏ khỏi đợt, trở về danh sách hồ sơ đang lập.
+            dich_vu.bo_khoi_dot_nop_luu(hs, request.user)
+            messages.success(request, "Đã bỏ hồ sơ khỏi đợt; hồ sơ trở về danh sách hồ sơ đang lập.")
+            return redirect("dot_nop_luu_chi_tiet", pk=dot_id)
         dich_vu.huy_nhap(hs, request.user)
         messages.success(request, "Đã hủy dòng nháp (vẫn lưu lại trong nhật ký).")
     except ValidationError as e:
@@ -343,7 +351,8 @@ def _lay_dot(request, pk):
 @_yeu_cau_xem
 def dot_nop_luu_chi_tiet(request, pk):
     dot = _lay_dot(request, pk)
-    ds = dot.ho_so_hieu_luc().select_related("loai_ho_so", "phong").order_by("ho_so_so", "id")
+    ds = dot.ho_so_hieu_luc().select_related("loai_ho_so", "phong").annotate(
+        da_ket_thuc=Exists(ChungTuKetThuc.objects.filter(ho_so=OuterRef("pk")))).order_by("ho_so_so", "id")
     u = request.user
     return render(request, "ho_so/dot_nop_luu_chi_tiet.html", {
         "dot": dot, "ds": ds,

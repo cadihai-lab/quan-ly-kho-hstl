@@ -203,7 +203,8 @@ class HoSo(models.Model):
     tim_kiem = models.TextField(editable=False, default="")
     can_ra_soat = models.TextField("Điểm cần rà soát", blank=True,
                                    help_text="Còn nội dung nghĩa là hồ sơ cần cán bộ lưu trữ kiểm tra lại.")
-    nguoi_tao = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    nguoi_tao = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", null=True,
+                                  blank=True, help_text="Trống: hồ sơ phòng mở không đăng nhập (xem LapKhongDangNhap).")
     ngay_tao = models.DateTimeField(auto_now_add=True)
     ngay_cap_nhat = models.DateTimeField(auto_now=True)
 
@@ -306,3 +307,84 @@ class HoSo(models.Model):
 
     def delete(self, *args, **kwargs):
         raise ValidationError("Không được xóa hồ sơ.")
+
+
+class VanBanHoSo(models.Model):
+    """Một dòng mục lục văn bản (QT 2719 mẫu M02), phòng nhập dần trong khi lập hồ sơ (Điều 5)."""
+
+    ho_so = models.ForeignKey(HoSo, on_delete=models.PROTECT, related_name="van_ban")
+    stt = models.PositiveIntegerField("Số TT")
+    so_ky_hieu = models.CharField("Số và ký hiệu văn bản", max_length=100, blank=True)
+    ngay = models.DateField("Ngày tháng năm văn bản", null=True, blank=True)
+    trich_yeu = models.TextField("Tên loại và trích yếu nội dung văn bản")
+    tac_gia = models.CharField(
+        "Tác giả văn bản", max_length=300, blank=True,
+        help_text="Văn bản Agribank ban hành: họ tên, chức vụ người ký và đơn vị ban hành. "
+                  "Văn bản không phải Agribank ban hành: chỉ ghi tên đơn vị ban hành.")
+    to_so = models.CharField("Tờ số (văn bản giấy) / Trang số (điện tử)", max_length=20, blank=True,
+                             help_text="Văn bản nhiều tờ: ghi số tờ bắt đầu (ví dụ 10).")
+    ghi_chu = models.CharField("Ghi chú", max_length=300, blank=True,
+                               help_text="Ví dụ: bản gốc, bản sao, có ảnh; tài liệu là quyển thì ghi \"quyển\".")
+    nguoi_ghi = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", null=True,
+                                  blank=True)
+    thoi_diem_ghi = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Văn bản trong hồ sơ (M02)"
+        ordering = ["stt", "id"]
+        default_permissions = ()
+        constraints = [models.UniqueConstraint(fields=["ho_so", "stt"], name="stt_van_ban_duy_nhat")]
+
+
+class ChungTuKetThuc(models.Model):
+    """Thông tin mô tả (M02) / chứng từ kết thúc (M03) khi kết thúc hồ sơ (QT 2719 Điều 5 Bước 4).
+
+    Số tờ (mục 1/8) lấy từ HoSo.so_to_trang.
+    """
+
+    ho_so = models.OneToOneField(HoSo, on_delete=models.PROTECT, primary_key=True, related_name="chung_tu_ket_thuc")
+    ghi_muc_luc = models.BooleanField(
+        "Ghi mục lục văn bản (M02)", default=False,
+        help_text="QT 2719 Điều 5: mục lục văn bản ghi với hồ sơ vĩnh viễn; hồ sơ có thời hạn khi được người có "
+                  "thẩm quyền phê duyệt. Không ghi mục lục thì in chứng từ kết thúc (M03).")
+    tu_so = models.CharField("Được đánh từ số", max_length=20, blank=True)
+    den_so = models.CharField("Đến số", max_length=20, blank=True)
+    so_trung = models.CharField("Số trùng", max_length=500, blank=True, help_text="Ví dụ: 15a, 15b.")
+    so_khuyet = models.CharField("Số khuyết", max_length=500, blank=True)
+    dac_diem = models.TextField("Đặc điểm tài liệu bên trong hồ sơ/đơn vị bảo quản", blank=True,
+                                help_text="Tình trạng vật lý, mức độ mật, bút tích…")
+    ngay_lap = models.DateField("Ngày lập (chứng từ kết thúc)")
+    phan_bo_sung = models.TextField("Phần bổ sung", blank=True)
+    nguoi_lap = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", null=True,
+                                  blank=True)
+    thoi_diem_ghi = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Chứng từ kết thúc hồ sơ (M03)"
+        default_permissions = ()
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("Không xóa chứng từ kết thúc.")
+
+
+class LapKhongDangNhap(models.Model):
+    """Hồ sơ phòng mở không cần đăng nhập (người dùng chọn 05/12/2026), chỉ từ máy trong mạng nội bộ.
+
+    Người mở tự khai danh tính; hệ thống ghi IP. Sửa tiếp qua đường dẫn bí mật (chỉ lưu băm SHA-256 của mã).
+    Tài khoản có quyền lập hồ sơ của đơn vị vẫn xem, sửa được trong mục Hồ sơ đang lập.
+    """
+
+    ho_so = models.OneToOneField(HoSo, on_delete=models.PROTECT, primary_key=True, related_name="lap_khong_dang_nhap")
+    ho_ten = models.CharField("Họ và tên người mở hồ sơ", max_length=150)
+    chuc_vu = models.CharField("Chức vụ", max_length=150, blank=True)
+    so_dien_thoai = models.CharField("Số điện thoại", max_length=20)
+    ip_tao = models.GenericIPAddressField(null=True)
+    ma_sua_bam = models.CharField(max_length=64, unique=True, editable=False)
+    thoi_diem = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Hồ sơ mở không đăng nhập"
+        default_permissions = ()
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("Không xóa.")
