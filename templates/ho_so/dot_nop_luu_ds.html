@@ -8,7 +8,7 @@
 {% include "_loc_ky.html" with chu="Các đợt được tiếp nhận" %}
 <form method="get" class="mb-3 col-md-4">{% if ky %}<input type="hidden" name="tu" value="{{ ky.0|date:'Y-m-d' }}"><input type="hidden" name="den" value="{{ ky.1|date:'Y-m-d' }}">{% endif %}{% if loc_dv %}<input type="hidden" name="don_vi" value="{{ loc_dv }}">{% endif %}<select class="form-select" name="trang_thai" onchange="this.form.submit()"><option value="">Mọi trạng thái</option>
 {% for v, t in ds_trang_thai %}<option value="{{ v }}" {% if v == tt %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></form>
-<div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon"><thead><tr><th>Số</th><th>Đơn vị</th><th>Số hồ sơ</th><th>Trạng thái</th><th class="d-none d-md-table-cell">Ngày lập</th></tr></thead><tbody>
-{% for d in ds %}<tr><td><a href="{% url 'dot_nop_luu_chi_tiet' d.pk %}">{{ d.pk }}</a></td><td>{{ d.don_vi.ten }}</td><td>{{ d.so_ho_so }}</td><td>{{ d.get_trang_thai_display }}</td><td class="d-none d-md-table-cell">{{ d.ngay_tao|date:"d/m/Y" }}</td></tr>
-{% empty %}<tr><td colspan="5" class="text-muted">Chưa có đợt nộp lưu.</td></tr>{% endfor %}</tbody></table></div>
+<div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon"><thead><tr><th>Số</th><th>Đơn vị</th><th>Số hồ sơ</th><th>Trạng thái</th><th class="d-none d-md-table-cell">Ngày lập</th><th></th></tr></thead><tbody>
+{% for d in ds %}<tr><td><a href="{% url 'dot_nop_luu_chi_tiet' d.pk %}">{{ d.pk }}</a></td><td>{{ d.don_vi.ten }}</td><td>{{ d.so_ho_so }}</td><td>{{ d.get_trang_thai_display }}</td><td class="d-none d-md-table-cell">{{ d.ngay_tao|date:"d/m/Y" }}</td><td>{% if d.xoa_duoc %}<form method="post" action="{% url 'dot_xoa' d.pk %}" onsubmit="return confirm('Xóa đợt trống số {{ d.pk }}?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger py-0">Xóa</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="text-muted">Chưa có đợt nộp lưu.</td></tr>{% endfor %}</tbody></table></div>
 {% endblock %}

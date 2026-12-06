@@ -30,6 +30,7 @@
 </div>
 {% if tiep_nhan %}<details class="mb-3"><summary class="small">Trả lại đơn vị</summary>
 <form method="post" action="{% url 'dot_tra_lai' dot.pk %}" class="mt-2 col-md-6">{% csrf_token %}<textarea class="form-control mb-2" name="ly_do" rows="2" required placeholder="Lý do (hồ sơ chưa đầy đủ, chưa biên mục…)"></textarea><button class="btn btn-sm btn-outline-danger">Trả lại</button></form></details>{% endif %}
+{% if xoa_dot %}<form method="post" action="{% url 'dot_xoa' dot.pk %}" class="mb-2" onsubmit="return confirm('Xóa đợt trống này?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Xóa đợt trống này</button></form>{% endif %}
 <div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>#</th><th>Hồ sơ số</th><th>Mã</th><th>Tiêu đề</th><th class="d-none d-md-table-cell">Thời gian</th><th class="d-none d-md-table-cell">Thời hạn</th><th class="d-none d-md-table-cell">Số tờ</th>{% if lap or huy_dong %}<th></th>{% endif %}</tr></thead><tbody>
 {% for h in ds %}<tr><td>{{ forloop.counter }}</td><td>{{ h.ho_so_so|default:"–" }}</td><td>{{ h.ma }}</td>
 <td><a href="{% url 'ho_so_chi_tiet' h.pk %}">{{ h.tieu_de|truncatechars:100 }}</a>{% if h.so_tap_hien_thi %} ({{ h.so_tap_hien_thi }}){% endif %}<div class="small text-muted d-md-none">{{ h.thoi_han_hien_thi }} · {{ h.so_to_trang }} tờ</div></td>

@@ -35,6 +35,7 @@ urlpatterns = [
     path("nop-luu/<int:pk>/tiep-nhan/", v.dot_tiep_nhan, name="dot_tiep_nhan"),
     path("nop-luu/<int:pk>/kiem-soat/", v.dot_kiem_soat, name="dot_kiem_soat"),
     path("nop-luu/<int:pk>/phe-duyet/", v.dot_phe_duyet, name="dot_phe_duyet"),
+    path("nop-luu/<int:pk>/xoa/", v.dot_xoa, name="dot_xoa"),
     path("nop-luu/<int:pk>/huy-ho-so/<int:hs>/", v.dot_huy_ho_so, name="dot_huy_ho_so"),
     path("nop-luu/<int:pk>/ban-quet/", v.dot_ban_quet, name="dot_ban_quet"),
     path("nop-luu/<int:pk>/ban-quet.pdf", v.dot_ban_quet_xem, name="dot_ban_quet_xem"),

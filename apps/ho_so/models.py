@@ -72,6 +72,8 @@ class DotNopLuu(models.Model):
         CHO_KIEM_SOAT = "CHO_KIEM_SOAT", "Lưu trữ đã nhập, chờ kiểm soát"
         CHO_PHE_DUYET = "CHO_PHE_DUYET", "Đã kiểm soát, chờ lãnh đạo phê duyệt"
         DA_TIEP_NHAN = "DA_TIEP_NHAN", "Đã phê duyệt, chờ nhập kho"
+        # Đợt trống bị xóa: bảng có trigger chặn xóa dòng nên chỉ đánh dấu, không hiện trong danh sách.
+        DA_XOA = "DA_XOA", "Đã xóa (đợt trống)"
 
     don_vi = models.ForeignKey("to_chuc.DonVi", verbose_name="Đơn vị giao nộp", on_delete=models.PROTECT,
                                related_name="dot_nop_luu")
