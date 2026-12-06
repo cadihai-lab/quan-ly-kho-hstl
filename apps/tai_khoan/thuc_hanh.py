@@ -18,44 +18,81 @@ THUC_HANH = {
     "lap_ho_so": {
         "ten": "Lập hồ sơ ở phòng",
         "buoc": [
-            {"man": "Hồ sơ đang lập", "tieu_de": "Mở hồ sơ mới",
-             "noi": "Hồ sơ được mở ngay khi bắt đầu công việc. Bấm \"Mở hồ sơ mới\".",
-             "bang": {"cot": ["Tiêu đề", "Trạng thái"], "dong": []},
-             "nut": [{"nhan": "Mở hồ sơ mới", "dung": True}]},
-            {"man": "Mở hồ sơ mới", "tieu_de": "Nhập tiêu đề và chọn loại hồ sơ",
-             "noi": "Tiêu đề là nội dung công việc. Loại hồ sơ chọn theo danh mục, thời hạn bảo quản tự lấy theo mục đó. Không ghi ký hiệu (mã hồ sơ), cán bộ lưu trữ ghi khi tiếp nhận.",
+            {"man": "/ho-so/dang-lap/", "h1": "Hồ sơ đang lập", "tieu_de": "Mở hồ sơ mới",
+             "noi": "Hồ sơ được mở trên hệ thống ngay khi bắt đầu công việc (QT 2719 Điều 5). Bấm \"Mở hồ sơ mới\".",
+             "phu": "QT 2719 Điều 5: mở hồ sơ khi bắt đầu công việc (bìa M01), nhập dần văn bản (mục lục M02), kết thúc hồ sơ khi công việc giải quyết xong.",
+             "bang": {"cot": ["Ngày mở", "Tiêu đề", "Đơn vị", "Người mở", "Thời hạn", "Tình trạng"], "dong": [],
+                      "trong": "Chưa có hồ sơ đang lập."},
+             "nut": [{"nhan": "Mở hồ sơ mới", "lop": "btn btn-success", "dung": True}]},
+            {"man": "/ho-so/mo/", "h1": "Mở hồ sơ (QT 2719 Điều 5 Bước 1, bìa M01)", "tieu_de": "Nhập thông tin mở hồ sơ",
+             "noi": "Ô có dấu * là bắt buộc. Loại hồ sơ chọn theo danh mục, thời hạn bảo quản tự lấy theo mục đó, bạn không ghi tay. "
+                    "Không có ô ký hiệu: cán bộ lưu trữ ghi khi tiếp nhận.",
              "truong": [
-                 {"ten": "tieu_de", "nhan": "Tiêu đề hồ sơ", "kieu": "chu", "mau": "Hồ sơ tập huấn nghiệp vụ năm 2026"},
-                 {"ten": "loai", "nhan": "Loại hồ sơ (theo danh mục)", "kieu": "chon",
-                  "tuy_chon": ["Mục mẫu 1 (giả lập)", "Mục mẫu 2 (giả lập)", "Mục mẫu 3 (giả lập)"]}],
-             "nut": [{"nhan": "Mở hồ sơ", "dung": True},
-                     {"nhan": "Hủy", "sai": "Bạn vừa bấm Hủy, hồ sơ sẽ không được mở. Bấm \"Mở hồ sơ\"."}]},
-            {"man": "Hồ sơ › Mục lục văn bản (M02)", "tieu_de": "Thêm văn bản",
-             "noi": "Mỗi khi có văn bản mới, mở \"Thêm văn bản\" và ghi. Ghi nhầm thì bấm \"Bỏ dòng\" ở cuối dòng đó.",
+                 {"ten": "don_vi", "nhan": "Đơn vị", "kieu": "chon", "bat_buoc": True, "tuy_chon": ["Phòng của bạn (giả lập)"]},
+                 {"ten": "loai", "nhan": "Loại hồ sơ theo danh mục", "kieu": "chon", "bat_buoc": True,
+                  "tuy_chon": ["Mục mẫu 1 (giả lập)", "Mục mẫu 2 (giả lập)", "Mục mẫu 3 (giả lập)"]},
+                 {"ten": "tieu_de", "nhan": "Tiêu đề", "kieu": "nhieu_dong", "bat_buoc": True, "mau": "Nội dung công việc của hồ sơ"},
+                 {"ten": "ngay_mo", "nhan": "Ngày mở", "kieu": "ngay_chon", "bat_buoc": True},
+                 {"ten": "hinh_thuc", "nhan": "Hình thức", "kieu": "chon", "tuy_chon": ["Giấy", "Điện tử"], "san": "Giấy"},
+                 {"ten": "ghi_chu", "nhan": "Ghi chú", "kieu": "nhieu_dong", "mau": "Không bắt buộc"}],
+             "nut": [{"nhan": "Mở hồ sơ", "lop": "btn btn-success", "dung": True}]},
+            {"man": "/ho-so/<mã>/lap/", "h1": "{tieu_de}", "tieu_de": "Bấm \"Thêm văn bản\"",
+             "noi": "Hồ sơ đang ở bước 1. Mỗi khi có văn bản mới, mở \"Thêm văn bản\" ở cuối mục lục. Chưa có văn bản nào.",
+             "phu": "Phòng của bạn · Ký hiệu: lưu trữ ghi khi tiếp nhận · Ngày mở {ngay_mo}",
+             "buoc_lap": 1, "chu_y": "Nhập dần văn bản khi giải quyết công việc. Khi công việc xong, bấm \"Kết thúc hồ sơ\", sau đó bấm \"Nộp lưu\".",
+             "bang": {"cot": ["Số TT", "Số và ký hiệu", "Ngày", "Tên loại và trích yếu nội dung", "Tác giả", "Tờ số", "Ghi chú", ""],
+                      "dong": [], "trong": "Chưa có văn bản.", "tieu": "Mục lục văn bản (M02)"},
+             "nut": [{"nhan": "Kết thúc hồ sơ", "lop": "btn btn-sm btn-primary", "sai": "Hồ sơ chưa có văn bản nào, hãy thêm văn bản trước bằng \"Thêm văn bản\"."},
+                     {"nhan": "Thêm văn bản", "lop": "btn btn-sm btn-success", "dung": True}]},
+            {"man": "/ho-so/<mã>/lap/ (Thêm văn bản)", "h1": "{tieu_de}", "tieu_de": "Nhập văn bản vào mục lục",
+             "noi": "Số TT không trùng trong hồ sơ. Tác giả: văn bản Agribank ban hành thì ghi họ tên, chức vụ người ký và đơn vị ban hành. Ghi nhầm thì bấm \"Bỏ dòng\" ở cuối dòng.",
+             "buoc_lap": 1, "bang_ghi": "van_ban",
              "truong": [
-                 {"ten": "stt", "nhan": "Số thứ tự (không trùng trong hồ sơ)", "kieu": "so", "mau": "1"},
-                 {"ten": "so_ky_hieu", "nhan": "Số, ký hiệu văn bản", "kieu": "chu", "mau": "Số 15 (số giả)"},
-                 {"ten": "ngay", "nhan": "Ngày tháng văn bản", "kieu": "ngay", "mau": "15/03/2026"},
-                 {"ten": "trich_yeu", "nhan": "Trích yếu nội dung", "kieu": "chu", "mau": "Kế hoạch tập huấn"},
-                 {"ten": "so_to", "nhan": "Số tờ", "kieu": "so", "mau": "3"}],
-             "nut": [{"nhan": "Thêm văn bản", "dung": True}]},
-            {"man": "Hồ sơ › Kết thúc hồ sơ (M03)", "tieu_de": "Kết thúc hồ sơ",
-             "noi": "Khi công việc xong, ghi thời gian bắt đầu, kết thúc và tổng số tờ. Hồ sơ dày quá 5 cm thì tách tập.",
+                 {"ten": "stt", "nhan": "Số TT", "kieu": "so", "bat_buoc": True, "mau": "1"},
+                 {"ten": "so_ky_hieu", "nhan": "Số và ký hiệu văn bản", "kieu": "chu", "mau": "Số, ký hiệu do văn bản ghi"},
+                 {"ten": "ngay", "nhan": "Ngày tháng năm văn bản", "kieu": "ngay_chon"},
+                 {"ten": "trich_yeu", "nhan": "Tên loại và trích yếu nội dung văn bản", "kieu": "nhieu_dong", "bat_buoc": True,
+                  "mau": "Ví dụ: Công văn về việc..."},
+                 {"ten": "tac_gia", "nhan": "Tác giả văn bản", "kieu": "chu", "mau": "Họ tên, chức vụ người ký, đơn vị ban hành"},
+                 {"ten": "to_so", "nhan": "Tờ số (văn bản giấy) / Trang số (điện tử)", "kieu": "chu", "mau": "Nhiều tờ thì ghi số tờ bắt đầu, ví dụ 10"},
+                 {"ten": "vb_ghi_chu", "nhan": "Ghi chú", "kieu": "chu", "mau": "Ví dụ: bản gốc, bản sao"}],
+             "nut": [{"nhan": "Thêm", "lop": "btn btn-success", "dung": True}]},
+            {"man": "/ho-so/<mã>/lap/", "h1": "{tieu_de}", "tieu_de": "Kết thúc hồ sơ",
+             "noi": "Văn bản đã vào mục lục. Công việc xong thì bấm \"Kết thúc hồ sơ\" (QT 2719 Điều 5 Bước 4).",
+             "phu": "Phòng của bạn · Ký hiệu: lưu trữ ghi khi tiếp nhận · Ngày mở {ngay_mo}", "buoc_lap": 1,
+             "bang": {"cot": ["Số TT", "Số và ký hiệu", "Ngày", "Tên loại và trích yếu nội dung", "Tác giả", "Tờ số", "Ghi chú", ""],
+                      "dong": [["{stt}", "{so_ky_hieu}", "{ngay}", "{trich_yeu}", "{tac_gia}", "{to_so}", "{vb_ghi_chu}", "Bỏ dòng"]],
+                      "tieu": "Mục lục văn bản (M02)"},
+             "nut": [{"nhan": "Thêm văn bản", "lop": "btn btn-sm btn-success", "sai": "Đã thêm văn bản rồi. Công việc xong thì bấm \"Kết thúc hồ sơ\"."},
+                     {"nhan": "Kết thúc hồ sơ", "lop": "btn btn-sm btn-primary", "dung": True}]},
+            {"man": "/ho-so/<mã>/ket-thuc/", "h1": "Kết thúc hồ sơ", "tieu_de": "Nhập thông tin kết thúc (M03)",
+             "noi": "Hồ sơ dày quá 5 cm thì tách thành nhiều tập (QT 2719 Điều 5). Số tờ là số tờ của cả hồ sơ.",
              "truong": [
-                 {"ten": "bat_dau", "nhan": "Thời gian bắt đầu", "kieu": "ngay", "mau": "03/2026"},
-                 {"ten": "ket_thuc", "nhan": "Thời gian kết thúc", "kieu": "ngay", "mau": "03/2026"},
-                 {"ten": "tong_to", "nhan": "Số tờ", "kieu": "so", "mau": "3"}],
-             "nut": [{"nhan": "Kết thúc hồ sơ", "dung": True}]},
-            {"man": "Hồ sơ đang lập", "tieu_de": "Nộp lưu",
-             "noi": "Hồ sơ đã kết thúc. Bấm \"Nộp lưu\" để đưa vào đợt nộp lưu của đơn vị. \"Chỉ in\" là in giấy mà không lưu lên hệ thống.",
-             "bang": {"cot": ["Tiêu đề", "Trạng thái"], "dong": [["Hồ sơ tập huấn nghiệp vụ năm 2026", "Đã kết thúc"]]},
-             "nut": [{"nhan": "Chỉ in", "sai": "\"Chỉ in\" không đưa hồ sơ vào hệ thống. Muốn nộp lưu thì bấm \"Nộp lưu\"."},
-                     {"nhan": "Nộp lưu", "dung": True}]},
-            {"man": "Nộp lưu › Đợt của đơn vị", "tieu_de": "Gửi lưu trữ",
-             "noi": "Kiểm tra danh sách trong đợt rồi bấm \"Gửi lưu trữ\". Sau đó in Mục lục M04, Biên bản M05, ký và tải bản quét lên. Lưu trữ không nhận hồ sơ chưa đầy đủ, chưa biên mục.",
-             "bang": {"cot": ["Tiêu đề", "Số tờ"], "dong": [["Hồ sơ tập huấn nghiệp vụ năm 2026", "3"]]},
-             "nut": [{"nhan": "Hủy dòng", "sai": "\"Hủy dòng\" bỏ hồ sơ khỏi đợt. Muốn gửi thì bấm \"Gửi lưu trữ\"."},
-                     {"nhan": "Gửi lưu trữ", "dung": True}]},
+                 {"ten": "tieu_de", "nhan": "Tiêu đề hồ sơ", "kieu": "nhieu_dong", "bat_buoc": True, "san": "{tieu_de}"},
+                 {"ten": "tg_bat_dau", "nhan": "Thời gian bắt đầu", "kieu": "ngay", "bat_buoc": True, "mau": "15/03/2024, 03/2024 hoặc 2024",
+                  "tro_giup": "Ngày sớm nhất của tài liệu trong hồ sơ: 15/03/2024, 03/2024 hoặc 2024."},
+                 {"ten": "tg_ket_thuc", "nhan": "Thời gian kết thúc", "kieu": "ngay", "bat_buoc": True, "mau": "15/03/2024, 03/2024 hoặc 2024",
+                  "tro_giup": "Ngày muộn nhất của tài liệu trong hồ sơ."},
+                 {"ten": "so_to_trang", "nhan": "Hồ sơ/đơn vị bảo quản này gồm có (số tờ)", "kieu": "so", "bat_buoc": True, "mau": "Số tờ"},
+                 {"ten": "tu_so", "nhan": "Từ số", "kieu": "so", "mau": "Không bắt buộc"},
+                 {"ten": "den_so", "nhan": "Đến số", "kieu": "so", "mau": "Không bắt buộc"},
+                 {"ten": "dac_diem", "nhan": "Đặc điểm của hồ sơ", "kieu": "nhieu_dong", "mau": "Không bắt buộc"},
+                 {"ten": "ngay_lap", "nhan": "Ngày lập", "kieu": "ngay_chon"}],
+             "nut": [{"nhan": "Lưu", "lop": "btn btn-success", "dung": True}]},
+            {"man": "/ho-so/<mã>/lap/", "h1": "{tieu_de}", "tieu_de": "Nộp lưu",
+             "noi": "Hồ sơ đã kết thúc (bước 2). Bấm \"Nộp lưu\" để đưa vào đợt nộp lưu của đơn vị. Muốn chỉ in, không lưu lên hệ thống thì dùng nút in ở đầu trang.",
+             "phu": "Phòng của bạn · Ký hiệu: lưu trữ ghi khi tiếp nhận · Ngày mở {ngay_mo}", "buoc_lap": 2,
+             "thong_bao": {"lop": "alert alert-success small", "noi": "Đã kết thúc ngày {ngay_lap}: gồm {so_to_trang} tờ."},
+             "bang": {"cot": ["Số TT", "Số và ký hiệu", "Ngày", "Tên loại và trích yếu nội dung", "Tác giả", "Tờ số", "Ghi chú", ""],
+                      "dong": [["{stt}", "{so_ky_hieu}", "{ngay}", "{trich_yeu}", "{tac_gia}", "{to_so}", "{vb_ghi_chu}", "Bỏ dòng"]],
+                      "tieu": "Mục lục văn bản (M02)"},
+             "nut": [{"nhan": "Hủy hồ sơ", "lop": "btn btn-outline-danger btn-sm", "sai": "\"Hủy hồ sơ\" sẽ bỏ hồ sơ. Muốn đưa vào đợt thì bấm \"Nộp lưu\"."},
+                     {"nhan": "Nộp lưu", "lop": "btn btn-success", "dung": True}]},
+            {"man": "/ho-so/nop-luu/<số đợt>/", "h1": "Đợt nộp lưu", "tieu_de": "Gửi lưu trữ",
+             "noi": "Kiểm tra danh sách trong đợt rồi bấm \"Gửi lưu trữ\". Sau đó in Mục lục M04, Biên bản M05, ký và tải bản quét lên. Lưu trữ không nhận hồ sơ chưa đầy đủ, chưa biên mục (QT 2719 Điều 6). Chưa gửi thì còn hủy dòng được.",
+             "bang": {"cot": ["Tiêu đề", "Số tờ", ""], "dong": [["{tieu_de}", "{so_to_trang}", "Hủy dòng"]]},
+             "nut": [{"nhan": "Hủy dòng", "lop": "btn btn-sm btn-outline-danger", "sai": "\"Hủy dòng\" bỏ hồ sơ khỏi đợt. Muốn gửi thì bấm \"Gửi lưu trữ\"."},
+                     {"nhan": "Gửi lưu trữ", "lop": "btn btn-success", "dung": True}]},
         ],
     },
     "luu_tru_nhap": {
@@ -129,15 +166,18 @@ def danh_sach():
 
 
 def _lap_ho_so_cong_khai():
-    """Lập hồ sơ không cần tài khoản: cùng các bước, thêm họ tên và số điện thoại tự khai, bỏ bước Gửi lưu trữ (cần tài khoản)."""
+    """Lập hồ sơ không cần tài khoản: cùng các bước, thêm họ tên, chức vụ, số điện thoại tự khai; bỏ bước Gửi lưu trữ (cần tài khoản)."""
     import copy
 
-    buoc = copy.deepcopy(THUC_HANH["lap_ho_so"]["buoc"][:5])
-    buoc[1]["noi"] += " Người chưa có tài khoản tự ghi họ tên và số điện thoại để lưu trữ liên hệ."
+    buoc = copy.deepcopy(THUC_HANH["lap_ho_so"]["buoc"][:7])
+    buoc[0]["man"] = "/mo-ho-so/"
+    buoc[1]["man"] = "/mo-ho-so/"
+    buoc[1]["noi"] += " Người chưa có tài khoản tự ghi họ tên, chức vụ, số điện thoại để lưu trữ liên hệ."
     buoc[1]["truong"] += [
-        {"ten": "ho_ten", "nhan": "Họ tên người lập", "kieu": "chu", "mau": "Họ tên của bạn"},
-        {"ten": "sdt", "nhan": "Số điện thoại", "kieu": "so", "mau": "Chỉ gõ chữ số"}]
-    buoc[4]["noi"] += " Gửi lưu trữ cần tài khoản có quyền, bước này dừng ở đây."
+        {"ten": "ho_ten", "nhan": "Họ và tên người mở hồ sơ", "kieu": "chu", "bat_buoc": True, "mau": "Họ tên của bạn"},
+        {"ten": "chuc_vu", "nhan": "Chức vụ", "kieu": "chu", "mau": "Không bắt buộc"},
+        {"ten": "so_dien_thoai", "nhan": "Số điện thoại", "kieu": "chu", "bat_buoc": True, "mau": "Ví dụ 0258 000 000"}]
+    buoc[6]["noi"] += " Gửi đợt lên lưu trữ cần tài khoản của phòng, bước này dừng ở đây."
     return {"ten": "Lập hồ sơ không cần tài khoản", "buoc": buoc}
 
 
@@ -164,3 +204,10 @@ THUC_HANH["cong_khai_phieu"] = {
                  {"nhan": "Gửi phiếu", "dung": True}]},
     ],
 }
+
+
+# Các tình huống cũ: mọi ô đều bắt buộc. (Tình huống lập hồ sơ đã đánh dấu từng ô theo biểu mẫu thật.)
+for _ma in ("luu_tru_nhap", "kiem_soat", "lanh_dao", "cong_khai_phieu"):
+    for _b in THUC_HANH[_ma]["buoc"]:
+        for _t in _b.get("truong", []):
+            _t.setdefault("bat_buoc", True)
