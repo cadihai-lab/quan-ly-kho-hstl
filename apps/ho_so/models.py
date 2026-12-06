@@ -40,6 +40,12 @@ class Phong(models.Model):
 
     so = models.CharField("Phông số", max_length=30, unique=True)
     ten = models.CharField("Tên phông", max_length=255)
+    # Mỗi đơn vị (chi nhánh) một phông (người dùng 06/12/2026): hồ sơ của phòng thuộc phông của đơn vị cấp trên gần
+    # nhất có phông.
+    don_vi = models.OneToOneField("to_chuc.DonVi", verbose_name="Đơn vị của phông", on_delete=models.PROTECT,
+                                  null=True, blank=True, related_name="phong_luu_tru",
+                                  help_text="Ví dụ: Agribank Chi nhánh Khánh Hòa. Hồ sơ của các phòng thuộc đơn vị "
+                                            "này vào phông này.")
     con_su_dung = models.BooleanField("Đang sử dụng", default=True)
 
     class Meta:
@@ -63,7 +69,9 @@ class DotNopLuu(models.Model):
     class TrangThai(models.TextChoices):
         NHAP = "NHAP", "Đơn vị đang lập"
         CHO_TIEP_NHAN = "CHO_TIEP_NHAN", "Chờ lưu trữ tiếp nhận"
-        DA_TIEP_NHAN = "DA_TIEP_NHAN", "Đã tiếp nhận"
+        CHO_KIEM_SOAT = "CHO_KIEM_SOAT", "Lưu trữ đã nhập, chờ kiểm soát"
+        CHO_PHE_DUYET = "CHO_PHE_DUYET", "Đã kiểm soát, chờ lãnh đạo phê duyệt"
+        DA_TIEP_NHAN = "DA_TIEP_NHAN", "Đã phê duyệt, chờ nhập kho"
 
     don_vi = models.ForeignKey("to_chuc.DonVi", verbose_name="Đơn vị giao nộp", on_delete=models.PROTECT,
                                related_name="dot_nop_luu")
@@ -81,6 +89,13 @@ class DotNopLuu(models.Model):
     nguoi_tiep_nhan = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
                                         null=True, blank=True)
     thoi_diem_tiep_nhan = models.DateTimeField(null=True, blank=True)
+    # Quy trình 3 cấp của lưu trữ (người dùng 06/12/2026): nhập (tiếp nhận) → kiểm soát → lãnh đạo phê duyệt, lần lượt.
+    nguoi_kiem_soat = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
+                                        null=True, blank=True)
+    thoi_diem_kiem_soat = models.DateTimeField(null=True, blank=True)
+    nguoi_duyet = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
+                                    null=True, blank=True)
+    thoi_diem_duyet = models.DateTimeField(null=True, blank=True)
     ban_quet = models.FileField("Bản quét M04, M05 đã ký (PDF)", upload_to="nop_luu/", blank=True)
 
     class Meta:
@@ -139,8 +154,8 @@ class DotNhapKho(models.Model):
 class HoSo(models.Model):
     class TrangThai(models.TextChoices):
         NHAP = "NHAP", "Đơn vị đang lập"
-        CHO_TIEP_NHAN = "CHO_TIEP_NHAN", "Chờ lưu trữ tiếp nhận"
-        DA_NOP_LUU = "DA_NOP_LUU", "Đã nộp lưu, chưa vào kho"
+        CHO_TIEP_NHAN = "CHO_TIEP_NHAN", "Đã gửi lưu trữ, chờ nhập, kiểm soát, phê duyệt"
+        DA_NOP_LUU = "DA_NOP_LUU", "Đã phê duyệt nộp lưu, chưa vào kho"
         TRONG_KHO = "TRONG_KHO", "Trong kho"
         CHO_HUY = "CHO_HUY", "Đã có quyết định hủy, chờ tiêu hủy"
         DA_HUY = "DA_HUY", "Đã tiêu hủy"

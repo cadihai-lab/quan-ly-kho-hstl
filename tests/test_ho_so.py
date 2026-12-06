@@ -39,6 +39,7 @@ class CoSo(TestCase):
         cls.lap_th = cls.tao("lapth", "CAN_BO_LAP_HO_SO", cls.th)
         cls.lap_kt = cls.tao("lapkt", "CAN_BO_LAP_HO_SO", cls.kt)
         cls.luu_tru = cls.tao("luutru", "CAN_BO_LUU_TRU")
+        cls.kiem_soat = cls.tao("kiemsoat", "CAN_BO_LUU_TRU")
         cls.lanh_dao = cls.tao("lanhdao", "LANH_DAO_LUU_TRU")
         cls.ql_kho = cls.tao("qlkho", "QUAN_LY_KHO")
         cls.nsd = cls.tao("nsd", "NGUOI_SU_DUNG")
@@ -76,6 +77,9 @@ class CoSo(TestCase):
         ids = list(dot.ho_so.filter(trang_thai=TT.CHO_TIEP_NHAN).order_by("id").values_list("id", flat=True))
         so = hs_dv.goi_y_so(self.phong, len(ids))
         hs_dv.tiep_nhan_dot(dot, nguoi or self.luu_tru, self.phong, dict(zip(ids, so)))
+        # quy trình 3 cấp: kiểm soát rồi lãnh đạo phê duyệt (người khác nhau)
+        hs_dv.kiem_soat_dot(dot, self.kiem_soat if nguoi != self.kiem_soat else self.luu_tru, True)
+        hs_dv.phe_duyet_dot(dot, self.lanh_dao, True)
 
 
 class NopLuuTest(CoSo):
@@ -127,7 +131,44 @@ class NopLuuTest(CoSo):
         self.assertContains(r, "Ký hiệu đã có trong đơn vị")
         r = c.post(reverse("dot_tiep_nhan", args=[dot.pk]), {**tiep, f"ma_{hs.pk}": " TH-02 "})
         hs.refresh_from_db()
-        self.assertEqual((hs.trang_thai, hs.so_quan_ly, hs.ho_so_so, hs.ma), (TT.DA_NOP_LUU, 7, 25, "TH-02"))
+        dot.refresh_from_db()
+        # đã nhập: số, ký hiệu giữ chỗ; hồ sơ chưa "đã nộp lưu" đến khi lãnh đạo phê duyệt
+        self.assertEqual((hs.trang_thai, hs.so_quan_ly, hs.ho_so_so, hs.ma), (TT.CHO_TIEP_NHAN, 7, 25, "TH-02"))
+        self.assertEqual(dot.trang_thai, "CHO_KIEM_SOAT")
+        # người nhập không tự kiểm soát
+        self.assertNotContains(c.get(reverse("dot_nop_luu_chi_tiet", args=[dot.pk])), "Việc của bạn")
+        c.post(reverse("dot_kiem_soat", args=[dot.pk]), {"ket_qua": "dat"})
+        dot.refresh_from_db()
+        self.assertEqual(dot.trang_thai, "CHO_KIEM_SOAT")
+        # kiểm soát trả lại phải có lý do; trả lại thì cấp nhập nhập lại, số cũ hiện sẵn
+        c.force_login(self.kiem_soat)
+        c.post(reverse("dot_kiem_soat", args=[dot.pk]), {"ket_qua": "tra_lai"})
+        dot.refresh_from_db()
+        self.assertEqual(dot.trang_thai, "CHO_KIEM_SOAT")
+        c.post(reverse("dot_kiem_soat", args=[dot.pk]), {"ket_qua": "tra_lai", "ly_do": "Sai ký hiệu"})
+        dot.refresh_from_db()
+        self.assertEqual(dot.trang_thai, "CHO_TIEP_NHAN")
+        c.force_login(self.luu_tru)
+        r = c.get(reverse("dot_tiep_nhan", args=[dot.pk]))
+        self.assertContains(r, f'name="sql_{hs.pk}" value="7"')
+        c.post(reverse("dot_tiep_nhan", args=[dot.pk]), {**tiep, f"ma_{hs.pk}": "TH-03"})
+        c.force_login(self.kiem_soat)
+        c.post(reverse("dot_kiem_soat", args=[dot.pk]), {"ket_qua": "dat"})
+        # lãnh đạo: trả lại kiểm soát rồi kiểm soát lại, sau đó phê duyệt
+        c.force_login(self.lanh_dao)
+        c.post(reverse("dot_phe_duyet", args=[dot.pk]), {"ket_qua": "tra_lai", "ly_do": "Xem lại"})
+        dot.refresh_from_db()
+        self.assertEqual((dot.trang_thai, dot.nguoi_kiem_soat_id), ("CHO_KIEM_SOAT", None))
+        c.force_login(self.kiem_soat)
+        c.post(reverse("dot_kiem_soat", args=[dot.pk]), {"ket_qua": "dat"})
+        c.force_login(self.lanh_dao)
+        self.assertContains(c.get(reverse("dot_nop_luu_chi_tiet", args=[dot.pk])), "Việc của bạn: phê duyệt")
+        c.post(reverse("dot_phe_duyet", args=[dot.pk]), {"ket_qua": "dat"})
+        hs.refresh_from_db()
+        dot.refresh_from_db()
+        self.assertEqual((hs.trang_thai, hs.so_quan_ly, hs.ho_so_so, hs.ma), (TT.DA_NOP_LUU, 7, 25, "TH-03"))
+        self.assertEqual((dot.trang_thai, dot.nguoi_duyet_id), ("DA_TIEP_NHAN", self.lanh_dao.pk))
+        c.force_login(self.luu_tru)
         # sau tiếp nhận: in nhãn QR, bìa M01 có ký hiệu
         r = c.get(reverse("dot_nop_luu_chi_tiet", args=[dot.pk]))
         self.assertContains(r, "In nhãn QR từng hồ sơ, từng tập")
@@ -461,3 +502,70 @@ class NhanQRDotNopLuu(CoSo):
         self.client.force_login(self.lap_kt)
         r = self.client.get(reverse("ho_so_nhan_qr"), {"id": ids})
         self.assertEqual(r.context["nhan"], [])
+
+
+class QuyTrinh3CapTest(CoSo):
+    """Lưu trữ nhập → kiểm soát → lãnh đạo phê duyệt, lần lượt (người dùng 06/12/2026)."""
+
+    def gui(self, n=2):
+        dot = self.dot_co_ho_so(n)
+        hs_dv.gui_dot(dot, self.lap_th)
+        return dot
+
+    def nhap(self, dot):
+        ids = list(dot.ho_so.filter(trang_thai=TT.CHO_TIEP_NHAN).order_by("id").values_list("id", flat=True))
+        hs_dv.tiep_nhan_dot(dot, self.luu_tru, self.phong, dict(zip(ids, hs_dv.goi_y_so(self.phong, len(ids)))))
+
+    def test_khong_tu_kiem_soat_tu_duyet(self):
+        dot = self.gui()
+        self.nhap(dot)
+        with self.assertRaises(ValidationError):
+            hs_dv.kiem_soat_dot(dot, self.luu_tru, True)
+        with self.assertRaises(ValidationError):  # chưa qua kiểm soát thì chưa duyệt
+            hs_dv.phe_duyet_dot(dot, self.lanh_dao, True)
+        hs_dv.kiem_soat_dot(dot, self.kiem_soat, True)
+        with self.assertRaises(ValidationError):
+            hs_dv.phe_duyet_dot(dot, self.kiem_soat, True)
+        # chưa phê duyệt: chưa nhập kho được
+        self.assertFalse(HoSo.objects.filter(dot_nop_luu=dot, trang_thai=TT.DA_NOP_LUU).exists())
+        hs_dv.phe_duyet_dot(dot, self.lanh_dao, True)
+        self.assertEqual(HoSo.objects.filter(dot_nop_luu=dot, trang_thai=TT.DA_NOP_LUU).count(), 2)
+
+    def test_cap_dang_giu_huy_ho_so_kem_ly_do(self):
+        from apps.nhat_ky.models import NhatKyHeThong
+
+        dot = self.gui()
+        self.nhap(dot)
+        h = dot.ho_so.order_by("id").first()
+        self.client.force_login(self.lanh_dao)  # không phải bước của lãnh đạo
+        self.client.post(reverse("dot_huy_ho_so", args=[dot.pk, h.pk]), {"ly_do": "Nhầm"})
+        h.refresh_from_db()
+        self.assertEqual(h.trang_thai, TT.CHO_TIEP_NHAN)
+        self.client.force_login(self.kiem_soat)
+        self.client.post(reverse("dot_huy_ho_so", args=[dot.pk, h.pk]), {"ly_do": ""})
+        h.refresh_from_db()
+        self.assertEqual(h.trang_thai, TT.CHO_TIEP_NHAN)
+        self.client.post(reverse("dot_huy_ho_so", args=[dot.pk, h.pk]), {"ly_do": "Hồ sơ trùng"})
+        h.refresh_from_db()
+        self.assertEqual((h.trang_thai, h.phong_id, h.ho_so_so), (TT.HUY_NHAP, None, None))
+        self.assertTrue(NhatKyHeThong.objects.filter(mo_ta__contains="Hồ sơ trùng").exists())
+        hs_dv.kiem_soat_dot(dot, self.kiem_soat, True)
+        hs_dv.phe_duyet_dot(dot, self.lanh_dao, True)
+        # đã phê duyệt: không hủy được nữa
+        h2 = dot.ho_so.get(trang_thai=TT.DA_NOP_LUU)
+        with self.assertRaises(ValidationError):
+            hs_dv.huy_ho_so_trong_dot(h2, self.lanh_dao, "Thử")
+
+    def test_phong_theo_don_vi_va_tao_phong(self):
+        Phong.objects.all().update(con_su_dung=False)
+        dot = self.gui(1)
+        self.client.force_login(self.luu_tru)
+        r = self.client.get(reverse("dot_tiep_nhan", args=[dot.pk]))
+        self.assertContains(r, "Chưa có phông cho Chi nhánh thử")
+        url = reverse("dot_tiep_nhan", args=[dot.pk])
+        r = self.client.post(reverse("phong_ds"), {"so": "02", "ten": "Chi nhánh thử", "don_vi": self.cn.pk,
+                                                   "con_su_dung": "on", "tiep": url})
+        self.assertRedirects(r, url)
+        r = self.client.get(url)
+        self.assertContains(r, "phông của Chi nhánh thử")
+        self.assertContains(r, "Cách ghi ký hiệu thông tin")

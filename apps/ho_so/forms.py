@@ -92,7 +92,12 @@ class NhapTepHoSoForm(FormBootstrap, forms.Form):
 class PhongForm(FormBootstrap, forms.ModelForm):
     class Meta:
         model = Phong
-        fields = ["so", "ten", "con_su_dung"]
+        fields = ["so", "ten", "don_vi", "con_su_dung"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["don_vi"].queryset = DonVi.objects.filter(con_hieu_luc=True).order_by("ma")
+        self.fields["so"].help_text = "Số phông do lưu trữ quy định, ví dụ 01."
 
 
 class DotNhapKhoForm(FormBootstrap, forms.ModelForm):

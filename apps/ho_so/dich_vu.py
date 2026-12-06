@@ -137,10 +137,13 @@ def tra_lai_dot(dot, nguoi_dung, ly_do):
     dot = DotNopLuu.objects.select_for_update(of=("self",)).get(pk=dot.pk)
     if dot.trang_thai != DotNopLuu.TrangThai.CHO_TIEP_NHAN:
         raise ValidationError("Chỉ trả lại đợt đang chờ tiếp nhận.")
-    dot.ho_so.filter(trang_thai=TT.CHO_TIEP_NHAN).update(trang_thai=TT.NHAP)
+    # trả về phòng: bỏ phông, số đã giữ chỗ (nếu cấp nhập đã ghi trước khi bị kiểm soát trả lại)
+    dot.ho_so.filter(trang_thai=TT.CHO_TIEP_NHAN).update(trang_thai=TT.NHAP, phong=None, so_quan_ly=None,
+                                                          ho_so_so=None)
     dot.trang_thai = DotNopLuu.TrangThai.NHAP
     dot.ly_do_tra_lai = ly_do.strip()
     dot.save()
+    _ghi(NhatKyHeThong.HanhDong.SUA, nguoi_dung, dot, f"Lưu trữ trả lại đơn vị đợt nộp lưu {dot.pk}: {ly_do.strip()}")
 
 
 def goi_y_so(phong, so_luong):
@@ -191,8 +194,9 @@ def tiep_nhan_dot(dot, nguoi_dung, phong, danh_so, ky_hieu=None):
         raise ValidationError("Số quản lý và hồ sơ số phải là số nguyên dương.")
     if len(set(so_ql)) != len(so_ql) or len(set(so_hs)) != len(so_hs):
         raise ValidationError("Có số bị lặp trong đợt.")
-    trung_ql = set(phong.ho_so.filter(so_quan_ly__in=so_ql).values_list("so_quan_ly", flat=True))
-    trung_hs = set(phong.ho_so.filter(ho_so_so__in=so_hs).values_list("ho_so_so", flat=True))
+    khac = phong.ho_so.exclude(pk__in=danh_so)  # nhập lại sau khi bị trả: bỏ qua số của chính các hồ sơ này
+    trung_ql = set(khac.filter(so_quan_ly__in=so_ql).values_list("so_quan_ly", flat=True))
+    trung_hs = set(khac.filter(ho_so_so__in=so_hs).values_list("ho_so_so", flat=True))
     if trung_ql or trung_hs:
         raise ValidationError(
             "Số đã dùng trong phông: " + ", ".join([f"số quản lý {x}" for x in sorted(trung_ql)]
@@ -201,12 +205,97 @@ def tiep_nhan_dot(dot, nguoi_dung, phong, danh_so, ky_hieu=None):
         h.phong = phong
         h.ma = ky_hieu[h.pk]
         h.so_quan_ly, h.ho_so_so = danh_so[h.pk]
-        h.trang_thai = TT.DA_NOP_LUU
-        h.save()
-    dot.trang_thai = DotNopLuu.TrangThai.DA_TIEP_NHAN
+        h.save()  # hồ sơ vẫn "chờ tiếp nhận" đến khi lãnh đạo phê duyệt; số và ký hiệu đã giữ chỗ trong phông
+    dot.trang_thai = DotNopLuu.TrangThai.CHO_KIEM_SOAT
     dot.nguoi_tiep_nhan = nguoi_dung
     dot.thoi_diem_tiep_nhan = timezone.now()
+    dot.nguoi_kiem_soat = dot.nguoi_duyet = None
+    dot.thoi_diem_kiem_soat = dot.thoi_diem_duyet = None
     dot.save()
+    _ghi(NhatKyHeThong.HanhDong.SUA, nguoi_dung, dot, f"Lưu trữ nhập đợt nộp lưu {dot.pk} ({len(ds)} hồ sơ), "
+                                                      "chuyển kiểm soát")
+
+
+def _ly_do(ly_do):
+    ly_do = (ly_do or "").strip()
+    if not ly_do:
+        raise ValidationError("Phải ghi lý do.")
+    return ly_do[:2000]
+
+
+@transaction.atomic
+def kiem_soat_dot(dot, nguoi_dung, dat, ly_do=""):
+    """Cấp kiểm soát: đạt thì chuyển lãnh đạo phê duyệt; không đạt thì trả lại cấp nhập (có lý do).
+    Người nhập đợt không tự kiểm soát."""
+    dot = DotNopLuu.objects.select_for_update(of=("self",)).get(pk=dot.pk)
+    if dot.trang_thai != DotNopLuu.TrangThai.CHO_KIEM_SOAT:
+        raise ValidationError("Đợt này không ở bước chờ kiểm soát.")
+    if nguoi_dung.pk in {dot.nguoi_tiep_nhan_id, dot.nguoi_lap_id, dot.nguoi_gui_id}:
+        raise ValidationError("Không tự kiểm soát đợt do chính mình lập, gửi hoặc nhập.")
+    if dat:
+        dot.trang_thai = DotNopLuu.TrangThai.CHO_PHE_DUYET
+        dot.nguoi_kiem_soat, dot.thoi_diem_kiem_soat = nguoi_dung, timezone.now()
+        mo_ta = f"Kiểm soát đạt đợt nộp lưu {dot.pk}, chuyển lãnh đạo phê duyệt"
+    else:
+        ly_do = _ly_do(ly_do)
+        dot.trang_thai = DotNopLuu.TrangThai.CHO_TIEP_NHAN
+        dot.ly_do_tra_lai = f"Kiểm soát trả lại: {ly_do}"
+        mo_ta = f"Kiểm soát trả lại cấp nhập đợt nộp lưu {dot.pk}: {ly_do}"
+    dot.save()
+    _ghi(NhatKyHeThong.HanhDong.SUA, nguoi_dung, dot, mo_ta)
+
+
+@transaction.atomic
+def phe_duyet_dot(dot, nguoi_dung, dat, ly_do=""):
+    """Cấp phê duyệt (lãnh đạo): duyệt thì hồ sơ thành "đã nộp lưu", được nhập kho; không duyệt thì trả lại cấp
+    kiểm soát (có lý do). Người nhập hoặc kiểm soát đợt không tự duyệt."""
+    dot = DotNopLuu.objects.select_for_update(of=("self",)).get(pk=dot.pk)
+    if dot.trang_thai != DotNopLuu.TrangThai.CHO_PHE_DUYET:
+        raise ValidationError("Đợt này không ở bước chờ phê duyệt.")
+    if nguoi_dung.pk in {dot.nguoi_tiep_nhan_id, dot.nguoi_kiem_soat_id, dot.nguoi_lap_id, dot.nguoi_gui_id}:
+        raise ValidationError("Không tự phê duyệt đợt do chính mình lập, gửi, nhập hoặc kiểm soát.")
+    if dat:
+        n = dot.ho_so.filter(trang_thai=TT.CHO_TIEP_NHAN).update(trang_thai=TT.DA_NOP_LUU)
+        dot.trang_thai = DotNopLuu.TrangThai.DA_TIEP_NHAN
+        dot.nguoi_duyet, dot.thoi_diem_duyet = nguoi_dung, timezone.now()
+        mo_ta = f"Lãnh đạo phê duyệt đợt nộp lưu {dot.pk} ({n} hồ sơ), được nhập kho"
+    else:
+        ly_do = _ly_do(ly_do)
+        dot.trang_thai = DotNopLuu.TrangThai.CHO_KIEM_SOAT
+        dot.nguoi_kiem_soat = dot.thoi_diem_kiem_soat = None
+        dot.ly_do_tra_lai = f"Lãnh đạo trả lại: {ly_do}"
+        mo_ta = f"Lãnh đạo trả lại cấp kiểm soát đợt nộp lưu {dot.pk}: {ly_do}"
+    dot.save()
+    _ghi(NhatKyHeThong.HanhDong.SUA, nguoi_dung, dot, mo_ta)
+
+
+# Ai được hủy một hồ sơ trong đợt ở từng bước (người dùng 06/12/2026: chưa phê duyệt thì cấp đang giữ được xóa).
+QUYEN_HUY_THEO_BUOC = {"CHO_TIEP_NHAN": "ho_so.tiep_nhan", "CHO_KIEM_SOAT": "ho_so.kiem_soat_nop_luu",
+                       "CHO_PHE_DUYET": "ho_so.duyet_nop_luu"}
+
+
+@transaction.atomic
+def huy_ho_so_trong_dot(ho_so, nguoi_dung, ly_do):
+    """Cấp lưu trữ đang giữ đợt (nhập, kiểm soát hoặc phê duyệt) hủy một hồ sơ chưa được phê duyệt. Không xóa khỏi cơ
+    sở dữ liệu: chuyển "Hủy nhập", bỏ phông, số, ký hiệu đã giữ chỗ; ghi nhật ký kèm lý do."""
+    from apps.tai_khoan.phan_quyen import co_quyen
+
+    ly_do = _ly_do(ly_do)
+    hs = HoSo.objects.select_for_update(of=("self",)).select_related("dot_nop_luu").get(pk=ho_so.pk)
+    dot = hs.dot_nop_luu
+    quyen = QUYEN_HUY_THEO_BUOC.get(dot.trang_thai if dot else "")
+    if hs.trang_thai != TT.CHO_TIEP_NHAN or not quyen:
+        raise ValidationError("Chỉ hủy được hồ sơ của đợt đang ở lưu trữ, chưa được phê duyệt.")
+    if not co_quyen(nguoi_dung, quyen):
+        raise ValidationError("Đợt đang ở bước khác, bạn không phải người xử lý bước này.")
+    truoc = {"trang_thai": hs.trang_thai, "ma": hs.ma, "phong": hs.phong_id, "so_quan_ly": hs.so_quan_ly,
+             "ho_so_so": hs.ho_so_so}
+    hs.trang_thai = TT.HUY_NHAP
+    hs.phong, hs.so_quan_ly, hs.ho_so_so = None, None, None
+    hs.save()
+    _ghi(NhatKyHeThong.HanhDong.SUA, nguoi_dung, hs, f"Hủy hồ sơ trong đợt nộp lưu {dot.pk} ({dot.trang_thai}): "
+                                                     f"{ly_do}", du_lieu_truoc=truoc,
+         du_lieu_sau={"trang_thai": TT.HUY_NHAP})
 
 
 # ---------------- Nhập kho ----------------

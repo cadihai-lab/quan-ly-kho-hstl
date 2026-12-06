@@ -21,8 +21,8 @@
   <li class="badge {% if tt == 'NHAP' and not ct %}text-bg-primary{% else %}text-bg-light{% endif %}">1. Đang lập</li>
   <li class="badge {% if tt == 'NHAP' and ct and not hs.dot_nop_luu_id %}text-bg-primary{% else %}text-bg-light{% endif %}">2. Đã kết thúc</li>
   <li class="badge {% if tt == 'NHAP' and hs.dot_nop_luu_id %}text-bg-primary{% else %}text-bg-light{% endif %}">3. Trong đợt nộp lưu, phòng chưa gửi</li>
-  <li class="badge {% if tt == 'CHO_TIEP_NHAN' %}text-bg-primary{% else %}text-bg-light{% endif %}">4. Đã gửi, chờ lưu trữ tiếp nhận</li>
-  <li class="badge {% if tt != 'NHAP' and tt != 'CHO_TIEP_NHAN' and tt != 'HUY_NHAP' %}text-bg-primary{% else %}text-bg-light{% endif %}">5. Lưu trữ đã tiếp nhận</li>
+  <li class="badge {% if tt == 'CHO_TIEP_NHAN' %}text-bg-primary{% else %}text-bg-light{% endif %}">4. Lưu trữ nhập, kiểm soát, phê duyệt</li>
+  <li class="badge {% if tt != 'NHAP' and tt != 'CHO_TIEP_NHAN' and tt != 'HUY_NHAP' %}text-bg-primary{% else %}text-bg-light{% endif %}">5. Đã phê duyệt, vào kho</li>
 {% endwith %}</ol>
 {% if hs.trang_thai == 'HUY_NHAP' %}<div class="alert alert-secondary small">Hồ sơ đã hủy (không nộp lưu). Thông tin vẫn được giữ trên hệ thống.</div>
 {% elif hs.trang_thai != 'NHAP' %}<div class="alert alert-info small">Hồ sơ {{ hs.get_trang_thai_display|lower }}{% if hs.dot_nop_luu_id %} (đợt nộp lưu số {{ hs.dot_nop_luu_id }}){% endif %}. Phòng không sửa được nữa.</div>{% endif %}
