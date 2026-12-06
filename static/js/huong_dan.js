@@ -216,8 +216,12 @@
         chu_thich.appendChild(tao("div", "hd-ct-nhap-tieu-de", "Cách nhập"));
         var ul = tao("ul", "hd-ct-nhap"); b.nhap.forEach(function (n) { ul.appendChild(tao("li", "", n)); }); chu_thich.appendChild(ul);
       }
-      var e = dung_trang ? tim(b) : null;
-      if (!dung_trang) {
+      // Đang ở trang danh sách còn bước nằm ở trang chi tiết: chỉ vào mục cần bấm để mở trang chi tiết.
+      var tren_ds = !dung_trang && !!b.trang_chon && location.pathname === b.url;
+      var e = dung_trang ? tim(b) : (tren_ds ? tim({ chon: b.trang_chon, chu: b.trang_chu }) : null);
+      if (tren_ds) {
+        chu_thich.appendChild(tao("p", "hd-ct-luu-y", b.trang_noi || "Mở mục cần làm từ danh sách này."));
+      } else if (!dung_trang) {
         chu_thich.appendChild(tao("p", "hd-ct-luu-y", "Bước này làm ở một trang khác."));
       } else if (!e && b.chon) {
         chu_thich.appendChild(tao("p", "hd-ct-luu-y", b.khi ? b.khi : "Chưa thấy phần này trên trang. Có thể bạn chưa có quyền hoặc hồ sơ chưa ở bước này."));
@@ -226,10 +230,10 @@
       var truoc = tao("button", "btn btn-sm btn-outline-secondary", "Trước"); truoc.type = "button"; truoc.disabled = i === 0;
       truoc.onclick = function () { chuyen(g, i - 1); };
       hang.appendChild(truoc);
-      if (!dung_trang) {
+      if (!dung_trang && !tren_ds) {
         var mo = tao("a", "btn btn-sm btn-success", "Mở trang này"); mo.href = b.url; hang.appendChild(mo);
       }
-      var tiep = tao("button", "btn btn-sm " + (dung_trang ? "btn-success" : "btn-outline-secondary"), i === g.buoc.length - 1 ? "Xong" : "Bước tiếp");
+      var tiep = tao("button", "btn btn-sm " + (dung_trang || tren_ds ? "btn-success" : "btn-outline-secondary"), i === g.buoc.length - 1 ? "Xong" : "Bước tiếp");
       tiep.type = "button";
       tiep.onclick = function () { if (i === g.buoc.length - 1) thoat(); else chuyen(g, i + 1); };
       hang.appendChild(tiep);
