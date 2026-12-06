@@ -8,6 +8,18 @@
   {% if hs.trang_thai == "NHAP" %}<a class="btn btn-sm btn-outline-primary" href="{% url 'ho_so_lap' hs.pk %}">Lập hồ sơ, in M01–M03</a>{% endif %}{% if hs.trang_thai != "NHAP" and hs.ma and hs.nguon != "DU_LIEU_CU" %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'ho_so_in_lap' hs.pk 'm01' %}">In bìa M01</a>{% endif %}
   {% if sua_duoc %}<a class="btn btn-sm btn-outline-success" href="{% url 'ho_so_sua' hs.pk %}">Sửa</a>{% endif %}</div>
 </div>
+{% if de_xuat %}{% if de_xuat.cho %}<div class="alert alert-warning small">
+<strong>Đang chờ lãnh đạo duyệt xóa hồ sơ này.</strong> {{ de_xuat.cho.nguoi_de_xuat.ho_ten|default:de_xuat.cho.nguoi_de_xuat.username }} đề xuất lúc {{ de_xuat.cho.thoi_diem_de_xuat|date:"d/m/Y H:i" }}. Lý do: {{ de_xuat.cho.ly_do }}
+<form method="post" action="{% url 'de_xuat_xoa_xu_ly' de_xuat.cho.pk %}" class="d-flex flex-wrap gap-2 mt-2">{% csrf_token %}<input type="hidden" name="ve" value="{{ request.path }}">
+{% if de_xuat.cho.nguoi_de_xuat_id == request.user.pk %}<button class="btn btn-sm btn-outline-secondary" name="hanh_dong" value="rut">Rút lại đề xuất</button>
+{% elif 'ho_so.duyet_xoa' in quyen %}<input class="form-control form-control-sm w-auto flex-grow-1" name="ly_do" placeholder="Lý do (bắt buộc khi không duyệt)" aria-label="Lý do không duyệt">
+<button class="btn btn-sm btn-danger" name="hanh_dong" value="duyet" onclick="return confirm('Duyệt xóa hồ sơ này? Hồ sơ sẽ biến khỏi danh sách (nhật ký vẫn giữ).')">Duyệt xóa</button>
+<button class="btn btn-sm btn-outline-secondary" name="hanh_dong" value="tu_choi">Không duyệt</button>{% endif %}</form></div>
+{% elif de_xuat.de_xuat_duoc %}<details class="mb-2"><summary class="small text-danger">Đề xuất xóa hồ sơ này</summary>
+<form method="post" action="{% url 'ho_so_de_xuat_xoa' hs.pk %}" class="card card-body mt-1 col-md-8">{% csrf_token %}
+<p class="small text-muted mb-2">Hồ sơ đã được duyệt hoặc đã vào kho nên không xóa ngay được. Ghi lý do rồi gửi Lãnh đạo lưu trữ: khi lãnh đạo duyệt, hồ sơ biến khỏi danh sách (dữ liệu và nhật ký vẫn giữ). Nếu chỉ sai tên thì bấm Sửa, không cần xóa.</p>
+<textarea class="form-control mb-2" name="ly_do" rows="2" required placeholder="Lý do đề xuất xóa" aria-label="Lý do đề xuất xóa"></textarea>
+<div><button class="btn btn-sm btn-outline-danger">Gửi đề xuất xóa</button></div></form></details>{% endif %}{% endif %}
 {% for d in xet_huy %}<div class="alert alert-{% if d.da_huy %}secondary{% else %}warning{% endif %} small">{% if d.da_huy %}Đã tiêu hủy{% else %}Có trong danh mục xét hủy{% endif %} theo <a href="{% url 'dot_xet_huy_chi_tiet' d.dot_id %}">{{ d.dot }}</a> ({{ d.dot.get_trang_thai_display|lower }}){% if d.giu_lai %}: Hội đồng đề nghị giữ lại{% endif %}.</div>{% endfor %}
 {% if dang_dung %}<div class="alert alert-info small">Đang được sử dụng theo phiếu yêu cầu số {{ dang_dung.pk }} ({{ dang_dung.get_hinh_thuc_display|lower }}){% if dang_dung.han_tra %}, hạn trả {{ dang_dung.han_tra|date:"d/m/Y" }}{% endif %}.</div>{% endif %}
 {% if hs.can_ra_soat %}<div class="alert alert-warning"><strong>Cần rà soát:</strong><ul class="mb-0">{% for d in hs.can_ra_soat.splitlines %}<li>{{ d }}</li>{% endfor %}</ul></div>{% endif %}

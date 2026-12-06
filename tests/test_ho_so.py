@@ -647,3 +647,118 @@ class GanThoiHanTheoNhomTest(CoSo):
         self.client.force_login(self.luu_tru)
         r = self.client.post(reverse("ho_so_thoi_han_lo"), {"id": [h.pk for h in ds], "ve": "https://xau.example/"})
         self.assertNotIn("xau.example", r.context["quay_lai"])
+
+
+class DeXuatXoaTest(CoSo):
+    """Hồ sơ đã duyệt hoặc đã vào kho chỉ xóa theo đề xuất của cán bộ lưu trữ, lãnh đạo duyệt."""
+
+    def setUp(self):
+        self.vitri = ViTri.objects.create(ma="K1", ten="Kho 1", loai="KHO", don_vi_quan_ly=self.th)
+        self.ngan = ViTri.objects.create(ma="K1-N1", ten="Ngăn 1", loai="NGAN", vi_tri_cha=self.vitri)
+        self.hop = kho.tao_hop(Hop(ma="H-001", vi_tri=self.ngan, don_vi=self.th), self.ql_kho)
+        dot = self.dot_co_ho_so(2)
+        hs_dv.gui_dot(dot, self.lap_th)
+        self.tiep_nhan(dot)
+        self.ds = list(HoSo.objects.order_by("id"))
+        self.lanh_dao2 = self.tao("lanhdao2", "LANH_DAO_LUU_TRU")
+
+    def test_de_xuat_roi_duyet_xoa_hs_da_duyet(self):
+        hs = self.ds[0]
+        self.assertEqual(hs.trang_thai, TT.DA_NOP_LUU)
+        self.client.force_login(self.luu_tru)
+        self.assertContains(self.client.get(reverse("ho_so_chi_tiet", args=[hs.pk])), "Đề xuất xóa hồ sơ này")
+        # không ghi lý do thì không gửi được
+        self.client.post(reverse("ho_so_de_xuat_xoa", args=[hs.pk]), {"ly_do": " "})
+        self.assertFalse(hs.de_xuat_xoa.exists())
+        self.client.post(reverse("ho_so_de_xuat_xoa", args=[hs.pk]), {"ly_do": "Nhập nhầm hồ sơ"})
+        dx = hs.de_xuat_xoa.get()
+        hs.refresh_from_db()
+        self.assertEqual((dx.trang_thai, hs.trang_thai), ("CHO_DUYET", TT.DA_NOP_LUU))  # chưa xóa
+        # đề xuất lần hai khi đang chờ: không tạo thêm
+        self.client.post(reverse("ho_so_de_xuat_xoa", args=[hs.pk]), {"ly_do": "Lại"})
+        self.assertEqual(hs.de_xuat_xoa.count(), 1)
+        # người đề xuất không tự duyệt; cán bộ lưu trữ không có quyền duyệt
+        self.client.post(reverse("de_xuat_xoa_xu_ly", args=[dx.pk]), {"hanh_dong": "duyet"})
+        self.assertEqual(self.client.get(reverse("de_xuat_xoa_ds")).status_code, 200)
+        dx.refresh_from_db()
+        self.assertEqual(dx.trang_thai, "CHO_DUYET")
+        # lãnh đạo duyệt
+        self.client.force_login(self.lanh_dao)
+        self.assertContains(self.client.get(reverse("de_xuat_xoa_ds")), "Nhập nhầm hồ sơ")
+        self.client.post(reverse("de_xuat_xoa_xu_ly", args=[dx.pk]), {"hanh_dong": "duyet"})
+        dx.refresh_from_db()
+        hs.refresh_from_db()
+        self.assertEqual((dx.trang_thai, hs.trang_thai, dx.nguoi_duyet_id), ("DA_DUYET", TT.HUY_NHAP, self.lanh_dao.pk))
+        self.assertEqual(hs.so_quan_ly is not None, True)  # giữ số để đối chiếu
+        self.assertNotIn(hs, [h for h in ho_so_trong_pham_vi_test(self.lanh_dao)])
+
+    def test_nguoi_de_xuat_khong_tu_duyet(self):
+        hs = self.ds[0]
+        u = self.tao("ldkiem", "LANH_DAO_LUU_TRU")
+        from apps.tai_khoan.models import PhanCong, VaiTro
+
+        PhanCong.objects.create(nguoi_dung=u, vai_tro=VaiTro.objects.get(ma="CAN_BO_LUU_TRU"))
+        dx = hs_dv.de_xuat_xoa(hs, u, "Sai")
+        with self.assertRaises(ValidationError):
+            hs_dv.xu_ly_de_xuat_xoa(dx, u, "duyet")
+        hs_dv.xu_ly_de_xuat_xoa(dx, self.lanh_dao2, "duyet")
+        hs.refresh_from_db()
+        self.assertEqual(hs.trang_thai, TT.HUY_NHAP)
+
+    def test_khong_duyet_giu_nguyen_va_phai_co_ly_do(self):
+        hs = self.ds[0]
+        dx = hs_dv.de_xuat_xoa(hs, self.luu_tru, "Sai")
+        with self.assertRaises(ValidationError):
+            hs_dv.xu_ly_de_xuat_xoa(dx, self.lanh_dao, "tu_choi", "")
+        hs_dv.xu_ly_de_xuat_xoa(dx, self.lanh_dao, "tu_choi", "Hồ sơ đúng")
+        hs.refresh_from_db()
+        dx.refresh_from_db()
+        self.assertEqual((hs.trang_thai, dx.trang_thai, dx.ly_do_tu_choi), (TT.DA_NOP_LUU, "TU_CHOI", "Hồ sơ đúng"))
+        hs_dv.de_xuat_xoa(hs, self.luu_tru, "Đề xuất lại")  # được đề xuất lại sau khi bị từ chối
+
+    def test_hs_trong_kho_duoc_go_khoi_hop(self):
+        hs = self.ds[0]
+        HoSo.objects.filter(pk=hs.pk).update(trang_thai=TT.TRONG_KHO, hop=self.hop)
+        hs.refresh_from_db()
+        dx = hs_dv.de_xuat_xoa(hs, self.luu_tru, "Nhập nhầm")
+        hs_dv.xu_ly_de_xuat_xoa(dx, self.lanh_dao, "duyet")
+        hs.refresh_from_db()
+        dx.refresh_from_db()
+        self.assertEqual((hs.trang_thai, hs.hop_id), (TT.HUY_NHAP, None))
+        self.assertIn("H-001", dx.noi_dat_cu)
+
+    def test_khong_de_xuat_khi_dang_dung_hoac_chua_duyet_hoac_khong_quyen(self):
+        from apps.khai_thac.models import PhieuYeuCau
+
+        hs = self.ds[0]
+        # không có quyền
+        with self.assertRaises(ValidationError):
+            hs_dv.de_xuat_xoa(hs, self.lap_th, "Sai")
+        # hồ sơ chưa duyệt: dùng cách hủy ở bước đang xử lý
+        moi = HoSo.objects.create(don_vi=self.th, ma="X-1", tieu_de="Mới", loai_ho_so=self.loai_vv,
+                                  trang_thai=TT.CHO_TIEP_NHAN, thoi_han_loai="VINH_VIEN", thoi_han_hien_thi="Vĩnh viễn")
+        self.assertIsNotNone(hs_dv.ly_do_khong_de_xuat_xoa(moi))
+        # đang có phiếu khai thác chưa xong
+        p = PhieuYeuCau.objects.create(ho_ten="A", so_luong=1, nguoi_lap=self.lap_th, trang_thai=PhieuYeuCau.TrangThai.DANG_SU_DUNG,
+                                       hinh_thuc="TAI_CHO")
+        p.ho_so.add(hs)
+        self.assertIn("phiếu khai thác", hs_dv.ly_do_khong_de_xuat_xoa(hs))
+        # đã duyệt xóa thì không còn đề xuất được nữa
+        PhieuYeuCau.objects.filter(pk=p.pk).update(trang_thai=PhieuYeuCau.TrangThai.HOAN_TAT)
+        dx = hs_dv.de_xuat_xoa(hs, self.luu_tru, "Sai")
+        hs_dv.xu_ly_de_xuat_xoa(dx, self.lanh_dao, "duyet")
+        hs.refresh_from_db()
+        self.assertIsNotNone(hs_dv.ly_do_khong_de_xuat_xoa(hs))
+
+    def test_nguoi_dung_thuong_khong_vao_duoc(self):
+        self.client.force_login(self.nsd)
+        self.assertEqual(self.client.get(reverse("de_xuat_xoa_ds")).status_code, 403)
+        self.client.force_login(self.lap_th)
+        self.assertEqual(self.client.post(reverse("ho_so_de_xuat_xoa", args=[self.ds[0].pk]),
+                                          {"ly_do": "x"}).status_code, 403)
+
+
+def ho_so_trong_pham_vi_test(user):
+    from apps.ho_so.views import ho_so_trong_pham_vi
+
+    return ho_so_trong_pham_vi(user)

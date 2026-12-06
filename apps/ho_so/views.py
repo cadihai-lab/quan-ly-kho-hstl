@@ -31,6 +31,8 @@ class QH:
     TIEP_NHAN = "ho_so.tiep_nhan"
     KIEM_SOAT = "ho_so.kiem_soat_nop_luu"
     DUYET = "ho_so.duyet_nop_luu"
+    DE_XUAT_XOA = "ho_so.de_xuat_xoa"
+    DUYET_XOA = "ho_so.duyet_xoa"
     DU_LIEU_CU = "ho_so.nhap_du_lieu_cu"
     NHAP_KHO = "kho.nhap_kho"
 
@@ -40,7 +42,8 @@ def _pham_vi_xem(user):
     pcs = list(phan_cong_hieu_luc(user))
     # Chi nhánh xác nhận 02/12/2026: phòng ban xem thông tin hồ sơ của phòng mình (theo đơn vị của tài khoản).
     tap = {user.don_vi_id} if user.don_vi_id else set()
-    for ma in (QH.XEM_TAT_CA, QH.XEM_DON_VI, QH.LAP, QH.TIEP_NHAN, QH.KIEM_SOAT, QH.DUYET):
+    for ma in (QH.XEM_TAT_CA, QH.XEM_DON_VI, QH.LAP, QH.TIEP_NHAN, QH.KIEM_SOAT, QH.DUYET, QH.DE_XUAT_XOA,
+               QH.DUYET_XOA):
         pv = _pham_vi_cua(pcs, ma)
         if pv is None:
             return None
@@ -50,7 +53,8 @@ def _pham_vi_xem(user):
 
 def _co_the_xem(user):
     return bool(user.don_vi_id) or any(co_quyen(user, m) for m in (QH.XEM_TAT_CA, QH.XEM_DON_VI, QH.LAP, QH.TIEP_NHAN,
-                                                                         QH.KIEM_SOAT, QH.DUYET))
+                                                                         QH.KIEM_SOAT, QH.DUYET, QH.DE_XUAT_XOA,
+                                                                         QH.DUYET_XOA))
 
 
 def ho_so_trong_pham_vi(user):
@@ -229,10 +233,20 @@ def ho_so_chi_tiet(request, pk):
     return render(request, "ho_so/ho_so_chi_tiet.html", {"hs": hs, "sua_duoc": _sua_duoc(u, hs),
                                                          "lich_su": lich_su, "dang_dung": dang_dung,
                                                          "xet_huy": xet_huy, "doi_noi_dat": doi_noi_dat,
+                                                         "de_xuat": _thong_tin_de_xuat_xoa(u, hs),
                                                          "sua_thoi_han": co_quyen(u, QH.TIEP_NHAN)
                                                          and thoi_han.ly_do_khong_sua(hs) is None,
                                                          "in_nhan": bool(hs.ma) and any(co_quyen(u, m)
                                                                                         for m in _DUOC_IN_NHAN)})
+
+
+def _thong_tin_de_xuat_xoa(u, hs):
+    """Cho trang chi tiết: đề xuất đang chờ (nếu có) và có hiện nút đề xuất xóa không."""
+    if not (co_quyen(u, QH.DE_XUAT_XOA) or co_quyen(u, QH.DUYET_XOA)):
+        return None
+    cho = hs.de_xuat_xoa.filter(trang_thai="CHO_DUYET").select_related("nguoi_de_xuat").first()
+    de_xuat_duoc = co_quyen(u, QH.DE_XUAT_XOA) and dich_vu.ly_do_khong_de_xuat_xoa(hs) is None
+    return {"cho": cho, "de_xuat_duoc": de_xuat_duoc}
 
 
 def _sua_duoc(user, hs):
@@ -1065,3 +1079,63 @@ def ho_so_thoi_han_lo(request):
         messages.error(request, "Không có hồ sơ nào sửa được thời hạn trong lựa chọn này.")
     ctx["form"] = form
     return render(request, "ho_so/thoi_han_lo.html", ctx)
+
+
+# ---------------- Đề xuất xóa hồ sơ đã duyệt hoặc đã vào kho ----------------
+
+def _yeu_cau_xoa(view):
+    def _v(request, *a, **kw):
+        from django.contrib.auth.views import redirect_to_login
+
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path())
+        if not (co_quyen(request.user, QH.DE_XUAT_XOA) or co_quyen(request.user, QH.DUYET_XOA)):
+            return tu_choi(request, "Thiếu quyền đề xuất hoặc duyệt xóa hồ sơ")
+        return view(request, *a, **kw)
+
+    _v.__name__ = view.__name__
+    return _v
+
+
+@_yeu_cau_xoa
+def de_xuat_xoa_ds(request):
+    from .models import DeXuatXoa
+
+    pv = ho_so_trong_pham_vi(request.user).values("pk")
+    qs = DeXuatXoa.objects.filter(ho_so__in=pv).select_related("ho_so", "nguoi_de_xuat", "nguoi_duyet")
+    return render(request, "ho_so/de_xuat_xoa_ds.html", {
+        "cho": qs.filter(trang_thai=DeXuatXoa.TrangThai.CHO_DUYET),
+        "da_xu_ly": qs.exclude(trang_thai=DeXuatXoa.TrangThai.CHO_DUYET)[:50],
+        "duyet_duoc": co_quyen(request.user, QH.DUYET_XOA)})
+
+
+@require_POST
+@yeu_cau_quyen(QH.DE_XUAT_XOA)
+def ho_so_de_xuat_xoa(request, pk):
+    hs = get_object_or_404(ho_so_trong_pham_vi(request.user), pk=pk)
+    try:
+        dich_vu.de_xuat_xoa(hs, request.user, request.POST.get("ly_do", ""))
+    except ValidationError as e:
+        messages.error(request, " ".join(e.messages))
+    else:
+        messages.success(request, "Đã gửi đề xuất xóa. Hồ sơ vẫn giữ nguyên cho đến khi Lãnh đạo lưu trữ duyệt.")
+    return redirect("ho_so_chi_tiet", pk=hs.pk)
+
+
+@require_POST
+@_yeu_cau_xoa
+def de_xuat_xoa_xu_ly(request, pk):
+    from .models import DeXuatXoa
+
+    dx = get_object_or_404(DeXuatXoa.objects.filter(ho_so__in=ho_so_trong_pham_vi(request.user).values("pk")), pk=pk)
+    hanh_dong = request.POST.get("hanh_dong", "")
+    try:
+        dich_vu.xu_ly_de_xuat_xoa(dx, request.user, hanh_dong, request.POST.get("ly_do", ""))
+    except ValidationError as e:
+        messages.error(request, " ".join(e.messages))
+    else:
+        messages.success(request, {"duyet": "Đã duyệt: hồ sơ đã được xóa khỏi danh sách (nhật ký vẫn giữ).",
+                                   "tu_choi": "Đã ghi nhận không duyệt, hồ sơ giữ nguyên.",
+                                   "rut": "Đã rút lại đề xuất."}[hanh_dong])
+    return redirect(request.POST.get("ve") if (request.POST.get("ve") or "").startswith("/") and not
+                    (request.POST.get("ve") or "").startswith("//") else "de_xuat_xoa_ds")
