@@ -43,8 +43,14 @@ def chi_so(user):
         ]
         if co_quyen(user, "ho_so.tiep_nhan"):
             n = dot_trong_pham_vi(user).filter(trang_thai=DotNopLuu.TrangThai.CHO_TIEP_NHAN).count()
-            viec.append(_viec("Đợt nộp lưu chờ tiếp nhận", n,
+            viec.append(_viec("Đợt nộp lưu chờ lưu trữ nhập", n,
                               f"{reverse('dot_nop_luu_ds')}?trang_thai={DotNopLuu.TrangThai.CHO_TIEP_NHAN}"))
+        cho = (("ho_so.kiem_soat_nop_luu", DotNopLuu.TrangThai.CHO_KIEM_SOAT, "Đợt nộp lưu chờ kiểm soát"),
+               ("ho_so.duyet_nop_luu", DotNopLuu.TrangThai.CHO_PHE_DUYET, "Đợt nộp lưu chờ phê duyệt"))
+        for quyen, tt, ten in cho:
+            if co_quyen(user, quyen):
+                n = dot_trong_pham_vi(user).filter(trang_thai=tt).count()
+                viec.append(_viec(ten, n, f"{reverse('dot_nop_luu_ds')}?trang_thai={tt}"))
         if co_quyen(user, "ho_so.tiep_nhan") or co_quyen(user, "kho.nhap_kho"):
             viec.append(_viec("Hồ sơ đã nộp lưu, chưa xếp vào kho", d["chua_vao_kho"],
                               f"{ds}?trang_thai={HS.DA_NOP_LUU}"))

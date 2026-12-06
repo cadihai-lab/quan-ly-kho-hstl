@@ -1,17 +1,35 @@
 {% extends "base.html" %}
-{% block title %}Tiếp nhận đợt {{ dot.pk }}{% endblock %}
+{% block title %}Nhập đợt nộp lưu {{ dot.pk }}{% endblock %}
 {% block content %}
-<h1 class="h5">Tiếp nhận đợt nộp lưu số {{ dot.pk }} · {{ dot.don_vi.ten }}</h1>
-<form method="get" class="mb-2 col-md-5"><label class="form-label small">Phông</label><select class="form-select" name="phong" onchange="this.form.submit()">
-{% for p in ds_phong %}<option value="{{ p.pk }}" {% if p == phong %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></form>
-<p class="small text-muted">Số gợi ý là số tiếp theo trong phông {{ phong.so }}. Sửa được; hệ thống chặn số đã dùng.
-Ký hiệu thông tin (mã hồ sơ) do cán bộ lưu trữ ghi cho từng hồ sơ, từng tập; hệ thống không tự đặt, chỉ chặn trống và trùng trong đơn vị. Nhãn QR và bìa M01 in sau khi tiếp nhận.</p>
+<h1 class="h5">Lưu trữ nhập đợt nộp lưu số {{ dot.pk }} · {{ dot.don_vi.ten }}</h1>
+<p class="small text-muted">Bước 2 trong 4 bước của lưu trữ: <b>nhập</b> → kiểm soát → lãnh đạo phê duyệt → nhập kho. Sau khi bấm "Xác nhận nhập", đợt chuyển cho một cán bộ lưu trữ khác kiểm soát.</p>
+{% if not phong %}
+<div class="card mb-3"><div class="card-body">
+<div class="fw-semibold">Chưa có phông cho {{ don_vi_phong.ten }}</div>
+<p class="small text-muted">Mỗi đơn vị (chi nhánh) là một phông. Tạo phông một lần, các đợt sau tự chọn phông này.</p>
+<form method="post" action="{% url 'phong_ds' %}" class="col-md-6">{% csrf_token %}<input type="hidden" name="tiep" value="{{ request.path }}">
+{% include "_form.html" with form=form_phong %}<button class="btn btn-success">Tạo phông</button></form>
+</div></div>
+{% else %}
+<form method="get" class="mb-2 col-md-6"><label class="form-label small">Phông{% if phong_dv and phong == phong_dv %} (phông của {{ don_vi_phong.ten }}){% endif %}</label><select class="form-select" name="phong" onchange="this.form.submit()">
+{% for p in ds_phong %}<option value="{{ p.pk }}" {% if p == phong %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+{% if not phong_dv %}<div class="form-text">{{ don_vi_phong.ten }} chưa gắn với phông nào. <a href="{% url 'phong_sua' phong.pk %}">Gắn phông đang chọn cho đơn vị này</a> hoặc <a href="{% url 'phong_ds' %}">tạo phông mới</a>.</div>{% endif %}</form>
+<details class="mb-2" open><summary class="small fw-semibold">Cách ghi ký hiệu thông tin (mã hồ sơ)</summary>
+<div class="small text-muted mt-1">
+<p class="mb-1">QT 2719, ghi chú (2) mẫu M01: "Ký hiệu thông tin: Mã của hồ sơ". Quy trình không quy định cách đặt, nên lưu trữ đặt và giữ <b>một kiểu thống nhất</b> cho từng đơn vị:</p>
+<ul class="mb-1"><li>Không trùng trong cùng đơn vị (hệ thống chặn trùng). Mỗi tập của hồ sơ nhiều tập có ký hiệu riêng.</li>
+<li>Ký hiệu được in trên bìa M01 và nhãn QR, dùng để quét khi cho mượn, kiểm kê, tiêu hủy, nên ngắn, không dấu, không khoảng trắng.</li>
+<li>Gợi ý cách ghép (không bắt buộc): mã kho hoặc đơn vị, nhóm hồ sơ, năm, số thứ tự. Ví dụ kiểu đang dùng cho chứng từ kế toán kho Vĩnh Hiệp: VH-KTNQ-CTKT-2015-0001.</li></ul>
+{% if ky_hieu_gan_day %}<p class="mb-0">Ký hiệu {{ dot.don_vi.ten }} đã dùng gần đây: {% for m in ky_hieu_gan_day %}<code>{{ m }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% else %}<p class="mb-0">{{ dot.don_vi.ten }} chưa có hồ sơ nào có ký hiệu.</p>{% endif %}
+</div></details>
+<p class="small text-muted">Số quản lý và hồ sơ số gợi ý là số tiếp theo trong phông {{ phong.so }}; sửa được, hệ thống chặn số đã dùng.</p>
 <form method="post">{% csrf_token %}<input type="hidden" name="phong" value="{{ phong.pk }}">
-<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>Tiêu đề</th><th style="width:12rem">Ký hiệu thông tin</th><th style="width:8rem">Số quản lý</th><th style="width:8rem">Hồ sơ số</th></tr></thead><tbody>
-{% for h, sql, shs, ma in dong %}<tr><td>{{ h.tieu_de|truncatechars:90 }}{% if h.so_tap_hien_thi %} ({{ h.so_tap_hien_thi }}){% endif %}<div class="small text-muted">{{ h.thoi_han_hien_thi }}</div></td>
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>Tiêu đề</th><th style="width:14rem">Ký hiệu thông tin</th><th style="width:8rem">Số quản lý</th><th style="width:8rem">Hồ sơ số</th></tr></thead><tbody>
+{% for h, sql, shs, ma in dong %}<tr><td>{{ h.tieu_de|truncatechars:90 }}{% if h.so_tap_hien_thi %} ({{ h.so_tap_hien_thi }}){% endif %}<div class="small text-muted">{{ h.thoi_gian_bat_dau }} – {{ h.thoi_gian_ket_thuc }} · {{ h.thoi_han_hien_thi }} · {{ h.so_to_trang }} tờ</div></td>
 <td><input class="form-control form-control-sm" name="ma_{{ h.pk }}" value="{{ ma }}" maxlength="60" required aria-label="Ký hiệu thông tin"></td>
 <td><input class="form-control form-control-sm" inputmode="numeric" name="sql_{{ h.pk }}" value="{{ sql }}" aria-label="Số quản lý"></td>
 <td><input class="form-control form-control-sm" inputmode="numeric" name="shs_{{ h.pk }}" value="{{ shs }}" aria-label="Hồ sơ số"></td></tr>{% endfor %}
 </tbody></table></div>
-<button class="btn btn-success">Xác nhận tiếp nhận</button> <a class="btn btn-link" href="{% url 'dot_nop_luu_chi_tiet' dot.pk %}">Hủy</a></form>
+<button class="btn btn-success">Xác nhận nhập, chuyển kiểm soát</button> <a class="btn btn-link" href="{% url 'dot_nop_luu_chi_tiet' dot.pk %}">Quay lại</a></form>
+{% endif %}
 {% endblock %}

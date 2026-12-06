@@ -4,26 +4,38 @@
 <h1 class="h5">Đợt nộp lưu số {{ dot.pk }} · {{ dot.don_vi.ten }}</h1>
 <p class="small mb-2"><span class="badge text-bg-{% if dot.trang_thai == 'DA_TIEP_NHAN' %}success{% elif dot.trang_thai == 'CHO_TIEP_NHAN' %}warning{% else %}secondary{% endif %}">{{ dot.get_trang_thai_display }}</span>
 {% if dot.can_cu %} · Căn cứ: {{ dot.can_cu }}{% endif %}</p>
-{% if dot.ly_do_tra_lai and dot.trang_thai == 'NHAP' %}<div class="alert alert-warning small"><strong>Lưu trữ trả lại:</strong> {{ dot.ly_do_tra_lai }}</div>{% endif %}
+<ol class="list-unstyled d-flex flex-wrap gap-1 small mb-2" aria-label="Các bước của đợt">
+{% for ma, ten in buoc %}<li class="badge {% if forloop.counter0 == so_buoc %}text-bg-primary{% elif forloop.counter0 < so_buoc %}text-bg-success{% else %}text-bg-light{% endif %}">{{ forloop.counter }}. {{ ten }}</li>{% endfor %}</ol>
+<p class="small text-muted mb-2">{% if dot.nguoi_gui %}Gửi: {{ dot.nguoi_gui.ho_ten|default:dot.nguoi_gui.username }} {{ dot.thoi_diem_gui|date:"d/m/Y H:i" }}. {% endif %}{% if dot.nguoi_tiep_nhan %}Nhập: {{ dot.nguoi_tiep_nhan.ho_ten|default:dot.nguoi_tiep_nhan.username }} {{ dot.thoi_diem_tiep_nhan|date:"d/m/Y H:i" }}. {% endif %}{% if dot.nguoi_kiem_soat %}Kiểm soát: {{ dot.nguoi_kiem_soat.ho_ten|default:dot.nguoi_kiem_soat.username }} {{ dot.thoi_diem_kiem_soat|date:"d/m/Y H:i" }}. {% endif %}{% if dot.nguoi_duyet %}Phê duyệt: {{ dot.nguoi_duyet.ho_ten|default:dot.nguoi_duyet.username }} {{ dot.thoi_diem_duyet|date:"d/m/Y H:i" }}.{% endif %}</p>
+{% if dot.ly_do_tra_lai and dot.trang_thai != 'DA_TIEP_NHAN' %}<div class="alert alert-warning small"><strong>Lần trả lại gần nhất:</strong> {{ dot.ly_do_tra_lai }}</div>{% endif %}
+{% if kiem_soat or phe_duyet %}<div class="card mb-3"><div class="card-body">
+<div class="fw-semibold mb-1">Việc của bạn: {% if kiem_soat %}kiểm soát đợt này{% else %}phê duyệt đợt này{% endif %}</div>
+<p class="small text-muted mb-2">{% if kiem_soat %}Đối chiếu ký hiệu, phông, số và hồ sơ thực tế. Đạt thì chuyển lãnh đạo phê duyệt; chưa đạt thì trả lại cán bộ nhập, ghi rõ lý do.{% else %}Phê duyệt thì các hồ sơ được lập đợt nhập kho. Chưa duyệt thì trả lại cấp kiểm soát, ghi rõ lý do.{% endif %} Hồ sơ nào không nhận thì bấm "Hủy" ở dòng đó.</p>
+<form method="post" action="{% if kiem_soat %}{% url 'dot_kiem_soat' dot.pk %}{% else %}{% url 'dot_phe_duyet' dot.pk %}{% endif %}" class="d-flex flex-wrap gap-2 align-items-start">{% csrf_token %}
+<button class="btn btn-success" name="ket_qua" value="dat">{% if kiem_soat %}Kiểm soát đạt, chuyển phê duyệt{% else %}Phê duyệt{% endif %}</button>
+<input class="form-control form-control-sm" style="max-width:24rem" name="ly_do" placeholder="Lý do (bắt buộc khi trả lại)">
+<button class="btn btn-outline-danger btn-sm" name="ket_qua" value="tra_lai">Trả lại {% if kiem_soat %}cán bộ nhập{% else %}kiểm soát{% endif %}</button></form>
+</div></div>{% endif %}
 <div class="d-flex flex-wrap gap-2 mb-3">
   {% if lap %}<a class="btn btn-sm btn-success" href="{% url 'dot_ho_so_them' dot.pk %}">Thêm hồ sơ</a>
   <a class="btn btn-sm btn-outline-success" href="{% url 'dot_ho_so_da_lap' dot.pk %}">Thêm hồ sơ phòng đã lập</a>
   <a class="btn btn-sm btn-outline-success" href="{% url 'dot_nhap_tep' dot.pk %}">Nhập từ tệp</a>
   <form method="post" action="{% url 'dot_gui' dot.pk %}">{% csrf_token %}<button class="btn btn-sm btn-primary" {% if not ds %}disabled{% endif %}>Gửi lưu trữ</button></form>{% endif %}
-  {% if tiep_nhan %}<a class="btn btn-sm btn-primary" href="{% url 'dot_tiep_nhan' dot.pk %}">Tiếp nhận và đánh số</a>{% endif %}
+  {% if tiep_nhan %}<a class="btn btn-sm btn-primary" href="{% url 'dot_tiep_nhan' dot.pk %}">Nhập: ghi ký hiệu, phông, số</a>{% endif %}
   {% if cho_nhap_kho %}<a class="btn btn-sm btn-primary" href="{% url 'nhap_kho_them' %}?tu_dot={{ dot.pk }}">Lập đợt nhập kho cho {{ cho_nhap_kho }} hồ sơ này</a>{% endif %}
   <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_in' dot.pk 'm04' %}">In M04</a>
   <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_in' dot.pk 'm05' %}">In M05</a>
-  {% if in_nhan and ds and dot.trang_thai == 'DA_TIEP_NHAN' %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'ho_so_nhan_qr' %}?{% for h in ds %}id={{ h.pk }}{% if not forloop.last %}&amp;{% endif %}{% endfor %}">In nhãn QR từng hồ sơ, từng tập</a>{% elif in_nhan and ds %}<span class="small text-muted align-self-center">Nhãn QR in sau khi lưu trữ tiếp nhận và ghi ký hiệu.</span>{% endif %}
+  {% if in_nhan and ds and dot.trang_thai == 'DA_TIEP_NHAN' %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'ho_so_nhan_qr' %}?{% for h in ds %}id={{ h.pk }}{% if not forloop.last %}&amp;{% endif %}{% endfor %}">In nhãn QR từng hồ sơ, từng tập</a>{% elif in_nhan and ds %}<span class="small text-muted align-self-center">Nhãn QR in sau khi lãnh đạo phê duyệt.</span>{% endif %}
   {% if dot.ban_quet %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'dot_ban_quet_xem' dot.pk %}">Bản quét đã ký</a>{% endif %}
 </div>
 {% if tiep_nhan %}<details class="mb-3"><summary class="small">Trả lại đơn vị</summary>
 <form method="post" action="{% url 'dot_tra_lai' dot.pk %}" class="mt-2 col-md-6">{% csrf_token %}<textarea class="form-control mb-2" name="ly_do" rows="2" required placeholder="Lý do (hồ sơ chưa đầy đủ, chưa biên mục…)"></textarea><button class="btn btn-sm btn-outline-danger">Trả lại</button></form></details>{% endif %}
-<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>#</th><th>Hồ sơ số</th><th>Mã</th><th>Tiêu đề</th><th class="d-none d-md-table-cell">Thời gian</th><th class="d-none d-md-table-cell">Thời hạn</th><th class="d-none d-md-table-cell">Số tờ</th>{% if lap %}<th></th>{% endif %}</tr></thead><tbody>
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>#</th><th>Hồ sơ số</th><th>Mã</th><th>Tiêu đề</th><th class="d-none d-md-table-cell">Thời gian</th><th class="d-none d-md-table-cell">Thời hạn</th><th class="d-none d-md-table-cell">Số tờ</th>{% if lap or huy_dong %}<th></th>{% endif %}</tr></thead><tbody>
 {% for h in ds %}<tr><td>{{ forloop.counter }}</td><td>{{ h.ho_so_so|default:"–" }}</td><td>{{ h.ma }}</td>
 <td><a href="{% url 'ho_so_chi_tiet' h.pk %}">{{ h.tieu_de|truncatechars:100 }}</a>{% if h.so_tap_hien_thi %} ({{ h.so_tap_hien_thi }}){% endif %}<div class="small text-muted d-md-none">{{ h.thoi_han_hien_thi }} · {{ h.so_to_trang }} tờ</div></td>
 <td class="d-none d-md-table-cell small">{{ h.thoi_gian_bat_dau }} – {{ h.thoi_gian_ket_thuc }}</td><td class="d-none d-md-table-cell">{{ h.thoi_han_hien_thi }}</td><td class="d-none d-md-table-cell">{{ h.so_to_trang }}</td>
-{% if lap %}<td><form method="post" action="{% url 'ho_so_huy_nhap' h.pk %}">{% csrf_token %}<button class="btn btn-sm btn-link text-danger p-0">{% if h.da_ket_thuc %}Bỏ khỏi đợt{% else %}Hủy dòng{% endif %}</button></form></td>{% endif %}</tr>
+{% if lap %}<td><form method="post" action="{% url 'ho_so_huy_nhap' h.pk %}">{% csrf_token %}<button class="btn btn-sm btn-link text-danger p-0">{% if h.da_ket_thuc %}Trả lại người lập{% else %}Hủy dòng{% endif %}</button></form></td>
+{% elif huy_dong %}<td><details><summary class="small text-danger">Hủy</summary><form method="post" action="{% url 'dot_huy_ho_so' dot.pk h.pk %}" class="mt-1">{% csrf_token %}<input class="form-control form-control-sm mb-1" name="ly_do" required placeholder="Lý do hủy"><button class="btn btn-sm btn-outline-danger">Hủy hồ sơ này</button></form></details></td>{% endif %}</tr>
 {% empty %}<tr><td colspan="8" class="text-muted">Chưa có hồ sơ.</td></tr>{% endfor %}</tbody></table></div>
 {% if tai_ban_quet %}<form method="post" enctype="multipart/form-data" action="{% url 'dot_ban_quet' dot.pk %}" class="col-md-6 mt-3">{% csrf_token %}
 <label class="form-label small">Tải bản quét M04, M05 đã ký (PDF){% if dot.ban_quet %}, thay bản cũ{% endif %}</label>

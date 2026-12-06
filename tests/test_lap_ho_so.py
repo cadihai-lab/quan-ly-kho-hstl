@@ -312,10 +312,15 @@ class NoiQuyTrinhTest(CoSo):
         self.client.force_login(self.luu_tru)
         tiep = {"phong": self.phong.pk, f"sql_{hs.pk}": "1", f"shs_{hs.pk}": "1", f"ma_{hs.pk}": "TH-NQT-1"}
         self.client.post(reverse("dot_tiep_nhan", args=[dot.pk]), tiep)
+        self.client.force_login(self.kiem_soat)
+        self.client.post(reverse("dot_kiem_soat", args=[dot.pk]), {"ket_qua": "dat"})
+        self.client.force_login(self.lanh_dao)
+        self.client.post(reverse("dot_phe_duyet", args=[dot.pk]), {"ket_qua": "dat"})
+        self.client.force_login(self.luu_tru)
         r = self.client.get(reverse("dot_nop_luu_chi_tiet", args=[dot.pk]))
         self.assertContains(r, "Lập đợt nhập kho cho 1 hồ sơ này")
         hs.refresh_from_db()
-        self.assertContains(self.client.get(reverse("ho_so_lap", args=[hs.pk])), "Lưu trữ đã tiếp nhận")
+        self.assertContains(self.client.get(reverse("ho_so_lap", args=[hs.pk])), 'text-bg-primary">5. Đã phê duyệt')
         du_lieu = {"nguoi_nhan": self.ql_kho.pk, "tinh_trang": "Tốt"}
         r = self.client.post(reverse("nhap_kho_them") + f"?tu_dot={dot.pk}", du_lieu)
         self.assertEqual(r.status_code, 302)

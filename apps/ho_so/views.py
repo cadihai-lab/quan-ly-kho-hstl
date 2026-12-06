@@ -28,6 +28,8 @@ class QH:
     XEM_TAT_CA = "ho_so.xem_tat_ca"
     LAP = "ho_so.lap_nop_luu"
     TIEP_NHAN = "ho_so.tiep_nhan"
+    KIEM_SOAT = "ho_so.kiem_soat_nop_luu"
+    DUYET = "ho_so.duyet_nop_luu"
     DU_LIEU_CU = "ho_so.nhap_du_lieu_cu"
     NHAP_KHO = "kho.nhap_kho"
 
@@ -37,7 +39,7 @@ def _pham_vi_xem(user):
     pcs = list(phan_cong_hieu_luc(user))
     # Chi nhánh xác nhận 02/12/2026: phòng ban xem thông tin hồ sơ của phòng mình (theo đơn vị của tài khoản).
     tap = {user.don_vi_id} if user.don_vi_id else set()
-    for ma in (QH.XEM_TAT_CA, QH.XEM_DON_VI, QH.LAP, QH.TIEP_NHAN):
+    for ma in (QH.XEM_TAT_CA, QH.XEM_DON_VI, QH.LAP, QH.TIEP_NHAN, QH.KIEM_SOAT, QH.DUYET):
         pv = _pham_vi_cua(pcs, ma)
         if pv is None:
             return None
@@ -46,7 +48,8 @@ def _pham_vi_xem(user):
 
 
 def _co_the_xem(user):
-    return bool(user.don_vi_id) or any(co_quyen(user, m) for m in (QH.XEM_TAT_CA, QH.XEM_DON_VI, QH.LAP, QH.TIEP_NHAN))
+    return bool(user.don_vi_id) or any(co_quyen(user, m) for m in (QH.XEM_TAT_CA, QH.XEM_DON_VI, QH.LAP, QH.TIEP_NHAN,
+                                                                         QH.KIEM_SOAT, QH.DUYET))
 
 
 def ho_so_trong_pham_vi(user):
@@ -287,12 +290,34 @@ def ho_so_huy_nhap(request, pk):
 
 # ---------------- Phông ----------------
 
+def don_vi_goc(don_vi):
+    """Đơn vị cấp trên cùng (chi nhánh) của một phòng: mỗi đơn vị như vậy là một phông."""
+    dv, n = don_vi, 0
+    while dv.don_vi_cha_id and n < 20:
+        dv, n = dv.don_vi_cha, n + 1
+    return dv
+
+
+def phong_cua_don_vi(don_vi):
+    """Phông đang dùng của đơn vị gần nhất (chính nó hoặc cấp trên) có phông."""
+    dv, n = don_vi, 0
+    while dv is not None and n < 20:
+        p = Phong.objects.filter(don_vi=dv, con_su_dung=True).first()
+        if p:
+            return p
+        dv, n = dv.don_vi_cha, n + 1
+    return None
+
+
 @yeu_cau_quyen(QH.TIEP_NHAN)
 def phong_ds(request):
     form = PhongForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Đã thêm phông.")
+        p = form.save()
+        messages.success(request, f"Đã tạo {p}.")
+        tiep = request.POST.get("tiep", "")
+        if tiep.startswith("/") and not tiep.startswith("//"):
+            return redirect(tiep)
         return redirect("phong_ds")
     ds = Phong.objects.annotate(so_ho_so=Count("ho_so"))
     return render(request, "ho_so/phong_ds.html", {"ds": ds, "form": form})
@@ -356,10 +381,18 @@ def dot_nop_luu_chi_tiet(request, pk):
     ds = dot.ho_so_hieu_luc().select_related("loai_ho_so", "phong").annotate(
         da_ket_thuc=Exists(ChungTuKetThuc.objects.filter(ho_so=OuterRef("pk")))).order_by("ho_so_so", "id")
     u = request.user
+    tt = dot.trang_thai
+    huy_quyen = dich_vu.QUYEN_HUY_THEO_BUOC.get(tt)
     return render(request, "ho_so/dot_nop_luu_chi_tiet.html", {
-        "dot": dot, "ds": ds,
+        "dot": dot, "ds": ds, "buoc": BUOC_DOT,
+        "so_buoc": [b[0] for b in BUOC_DOT].index(tt) if tt in [b[0] for b in BUOC_DOT] else 0,
         "lap": dot.sua_duoc and co_quyen(u, QH.LAP, dot.don_vi_id),
-        "tiep_nhan": dot.trang_thai == DotNopLuu.TrangThai.CHO_TIEP_NHAN and co_quyen(u, QH.TIEP_NHAN),
+        "tiep_nhan": tt == DotNopLuu.TrangThai.CHO_TIEP_NHAN and co_quyen(u, QH.TIEP_NHAN),
+        "kiem_soat": tt == DotNopLuu.TrangThai.CHO_KIEM_SOAT and co_quyen(u, QH.KIEM_SOAT)
+        and u.pk not in {dot.nguoi_tiep_nhan_id, dot.nguoi_lap_id, dot.nguoi_gui_id},
+        "phe_duyet": tt == DotNopLuu.TrangThai.CHO_PHE_DUYET and co_quyen(u, QH.DUYET)
+        and u.pk not in {dot.nguoi_tiep_nhan_id, dot.nguoi_kiem_soat_id, dot.nguoi_lap_id, dot.nguoi_gui_id},
+        "huy_dong": bool(huy_quyen) and co_quyen(u, huy_quyen),
         "tai_ban_quet": co_quyen(u, QH.LAP, dot.don_vi_id) or co_quyen(u, QH.TIEP_NHAN),
         "form_ban_quet": BanQuetForm(),
         "in_nhan": any(co_quyen(u, m) for m in _DUOC_IN_NHAN),
@@ -436,15 +469,69 @@ def dot_tra_lai(request, pk):
     return redirect("dot_nop_luu_chi_tiet", pk=dot.pk)
 
 
+# Các bước của đợt nộp lưu, hiện trên trang đợt (quy trình 3 cấp của lưu trữ, người dùng 06/12/2026).
+BUOC_DOT = [("NHAP", "Phòng lập, đầu mối giao nộp gửi"), ("CHO_TIEP_NHAN", "Lưu trữ nhập"),
+            ("CHO_KIEM_SOAT", "Kiểm soát"), ("CHO_PHE_DUYET", "Lãnh đạo phê duyệt"), ("DA_TIEP_NHAN", "Nhập kho")]
+
+
+def _xu_ly_buoc(request, pk, ham, xong):
+    dot = _lay_dot(request, pk)
+    dat = request.POST.get("ket_qua") == "dat"
+    try:
+        ham(dot, request.user, dat, request.POST.get("ly_do", ""))
+    except ValidationError as e:
+        messages.error(request, " ".join(e.messages))
+    else:
+        messages.success(request, xong if dat else "Đã trả lại cấp dưới kèm lý do.")
+    return redirect("dot_nop_luu_chi_tiet", pk=dot.pk)
+
+
+@require_POST
+@yeu_cau_quyen(QH.KIEM_SOAT)
+def dot_kiem_soat(request, pk):
+    return _xu_ly_buoc(request, pk, dich_vu.kiem_soat_dot, "Kiểm soát đạt, đã chuyển lãnh đạo phê duyệt.")
+
+
+@require_POST
+@yeu_cau_quyen(QH.DUYET)
+def dot_phe_duyet(request, pk):
+    return _xu_ly_buoc(request, pk, dich_vu.phe_duyet_dot, "Đã phê duyệt. Hồ sơ được lập đợt nhập kho.")
+
+
+@require_POST
+def dot_huy_ho_so(request, pk, hs):
+    """Cấp lưu trữ đang giữ đợt hủy một hồ sơ chưa được phê duyệt (kèm lý do, giữ vết)."""
+    if not request.user.is_authenticated:
+        return redirect("dang_nhap")
+    dot = _lay_dot(request, pk)
+    h = get_object_or_404(HoSo, pk=hs, dot_nop_luu=dot)
+    try:
+        dich_vu.huy_ho_so_trong_dot(h, request.user, request.POST.get("ly_do", ""))
+    except ValidationError as e:
+        messages.error(request, " ".join(e.messages))
+    else:
+        messages.success(request, "Đã hủy hồ sơ khỏi đợt (giữ vết trong nhật ký).")
+    return redirect("dot_nop_luu_chi_tiet", pk=dot.pk)
+
+
 @yeu_cau_quyen(QH.TIEP_NHAN)
 def dot_tiep_nhan(request, pk):
     dot = _lay_dot(request, pk)
+    if dot.trang_thai != DotNopLuu.TrangThai.CHO_TIEP_NHAN:
+        messages.error(request, "Đợt này không ở bước chờ lưu trữ nhập.")
+        return redirect("dot_nop_luu_chi_tiet", pk=dot.pk)
     ds = list(dot.ho_so.filter(trang_thai=TT.CHO_TIEP_NHAN).order_by("id"))
     ds_phong = Phong.objects.filter(con_su_dung=True)
-    phong = ds_phong.filter(pk=request.POST.get("phong") or request.GET.get("phong")).first() or ds_phong.first()
+    phong_dv = phong_cua_don_vi(dot.don_vi)
+    chon = request.POST.get("phong") or request.GET.get("phong")
+    phong = (ds_phong.filter(pk=chon).first() if chon and chon.isdigit() else None) or phong_dv or ds_phong.first()
+    don_vi_phong = don_vi_goc(dot.don_vi)
+    ky_hieu_gan_day = list(HoSo.objects.filter(don_vi=dot.don_vi).exclude(ma="").exclude(
+        pk__in=[h.pk for h in ds]).exclude(trang_thai=TT.HUY_NHAP).order_by("-id").values_list("ma", flat=True)[:6])
     if phong is None:
-        messages.error(request, "Chưa có phông lưu trữ. Thêm phông trước.")
-        return redirect("phong_ds")
+        return render(request, "ho_so/tiep_nhan.html", {
+            "dot": dot, "phong": None, "don_vi_phong": don_vi_phong,
+            "form_phong": PhongForm(initial={"don_vi": don_vi_phong, "ten": don_vi_phong.ten})})
     if request.method == "POST":
         try:
             danh_so = {h.pk: (int(request.POST.get(f"sql_{h.pk}", "")), int(request.POST.get(f"shs_{h.pk}", "")))
@@ -456,13 +543,19 @@ def dot_tiep_nhan(request, pk):
         except ValidationError as e:
             messages.error(request, " ".join(e.messages))
         else:
-            messages.success(request, f"Đã tiếp nhận {len(ds)} hồ sơ vào phông {phong.so}.")
+            messages.success(request, f"Đã nhập {len(ds)} hồ sơ vào phông {phong.so}. Đợt chuyển sang bước kiểm "
+                                      "soát (một cán bộ lưu trữ khác).")
             return redirect("dot_nop_luu_chi_tiet", pk=dot.pk)
-    dong = [(h, sql, shs, h.ma) for h, (sql, shs) in zip(ds, dich_vu.goi_y_so(phong, len(ds)))]
+    if all(h.phong_id == phong.pk and h.so_quan_ly and h.ho_so_so for h in ds):  # nhập lại sau khi bị trả
+        dong = [(h, h.so_quan_ly, h.ho_so_so, h.ma) for h in ds]
+    else:
+        dong = [(h, sql, shs, h.ma) for h, (sql, shs) in zip(ds, dich_vu.goi_y_so(phong, len(ds)))]
     if request.method == "POST":  # giữ số, ký hiệu người dùng đã ghi
         dong = [(h, request.POST.get(f"sql_{h.pk}", sql), request.POST.get(f"shs_{h.pk}", shs),
                  request.POST.get(f"ma_{h.pk}", ma)) for h, sql, shs, ma in dong]
-    return render(request, "ho_so/tiep_nhan.html", {"dot": dot, "dong": dong, "phong": phong, "ds_phong": ds_phong})
+    return render(request, "ho_so/tiep_nhan.html", {
+        "dot": dot, "dong": dong, "phong": phong, "ds_phong": ds_phong, "phong_dv": phong_dv,
+        "don_vi_phong": don_vi_phong, "ky_hieu_gan_day": ky_hieu_gan_day})
 
 
 @require_POST
