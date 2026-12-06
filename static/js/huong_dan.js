@@ -87,6 +87,46 @@
   }
 
   var hien_tai = null;
+  // Vị trí người dùng đã kéo khung hướng dẫn tới (giữ qua các bước và các trang trong phiên).
+  var vi_tri_keo = null;
+  try { vi_tri_keo = JSON.parse(sessionStorage.getItem("kho-hstl-hd-vitri") || "null"); } catch (e) { vi_tri_keo = null; }
+  function ap_vi_tri_keo() {
+    if (!chu_thich || !vi_tri_keo) return;
+    var c = chu_thich.getBoundingClientRect();
+    var l = Math.min(Math.max(0, vi_tri_keo.l), Math.max(0, window.innerWidth - Math.min(c.width, 80)));
+    var t = Math.min(Math.max(0, vi_tri_keo.t), Math.max(0, window.innerHeight - 40));
+    chu_thich.classList.remove("hd-ct-giua");
+    chu_thich.style.left = l + "px"; chu_thich.style.top = t + "px"; chu_thich.style.bottom = "auto"; chu_thich.style.transform = "none";
+  }
+  function cho_keo(khung_ct) {
+    var dang = null;
+    khung_ct.addEventListener("pointerdown", function (ev) {
+      if (ev.button > 0 || (ev.target.closest && ev.target.closest("button, a, input, select, textarea"))) return;
+      var c = khung_ct.getBoundingClientRect();
+      dang = { dx: ev.clientX - c.left, dy: ev.clientY - c.top, id: ev.pointerId };
+      try { khung_ct.setPointerCapture(ev.pointerId); } catch (e) { /* bỏ qua */ }
+      khung_ct.classList.add("hd-dang-keo");
+      ev.preventDefault();
+    });
+    khung_ct.addEventListener("pointermove", function (ev) {
+      if (!dang) return;
+      vi_tri_keo = { l: ev.clientX - dang.dx, t: ev.clientY - dang.dy };
+      ap_vi_tri_keo();
+    });
+    function tha() {
+      if (!dang) return;
+      dang = null; khung_ct.classList.remove("hd-dang-keo");
+      try { sessionStorage.setItem("kho-hstl-hd-vitri", JSON.stringify(vi_tri_keo)); } catch (e) { /* bỏ qua */ }
+    }
+    khung_ct.addEventListener("pointerup", tha); khung_ct.addEventListener("pointercancel", tha);
+    khung_ct.addEventListener("dblclick", function (ev) {
+      if (ev.target.closest && ev.target.closest("button, a")) return;
+      vi_tri_keo = null;
+      try { sessionStorage.removeItem("kho-hstl-hd-vitri"); } catch (e) { /* bỏ qua */ }
+      khung_ct.style.transform = ""; dat_lai();
+      if (!hien_tai || !hien_tai.e) khung_ct.classList.add("hd-ct-giua");
+    });
+  }
   function dat_lai() { if (hien_tai) dat_vong(hien_tai.e, hien_tai.b); }
 
   function dat_vong(e, b) {
@@ -96,7 +136,7 @@
     var r = e.getBoundingClientRect(), le = 6;
     s.style.top = (r.top - le) + "px"; s.style.left = (r.left - le) + "px";
     s.style.width = (r.width + 2 * le) + "px"; s.style.height = (r.height + 2 * le) + "px";
-    if (chu_thich) {
+    if (chu_thich && !vi_tri_keo) {
       var c = chu_thich.getBoundingClientRect(), vh = window.innerHeight, vw = window.innerWidth;
       var duoi = r.bottom + le + 10, top = duoi + c.height < vh ? duoi : Math.max(8, r.top - le - 10 - c.height);
       var left = Math.min(Math.max(8, r.left), Math.max(8, vw - c.width - 8));
@@ -145,6 +185,8 @@
       hang.appendChild(ds_b);
       chu_thich.appendChild(hang);
       document.body.appendChild(chu_thich);
+      chu_thich.title = "Kéo để di chuyển khung này. Bấm đúp để đặt lại vị trí.";
+      cho_keo(chu_thich);
       hien_tai = { e: e, b: b };
       if (e) {
         e.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -154,6 +196,7 @@
       } else {
         chu_thich.classList.add("hd-ct-giua");
       }
+      ap_vi_tri_keo();
     });
   }
 
