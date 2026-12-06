@@ -7,6 +7,11 @@
 <div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>Nhập</th><th>Trang tính</th><th>Dòng hồ sơ</th><th>Cần rà soát</th><th class="d-none d-md-table-cell">Dòng bỏ qua (không có tiêu đề hồ sơ)</th></tr></thead><tbody>
 {% for t in tt.trang %}<tr><td><input class="form-check-input" type="checkbox" name="trang_{{ t.ten }}" value="1" {% if t.ten in chon_trang %}checked{% endif %} aria-label="Nhập {{ t.ten }}"></td><td>{{ t.ten }}{% if t.ghi_nhan %}<div class="small text-muted">{{ t.ghi_nhan }} dòng ghi thời hạn lệch cột, đã đọc đúng cột</div>{% endif %}</td><td>{{ t.so_dong }}</td><td>{{ t.ra_soat }}</td><td class="d-none d-md-table-cell">{{ t.bo_qua }}</td></tr>{% endfor %}
 </tbody></table></div>
+{% if ds_muc %}<h2 class="h6 mt-3">Thời hạn cho dòng thiếu thời hạn (không bắt buộc)</h2>
+<p class="small text-muted">Chỉ áp cho dòng sổ cũ <b>để trống</b> thời hạn hoặc ghi "Chưa xác định". Dòng đã ghi thời hạn đọc được thì giữ nguyên. Nên chọn khi cả trang tính là cùng một loại hồ sơ. Nếu chưa chắc thì để trống: hồ sơ vẫn nhập, ghi "cần rà soát" và gán sau. Dòng được gán vẫn ghi "cần rà soát" để đối chiếu bìa hồ sơ, nên không vào danh sách hết hạn cho đến khi đã rà soát.</p>
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>Trang tính</th><th style="min-width:20rem">Mục danh mục dùng cho dòng thiếu thời hạn</th></tr></thead><tbody>
+{% for ten, chon in dong_muc %}<tr><td>{{ ten }}</td><td><select class="form-select form-select-sm" name="muc_{{ ten }}" aria-label="Mục danh mục cho {{ ten }}"><option value="">Không gán (để cần rà soát)</option>{% for m in ds_muc %}<option value="{{ m.pk }}" {% if chon == m.pk|stringformat:"s" %}selected{% endif %}>{{ m.ma }} · {{ m.ten }} ({{ m.thoi_han_hien_thi }})</option>{% endfor %}</select></td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
 <h2 class="h6 mt-3">2. Đơn vị</h2>
 <p class="small text-muted">Chọn đơn vị trong hệ thống ứng với tên ghi trong sổ. Gợi ý sẵn khi tên khớp mã hoặc tên đơn vị; hãy kiểm tra lại. Chọn "Bỏ qua" để không nhập các dòng đó.</p>
 <div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>Tên trong sổ</th><th>Số dòng</th><th style="min-width:14rem">Đơn vị trong hệ thống</th></tr></thead><tbody>

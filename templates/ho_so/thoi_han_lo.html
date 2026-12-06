@@ -6,6 +6,7 @@
 <p class="small mb-2">{% if tat_ca %}Mọi hồ sơ khớp bộ lọc{% else %}Các hồ sơ đã tích chọn{% endif %}: <strong>{{ so_duoc }}</strong> hồ sơ sửa được{% if so_khong %}, <strong>{{ so_khong }}</strong> hồ sơ sẽ bị bỏ qua (xem bên dưới){% endif %}. <a href="{{ quay_lai }}">Quay lại danh sách</a></p>
 {% if so_duoc > toi_da %}<div class="alert alert-danger small">Mỗi lần sửa tối đa {{ toi_da }} hồ sơ. Hãy lọc hẹp hơn (ví dụ theo năm) rồi làm nhiều lần.</div>{% endif %}
 <form method="post">{% csrf_token %}
+{% if ve %}<input type="hidden" name="ve" value="{{ ve }}">{% endif %}
 {% if tat_ca %}<input type="hidden" name="tat_ca" value="1"><input type="hidden" name="loc" value="{{ loc }}">{% else %}{% for i in ds_id %}<input type="hidden" name="id" value="{{ i }}">{% endfor %}{% endif %}
 {% if xem_truoc %}
 <div class="card mb-3 border-warning"><div class="card-body">

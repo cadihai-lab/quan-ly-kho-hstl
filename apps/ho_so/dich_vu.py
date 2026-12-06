@@ -502,12 +502,18 @@ def da_nhap_tep(sha256):
 
 
 @transaction.atomic
-def nhap_so_cu(trang, *, chon_trang, anh_xa, nguoi_dung, ten_tep, sha256):
+def nhap_so_cu(trang, *, chon_trang, anh_xa, nguoi_dung, ten_tep, sha256, muc_trang=None):
     """anh_xa: {tên đơn vị ghi trong sổ: DonVi | None (bỏ qua các dòng đó)}.
 
     Hồ sơ vào trạng thái 'Đã nộp lưu, chưa vào kho': chưa gắn hộp trong hệ thống, vị trí cũ giữ nguyên văn.
+
+    muc_trang: {tên trang tính: LoaiHoSo} do người nhập chọn sẵn cho cả trang. Chỉ áp cho dòng sổ cũ để trống thời hạn
+    hoặc ghi "Chưa xác định"; thời hạn đọc được từ sổ giữ nguyên. Dòng được gán vẫn ghi "cần rà soát" để đối chiếu bìa.
     """
     from .so_cu import chuyen_dong
+
+    muc_trang = muc_trang or {}
+    so_gan = 0
 
     if da_nhap_tep(sha256):
         raise ValidationError("Tệp này đã được nhập trước đây (trùng nội dung). Không nhập lại để tránh trùng hồ sơ.")
@@ -524,6 +530,14 @@ def nhap_so_cu(trang, *, chon_trang, anh_xa, nguoi_dung, ten_tep, sha256):
                 continue
             kq, rs, _ = chuyen_dong(d)
             nam_kt = kq.pop("nam_ket_thuc")
+            muc = muc_trang.get(ten)
+            if muc is not None and kq.get("thoi_han_loai") == LoaiHoSo.LoaiThoiHan.KHAC \
+                    and (kq.get("thoi_han_hien_thi") or "").strip().lower() in ("", "chưa xác định"):
+                kq.update(loai_ho_so=muc, thoi_han_loai=muc.loai_thoi_han, thoi_han_so_nam=muc.so_nam,
+                          thoi_han_hien_thi=muc.thoi_han_hien_thi[:300],
+                          thoi_han_can_cu=f"Mục {muc.ma} danh mục, chọn khi nhập sổ cũ cho cả trang tính {ten}"[:300])
+                rs.append("Thời hạn gán theo mục danh mục chọn cho cả trang tính, chưa đối chiếu bìa hồ sơ.")
+                so_gan += 1
             h = HoSo(**kq, don_vi=dv, nguon=HoSo.Nguon.DU_LIEU_CU, trang_thai=TT.DA_NOP_LUU,
                      hinh_thuc=HoSo.HinhThuc.GIAY, nguoi_tao=nguoi_dung, can_ra_soat="\n".join(rs),
                      so_cu_nguon=f"{ten_tep[:150]} · {ten} · dòng {d['_dong']}"
@@ -536,8 +550,10 @@ def nhap_so_cu(trang, *, chon_trang, anh_xa, nguoi_dung, ten_tep, sha256):
         raise ValidationError("Không có dòng nào để nhập.")
     HoSo.objects.bulk_create(ds, batch_size=500)
     _ghi(NhatKyHeThong.HanhDong.NHAP_DU_LIEU, nguoi_dung, nguoi_dung,
-         f"Nhập {len(ds)} hồ sơ từ sổ cũ {ten_tep} ({ra_soat} hồ sơ cần rà soát)",
-         du_lieu_sau={"so_ho_so": len(ds), "can_ra_soat": ra_soat, "bo_qua": bo_qua, "tep": ten_tep,
+         f"Nhập {len(ds)} hồ sơ từ sổ cũ {ten_tep} ({ra_soat} hồ sơ cần rà soát)"
+         + (f"; gán thời hạn theo mục danh mục cho {so_gan} hồ sơ" if so_gan else ""),
+         du_lieu_sau={"so_ho_so": len(ds), "can_ra_soat": ra_soat, "gan_theo_muc": so_gan,
+                      "muc_trang": {t: m.ma for t, m in muc_trang.items()}, "bo_qua": bo_qua, "tep": ten_tep,
                       "sha256": sha256, "trang_tinh": sorted(chon_trang),
                       "id_dau": ds[0].pk, "id_cuoi": ds[-1].pk,
                       "anh_xa_don_vi": {k: (v.ma if v else None) for k, v in anh_xa.items()}})

@@ -6,6 +6,7 @@ from django.db.models import Count, Exists, OuterRef, Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from apps.kho import dich_vu as dv_kho
@@ -805,6 +806,7 @@ def du_lieu_cu(request):
     import hashlib
     import uuid
 
+    from apps.danh_muc.models import BangDanhMuc, LoaiHoSo
     from apps.to_chuc.models import DonVi
 
     from .so_cu import doc_so_cu
@@ -845,6 +847,9 @@ def du_lieu_cu(request):
         messages.error(request, " ".join(e.messages))
         return redirect("du_lieu_cu")
     tom_tat = dich_vu.tom_tat_so_cu(trang)
+    ds_muc = list(LoaiHoSo.objects.filter(bang__trang_thai=BangDanhMuc.TrangThai.HIEU_LUC).order_by("stt"))
+    muc_theo_id = {str(m.pk): m for m in ds_muc}
+    muc_chon = {t: request.POST.get(f"muc_{t}", "") for t in trang} if request.method == "POST" else {}
     ds_don_vi = list(DonVi.objects.filter(con_hieu_luc=True).order_by("ma"))
     theo_id = {str(d.pk): d for d in ds_don_vi}
     dong_dv = [(i, ten, so, request.POST.get(f"dv_{i}") if request.method == "POST"
@@ -868,7 +873,9 @@ def du_lieu_cu(request):
             try:
                 n, ra_soat, bo_qua = dich_vu.nhap_so_cu(trang, chon_trang=chon_trang, anh_xa=anh_xa,
                                                         nguoi_dung=request.user, ten_tep=phien["ten"],
-                                                        sha256=phien["sha"])
+                                                        sha256=phien["sha"],
+                                                        muc_trang={t: muc_theo_id[muc_chon[t]]
+                                                                   for t in chon_trang if muc_chon.get(t) in muc_theo_id})
             except ValidationError as e:
                 messages.error(request, " ".join(e.messages))
             else:
@@ -879,6 +886,7 @@ def du_lieu_cu(request):
                 return redirect(f"{reverse('ho_so_ds')}?ra_soat=1" if ra_soat else "ho_so_ds")
     return render(request, "ho_so/so_cu_xem_truoc.html", {
         "phien": phien, "tt": tom_tat, "dong_dv": dong_dv, "ds_don_vi": ds_don_vi,
+        "ds_muc": ds_muc, "dong_muc": [(t["ten"], muc_chon.get(t["ten"], "")) for t in tom_tat["trang"]],
         "chon_trang": {t for t in trang if request.POST.get(f"trang_{t}")} if request.method == "POST" else set(trang)})
 
 
@@ -1025,13 +1033,17 @@ def ho_so_thoi_han_lo(request):
     qs, loc = _ho_so_cua_lo(request, du_lieu)
     duoc, khong = thoi_han.tach_sua_duoc(qs)
     so_duoc, so_khong = duoc.count(), khong.count()
-    ctx = {"tat_ca": du_lieu.get("tat_ca") == "1", "loc": loc,
+    ve = du_lieu.get("ve", "")
+    if not url_has_allowed_host_and_scheme(ve, allowed_hosts={request.get_host()}) or not ve.startswith("/"):
+        ve = ""
+    ctx = {"ve": ve, "tat_ca": du_lieu.get("tat_ca") == "1", "loc": loc,
            "ds_id": [] if du_lieu.get("tat_ca") == "1" else list(qs.values_list("pk", flat=True)),
            "so_duoc": so_duoc, "so_khong": so_khong, "toi_da": thoi_han.TOI_DA_MOT_LO,
            "khong_mau": khong.select_related("don_vi")[:20],
-           "quay_lai": reverse("ho_so_ds") + (f"?{loc}" if loc else "")}
-    form = ThoiHanForm(request.POST or None)
-    if request.method == "POST" and form.is_valid() and so_duoc:
+           "quay_lai": ve or reverse("ho_so_ds") + (f"?{loc}" if loc else "")}
+    # Lần vào đầu từ trang khác (POST chỉ mang danh sách id) chưa có dữ liệu form: không báo lỗi trường trống.
+    form = ThoiHanForm(request.POST if {"xem_truoc", "ap_dung"} & set(request.POST) else None)
+    if request.method == "POST" and form.is_bound and form.is_valid() and so_duoc:
         if "ap_dung" in request.POST:
             if str(so_duoc) != request.POST.get("so_xac_nhan"):
                 messages.error(request, f"Số hồ sơ đã thay đổi từ lúc xem trước (nay còn {so_duoc}). Xem trước lại.")
@@ -1049,7 +1061,7 @@ def ho_so_thoi_han_lo(request):
             "moi": form.hien_thi_moi(),
             "nhom_cu": Counter(duoc.values_list("thoi_han_hien_thi", flat=True)).most_common(),
             "mau": duoc.select_related("don_vi").order_by("nam_ket_thuc", "id")[:100]}
-    elif request.method == "POST" and not so_duoc:
+    elif request.method == "POST" and form.is_bound and not so_duoc:
         messages.error(request, "Không có hồ sơ nào sửa được thời hạn trong lựa chọn này.")
     ctx["form"] = form
     return render(request, "ho_so/thoi_han_lo.html", ctx)
