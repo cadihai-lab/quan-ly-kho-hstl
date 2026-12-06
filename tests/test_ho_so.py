@@ -304,6 +304,21 @@ class NhapKhoTest(CoSo):
         self.assertContains(r, "Phòng Tổng hợp")
         self.assertContains(r, "LUUTRU")
 
+    def test_dot_nhap_kho_het_ho_so_thi_bien_khoi_danh_sach(self):
+        d_trong = DotNhapKho.objects.create(nguoi_ban_giao=self.ql_kho, nguoi_nhan=self.ql_kho,
+                                            trang_thai="DA_NHAP_KHO")
+        d_moi = DotNhapKho.objects.create(nguoi_ban_giao=self.ql_kho, nguoi_nhan=self.ql_kho)  # đang lập, chưa có hồ sơ
+        d_huy = DotNhapKho.objects.create(nguoi_ban_giao=self.ql_kho, nguoi_nhan=self.ql_kho, trang_thai="DA_NHAP_KHO")
+        h = HoSo.objects.order_by("id").first()
+        h.dot_nhap_kho = d_huy
+        h.trang_thai = TT.HUY_NHAP
+        h.save()
+        self.client.force_login(self.ql_kho)
+        r = self.client.get(reverse("nhap_kho_ds"))
+        self.assertNotContains(r, reverse("nhap_kho_chi_tiet", args=[d_trong.pk]))
+        self.assertNotContains(r, reverse("nhap_kho_chi_tiet", args=[d_huy.pk]))
+        self.assertContains(r, reverse("nhap_kho_chi_tiet", args=[d_moi.pk]))
+
     def test_kiem_nhiem(self):
         dot = DotNhapKho.objects.create(nguoi_ban_giao=self.ql_kho, nguoi_nhan=self.ql_kho)
         self.assertTrue(dot.kiem_nhiem)

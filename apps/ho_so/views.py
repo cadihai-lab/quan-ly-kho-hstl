@@ -653,7 +653,10 @@ def _yeu_cau_nhap_kho(view):
 
 @_yeu_cau_nhap_kho
 def nhap_kho_ds(request):
-    ds = DotNhapKho.objects.select_related("nguoi_ban_giao", "nguoi_nhan").annotate(so_ho_so=Count("ho_so"))
+    # Không đếm hồ sơ đã hủy hoặc đã xóa; đợt đã nhập kho mà không còn hồ sơ nào thì bỏ khỏi danh sách.
+    ds = DotNhapKho.objects.select_related("nguoi_ban_giao", "nguoi_nhan").annotate(
+        so_ho_so=Count("ho_so", filter=~Q(ho_so__trang_thai=TT.HUY_NHAP))).filter(
+        Q(so_ho_so__gt=0) | Q(trang_thai=DotNhapKho.TrangThai.NHAP))
     ky = khoang_ngay(request.GET.get("tu"), request.GET.get("den"))
     if ky is not None:
         ds = ds.filter(thoi_diem_nhap_kho__date__range=ky)
