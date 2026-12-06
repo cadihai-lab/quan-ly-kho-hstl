@@ -1,0 +1,15 @@
+<div id="th-goc" class="row g-3">
+  <div class="col-lg-4"><div class="card"><div class="card-body">
+    <div class="small text-muted" id="th-tien-do"></div>
+    <div class="progress my-2" style="height:6px"><div id="th-thanh" class="progress-bar bg-success" style="width:0"></div></div>
+    <div class="h6" id="th-tieu-de"></div>
+    <p class="small mb-2" id="th-noi"></p>
+    <div id="th-nhac" class="small text-danger" role="alert" aria-live="polite"></div>
+    <div class="d-flex gap-2 flex-wrap mt-2">
+      <button id="th-lai" class="btn btn-sm btn-outline-secondary" type="button">Làm lại từ đầu</button>
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'trang_chu' %}">Thoát thực hành</a>
+    </div>
+  </div></div></div>
+  <div class="col-lg-8"><div class="card th-man"><div class="card-header small text-muted" id="th-man-ten"></div>
+    <form class="card-body" id="th-man" novalidate></form></div></div>
+</div>

@@ -392,3 +392,9 @@ a.bd-cot-muc { text-decoration: none; cursor: pointer; } a.bd-cot-muc:hover .bd-
 .hd-ct-luu-y { font-size: .8rem; background: #fff8e1; border-radius: .35rem; padding: .3rem .5rem; margin-bottom: .4rem; }
 .hd-ct-nut { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
 @media print { .hd-khung-nen, .hd-sang, .hd-chu-thich { display: none !important; } }
+
+/* Thực hành mô phỏng */
+.th-dai { background: #fd7e14; color: #fff; padding: .5rem .9rem; border-radius: .4rem; margin-bottom: 1rem; font-size: .9rem; }
+.th-man { border: 2px dashed #fd7e14; }
+.hd-o { display: flex; flex-direction: column; gap: .25rem; align-items: stretch; }
+.hd-thuc-hanh { align-self: flex-end; }

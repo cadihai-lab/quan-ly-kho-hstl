@@ -31,7 +31,10 @@ def trang_chu(request):
         from apps.khai_thac.cong_khai import trong_mang_noi_bo
 
         if trong_mang_noi_bo(request):
-            return render(request, "trang_chung.html")
+            from . import thuc_hanh as kich_ban
+
+            return render(request, "trang_chung.html", {"kich_ban_cong_khai": {
+                m: kich_ban.THUC_HANH[m] for m in ("cong_khai_phieu", "cong_khai_lap_ho_so")}})
         from django.contrib.auth.views import redirect_to_login
 
         return redirect_to_login(request.get_full_path())
@@ -223,3 +226,21 @@ def huong_dan_du_lieu(request):
     else:
         ds = huong_dan.du_lieu_cho_giao_dien(request.user)
     return JsonResponse({"ds": ds})
+
+
+def thuc_hanh(request, ma):
+    """Trang thực hành mô phỏng. Chỉ chữ hướng dẫn và màn hình giả, không đọc hay ghi dữ liệu hồ sơ."""
+    from django.http import Http404, JsonResponse
+
+    from . import huong_dan, thuc_hanh as kich_ban
+
+    if not request.user.is_authenticated:
+        from apps.khai_thac.cong_khai import trong_mang_noi_bo
+
+        if not trong_mang_noi_bo(request):
+            return JsonResponse({"loi": "Cần đăng nhập"}, status=403)
+    kb = kich_ban.THUC_HANH.get(ma)
+    if kb is None:
+        raise Http404
+    ten_hd = next((g["ten"] for g in huong_dan.HUONG_DAN if g["ma"] == ma), kb["ten"])
+    return render(request, "thuc_hanh.html", {"kich_ban": kb, "ma": ma, "ten": ten_hd})
