@@ -197,7 +197,7 @@ def trang_ket_thuc(request, hs, url_lap):
     return render(request, "ho_so/form.html", {"form": form, "tieu_de": f"Kết thúc hồ sơ (Bước 4): {hs.tieu_de[:80]}"})
 
 
-def thao_tac_lap(request, hs, viec, url_lap):
+def thao_tac_lap(request, hs, viec, url_lap, url_sau_huy=None):
     """Nút trên trang lập hồ sơ: "nop" nộp lưu (vào đợt đang lập của đơn vị), "rut" rút khỏi đợt chưa gửi,
     "huy" hủy hồ sơ chưa vào đợt (giữ vết). Dùng chung cho người đăng nhập và đường dẫn không đăng nhập."""
     try:
@@ -223,7 +223,9 @@ def thao_tac_lap(request, hs, viec, url_lap):
             raise Http404
     except ValidationError as e:
         messages.error(request, " ".join(e.messages))
-    return redirect(url_lap)
+        return redirect(url_lap)
+    # Hồ sơ đã hủy không còn trang lập: về danh sách (người đăng nhập) hoặc trang chung (không đăng nhập).
+    return redirect(url_sau_huy if viec == "huy" and url_sau_huy else url_lap)
 
 
 def trang_in(request, hs, mau):
@@ -241,6 +243,12 @@ def trang_in(request, hs, mau):
 
 @_yeu_cau_xem
 def ho_so_lap(request, pk):
+    # Đường dẫn cũ của hồ sơ đã hủy (đánh dấu trang, nút Quay lại): báo rõ rồi về danh sách thay vì trang 404.
+    da_huy = HoSo.objects.filter(pk=pk, trang_thai=TT.HUY_NHAP).first()
+    if da_huy is not None and (co_quyen(request.user, QH.LAP, da_huy.don_vi_id)
+                               or co_quyen(request.user, QH.XEM_TAT_CA)):
+        messages.info(request, "Hồ sơ này đã hủy nên không còn trang lập. Thông tin vẫn được giữ trên hệ thống.")
+        return redirect("ho_so_dang_lap")
     hs = _lay(request, pk)
     return trang_lap(request, hs, sua_duoc(request.user, hs), urls_dang_nhap(hs))
 
@@ -268,7 +276,7 @@ def ho_so_thao_tac(request, pk, viec):
     hs = _lay(request, pk)
     if not co_quyen(request.user, QH.LAP, hs.don_vi_id):
         return tu_choi(request, "Hồ sơ thuộc đơn vị ngoài phạm vi")
-    return thao_tac_lap(request, hs, viec, reverse("ho_so_lap", args=[hs.pk]))
+    return thao_tac_lap(request, hs, viec, reverse("ho_so_lap", args=[hs.pk]), reverse("ho_so_dang_lap"))
 
 
 @_yeu_cau_xem

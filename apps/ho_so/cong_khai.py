@@ -159,7 +159,7 @@ def lap_cong_khai(request, ma):
 @require_http_methods(["POST"])
 def thao_tac_cong_khai(request, ma, viec):
     hs = _lay_theo_ma(ma)
-    return lap_ho_so.thao_tac_lap(request, hs, viec, reverse("lap_cong_khai", args=[ma]))
+    return lap_ho_so.thao_tac_lap(request, hs, viec, reverse("lap_cong_khai", args=[ma]), reverse("trang_chu"))
 
 
 @_chi_noi_bo
