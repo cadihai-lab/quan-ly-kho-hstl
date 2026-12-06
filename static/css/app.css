@@ -383,6 +383,9 @@ a.bd-cot-muc { text-decoration: none; cursor: pointer; } a.bd-cot-muc:hover .bd-
 .hd-sang { position: fixed; z-index: 2001; border-radius: .5rem; pointer-events: none; box-shadow: 0 0 0 3px var(--mau-vang), 0 0 0 9999px rgba(0,0,0,.45); transition: top .2s, left .2s, width .2s, height .2s; }
 .hd-chu-thich { position: fixed; z-index: 2002; width: min(380px, calc(100vw - 16px)); max-height: 70vh; overflow: auto; background: #fff; border-radius: .6rem; padding: .85rem 1rem; box-shadow: 0 8px 30px rgba(0,0,0,.35); border-top: 4px solid var(--mau-chinh); }
 .hd-chu-thich.hd-ct-giua { left: 50%; top: auto; bottom: 1.5rem; transform: translateX(-50%); }
+.hd-chu-thich { cursor: grab; touch-action: none; }
+.hd-chu-thich.hd-dang-keo { cursor: grabbing; user-select: none; }
+.hd-chu-thich .hd-ct-nut, .hd-chu-thich ul { cursor: default; }
 .hd-ct-dau { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .25rem; }
 .hd-ct-vt { font-size: .75rem; color: #6c757d; }
 .hd-ct-tieu-de { font-weight: 700; color: var(--mau-chinh); }
