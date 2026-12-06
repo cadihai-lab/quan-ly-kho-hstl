@@ -585,6 +585,23 @@ class QuyTrinh3CapTest(CoSo):
         with self.assertRaises(ValidationError):
             hs_dv.huy_ho_so_trong_dot(h2, self.lanh_dao, "Thử")
 
+    def test_dot_het_ho_so_thi_bien_khoi_danh_sach_va_khong_con_404(self):
+        dot = self.gui()
+        self.nhap(dot)
+        self.client.force_login(self.kiem_soat)
+        ds = list(dot.ho_so.order_by("id"))
+        for h in ds[:-1]:
+            self.client.post(reverse("dot_huy_ho_so", args=[dot.pk, h.pk]), {"ly_do": "Nhầm"})
+        self.assertContains(self.client.get(reverse("dot_nop_luu_ds")), f"/ho-so/nop-luu/{dot.pk}/")
+        r = self.client.post(reverse("dot_huy_ho_so", args=[dot.pk, ds[-1].pk]), {"ly_do": "Nhầm"}, follow=True)
+        self.assertEqual(r.redirect_chain[-1][0], reverse("dot_nop_luu_ds"))
+        self.assertNotContains(r, f"/ho-so/nop-luu/{dot.pk}/")
+        self.assertContains(r, "không còn hồ sơ nào")
+        # hồ sơ đã hủy: trang chi tiết không còn, nhưng không báo 404
+        r = self.client.get(reverse("ho_so_chi_tiet", args=[ds[0].pk]), follow=True)
+        self.assertEqual(r.redirect_chain[-1][0], reverse("ho_so_ds"))
+        self.assertEqual(r.status_code, 200)
+
     def test_phong_theo_don_vi_va_tao_phong(self):
         Phong.objects.all().update(con_su_dung=False)
         dot = self.gui(1)

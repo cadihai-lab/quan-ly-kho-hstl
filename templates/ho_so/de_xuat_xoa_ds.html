@@ -5,7 +5,7 @@
 <p class="small text-muted">Hồ sơ đã được phê duyệt nộp lưu hoặc đã vào kho chỉ xóa theo đề xuất: cán bộ lưu trữ ghi lý do, Lãnh đạo lưu trữ duyệt (không tự duyệt đề xuất của mình). Hồ sơ được xóa khỏi danh sách nhưng dữ liệu và nhật ký vẫn giữ. Để đề xuất, mở hồ sơ rồi bấm "Đề xuất xóa hồ sơ này".</p>
 <h2 class="h6">Chờ lãnh đạo duyệt ({{ cho|length }})</h2>
 <div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>Hồ sơ</th><th>Người đề xuất</th><th>Lý do</th><th style="min-width:20rem"></th></tr></thead><tbody>
-{% for d in cho %}<tr><td><a href="{% url 'ho_so_chi_tiet' d.ho_so_id %}">{{ d.ho_so.ma|default:d.ho_so_id }}</a><div class="small text-muted">{{ d.ho_so.tieu_de|truncatechars:80 }} · {{ d.ho_so.get_trang_thai_display }}</div></td>
+{% for d in cho %}<tr><td>{% if d.ho_so.trang_thai == "HUY_NHAP" %}{{ d.ho_so.ma|default:d.ho_so_id }}{% else %}<a href="{% url 'ho_so_chi_tiet' d.ho_so_id %}">{{ d.ho_so.ma|default:d.ho_so_id }}</a>{% endif %}<div class="small text-muted">{{ d.ho_so.tieu_de|truncatechars:80 }} · {{ d.ho_so.get_trang_thai_display }}</div></td>
 <td class="small">{{ d.nguoi_de_xuat.ho_ten|default:d.nguoi_de_xuat.username }}<div class="text-muted">{{ d.thoi_diem_de_xuat|date:"d/m/Y H:i" }}</div></td><td class="small">{{ d.ly_do }}</td>
 <td><form method="post" action="{% url 'de_xuat_xoa_xu_ly' d.pk %}" class="d-flex flex-wrap gap-1">{% csrf_token %}
 {% if d.nguoi_de_xuat_id == request.user.pk %}<button class="btn btn-sm btn-outline-secondary" name="hanh_dong" value="rut">Rút lại</button>
@@ -15,7 +15,7 @@
 {% empty %}<tr><td colspan="4" class="text-muted">Không có đề xuất nào đang chờ.</td></tr>{% endfor %}</tbody></table></div>
 <h2 class="h6 mt-4">Đã xử lý gần đây</h2>
 <div class="table-responsive"><table class="table table-sm bg-white bang-gon small"><thead><tr><th>Hồ sơ</th><th>Đề xuất</th><th>Kết quả</th></tr></thead><tbody>
-{% for d in da_xu_ly %}<tr><td><a href="{% url 'ho_so_chi_tiet' d.ho_so_id %}">{{ d.ho_so.ma|default:d.ho_so_id }}</a><div class="text-muted">{{ d.ho_so.tieu_de|truncatechars:60 }}</div></td>
+{% for d in da_xu_ly %}<tr><td>{% if d.ho_so.trang_thai == "HUY_NHAP" %}{{ d.ho_so.ma|default:d.ho_so_id }}{% else %}<a href="{% url 'ho_so_chi_tiet' d.ho_so_id %}">{{ d.ho_so.ma|default:d.ho_so_id }}</a>{% endif %}<div class="text-muted">{{ d.ho_so.tieu_de|truncatechars:60 }}</div></td>
 <td>{{ d.nguoi_de_xuat.ho_ten|default:d.nguoi_de_xuat.username }}, {{ d.thoi_diem_de_xuat|date:"d/m/Y" }}<div class="text-muted">{{ d.ly_do }}</div></td>
 <td>{{ d.get_trang_thai_display }}{% if d.nguoi_duyet %}: {{ d.nguoi_duyet.ho_ten|default:d.nguoi_duyet.username }}, {{ d.thoi_diem_duyet|date:"d/m/Y H:i" }}{% endif %}{% if d.ly_do_tu_choi %}<div class="text-muted">{{ d.ly_do_tu_choi }}</div>{% endif %}{% if d.noi_dat_cu %}<div class="text-muted">Nơi đặt cũ: {{ d.noi_dat_cu }}</div>{% endif %}</td></tr>
 {% empty %}<tr><td colspan="3" class="text-muted">Chưa có.</td></tr>{% endfor %}</tbody></table></div>

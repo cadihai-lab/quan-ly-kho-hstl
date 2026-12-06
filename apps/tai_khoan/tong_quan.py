@@ -22,7 +22,7 @@ def _viec(ten, so, url, muc="thuong"):
 
 def chi_so(user):
     """Trả về (the_so, viec_can_lam). the_so rỗng nếu người dùng không xem được hồ sơ."""
-    from apps.ho_so.views import _co_the_xem, dot_trong_pham_vi, ho_so_trong_pham_vi
+    from apps.ho_so.views import _co_the_xem, dot_con_ho_so, dot_trong_pham_vi, ho_so_trong_pham_vi
     from apps.khai_thac.views import _lap_duoc, _xem_tat_ca, phieu_trong_pham_vi
 
     the_so, viec = [], []
@@ -42,14 +42,14 @@ def chi_so(user):
             {"ten": "Cần rà soát", "so": d["ra_soat"], "url": f"{ds}?ra_soat=1", "kieu": "xam", "bt": "kiem-ke", "phu": "Thiếu thông tin"},
         ]
         if co_quyen(user, "ho_so.tiep_nhan"):
-            n = dot_trong_pham_vi(user).filter(trang_thai=DotNopLuu.TrangThai.CHO_TIEP_NHAN).count()
+            n = dot_con_ho_so(dot_trong_pham_vi(user)).filter(trang_thai=DotNopLuu.TrangThai.CHO_TIEP_NHAN).count()
             viec.append(_viec("Đợt nộp lưu chờ lưu trữ nhập", n,
                               f"{reverse('dot_nop_luu_ds')}?trang_thai={DotNopLuu.TrangThai.CHO_TIEP_NHAN}"))
         cho = (("ho_so.kiem_soat_nop_luu", DotNopLuu.TrangThai.CHO_KIEM_SOAT, "Đợt nộp lưu chờ kiểm soát"),
                ("ho_so.duyet_nop_luu", DotNopLuu.TrangThai.CHO_PHE_DUYET, "Đợt nộp lưu chờ phê duyệt"))
         for quyen, tt, ten in cho:
             if co_quyen(user, quyen):
-                n = dot_trong_pham_vi(user).filter(trang_thai=tt).count()
+                n = dot_con_ho_so(dot_trong_pham_vi(user)).filter(trang_thai=tt).count()
                 viec.append(_viec(ten, n, f"{reverse('dot_nop_luu_ds')}?trang_thai={tt}"))
         if co_quyen(user, "ho_so.duyet_xoa"):
             from apps.ho_so.models import DeXuatXoa
