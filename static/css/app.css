@@ -398,3 +398,4 @@ a.bd-cot-muc { text-decoration: none; cursor: pointer; } a.bd-cot-muc:hover .bd-
 .th-man { border: 2px dashed #fd7e14; }
 .hd-o { display: flex; flex-direction: column; gap: .25rem; align-items: stretch; }
 .hd-thuc-hanh { align-self: flex-end; }
+.th-dai-dinh { border-radius: 0; margin: 0; position: sticky; top: 0; z-index: 1030; text-align: center; }

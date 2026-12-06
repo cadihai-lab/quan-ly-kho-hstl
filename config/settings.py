@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "apps.dieu_chuyen",
     "apps.bao_cao",
     "apps.tro_ly",
+    "apps.thuc_hanh",
 ]
 
 MIDDLEWARE = [
@@ -66,6 +67,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.nhat_ky.middleware.NguCanhYeuCauMiddleware",
     "apps.tai_khoan.middleware.BatBuocDoiMatKhauMiddleware",
+    "apps.thuc_hanh.middleware.ThucHanhMiddleware",  # phải ở cuối: chuyển sang kho thử rồi trả về kho thật
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -81,6 +83,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.tai_khoan.context_processors.quyen_nguoi_dung",
+                "apps.thuc_hanh.context_processors.thuc_hanh",
             ],
         },
     },
