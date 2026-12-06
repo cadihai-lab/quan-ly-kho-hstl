@@ -46,6 +46,7 @@ urlpatterns = [
     path("nhap-kho/tu-tep/mau.xlsx", v.nhap_kho_tep_mau, name="nhap_kho_tep_mau"),
     path("nhap-kho/so-m10/", v.so_m10, name="so_m10"),
     path("nhap-kho/<int:pk>/", v.nhap_kho_chi_tiet, name="nhap_kho_chi_tiet"),
+    path("nhap-kho/<int:pk>/doi-nguoi-nhan/", v.nhap_kho_doi_nguoi_nhan, name="nhap_kho_doi_nguoi_nhan"),
     path("nhap-kho/<int:pk>/xac-nhan/", v.nhap_kho_xac_nhan, name="nhap_kho_xac_nhan"),
     path("nhap-kho/<int:pk>/ban-quet/", v.nhap_kho_ban_quet, name="nhap_kho_ban_quet"),
     path("nhap-kho/<int:pk>/ban-quet.pdf", v.nhap_kho_ban_quet_xem, name="nhap_kho_ban_quet_xem"),

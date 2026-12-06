@@ -4,6 +4,11 @@
 <h1 class="h5">Đợt bàn giao nhập kho số {{ dot.pk }}</h1>
 <p class="small">{{ dot.get_trang_thai_display }} · Bàn giao: {{ dot.nguoi_ban_giao.ho_ten|default:dot.nguoi_ban_giao.username }} · Nhận: {{ dot.nguoi_nhan.ho_ten|default:dot.nguoi_nhan.username }}
 {% if dot.kiem_nhiem %}<span class="badge text-bg-info">kiêm nhiệm, không cần M06</span>{% endif %}{% if dot.tinh_trang %} · Tình trạng: {{ dot.tinh_trang }}{% endif %}</p>
+{% if dang_lap and not xac_nhan %}<div class="alert alert-warning small">Chỉ <strong>{{ dot.nguoi_nhan.ho_ten|default:dot.nguoi_nhan.username }}</strong> (người nhận của đợt) xác nhận nhập kho được đợt này. Đăng nhập bằng tài khoản đó để bấm "Xếp hộp và xác nhận nhập kho"{% if sua and ds_nguoi_nhan %}, hoặc đổi người nhận ngay bên dưới{% endif %}.</div>{% endif %}
+{% if dang_lap and sua and ds_nguoi_nhan %}<form method="post" action="{% url 'nhap_kho_doi_nguoi_nhan' dot.pk %}" class="d-flex flex-wrap gap-2 align-items-center mb-3">{% csrf_token %}
+  <label class="small" for="doi-nguoi-nhan">Đổi người quản lý kho nhận:</label>
+  <select class="form-select form-select-sm w-auto" id="doi-nguoi-nhan" name="nguoi_nhan">{% for u in ds_nguoi_nhan %}<option value="{{ u.pk }}">{{ u.ho_ten|default:u.username }}</option>{% endfor %}</select>
+  <button class="btn btn-sm btn-outline-secondary">Đổi người nhận</button></form>{% endif %}
 <div class="d-flex flex-wrap gap-2 mb-3">
   {% if xac_nhan and ds %}<a class="btn btn-sm btn-primary" href="{% url 'nhap_kho_xac_nhan' dot.pk %}">Xếp hộp và xác nhận nhập kho</a>{% endif %}
   {% if not dot.kiem_nhiem %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'nhap_kho_in' dot.pk 'm06' %}">In M06</a>{% endif %}
