@@ -51,6 +51,12 @@ def chi_so(user):
             if co_quyen(user, quyen):
                 n = dot_trong_pham_vi(user).filter(trang_thai=tt).count()
                 viec.append(_viec(ten, n, f"{reverse('dot_nop_luu_ds')}?trang_thai={tt}"))
+        if co_quyen(user, "ho_so.duyet_xoa"):
+            from apps.ho_so.models import DeXuatXoa
+
+            n = DeXuatXoa.objects.filter(trang_thai=DeXuatXoa.TrangThai.CHO_DUYET,
+                                         ho_so__in=ho_so_trong_pham_vi(user).values("pk")).count()
+            viec.append(_viec("Đề xuất xóa hồ sơ chờ duyệt", n, reverse("de_xuat_xoa_ds")))
         if co_quyen(user, "ho_so.tiep_nhan") or co_quyen(user, "kho.nhap_kho"):
             viec.append(_viec("Hồ sơ đã nộp lưu, chưa xếp vào kho", d["chua_vao_kho"],
                               f"{ds}?trang_thai={HS.DA_NOP_LUU}"))

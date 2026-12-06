@@ -14,7 +14,7 @@ from apps.nhat_ky.middleware import lay_ip, yeu_cau_hien_tai
 from apps.nhat_ky.models import NhatKyHeThong
 from apps.to_chuc.models import DonVi
 
-from .models import DotNhapKho, DotNopLuu, HoSo, nam_cua
+from .models import DeXuatXoa, DotNhapKho, DotNopLuu, HoSo, nam_cua
 
 KHOA_SO_HO_SO = 734_201_003
 TT = HoSo.TrangThai
@@ -558,3 +558,110 @@ def nhap_so_cu(trang, *, chon_trang, anh_xa, nguoi_dung, ten_tep, sha256, muc_tr
                       "id_dau": ds[0].pk, "id_cuoi": ds[-1].pk,
                       "anh_xa_don_vi": {k: (v.ma if v else None) for k, v in anh_xa.items()}})
     return len(ds), ra_soat, bo_qua
+
+
+# ---------------- Đề xuất xóa hồ sơ đã duyệt hoặc đã vào kho ----------------
+
+DXX = DeXuatXoa.TrangThai
+
+
+def ly_do_khong_de_xuat_xoa(hs):
+    """None nếu đề xuất xóa được; ngược lại câu giải thích vì sao không."""
+    from apps.dieu_chuyen.models import DongDieuChuyen, DotDieuChuyen
+    from apps.khai_thac.models import PhieuYeuCau
+    from apps.xet_huy.dich_vu import ho_so_dang_xet
+
+    if hs.trang_thai not in (TT.DA_NOP_LUU, TT.TRONG_KHO):
+        return ("Chỉ đề xuất xóa hồ sơ đã phê duyệt nộp lưu hoặc đã vào kho. Hồ sơ chưa duyệt thì hủy ở bước đang xử lý; "
+                "hồ sơ đã có quyết định hủy, đã tiêu hủy hoặc đã chuyển đi thì theo thủ tục riêng.")
+    if hs.de_xuat_xoa.filter(trang_thai=DXX.CHO_DUYET).exists():
+        return "Hồ sơ đang có một đề xuất xóa chờ lãnh đạo duyệt."
+    if ho_so_dang_xet().filter(pk=hs.pk).exists():
+        return "Hồ sơ đang nằm trong danh mục của một đợt xét hủy chưa kết thúc."
+    if hs.phieu_khai_thac.filter(trang_thai__in=[PhieuYeuCau.TrangThai.CHO_KIEM_TRA, PhieuYeuCau.TrangThai.CHO_DUYET,
+                                                 PhieuYeuCau.TrangThai.DA_DUYET,
+                                                 PhieuYeuCau.TrangThai.DANG_SU_DUNG]).exists():
+        return "Hồ sơ đang có phiếu khai thác chưa hoàn tất (chờ duyệt, chờ giao hoặc đang sử dụng)."
+    if DongDieuChuyen.objects.filter(ho_so=hs, dot__trang_thai__in=[DotDieuChuyen.TrangThai.NHAP,
+                                                                    DotDieuChuyen.TrangThai.CHO_XAC_NHAN]).exists():
+        return "Hồ sơ đang nằm trong một đợt điều chuyển chưa xong."
+    if hs.dot_nhap_kho_id and hs.dot_nhap_kho.trang_thai == DotNhapKho.TrangThai.NHAP:
+        return "Hồ sơ đang nằm trong đợt nhập kho chưa xác nhận. Bỏ hồ sơ khỏi đợt nhập kho trước."
+    return None
+
+
+def _noi_dat_chu(hs):
+    if hs.hop_id:
+        return f"Hộp/cặp/bìa {hs.hop.ma}"
+    if hs.vi_tri_id:
+        return f"Để rời tại {hs.vi_tri.ma}"
+    return ""
+
+
+@transaction.atomic
+def de_xuat_xoa(hs, nguoi_dung, ly_do):
+    from apps.tai_khoan.phan_quyen import co_quyen
+
+    if not co_quyen(nguoi_dung, "ho_so.de_xuat_xoa"):
+        raise ValidationError("Bạn không có quyền đề xuất xóa hồ sơ.")
+    ly_do = _ly_do(ly_do)
+    hs = HoSo.objects.select_for_update(of=("self",)).get(pk=hs.pk)
+    if (loi := ly_do_khong_de_xuat_xoa(hs)) is not None:
+        raise ValidationError(loi)
+    dx = DeXuatXoa.objects.create(ho_so=hs, ly_do=ly_do, nguoi_de_xuat=nguoi_dung,
+                                  trang_thai_hs_luc_de_xuat=hs.trang_thai)
+    _ghi(NhatKyHeThong.HanhDong.TAO, nguoi_dung, dx, f"Đề xuất xóa hồ sơ {hs.ma or hs.pk}: {ly_do}",
+         du_lieu_sau={"ho_so": hs.pk, "trang_thai_ho_so": hs.trang_thai})
+    return dx
+
+
+@transaction.atomic
+def xu_ly_de_xuat_xoa(dx, nguoi_dung, hanh_dong, ly_do=""):
+    """hanh_dong: "duyet" | "tu_choi" (lãnh đạo, không phải người đề xuất) | "rut" (chính người đề xuất)."""
+    from apps.tai_khoan.phan_quyen import co_quyen
+
+    dx = DeXuatXoa.objects.select_for_update(of=("self",)).select_related("ho_so").get(pk=dx.pk)
+    if dx.trang_thai != DXX.CHO_DUYET:
+        raise ValidationError("Đề xuất này đã được xử lý.")
+    now = timezone.now()
+    if hanh_dong == "rut":
+        if dx.nguoi_de_xuat_id != nguoi_dung.pk:
+            raise ValidationError("Chỉ người đề xuất mới rút lại được.")
+        dx.trang_thai = DXX.RUT_LAI
+        dx.save()
+        _ghi(NhatKyHeThong.HanhDong.SUA, nguoi_dung, dx, "Rút lại đề xuất xóa hồ sơ",
+             du_lieu_truoc={"trang_thai": DXX.CHO_DUYET}, du_lieu_sau={"trang_thai": DXX.RUT_LAI})
+        return dx
+    if hanh_dong not in ("duyet", "tu_choi"):
+        raise ValidationError("Thao tác không hợp lệ.")
+    if not co_quyen(nguoi_dung, "ho_so.duyet_xoa"):
+        raise ValidationError("Bạn không có quyền duyệt đề xuất xóa hồ sơ.")
+    if dx.nguoi_de_xuat_id == nguoi_dung.pk:
+        raise ValidationError("Người đề xuất không tự duyệt đề xuất của mình.")
+    if hanh_dong == "tu_choi":
+        dx.ly_do_tu_choi = _ly_do(ly_do)
+        dx.trang_thai, dx.nguoi_duyet, dx.thoi_diem_duyet = DXX.TU_CHOI, nguoi_dung, now
+        dx.save()
+        _ghi(NhatKyHeThong.HanhDong.SUA, nguoi_dung, dx, f"Không duyệt đề xuất xóa hồ sơ: {dx.ly_do_tu_choi}",
+             du_lieu_truoc={"trang_thai": DXX.CHO_DUYET}, du_lieu_sau={"trang_thai": DXX.TU_CHOI})
+        return dx
+    hs = HoSo.objects.select_for_update(of=("self",)).select_related("hop", "vi_tri", "dot_nhap_kho").get(
+        pk=dx.ho_so_id)
+    # Kiểm tra lại: từ lúc đề xuất, hồ sơ có thể đã vào danh mục hủy, có phiếu mượn...
+    dx.trang_thai = DXX.RUT_LAI  # tạm, để kiểm tra không tính chính đề xuất này là "đang chờ"
+    dx.save(update_fields=["trang_thai"])
+    if (loi := ly_do_khong_de_xuat_xoa(hs)) is not None:
+        raise ValidationError("Không xóa được lúc này: " + loi)
+    truoc = {"trang_thai": hs.trang_thai, "hop": hs.hop_id, "vi_tri": hs.vi_tri_id, "ma": hs.ma,
+             "phong": hs.phong_id, "so_quan_ly": hs.so_quan_ly, "ho_so_so": hs.ho_so_so}
+    dx.noi_dat_cu = _noi_dat_chu(hs)[:300]
+    # Giữ phông, số quản lý, hồ sơ số để còn đối chiếu M04, M07 đã ký; không dùng lại các số này. Chỉ gỡ khỏi hộp, vị trí.
+    hs.trang_thai = TT.HUY_NHAP
+    hs.hop, hs.vi_tri = None, None
+    hs.save()
+    dx.trang_thai, dx.nguoi_duyet, dx.thoi_diem_duyet = DXX.DA_DUYET, nguoi_dung, now
+    dx.save()
+    _ghi(NhatKyHeThong.HanhDong.SUA, nguoi_dung, hs,
+         f"Xóa hồ sơ theo đề xuất {dx.pk} của {dx.nguoi_de_xuat.ho_ten or dx.nguoi_de_xuat.username}: {dx.ly_do}",
+         du_lieu_truoc=truoc, du_lieu_sau={"trang_thai": TT.HUY_NHAP, "noi_dat_cu": dx.noi_dat_cu})
+    return dx

@@ -160,7 +160,7 @@ class HoSo(models.Model):
         CHO_HUY = "CHO_HUY", "Đã có quyết định hủy, chờ tiêu hủy"
         DA_HUY = "DA_HUY", "Đã tiêu hủy"
         DA_CHUYEN_DI = "DA_CHUYEN_DI", "Đã chuyển ra kho, chi nhánh khác"
-        HUY_NHAP = "HUY_NHAP", "Đã hủy nháp"
+        HUY_NHAP = "HUY_NHAP", "Đã hủy nháp, đã xóa"
 
     class HinhThuc(models.TextChoices):
         GIAY = "GIAY", "Giấy"
@@ -405,3 +405,42 @@ class LapKhongDangNhap(models.Model):
 
     def delete(self, *args, **kwargs):
         raise ValidationError("Không xóa.")
+
+
+class DeXuatXoa(models.Model):
+    """Đề xuất xóa hồ sơ đã được phê duyệt nộp lưu hoặc đã vào kho (người dùng 06/12/2026).
+
+    Cán bộ lưu trữ đề xuất kèm lý do; Lãnh đạo lưu trữ duyệt thì hồ sơ chuyển "Đã hủy nháp, đã xóa" (không còn trong
+    danh sách, vẫn giữ dữ liệu và nhật ký), không duyệt thì giữ nguyên. Người đề xuất không tự duyệt.
+    """
+
+    class TrangThai(models.TextChoices):
+        CHO_DUYET = "CHO_DUYET", "Chờ lãnh đạo duyệt"
+        DA_DUYET = "DA_DUYET", "Đã duyệt, hồ sơ đã xóa"
+        TU_CHOI = "TU_CHOI", "Lãnh đạo không duyệt"
+        RUT_LAI = "RUT_LAI", "Người đề xuất rút lại"
+
+    ho_so = models.ForeignKey(HoSo, on_delete=models.PROTECT, related_name="de_xuat_xoa")
+    ly_do = models.TextField("Lý do đề xuất xóa")
+    trang_thai = models.CharField(max_length=20, choices=TrangThai.choices, default=TrangThai.CHO_DUYET)
+    nguoi_de_xuat = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    thoi_diem_de_xuat = models.DateTimeField(auto_now_add=True)
+    trang_thai_hs_luc_de_xuat = models.CharField(max_length=20, blank=True)
+    nguoi_duyet = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", null=True,
+                                    blank=True)
+    thoi_diem_duyet = models.DateTimeField(null=True, blank=True)
+    ly_do_tu_choi = models.TextField("Lý do không duyệt", blank=True)
+    noi_dat_cu = models.CharField("Nơi đặt trước khi xóa", max_length=300, blank=True)
+
+    class Meta:
+        verbose_name = "Đề xuất xóa hồ sơ"
+        verbose_name_plural = "Đề xuất xóa hồ sơ"
+        ordering = ["-id"]
+        default_permissions = ()
+        constraints = [
+            models.UniqueConstraint(fields=["ho_so"], condition=Q(trang_thai="CHO_DUYET"),
+                                    name="mot_de_xuat_xoa_cho_duyet_moi_ho_so"),
+        ]
+
+    def __str__(self):
+        return f"Đề xuất xóa hồ sơ {self.ho_so_id}"
