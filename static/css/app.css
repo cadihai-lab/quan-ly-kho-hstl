@@ -369,3 +369,26 @@ a.bd-cot-muc { text-decoration: none; cursor: pointer; } a.bd-cot-muc:hover .bd-
   .chon-tim-o { font-size: 16px; }
   html.chon-tim-dang-mo, html.chon-tim-dang-mo body { overflow: hidden; }
 }
+
+/* Hướng dẫn theo vai trò (static/js/huong_dan.js) */
+.hd-khung-nen { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.hd-hop { background: #fff; border-radius: .75rem; max-width: 640px; width: 100%; max-height: 90vh; overflow: auto; padding: 1.25rem; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+.hd-hop-dau { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; }
+.hd-ds { display: grid; gap: .5rem; }
+.hd-the { text-align: left; border: 1px solid #dee2e6; border-radius: .5rem; background: #fff; padding: .6rem .8rem; display: flex; flex-direction: column; gap: .15rem; }
+.hd-the:hover, .hd-the:focus-visible { border-color: var(--mau-chinh); background: var(--mau-chinh-nhat); outline: none; }
+.hd-the-ten { font-weight: 600; }
+.hd-the-nhan { align-self: flex-start; font-size: .72rem; background: var(--mau-chinh); color: #fff; border-radius: 999px; padding: 0 .5rem; }
+.hd-the-mo-ta { font-size: .85rem; color: #6c757d; }
+.hd-sang { position: fixed; z-index: 2001; border-radius: .5rem; pointer-events: none; box-shadow: 0 0 0 3px var(--mau-vang), 0 0 0 9999px rgba(0,0,0,.45); transition: top .2s, left .2s, width .2s, height .2s; }
+.hd-chu-thich { position: fixed; z-index: 2002; width: min(380px, calc(100vw - 16px)); max-height: 70vh; overflow: auto; background: #fff; border-radius: .6rem; padding: .85rem 1rem; box-shadow: 0 8px 30px rgba(0,0,0,.35); border-top: 4px solid var(--mau-chinh); }
+.hd-chu-thich.hd-ct-giua { left: 50%; top: auto; bottom: 1.5rem; transform: translateX(-50%); }
+.hd-ct-dau { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .25rem; }
+.hd-ct-vt { font-size: .75rem; color: #6c757d; }
+.hd-ct-tieu-de { font-weight: 700; color: var(--mau-chinh); }
+.hd-ct-noi { font-size: .9rem; margin: .25rem 0 .4rem; }
+.hd-ct-nhap-tieu-de { font-size: .75rem; font-weight: 700; text-transform: uppercase; color: #495057; }
+.hd-ct-nhap { font-size: .85rem; padding-left: 1.1rem; margin-bottom: .4rem; }
+.hd-ct-luu-y { font-size: .8rem; background: #fff8e1; border-radius: .35rem; padding: .3rem .5rem; margin-bottom: .4rem; }
+.hd-ct-nut { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+@media print { .hd-khung-nen, .hd-sang, .hd-chu-thich { display: none !important; } }

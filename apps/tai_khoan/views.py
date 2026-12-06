@@ -205,3 +205,21 @@ def vai_tro_sua(request, pk):
 def loi_csrf(request, reason=""):
     """Trang báo lỗi CSRF bằng tiếng Việt (CSRF_FAILURE_VIEW). Không lộ chi tiết kỹ thuật."""
     return render(request, "403_csrf.html", status=403)
+
+
+def huong_dan_du_lieu(request):
+    """Nội dung hướng dẫn theo vai trò cho nút "Hướng dẫn". Chỉ là chữ hướng dẫn, không có số liệu hồ sơ nên người
+    chưa đăng nhập trong mạng nội bộ cũng đọc được; ngoài mạng nội bộ thì phải đăng nhập."""
+    from django.http import JsonResponse
+
+    from . import huong_dan
+
+    if not request.user.is_authenticated:
+        from apps.khai_thac.cong_khai import trong_mang_noi_bo
+
+        if not trong_mang_noi_bo(request):
+            return JsonResponse({"loi": "Cần đăng nhập"}, status=403)
+        ds = [g for g in huong_dan.du_lieu_cho_giao_dien(request.user) if not g["can_dang_nhap"]]
+    else:
+        ds = huong_dan.du_lieu_cho_giao_dien(request.user)
+    return JsonResponse({"ds": ds})
