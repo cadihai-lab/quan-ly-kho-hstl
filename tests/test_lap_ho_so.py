@@ -293,6 +293,30 @@ class NoiQuyTrinhTest(CoSo):
         # việc không hợp lệ
         self.assertEqual(self.client.post(reverse("ho_so_thao_tac_lap", args=[hs.pk, "xoa"])).status_code, 404)
 
+    def test_huy_xong_tu_ve_danh_sach(self):
+        """Sau khi hủy, trang lập của hồ sơ đã hủy không còn: phải tự về danh sách, không về trang báo 404."""
+        url, hs = self.mo_ngoai()
+        self.client.force_login(self.lap_th)
+        r = self.client.post(reverse("ho_so_thao_tac_lap", args=[hs.pk, "huy"]), follow=True)
+        self.assertEqual(r.redirect_chain[-1][0], reverse("ho_so_dang_lap"))
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Đã hủy hồ sơ")
+
+    def test_duong_dan_cu_cua_ho_so_da_huy_ve_danh_sach(self):
+        url, hs = self.mo_ngoai()
+        self.client.force_login(self.lap_th)
+        self.client.post(reverse("ho_so_thao_tac_lap", args=[hs.pk, "huy"]))
+        r = self.client.get(reverse("ho_so_lap", args=[hs.pk]), follow=True)
+        self.assertEqual(r.redirect_chain[-1][0], reverse("ho_so_dang_lap"))
+        self.assertContains(r, "đã hủy nên không còn trang lập")
+
+    def test_huy_khong_dang_nhap_ve_trang_chung(self):
+        url, hs = self.mo_ngoai()
+        r = self.client.post(url + "viec/huy/", follow=True)
+        self.assertEqual(r.redirect_chain[-1][0], reverse("trang_chu"))
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Đã hủy hồ sơ")
+
     def test_dang_nhap_nop_luu_va_nhap_kho_tu_dot(self):
         url, hs = self.mo_ngoai()
         self.ket_thuc(url, hs)
