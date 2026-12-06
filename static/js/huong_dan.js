@@ -68,6 +68,7 @@
   function go() {
     if (chu_thich) { chu_thich.remove(); chu_thich = null; }
     var s = document.querySelector(".hd-sang"); if (s) s.remove();
+    var mt = document.querySelector(".hd-mui-ten"); if (mt) mt.remove();
     window.removeEventListener("resize", dat_lai); window.removeEventListener("scroll", dat_lai, true);
   }
 
@@ -90,6 +91,41 @@
   // Vị trí người dùng đã kéo khung hướng dẫn tới (giữ qua các bước và các trang trong phiên).
   var vi_tri_keo = null;
   try { vi_tri_keo = JSON.parse(sessionStorage.getItem("kho-hstl-hd-vitri") || "null"); } catch (e) { vi_tri_keo = null; }
+  // Giao của tia đi từ tâm hình chữ nhật r theo hướng (dx, dy) với biên hình chữ nhật.
+  function ra_bien(r, dx, dy) {
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var t = Math.min(dx ? (r.width / 2) / Math.abs(dx) : Infinity, dy ? (r.height / 2) / Math.abs(dy) : Infinity);
+    return { x: cx + dx * t, y: cy + dy * t };
+  }
+  // Mũi tên từ khung hướng dẫn tới chỗ cần bấm; vẽ lại khi cuộn, đổi cỡ hoặc kéo khung.
+  function ve_mui_ten() {
+    var cu = document.querySelector(".hd-mui-ten");
+    var e = hien_tai && hien_tai.e;
+    if (!e || !chu_thich || !chu_thich.isConnected) { if (cu) cu.remove(); return; }
+    var a = chu_thich.getBoundingClientRect(), r = e.getBoundingClientRect(), le = 6;
+    var m = { left: r.left - le, top: r.top - le, width: r.width + 2 * le, height: r.height + 2 * le };
+    var ax = a.left + a.width / 2, ay = a.top + a.height / 2, mx = m.left + m.width / 2, my = m.top + m.height / 2;
+    var dx = mx - ax, dy = my - ay, d = Math.sqrt(dx * dx + dy * dy);
+    var chong = a.left < m.left + m.width && a.right > m.left && a.top < m.top + m.height && a.bottom > m.top;
+    if (chong || d < 1) { if (cu) cu.remove(); return; }
+    var NS = "http://www.w3.org/2000/svg", svg = cu;
+    if (!svg) {
+      svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "hd-mui-ten"); svg.setAttribute("aria-hidden", "true");
+      ["vien", "than", "dau-vien", "dau"].forEach(function (k) {
+        var el = document.createElementNS(NS, k.indexOf("dau") === 0 ? "polygon" : "line"); el.setAttribute("class", "hd-mt-" + k); svg.appendChild(el);
+      });
+      document.body.appendChild(svg);
+    }
+    var bd = ra_bien(a, dx / d, dy / d), kt = ra_bien(m, -dx / d, -dy / d);
+    var ux = dx / d, uy = dy / d, n = 12, rong = 8;
+    var gx = kt.x - ux * 6, gy = kt.y - uy * 6;               // đỉnh mũi tên, cách chỗ sáng một chút
+    var bx = gx - ux * n * 1.6, by = gy - uy * n * 1.6;        // đáy đầu mũi tên
+    if ((gx - bd.x) * ux + (gy - bd.y) * uy < n * 1.6 + 6) { svg.remove(); return; }  // quá ngắn thì thôi
+    var ds = svg.querySelectorAll("line");
+    [ds[0], ds[1]].forEach(function (l) { l.setAttribute("x1", bd.x); l.setAttribute("y1", bd.y); l.setAttribute("x2", bx); l.setAttribute("y2", by); });
+    var pts = gx + "," + gy + " " + (bx - uy * rong) + "," + (by + ux * rong) + " " + (bx + uy * rong) + "," + (by - ux * rong);
+    svg.querySelectorAll("polygon").forEach(function (g) { g.setAttribute("points", pts); });
+  }
   function ap_vi_tri_keo() {
     if (!chu_thich || !vi_tri_keo) return;
     var c = chu_thich.getBoundingClientRect();
@@ -97,6 +133,7 @@
     var t = Math.min(Math.max(0, vi_tri_keo.t), Math.max(0, window.innerHeight - 40));
     chu_thich.classList.remove("hd-ct-giua");
     chu_thich.style.left = l + "px"; chu_thich.style.top = t + "px"; chu_thich.style.bottom = "auto"; chu_thich.style.transform = "none";
+    ve_mui_ten();
   }
   function cho_keo(khung_ct) {
     var dang = null;
@@ -123,7 +160,7 @@
       if (ev.target.closest && ev.target.closest("button, a")) return;
       vi_tri_keo = null;
       try { sessionStorage.removeItem("kho-hstl-hd-vitri"); } catch (e) { /* bỏ qua */ }
-      khung_ct.style.transform = ""; dat_lai();
+      khung_ct.style.transform = ""; dat_lai(); ve_mui_ten();
       if (!hien_tai || !hien_tai.e) khung_ct.classList.add("hd-ct-giua");
     });
   }
@@ -138,11 +175,12 @@
     s.style.width = (r.width + 2 * le) + "px"; s.style.height = (r.height + 2 * le) + "px";
     if (chu_thich && !vi_tri_keo) {
       var c = chu_thich.getBoundingClientRect(), vh = window.innerHeight, vw = window.innerWidth;
-      var duoi = r.bottom + le + 10, top = duoi + c.height < vh ? duoi : Math.max(8, r.top - le - 10 - c.height);
+      var kc = 44, duoi = r.bottom + le + kc, top = duoi + c.height < vh ? duoi : Math.max(8, r.top - le - kc - c.height);  // chừa chỗ cho mũi tên
       var left = Math.min(Math.max(8, r.left), Math.max(8, vw - c.width - 8));
       if (vw < 600) { left = 8; }
       chu_thich.style.top = top + "px"; chu_thich.style.left = left + "px"; chu_thich.style.bottom = "auto";
     }
+    ve_mui_ten();
   }
 
   function hien() {

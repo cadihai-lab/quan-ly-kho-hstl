@@ -381,6 +381,11 @@ a.bd-cot-muc { text-decoration: none; cursor: pointer; } a.bd-cot-muc:hover .bd-
 .hd-the-nhan { align-self: flex-start; font-size: .72rem; background: var(--mau-chinh); color: #fff; border-radius: 999px; padding: 0 .5rem; }
 .hd-the-mo-ta { font-size: .85rem; color: #6c757d; }
 .hd-sang { position: fixed; z-index: 2001; border-radius: .5rem; pointer-events: none; box-shadow: 0 0 0 3px var(--mau-vang), 0 0 0 9999px rgba(0,0,0,.45); transition: top .2s, left .2s, width .2s, height .2s; }
+.hd-mui-ten { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2003; pointer-events: none; overflow: visible; }
+.hd-mt-vien { stroke: #212529; stroke-width: 9; stroke-linecap: round; }
+.hd-mt-than { stroke: var(--mau-vang); stroke-width: 5; stroke-linecap: round; }
+.hd-mt-dau-vien { fill: #212529; stroke: #212529; stroke-width: 6; stroke-linejoin: round; }
+.hd-mt-dau { fill: var(--mau-vang); stroke: var(--mau-vang); stroke-width: 1; stroke-linejoin: round; }
 .hd-chu-thich { position: fixed; z-index: 2002; width: min(380px, calc(100vw - 16px)); max-height: 70vh; overflow: auto; background: #fff; border-radius: .6rem; padding: .85rem 1rem; box-shadow: 0 8px 30px rgba(0,0,0,.35); border-top: 4px solid var(--mau-chinh); }
 .hd-chu-thich.hd-ct-giua { left: 50%; top: auto; bottom: 1.5rem; transform: translateX(-50%); }
 .hd-chu-thich { cursor: grab; touch-action: none; }
@@ -394,7 +399,7 @@ a.bd-cot-muc { text-decoration: none; cursor: pointer; } a.bd-cot-muc:hover .bd-
 .hd-ct-nhap { font-size: .85rem; padding-left: 1.1rem; margin-bottom: .4rem; }
 .hd-ct-luu-y { font-size: .8rem; background: #fff8e1; border-radius: .35rem; padding: .3rem .5rem; margin-bottom: .4rem; }
 .hd-ct-nut { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
-@media print { .hd-khung-nen, .hd-sang, .hd-chu-thich { display: none !important; } }
+@media print { .hd-khung-nen, .hd-sang, .hd-chu-thich, .hd-mui-ten { display: none !important; } }
 
 /* Thực hành mô phỏng */
 .th-dai { background: #fd7e14; color: #fff; padding: .5rem .9rem; border-radius: .4rem; margin-bottom: 1rem; font-size: .9rem; }
