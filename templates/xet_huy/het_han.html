@@ -13,6 +13,12 @@
   <a class="btn btn-sm {% if nhom == 'can_ra_soat' %}btn-warning{% else %}btn-outline-warning{% endif %}" href="?nhom=can_ra_soat">Đang cần rà soát ({{ so_khac.can_ra_soat }})</a>
 </div>
 {% if nhom %}<div class="alert alert-warning small">Hệ thống không tự xác định được các hồ sơ này đã hết hạn hay chưa. Lưu trữ xem xét từng hồ sơ; nếu đưa vào danh mục thì phải ghi giải trình để Hội đồng xem xét.</div>{% endif %}
+{% if nhom and nhom_ds %}<div class="card mb-3"><div class="card-body">
+<div class="fw-semibold">Gán thời hạn theo nhóm</div>
+<p class="small text-muted mb-2">Hồ sơ được gom theo đơn vị, loại theo ký hiệu và thời hạn hiện có. Bấm "Gán mục danh mục" để chọn mục trong danh mục QĐ 1876 cho cả nhóm. Bạn tự chọn mục và ghi căn cứ; hệ thống không tự đoán thời hạn. Có xem trước, mỗi hồ sơ ghi một dòng nhật ký.</p>
+<div class="table-responsive"><table class="table table-sm mb-0 bang-gon"><thead><tr><th>Đơn vị</th><th>Loại theo ký hiệu</th><th>Thời hạn hiện có</th><th>Số hồ sơ</th><th></th></tr></thead><tbody>
+{% for g in nhom_ds %}<tr><td>{{ g.don_vi }}</td><td><code>{{ g.loai }}</code></td><td>{{ g.thoi_han|default:"Chưa có" }}</td><td>{{ g.so }}</td><td>{% if sua_duoc %}<form method="post" action="{% url 'ho_so_thoi_han_lo' %}">{% csrf_token %}{% for i in g.ids %}<input type="hidden" name="id" value="{{ i }}">{% endfor %}<input type="hidden" name="ve" value="{{ request.get_full_path }}"><button class="btn btn-sm btn-outline-success" type="submit">Gán mục danh mục</button></form>{% else %}<span class="small text-muted">Cần quyền tiếp nhận</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></div></div>{% endif %}
 <form method="get" class="row g-2 mb-3">{% if nhom %}<input type="hidden" name="nhom" value="{{ nhom }}">{% else %}
 <div class="col-4 col-md-2"><input class="form-control" name="nam" value="{{ nam }}" inputmode="numeric" aria-label="Năm xét"></div>{% endif %}
 <div class="col-8 col-md-4"><select class="form-select" name="don_vi" aria-label="Đơn vị"><option value="">Mọi đơn vị</option>{% for d in ds_don_vi %}<option value="{{ d.pk }}" {% if d.pk|stringformat:"s" == don_vi %}selected{% endif %}>{{ d.ten }}</option>{% endfor %}</select></div>

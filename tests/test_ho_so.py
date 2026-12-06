@@ -458,6 +458,35 @@ class SoCuNhapTest(CoSo):
         # lọc cần rà soát
         self.assertContains(self.client.get(reverse("ho_so_ds") + "?ra_soat=1"), "Hồ sơ mâu thuẫn năm")
 
+    def test_chon_muc_cho_ca_trang_tinh(self):
+        """Mục chọn cho cả trang chỉ áp cho dòng thiếu thời hạn; dòng đã có thời hạn đọc được giữ nguyên."""
+        self.client.force_login(self.luu_tru)
+        self.tai_len()
+        r = self.client.get(reverse("du_lieu_cu"))
+        self.assertContains(r, "Thời hạn cho dòng thiếu thời hạn")
+        du_lieu = {"nhap": "1", "trang_KT": "1", "muc_KT": str(self.loai_5.pk)}
+        for i, ten, _, chon in r.context["dong_dv"]:
+            du_lieu[f"dv_{i}"] = chon or "bo_qua"
+        self.client.post(reverse("du_lieu_cu"), du_lieu)
+        gan = HoSo.objects.get(tieu_de="Báo cáo không ghi thời hạn")  # sổ cũ để trống thời hạn
+        self.assertEqual((gan.loai_ho_so_id, gan.thoi_han_loai, gan.thoi_han_so_nam), (self.loai_5.pk, "SO_NAM", 5))
+        self.assertIn("chưa đối chiếu bìa", gan.can_ra_soat)  # vẫn cần rà soát
+        self.assertIsNone(gan.nam_het_han)  # chưa vào danh sách hết hạn tự động
+        self.assertIn(self.loai_5.ma, gan.thoi_han_can_cu)
+        giu = HoSo.objects.get(tieu_de="Chứng từ thử tháng 1/1996")  # sổ cũ ghi 30 năm
+        self.assertEqual((giu.loai_ho_so_id, giu.thoi_han_so_nam), (None, 30))
+
+    def test_khong_chon_muc_thi_giu_nhu_cu(self):
+        self.client.force_login(self.luu_tru)
+        self.tai_len()
+        r = self.client.get(reverse("du_lieu_cu"))
+        du_lieu = {"nhap": "1", "trang_KT": "1", "muc_KT": ""}
+        for i, ten, _, chon in r.context["dong_dv"]:
+            du_lieu[f"dv_{i}"] = chon or "bo_qua"
+        self.client.post(reverse("du_lieu_cu"), du_lieu)
+        h = HoSo.objects.get(tieu_de="Báo cáo không ghi thời hạn")
+        self.assertEqual((h.loai_ho_so_id, h.thoi_han_loai), (None, "KHAC"))
+
     def test_ra_soat_sua_thoi_han(self):
         self.client.force_login(self.luu_tru)
         self.tai_len()
@@ -569,3 +598,52 @@ class QuyTrinh3CapTest(CoSo):
         r = self.client.get(url)
         self.assertContains(r, "phông của Chi nhánh thử")
         self.assertContains(r, "Cách ghi ký hiệu thông tin")
+
+
+class GanThoiHanTheoNhomTest(CoSo):
+    """Trang Hồ sơ hết thời hạn: gom hồ sơ thiếu thời hạn theo nhóm và chuyển sang sửa theo lô."""
+
+    def tao_nhom(self):
+        ds = []
+        for i in range(1, 4):
+            h = HoSo(don_vi=self.kt, ma=f"VH-KTNQ-NK-2016-000{i}", tieu_de=f"Chứng từ nhà khách {i}",
+                     thoi_gian_bat_dau="01/2016", thoi_gian_ket_thuc="01/2016", thoi_han_loai="KHAC",
+                     thoi_han_hien_thi="", can_ra_soat="Sổ cũ không ghi thời hạn bảo quản.",
+                     nguon=HoSo.Nguon.DU_LIEU_CU, trang_thai=TT.DA_NOP_LUU)
+            h.nam_ket_thuc = 2016
+            h.tinh_tim_kiem()
+            h.save()
+            ds.append(h)
+        return ds
+
+    def test_gom_nhom_va_gan_muc(self):
+        ds = self.tao_nhom()
+        self.client.force_login(self.luu_tru)
+        r = self.client.get(reverse("het_han") + "?nhom=khac")
+        self.assertEqual([(g["loai"], g["so"]) for g in r.context["nhom_ds"]], [("VH-KTNQ-NK", 3)])
+        self.assertContains(r, "Gán mục danh mục")
+        ids = sorted(h.pk for h in ds)
+        self.assertEqual(r.context["nhom_ds"][0]["ids"], ids)
+        ve = reverse("het_han") + "?nhom=khac"
+        # vào trang sửa theo lô bằng POST: chưa báo lỗi trường trống
+        r = self.client.post(reverse("ho_so_thoi_han_lo"), {"id": ids, "ve": ve})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.context["so_duoc"], 3)
+        self.assertFalse(r.context["form"].errors)
+        self.assertEqual(r.context["quay_lai"], ve)
+        du_lieu = {"id": ids, "ve": ve, "cach": "DANH_MUC", "loai_ho_so": self.loai_5.pk,
+                   "can_cu": "Mục 102 danh mục, theo bìa hồ sơ", "xong_ra_soat": "1", "xem_truoc": "1"}
+        r = self.client.post(reverse("ho_so_thoi_han_lo"), du_lieu)
+        self.assertContains(r, "Xem trước")
+        du_lieu.update(ap_dung="1", so_xac_nhan="3")
+        self.assertRedirects(self.client.post(reverse("ho_so_thoi_han_lo"), du_lieu), ve,
+                             fetch_redirect_response=False)
+        for h in ds:
+            h.refresh_from_db()
+            self.assertEqual((h.loai_ho_so_id, h.thoi_han_so_nam, h.can_ra_soat), (self.loai_5.pk, 5, ""))
+
+    def test_khong_chuyen_huong_ra_ngoai(self):
+        ds = self.tao_nhom()
+        self.client.force_login(self.luu_tru)
+        r = self.client.post(reverse("ho_so_thoi_han_lo"), {"id": [h.pk for h in ds], "ve": "https://xau.example/"})
+        self.assertNotIn("xau.example", r.context["quay_lai"])

@@ -1,3 +1,4 @@
+import re
 from functools import wraps
 from urllib.parse import urlencode
 
@@ -68,6 +69,27 @@ def _nam(request):
     return int(nam) if nam.isdigit() and 1900 < int(nam) <= timezone.localdate().year else timezone.localdate().year
 
 
+_DUOI_MA = re.compile(r"-\d{4}-\d{1,6}[A-Z]?$")
+
+
+def _gom_nhom_thieu_thoi_han(qs):
+    """Gom hồ sơ trong danh sách thành nhóm (đơn vị, loại theo ký hiệu, thời hạn hiện tại) để gán mục danh mục một lần.
+
+    "Loại theo ký hiệu" là ký hiệu bỏ đuôi -năm-số thứ tự (ví dụ VH-KTNQ-NK-2016-0001 -> VH-KTNQ-NK): chỉ để gom
+    cho dễ nhìn, hệ thống không suy ra thời hạn từ đó. Việc gán vẫn do người dùng chọn mục và ghi căn cứ.
+    """
+    nhom = {}
+    for pk, dv_id, dv_ten, ma, th in qs.order_by().values_list(
+            "pk", "don_vi_id", "don_vi__ten", "ma", "thoi_han_hien_thi"):
+        loai = _DUOI_MA.sub("", ma) if ma else "(chưa có ký hiệu)"
+        g = nhom.setdefault((dv_id, loai, th), {"don_vi": dv_ten, "loai": loai, "thoi_han": th, "ids": []})
+        g["ids"].append(pk)
+    ds = sorted(nhom.values(), key=lambda g: (g["don_vi"], g["loai"], g["thoi_han"]))
+    for g in ds:
+        g["so"] = len(g["ids"])
+    return ds
+
+
 @xem
 def het_han(request):
     """Danh sách hồ sơ đã hết thời hạn bảo quản (hằng năm, QĐ 424 Đ33 k3) và nhóm không tự xác định được."""
@@ -87,7 +109,9 @@ def het_han(request):
         qs = qs.filter(phong_id=int(phong))
     qs = qs.select_related("don_vi", "phong", "hop", "vi_tri").order_by("don_vi__ma", "nam_ket_thuc", "id")
     trang = Paginator(qs, 50).get_page(request.GET.get("trang"))
+    nhom_ds = _gom_nhom_thieu_thoi_han(qs) if nhom else []
     return render(request, "xet_huy/het_han.html", {
+        "nhom_ds": nhom_ds, "sua_duoc": co_quyen(request.user, "ho_so.tiep_nhan"),
         "trang": trang, "nam": nam, "nhom": nhom, "don_vi": don_vi, "phong": phong,
         "so_het_han": dich_vu.ho_so_het_han(nam).exclude(pk__in=dich_vu.ho_so_dang_xet().values("pk")).count(),
         "so_khac": {k: v.count() for k, v in khac.items()},
