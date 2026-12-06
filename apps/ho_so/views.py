@@ -68,6 +68,13 @@ def dot_trong_pham_vi(user):
     return DotNopLuu.objects.all() if pv is None else DotNopLuu.objects.filter(don_vi_id__in=pv)
 
 
+def dot_con_ho_so(qs):
+    """Bỏ các đợt đã gửi mà mọi hồ sơ trong đó đã bị hủy hoặc xóa (đợt rỗng không còn việc gì để làm). Đợt đang lập
+    của phòng (chưa gửi) vẫn giữ dù chưa có hồ sơ."""
+    return qs.annotate(_so_con=Count("ho_so", filter=~Q(ho_so__trang_thai=TT.HUY_NHAP))).filter(
+        Q(_so_con__gt=0) | Q(trang_thai=DotNopLuu.TrangThai.NHAP))
+
+
 def _yeu_cau_xem(view):
     def _v(request, *a, **kw):
         from django.contrib.auth.views import redirect_to_login
@@ -212,6 +219,11 @@ def ho_so_nhan_qr(request):
 
 @_yeu_cau_xem
 def ho_so_chi_tiet(request, pk):
+    if HoSo.objects.filter(pk=pk, trang_thai=TT.HUY_NHAP).exists():
+        # Hồ sơ đã hủy hoặc đã xóa không còn trang riêng: báo rõ rồi về danh sách, không để trang 404.
+        messages.info(request, "Hồ sơ này đã hủy hoặc đã xóa nên không còn trên hệ thống. "
+                      "Thông tin vẫn được giữ trong nhật ký.")
+        return redirect("ho_so_ds")
     hs = get_object_or_404(ho_so_trong_pham_vi(request.user).select_related(
         "don_vi", "phong", "hop__vi_tri", "vi_tri", "loai_ho_so__bang", "dot_nop_luu", "dot_nhap_kho"), pk=pk)
     from apps.khai_thac.models import PhieuYeuCau
@@ -353,7 +365,7 @@ def phong_sua(request, pk):
 
 @_yeu_cau_xem
 def dot_nop_luu_ds(request):
-    ds = dot_trong_pham_vi(request.user).select_related("don_vi").annotate(
+    ds = dot_con_ho_so(dot_trong_pham_vi(request.user)).select_related("don_vi").annotate(
         so_ho_so=Count("ho_so", filter=~Q(ho_so__trang_thai=TT.HUY_NHAP)))
     tt = request.GET.get("trang_thai", "")
     if tt in DotNopLuu.TrangThai.values:
@@ -526,6 +538,9 @@ def dot_huy_ho_so(request, pk, hs):
         messages.error(request, " ".join(e.messages))
     else:
         messages.success(request, "Đã hủy hồ sơ khỏi đợt (giữ vết trong nhật ký).")
+        if not dot_con_ho_so(DotNopLuu.objects.filter(pk=dot.pk)).exists():
+            messages.info(request, "Đợt không còn hồ sơ nào nên đã bỏ khỏi danh sách.")
+            return redirect("dot_nop_luu_ds")
     return redirect("dot_nop_luu_chi_tiet", pk=dot.pk)
 
 
