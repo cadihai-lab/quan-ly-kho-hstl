@@ -43,7 +43,7 @@
     </ul>
   </div>
 </header>
-{% if thuc_hanh_dang_chay %}<div class="th-dai th-dai-dinh" role="status"><strong>ĐANG THỰC HÀNH trên kho thử riêng.</strong> Dữ liệu nhập ở đây không vào kho thật và sẽ bị xóa khi bạn kết thúc.
+{% if thuc_hanh_dang_chay %}<div class="th-dai th-dai-dinh" role="status"><strong>ĐANG THỰC HÀNH trên kho thử riêng.</strong> Đây là bản sao dữ liệu của chi nhánh: thao tác ở đây không vào kho thật và sẽ bị xóa khi bạn kết thúc.
   <form method="post" action="{% url 'thuc_hanh_ket_thuc' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-light ms-2" type="submit">Kết thúc thực hành</button></form></div>{% endif %}
 <div class="khung">
   <nav class="thanh-ben offcanvas-lg offcanvas-start" id="thanh-ben" tabindex="-1" aria-label="Menu chức năng">
