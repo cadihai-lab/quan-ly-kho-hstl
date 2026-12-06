@@ -130,6 +130,21 @@ def gui_dot(dot, nguoi_dung):
 
 
 @transaction.atomic
+def xoa_dot_trong(dot, nguoi_dung):
+    """Xóa đợt còn đang lập mà không còn hồ sơ nào đang xử lý. Chỉ đánh dấu "đã xóa" (giữ vết, hồ sơ đã hủy vẫn còn),
+    không xóa dòng khỏi cơ sở dữ liệu. Đợt đã gửi đi thì không xóa."""
+    dot = DotNopLuu.objects.select_for_update(of=("self",)).get(pk=dot.pk)
+    if dot.trang_thai != DotNopLuu.TrangThai.NHAP:
+        raise ValidationError("Chỉ xóa được đợt còn đang lập.")
+    if dot.ho_so_hieu_luc().exists():
+        raise ValidationError("Đợt còn hồ sơ. Hủy hoặc rút hết hồ sơ khỏi đợt trước khi xóa.")
+    mo_ta = f"Xóa đợt nộp lưu số {dot.pk} của {dot.don_vi.ten} (đợt trống, chưa gửi)"
+    dot.trang_thai = DotNopLuu.TrangThai.DA_XOA
+    dot.save(update_fields=["trang_thai"])
+    _ghi(NhatKyHeThong.HanhDong.SUA, nguoi_dung, dot, mo_ta)
+
+
+@transaction.atomic
 def tra_lai_dot(dot, nguoi_dung, ly_do):
     """Lưu trữ không nhận hồ sơ chưa đầy đủ, chưa biên mục (QT 2719 Điều 6): trả lại để đơn vị hoàn chỉnh."""
     if not (ly_do or "").strip():

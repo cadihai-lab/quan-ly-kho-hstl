@@ -617,6 +617,31 @@ class QuyTrinh3CapTest(CoSo):
         self.assertEqual(r.redirect_chain[-1][0], reverse("ho_so_ds"))
         self.assertEqual(r.status_code, 200)
 
+    def test_xoa_dot_trong_dang_lap(self):
+        # đợt có hồ sơ đang xử lý: không xóa
+        dot = self.dot_co_ho_so(1)
+        self.client.force_login(self.lap_th)
+        self.client.post(reverse("dot_xoa", args=[dot.pk]))
+        self.assertEqual(DotNopLuu.objects.get(pk=dot.pk).trang_thai, DotNopLuu.TrangThai.NHAP)
+        # hủy hết hồ sơ trong đợt: đợt trống, xóa được; hồ sơ đã hủy vẫn còn (giữ vết)
+        h = dot.ho_so.get()
+        h.trang_thai = TT.HUY_NHAP
+        h.save()
+        self.assertContains(self.client.get(reverse("dot_nop_luu_ds")), reverse("dot_xoa", args=[dot.pk]))
+        r = self.client.post(reverse("dot_xoa", args=[dot.pk]), follow=True)
+        self.assertContains(r, "Đã xóa đợt")
+        self.assertEqual(DotNopLuu.objects.get(pk=dot.pk).trang_thai, DotNopLuu.TrangThai.DA_XOA)
+        self.assertNotContains(self.client.get(reverse("dot_nop_luu_ds")), reverse("dot_nop_luu_chi_tiet", args=[dot.pk]))
+        self.assertEqual(self.client.get(reverse("dot_nop_luu_chi_tiet", args=[dot.pk])).status_code, 404)
+        h.refresh_from_db()
+        self.assertEqual(h.trang_thai, TT.HUY_NHAP)  # hồ sơ đã hủy vẫn giữ vết
+        # đợt đã gửi: không xóa, người ngoài đơn vị cũng không xóa được
+        dot2 = self.gui(1)
+        r = self.client.post(reverse("dot_xoa", args=[dot2.pk]))
+        self.assertEqual(DotNopLuu.objects.get(pk=dot2.pk).trang_thai, DotNopLuu.TrangThai.CHO_TIEP_NHAN)
+        with self.assertRaises(ValidationError):
+            hs_dv.xoa_dot_trong(dot2, self.lap_th)
+
     def test_phong_theo_don_vi_va_tao_phong(self):
         Phong.objects.all().update(con_su_dung=False)
         dot = self.gui(1)

@@ -287,7 +287,8 @@ def ho_so_in_lap(request, pk, mau):
 @yeu_cau_quyen(QH.LAP)
 def dot_ho_so_da_lap(request, pk):
     """Đưa hồ sơ phòng đã lập và đã kết thúc vào đợt nộp lưu (đợt chưa gửi, cùng đơn vị)."""
-    dot = get_object_or_404(DotNopLuu.objects.select_related("don_vi"), pk=pk)
+    dot = get_object_or_404(
+        DotNopLuu.objects.exclude(trang_thai=DotNopLuu.TrangThai.DA_XOA).select_related("don_vi"), pk=pk)
     if not co_quyen(request.user, QH.LAP, dot.don_vi_id):
         return tu_choi(request, "Đợt thuộc đơn vị ngoài phạm vi")
     ds = _dang_lap(HoSo.objects.filter(don_vi=dot.don_vi, chung_tu_ket_thuc__isnull=False)).order_by("ngay_mo", "id")

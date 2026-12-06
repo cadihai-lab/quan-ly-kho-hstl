@@ -65,7 +65,8 @@ def ho_so_trong_pham_vi(user):
 
 def dot_trong_pham_vi(user):
     pv = _pham_vi_xem(user)
-    return DotNopLuu.objects.all() if pv is None else DotNopLuu.objects.filter(don_vi_id__in=pv)
+    qs = DotNopLuu.objects.exclude(trang_thai=DotNopLuu.TrangThai.DA_XOA)
+    return qs if pv is None else qs.filter(don_vi_id__in=pv)
 
 
 def dot_con_ho_so(qs):
@@ -377,8 +378,29 @@ def dot_nop_luu_ds(request):
     dv = _loc_don_vi(request)
     if dv is not None:
         ds = ds.filter(don_vi_id=dv)
+    ds = list(ds)
+    for d in ds:  # nút Xóa chỉ cho đợt đang lập, trống, và người có quyền lập của đơn vị đó
+        d.xoa_duoc = (d.trang_thai == DotNopLuu.TrangThai.NHAP and d.so_ho_so == 0
+                      and co_quyen(request.user, QH.LAP, d.don_vi_id))
     return render(request, "ho_so/dot_nop_luu_ds.html", {"ds": ds, "tt": tt, "ky": ky, "loc_dv": dv,
                                                          "ds_trang_thai": DotNopLuu.TrangThai.choices})
+
+
+@require_POST
+def dot_xoa(request, pk):
+    """Xóa đợt trống còn đang lập. Cần quyền lập nộp lưu của đơn vị giao nộp."""
+    if not request.user.is_authenticated:
+        return redirect("dang_nhap")
+    dot = _lay_dot(request, pk)
+    if not co_quyen(request.user, QH.LAP, dot.don_vi_id):
+        return tu_choi(request, "Thiếu quyền lập nộp lưu của đơn vị này")
+    try:
+        dich_vu.xoa_dot_trong(dot, request.user)
+    except ValidationError as e:
+        messages.error(request, " ".join(e.messages))
+        return redirect("dot_nop_luu_chi_tiet", pk=dot.pk)
+    messages.success(request, f"Đã xóa đợt nộp lưu số {pk}.")
+    return redirect("dot_nop_luu_ds")
 
 
 def _loc_don_vi(request):
@@ -419,6 +441,7 @@ def dot_nop_luu_chi_tiet(request, pk):
         and u.pk not in {dot.nguoi_tiep_nhan_id, dot.nguoi_lap_id, dot.nguoi_gui_id},
         "phe_duyet": tt == DotNopLuu.TrangThai.CHO_PHE_DUYET and co_quyen(u, QH.DUYET)
         and u.pk not in {dot.nguoi_tiep_nhan_id, dot.nguoi_kiem_soat_id, dot.nguoi_lap_id, dot.nguoi_gui_id},
+        "xoa_dot": dot.sua_duoc and not ds.exists() and co_quyen(u, QH.LAP, dot.don_vi_id),
         "huy_dong": bool(huy_quyen) and co_quyen(u, huy_quyen),
         "tai_ban_quet": co_quyen(u, QH.LAP, dot.don_vi_id) or co_quyen(u, QH.TIEP_NHAN),
         "form_ban_quet": BanQuetForm(),
