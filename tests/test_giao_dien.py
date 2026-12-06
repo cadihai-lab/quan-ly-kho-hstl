@@ -161,3 +161,43 @@ class BieuDoTuongTacTest(KhaiThacCoSo):
             self.assertEqual(self._dem(lk[k]), so, k)
         self.assertEqual(self.client.get(lk["het_han"]).context["so_het_han"], sl["hien_tai"]["het_han_chua_xet"])
         self.assertEqual(self._dem(lk["qua_han"]), sl["hien_tai"]["qua_han_tra"])
+
+
+class HuongDanVaiTroTest(KhaiThacCoSo):
+    """Nút Hướng dẫn: nội dung hướng dẫn theo vai trò, địa chỉ đúng, chữ chỉ vào nút còn có trong giao diện."""
+
+    def test_du_lieu_cho_nguoi_da_dang_nhap(self):
+        self.client.force_login(self.luu_tru)
+        r = self.client.get(reverse("huong_dan_du_lieu"))
+        self.assertEqual(r.status_code, 200)
+        ds = r.json()["ds"]
+        self.assertGreaterEqual(len(ds), 7)
+        self.assertTrue(ds[0]["cua_ban"])  # vai trò của bạn xếp đầu
+        for g in ds:
+            self.assertTrue(g["buoc"], g["ma"])
+            for b in g["buoc"]:
+                self.assertTrue(b["url"].startswith("/"))
+                self.assertTrue(b["tieu_de"] and b["noi"])
+        self.assertContains(self.client.get(reverse("trang_chu")), "data-mo-huong-dan")
+
+    def test_nguoi_chua_dang_nhap_chi_thay_phan_cong_khai(self):
+        r = self.client.get(reverse("huong_dan_du_lieu"), REMOTE_ADDR="192.168.1.50")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual([g["ma"] for g in r.json()["ds"]], ["khai_thac"])
+        r = self.client.get(reverse("huong_dan_du_lieu"), REMOTE_ADDR="8.8.8.8")
+        self.assertEqual(r.status_code, 403)
+
+    def test_chu_chi_vao_nut_con_trong_giao_dien(self):
+        """Nếu ai đổi chữ trên nút mà quên sửa hướng dẫn thì test này báo."""
+        import re
+        from pathlib import Path
+
+        from apps.tai_khoan.huong_dan import HUONG_DAN
+
+        goc = Path(__file__).resolve().parent.parent
+        noi_dung = "\n".join(p.read_text(encoding="utf-8") for p in (goc / "templates").rglob("*.html"))
+        for g in HUONG_DAN:
+            for b in g["buoc"]:
+                if b.get("chu"):
+                    self.assertIn(b["chu"], noi_dung, f'{g["ma"]}: "{b["chu"]}" không còn trong giao diện')
+                re.compile(b.get("khop") or "^/$")

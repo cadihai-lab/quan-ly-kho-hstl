@@ -28,6 +28,7 @@
   </form>
   <a class="nut-icon d-md-none ms-auto" href="{% url 'ho_so_ds' %}" aria-label="Tra cứu hồ sơ"><svg class="bt"><use href="#bt-tim"/></svg></a>
   {% else %}<span class="ms-auto"></span>{% endif %}
+  <button class="nut-icon" type="button" data-mo-huong-dan data-url="{% url 'huong_dan_du_lieu' %}" aria-label="Hướng dẫn sử dụng theo vai trò" title="Hướng dẫn sử dụng"><svg class="bt"><use href="#bt-tro-giup"/></svg></button>
   <div class="dropdown">
     <button class="nut-tai-khoan dropdown-toggle" aria-label="Tài khoản" type="button" data-bs-toggle="dropdown" aria-expanded="false">
       <span class="chu-dau" aria-hidden="true">{{ user.ho_ten|default:user.username|slice:":1"|upper }}</span>
@@ -62,6 +63,7 @@
 {% if user.is_authenticated %}</div>{% endif %}
 <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
 <script src="{% static 'js/chon_tim.js' %}"></script>
+<script src="{% static 'js/huong_dan.js' %}"></script>
 {% if user.is_authenticated %}{% include "_tro_ly.html" %}<script src="{% static 'js/khung.js' %}"></script>
 <script src="{% static 'js/tro_ly.js' %}"></script>
 <script src="{% static 'js/quet_qr.js' %}" data-jsqr="{% static 'vendor/jsqr/jsQR.js' %}"></script>{% endif %}
