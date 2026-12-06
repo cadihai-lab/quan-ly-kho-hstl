@@ -2,8 +2,10 @@
 
 Mỗi người thực hành có một schema PostgreSQL riêng tên thuc_hanh_<mã người dùng> trong cùng cơ sở dữ liệu:
 - Sao cấu trúc mọi bảng của ứng dụng (rỗng). Khóa ngoại, trigger không sao chép nên xóa schema là mất sạch.
-- Chỉ chép cơ cấu đơn vị, danh sách vai trò và quyền, và dòng của chính người thực hành (mật khẩu bị vô hiệu).
-- Dữ liệu mẫu hoàn toàn là dữ liệu giả, dựng bằng chính các hàm nghiệp vụ của ứng dụng.
+- Chép bản sao toàn bộ dữ liệu của chi nhánh (người dùng bị vô hiệu mật khẩu, không chép nhật ký hệ thống, không chép
+  tệp đính kèm). Người dùng chọn phương án "toàn bộ dữ liệu chi nhánh" ngày 06/12/2026.
+- Quyền khi thực hành chỉ là vai trò đang tập (quyền thật của người đó trong kho thử bị bỏ).
+- Đợt, người "khác" và danh mục mẫu là dữ liệu giả, dựng bằng chính các hàm nghiệp vụ của ứng dụng.
 - Trong lúc thực hành, mọi truy vấn của yêu cầu đi vào schema này; kho thật (public) không bị đọc hay ghi.
 """
 import contextlib
@@ -19,8 +21,8 @@ MAU_SCHEMA = re.compile(r"^thuc_hanh_\d+$")
 HET_HAN = timedelta(hours=12)
 # Bảng không sao: phiên đăng nhập và bảng của chính chế độ thực hành, ở lại kho thật.
 KHONG_SAO = {"django_session", "thuc_hanh_thuchanhphien"}
-# Bảng chép dữ liệu cơ cấu (không phải dữ liệu nghiệp vụ, không có thông tin khách hàng).
-CHEP_DU_LIEU = ["to_chuc_donvi", "tai_khoan_quyen", "tai_khoan_vaitro", "tai_khoan_vaitro_quyen"]
+# Bảng không chép dữ liệu: nhật ký hệ thống thật (kho thử có nhật ký riêng, trống).
+KHONG_CHEP_DU_LIEU = {"nhat_ky_nhatkyhethong"}
 NGUOI_GIA_TU = 9_000_000  # mã người giả, cao hơn mọi mã thật
 
 
@@ -96,19 +98,26 @@ def _tao_schema_va_sao_bang(ten):
         for t in ds:
             c.execute(f"CREATE TABLE {q(ten)}.{q(t)} (LIKE public.{q(t)} INCLUDING DEFAULTS INCLUDING IDENTITY "
                       "INCLUDING CONSTRAINTS INCLUDING INDEXES)")
-        for t in CHEP_DU_LIEU:
-            c.execute(f"INSERT INTO {q(ten)}.{q(t)} SELECT * FROM public.{q(t)}")
+        for t in ds:
+            if t not in KHONG_CHEP_DU_LIEU:
+                c.execute(f"INSERT INTO {q(ten)}.{q(t)} SELECT * FROM public.{q(t)}")
+        # không ai (kể cả tài khoản thật) đăng nhập được bằng kho thử; mật khẩu thật không được mang theo
+        c.execute(f"UPDATE {q(ten)}.tai_khoan_nguoidung SET password = '!' || md5(random()::text), "
+                  "bat_buoc_doi_mat_khau = false, so_lan_dang_nhap_sai = 0, khoa_den = NULL")
 
 
 def dong_bo_chuoi():
-    """Đưa bộ đếm tự tăng của các bảng đã chép dữ liệu lên trên mã lớn nhất, để dòng mới không trùng mã."""
+    """Đưa bộ đếm tự tăng của mọi bảng lên trên mã lớn nhất đã chép, để dòng mới không trùng mã.
+    Chạy khi search_path đã ở kho thử: chỉ đụng các bảng của schema hiện hành."""
     q = connection.ops.quote_name
     with connection.cursor() as c:
-        for t in CHEP_DU_LIEU + ["tai_khoan_nguoidung"]:
-            c.execute("SELECT pg_get_serial_sequence(%s, 'id')", [t])
+        c.execute("SELECT table_name, column_name FROM information_schema.columns "
+                  "WHERE table_schema = current_schema() AND is_identity = 'YES'")
+        for t, col in c.fetchall():
+            c.execute("SELECT pg_get_serial_sequence(%s, %s)", [q(t), col])
             seq = c.fetchone()[0]
             if seq:
-                c.execute(f"SELECT setval(%s, COALESCE((SELECT MAX(id) FROM {q(t)}), 0) + 1, false)", [seq])
+                c.execute(f"SELECT setval(%s, COALESCE((SELECT MAX({q(col)}) FROM {q(t)}), 0) + 1, false)", [seq])
 
 
 def bat_dau(nguoi_dung, ma_kich_ban):
@@ -121,16 +130,12 @@ def bat_dau(nguoi_dung, ma_kich_ban):
         raise ValueError("Tài khoản chưa có đơn vị công tác nên chưa thực hành được")
     xoa_kho(nguoi_dung.pk)
     ten = ten_schema(nguoi_dung.pk)
-    q = connection.ops.quote_name
     with transaction.atomic():
         _tao_schema_va_sao_bang(ten)
-        with connection.cursor() as c:
-            c.execute(f"INSERT INTO {q(ten)}.tai_khoan_nguoidung "
-                      "SELECT * FROM public.tai_khoan_nguoidung WHERE id = %s", [nguoi_dung.pk])
-            c.execute(f"UPDATE {q(ten)}.tai_khoan_nguoidung SET password = '!' || md5(random()::text), "
-                      "bat_buoc_doi_mat_khau = false WHERE id = %s", [nguoi_dung.pk])
         with trong_kho(ten):
+            dong_bo_chuoi()  # bộ đếm phải vượt mã đã chép trước khi thêm dòng nào
             tinh_huong.gieo(nguoi_dung.pk, ma_kich_ban)
+            dong_bo_chuoi()
         now = timezone.now()
         ThucHanhPhien.objects.update_or_create(
             nguoi_dung_id=nguoi_dung.pk,

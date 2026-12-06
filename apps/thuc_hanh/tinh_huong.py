@@ -1,4 +1,4 @@
-"""Tình huống mẫu cho chế độ Thực hành. Mọi dữ liệu là dữ liệu giả, chỉ nằm trong kho thử của người đang thực hành.
+"""Tình huống mẫu cho chế độ Thực hành, chạy trong kho thử là bản sao dữ liệu chi nhánh; phần dựng thêm là dữ liệu giả.
 
 Mỗi tình huống dựng sẵn trạng thái bằng chính các hàm nghiệp vụ của ứng dụng, với "người khác" là tài khoản giả,
 để quy tắc "không tự kiểm soát, không tự duyệt" vẫn đúng như khi làm thật.
@@ -43,6 +43,8 @@ def gieo(nguoi_id, ma):
     kb = TINH_HUONG[ma]
     nguoi = NguoiDung.objects.get(pk=nguoi_id)
     goc = DonVi.objects.filter(don_vi_cha__isnull=True).order_by("id").first() or nguoi.don_vi
+    # chỉ giữ vai trò đang tập: quyền thật của người này (bản sao trong kho thử) bị bỏ
+    PhanCong.objects.filter(nguoi_dung=nguoi).delete()
     PhanCong.objects.create(
         nguoi_dung=nguoi, vai_tro=VaiTro.objects.get(ma=kb["vai_tro"]),
         don_vi_pham_vi=None if kb["toan_chi_nhanh"] else nguoi.don_vi, bao_gom_don_vi_con=True)
@@ -77,7 +79,7 @@ def gieo(nguoi_id, ma):
         return
 
     ntn = _nguoi_gia("nhap", "Cán bộ lưu trữ nhập", "CAN_BO_LUU_TRU", None, 2)
-    phong = Phong.objects.create(so="TH", ten="Phông thực hành (giả lập)", don_vi=goc)
+    phong = Phong.objects.create(so="TH", ten="Phông thực hành (giả lập)", don_vi=phong_ban)
     dich_vu.tiep_nhan_dot(dot, ntn, phong, {h.pk: (i, i) for i, h in enumerate(ds, 1)},
                           {h.pk: f"GIA-{i:02d}" for i, h in enumerate(ds, 1)})
     if kb["giai_doan"] == 2:
