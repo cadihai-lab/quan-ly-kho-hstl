@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <link rel="icon" type="image/png" href="{% static 'img/favicon-64.png' %}">
   <link rel="apple-touch-icon" href="{% static 'img/icon-180.png' %}">
+  <meta name="csrf-token" content="{{ csrf_token }}">
 </head>
 <body class="{% if user.is_authenticated %}co-khung{% else %}khong-khung{% endif %} {% block lop_body %}{% endblock %}">
 {% include "_bieu_tuong.html" %}
@@ -42,6 +43,8 @@
     </ul>
   </div>
 </header>
+{% if thuc_hanh_dang_chay %}<div class="th-dai th-dai-dinh" role="status"><strong>ĐANG THỰC HÀNH trên kho thử riêng.</strong> Dữ liệu nhập ở đây không vào kho thật và sẽ bị xóa khi bạn kết thúc.
+  <form method="post" action="{% url 'thuc_hanh_ket_thuc' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-light ms-2" type="submit">Kết thúc thực hành</button></form></div>{% endif %}
 <div class="khung">
   <nav class="thanh-ben offcanvas-lg offcanvas-start" id="thanh-ben" tabindex="-1" aria-label="Menu chức năng">
     <div class="offcanvas-header d-lg-none">

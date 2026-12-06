@@ -7,6 +7,7 @@ from apps.tai_khoan import views as tk_views
 urlpatterns = [
     path("", tk_views.trang_chu, name="trang_chu"),
     path("huong-dan/", tk_views.huong_dan_du_lieu, name="huong_dan_du_lieu"),
+    path("thuc-hanh/", include("apps.thuc_hanh.urls")),
     path("thuc-hanh/<slug:ma>/", tk_views.thuc_hanh, name="thuc_hanh"),
     path("tai-khoan/", include("apps.tai_khoan.urls")),
     path("don-vi/", include("apps.to_chuc.urls")),

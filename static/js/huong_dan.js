@@ -16,6 +16,13 @@
     }).catch(function () { alert("Không tải được hướng dẫn. Thử lại sau."); });
   }
 
+  // Thực hành trên kho thử riêng: máy chủ dựng kho thử rồi chuyển sang trang đầu; hướng dẫn chạy tiếp trên trang thật.
+  function thuc_hanh_that(g) {
+    var m = document.querySelector('meta[name="csrf-token"]'), f = tao("form"); f.method = "post"; f.action = g.thuc_hanh_that;
+    var i = tao("input"); i.type = "hidden"; i.name = "csrfmiddlewaretoken"; i.value = m ? m.content : ""; f.appendChild(i);
+    ghi({ vt: g.ma, i: 0 }); document.body.appendChild(f); f.submit();
+  }
+
   // ---- khung chọn vai trò ----
   function dong_khung() { if (khung) { khung.remove(); khung = null; } }
   function mo_khung() {
@@ -36,7 +43,11 @@
         b.appendChild(tao("span", "hd-the-mo-ta", g.mo_ta + " (" + g.buoc.length + " bước)"));
         b.onclick = function () { bat_dau(g.ma, 0); };
         var o = tao("div", "hd-o"); o.appendChild(b);
-        if (g.thuc_hanh) {
+        if (g.thuc_hanh_that) {
+          var tt = tao("button", "btn btn-sm btn-warning hd-thuc-hanh", "Thực hành trên kho thử (làm thật, tự xóa)"); tt.type = "button";
+          tt.onclick = function () { thuc_hanh_that(g); };
+          o.appendChild(tt);
+        } else if (g.thuc_hanh) {
           var th = tao("a", "btn btn-sm btn-warning hd-thuc-hanh", "Thực hành thử (không lưu)"); th.href = g.thuc_hanh;
           o.appendChild(th);
         }

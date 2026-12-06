@@ -201,6 +201,8 @@ HUONG_DAN = [
 
 def du_lieu_cho_giao_dien(nguoi_dung):
     """Danh sách hướng dẫn kèm địa chỉ đã dịch, và mã vai trò của người dùng để đánh dấu "vai trò của bạn"."""
+    from apps.thuc_hanh import tinh_huong
+
     from . import thuc_hanh
     from .phan_quyen import phan_cong_hieu_luc
 
@@ -218,6 +220,8 @@ def du_lieu_cho_giao_dien(nguoi_dung):
             })
         ds.append({"ma": g["ma"], "ten": g["ten"], "mo_ta": g["mo_ta"], "buoc": buoc,
                    "thuc_hanh": reverse("thuc_hanh", args=[g["ma"]]) if g["ma"] in thuc_hanh.THUC_HANH else "",
+                   "thuc_hanh_that": reverse("thuc_hanh_bat_dau", args=[g["ma"]])
+                   if g["ma"] in tinh_huong.TINH_HUONG and nguoi_dung.is_authenticated else "",
                    "cua_ban": bool(cua_ban & set(g["vai_tro"])),
                    "can_dang_nhap": g.get("dang_nhap", True)})
     ds.sort(key=lambda g: not g["cua_ban"])
