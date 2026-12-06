@@ -11,8 +11,37 @@ Mỗi bước:
 - khop: biểu thức chính quy của đường dẫn nơi hiện chú thích; bỏ trống thì là đường dẫn của "trang".
 - chon, chu: bộ chọn CSS của phần cần làm nổi bật và (nếu có) chữ nằm trong phần đó, để chọn đúng nút.
 - khi: một câu cho biết khi nào phần đó mới hiện (nút hiện theo quyền hoặc trạng thái).
+- trang_chon, trang_chu, trang_noi: khi người dùng đang ở trang danh sách ("trang") mà bước nằm ở trang chi tiết ("khop"), chỉ vào phần
+  trang_chon trên danh sách (ví dụ dòng đầu tiên) kèm câu trang_noi cho biết bấm vào đâu.
 """
 from django.urls import reverse
+
+def _o(trang, khop, truong, tieu_de, noi, nhap=None, khi=None):
+    """Bước chỉ vào một ô của form (làm nổi cả khung gồm nhãn, ô nhập và chú thích)."""
+    b = {"tieu_de": tieu_de, "trang": trang, "chon": f".mb-3:has(#id_{truong})", "noi": noi}
+    if khop:
+        b["khop"] = khop
+    if nhap:
+        b["nhap"] = nhap
+    if khi:
+        b["khi"] = khi
+    return b
+
+
+def _nut(trang, khop, tieu_de, noi, chu, chon="form button[type=submit]", khi=None):
+    b = {"tieu_de": tieu_de, "trang": trang, "chon": chon, "chu": chu, "noi": noi}
+    if khop:
+        b["khop"] = khop
+    if khi:
+        b["khi"] = khi
+    return b
+
+
+_KET_THUC = r"^/ho-so/\d+/ket-thuc/$"
+_LAP = r"^/ho-so/\d+/lap/$"
+_DOT = r"^/ho-so/nop-luu/\d+/$"
+_CHON_DOT = "table tbody a"
+_HANG_DOT = "table tbody tr"  # dòng của bảng đợt; lọc theo chữ trạng thái (trang_chu)
 
 # Mã vai trò (tai_khoan.VaiTro.ma) ứng với từng bộ hướng dẫn, để đánh dấu "vai trò của bạn".
 HUONG_DAN = [
@@ -27,20 +56,66 @@ HUONG_DAN = [
              "nhap": ["Tiêu đề: nội dung công việc của hồ sơ.",
                       "Loại hồ sơ theo danh mục: chọn đúng mục, thời hạn bảo quản tự lấy theo mục đó, bạn không ghi tay.",
                       "Không ghi ký hiệu thông tin (mã hồ sơ): cán bộ lưu trữ ghi khi tiếp nhận."]},
-            {"tieu_de": "Nhập dần văn bản vào mục lục (M02)", "trang": "ho_so_dang_lap", "khop": r"^/ho-so/\d+/lap/$",
+            {"tieu_de": "Ô 1: Đơn vị hình thành hồ sơ", "trang": "ho_so_mo", "chon": ".mb-3:has(#id_don_vi)",
+             "noi": "Chọn phòng hình thành hồ sơ. Hệ thống đã chọn sẵn phòng của tài khoản bạn; đúng rồi thì không cần đổi.",
+             "nhap": ["Chỉ chọn được đơn vị nằm trong phạm vi quyền của bạn."]},
+            {"tieu_de": "Ô 2: Loại hồ sơ theo danh mục", "trang": "ho_so_mo", "chon": ".mb-3:has(#id_loai_ho_so)",
+             "noi": "Bấm vào ô rồi gõ vài chữ để tìm mục. Chọn đúng mục của hồ sơ này.",
+             "nhap": ["Thời hạn bảo quản tự lấy theo mục đã chọn, bạn không ghi tay.",
+                      "Không thấy mục cần dùng thì báo lưu trữ, không chọn tạm mục khác."]},
+            {"tieu_de": "Ô 3: Tiêu đề hồ sơ", "trang": "ho_so_mo", "chon": ".mb-3:has(#id_tieu_de)",
+             "noi": "Gõ nội dung công việc của hồ sơ vào ô này.",
+             "nhap": ["Không ghi ký hiệu thông tin (mã hồ sơ): cán bộ lưu trữ ghi khi tiếp nhận."]},
+            {"tieu_de": "Ô 4: Ngày mở hồ sơ", "trang": "ho_so_mo", "chon": ".mb-3:has(#id_ngay_mo)",
+             "noi": "Hệ thống điền sẵn ngày hôm nay. Hồ sơ mở ngày khác thì bấm vào ô và chọn ngày đó."},
+            {"tieu_de": "Ô 5: Hình thức hồ sơ", "trang": "ho_so_mo", "chon": ".mb-3:has(#id_hinh_thuc)",
+             "noi": "Chọn hình thức của hồ sơ trong danh sách.",
+             "khi": "Ô Ghi chú bên dưới không bắt buộc, có thể bỏ trống."},
+            {"tieu_de": "Bấm Lưu để mở hồ sơ", "trang": "ho_so_mo", "chon": "form button[type=submit]", "chu": "Lưu",
+             "noi": "Kiểm tra lại các ô có dấu * rồi bấm \"Lưu\". Hệ thống mở hồ sơ và chuyển sang trang nhập văn bản. "
+                    "Nếu có ô báo đỏ thì sửa ô đó rồi bấm Lưu lại. Muốn bỏ thì bấm \"Hủy\"."},
+            {"tieu_de": "Nhập dần văn bản vào mục lục (M02)", "trang": "ho_so_dang_lap", "khop": _LAP,
              "chon": "summary", "chu": "Thêm văn bản",
-             "noi": "Mở hồ sơ đang lập, bấm \"Thêm văn bản\" mỗi khi có văn bản mới.",
-             "nhap": ["Số thứ tự không trùng trong cùng hồ sơ.", "Ghi số ký hiệu, ngày, trích yếu, tác giả, số tờ.",
-                      "Ghi nhầm thì bấm \"Bỏ dòng\" ở cuối dòng đó."]},
-            {"tieu_de": "Kết thúc hồ sơ", "trang": "ho_so_dang_lap", "khop": r"^/ho-so/\d+/lap/$", "chon": "a.btn", "chu": "Kết thúc hồ sơ",
-             "noi": "Khi công việc xong, bấm \"Kết thúc hồ sơ\" để lập chứng từ kết thúc (M03) và in bìa M01.",
-             "nhap": ["Thời gian bắt đầu, thời gian kết thúc: 15/03/2024, 03/2024 hoặc 2024.", "Số tờ hoặc số trang.",
-                      "Hồ sơ dày quá 5 cm thì tách tập (QT 2719 Điều 5)."]},
+             "trang_chon": _CHON_DOT, "trang_noi": "Bấm tên hồ sơ cần nhập văn bản để vào trang lập hồ sơ.",
+             "noi": "Mở hồ sơ đang lập, bấm \"Thêm văn bản\" mỗi khi có văn bản mới. Form nhập sẽ mở ra ngay bên dưới."},
+            {"tieu_de": "Điền thông tin văn bản", "trang": "ho_so_dang_lap", "khop": _LAP, "chon": "details[open] form",
+             "khi": "Bấm \"Thêm văn bản\" ở bước trước để mở form.",
+             "noi": "Mỗi văn bản là một dòng của mục lục M02. Điền các ô trong khung được tô sáng.",
+             "nhap": ["Số TT: số thứ tự văn bản trong hồ sơ, hệ thống điền sẵn số tiếp theo, không được trùng.",
+                      "Tên loại và trích yếu nội dung văn bản: bắt buộc.",
+                      "Số và ký hiệu văn bản, ngày tháng năm, tác giả, tờ số (hoặc trang số), ghi chú: ghi theo văn bản."]},
+            _nut("ho_so_dang_lap", _LAP, "Bấm Thêm để lưu dòng văn bản",
+                 "Bấm \"Thêm\". Văn bản hiện trong bảng mục lục. Ghi nhầm thì bấm \"Bỏ dòng\" ở cuối dòng đó. "
+                 "Có văn bản mới thì lại bấm \"Thêm văn bản\".", "Thêm", chon="details[open] form button[type=submit]",
+                 khi="Hiện sau khi đã mở form Thêm văn bản."),
+            {"tieu_de": "Kết thúc hồ sơ", "trang": "ho_so_dang_lap", "khop": _LAP, "chon": "a.btn", "chu": "Kết thúc hồ sơ",
+             "trang_chon": _CHON_DOT, "trang_noi": "Bấm tên hồ sơ đã làm xong công việc.",
+             "noi": "Khi công việc xong, bấm \"Kết thúc hồ sơ\" để lập chứng từ kết thúc (M03) và in bìa M01. Trang tiếp theo là form kết thúc.",
+             "nhap": ["Hồ sơ dày quá 5 cm thì tách tập (QT 2719 Điều 5)."]},
+            _o("ho_so_dang_lap", _KET_THUC, "thoi_gian_bat_dau", "Ô: Thời gian bắt đầu",
+               "Ngày sớm nhất của tài liệu trong hồ sơ. Hệ thống điền sẵn theo văn bản đã nhập nếu có.",
+               ["Ghi 15/03/2024, 03/2024 hoặc 2024."]),
+            _o("ho_so_dang_lap", _KET_THUC, "thoi_gian_ket_thuc", "Ô: Thời gian kết thúc",
+               "Ngày muộn nhất của tài liệu trong hồ sơ, ghi cùng kiểu với ô trên."),
+            _o("ho_so_dang_lap", _KET_THUC, "so_to_trang", "Ô: Số tờ của hồ sơ",
+               "Số tờ (hoặc số trang) của cả hồ sơ. Phải là số từ 1 trở lên."),
+            _o("ho_so_dang_lap", _KET_THUC, "ghi_muc_luc", "Ô: Ghi mục lục văn bản (M02)",
+               "Tích ô này nếu hồ sơ ghi mục lục văn bản; không tích thì in chứng từ kết thúc (M03).",
+               ["QT 2719 Điều 5: mục lục văn bản ghi với hồ sơ vĩnh viễn; hồ sơ có thời hạn khi được người có thẩm quyền phê duyệt."]),
+            _o("ho_so_dang_lap", _KET_THUC, "tu_so", "Ô: Được đánh từ số, đến số",
+               "Số thứ tự tờ đầu và tờ cuối của hồ sơ. Hệ thống điền sẵn theo số tờ, sửa nếu khác.",
+               ["Có số trùng (ví dụ 15a, 15b) hoặc số khuyết thì ghi ở hai ô ngay bên dưới, không có thì để trống."]),
+            _o("ho_so_dang_lap", _KET_THUC, "ngay_lap", "Ô: Ngày lập chứng từ kết thúc",
+               "Hệ thống điền sẵn ngày hôm nay. Lập ngày khác thì chọn ngày đó."),
+            _nut("ho_so_dang_lap", _KET_THUC, "Bấm Lưu để kết thúc hồ sơ",
+                 "Bấm \"Lưu\". Hệ thống quay về trang lập hồ sơ, từ đó bạn in bìa M01 và mục lục M02 hoặc chứng từ M03, "
+                 "rồi bấm \"Nộp lưu\". Ô báo đỏ thì sửa ô đó rồi Lưu lại.", "Lưu"),
             {"tieu_de": "Nộp lưu", "trang": "ho_so_dang_lap", "khop": r"^/ho-so/\d+/lap/$", "chon": "button", "chu": "Nộp lưu",
              "khi": "Nút hiện sau khi đã kết thúc hồ sơ.",
              "noi": "Bấm \"Nộp lưu\" để đưa hồ sơ vào đợt nộp lưu của đơn vị (hệ thống tự tạo đợt nếu chưa có). "
                     "Muốn chỉ in, không lưu lên hệ thống thì chọn \"Chỉ in\" ở đầu trang."},
-            {"tieu_de": "Gửi lưu trữ", "trang": "dot_nop_luu_ds", "khop": r"^/ho-so/nop-luu/\d+/$", "chon": "button", "chu": "Gửi lưu trữ",
+            {"tieu_de": "Gửi lưu trữ", "trang": "dot_nop_luu_ds", "khop": _DOT, "chon": "button", "chu": "Gửi lưu trữ",
+             "trang_chon": _HANG_DOT, "trang_chu": "Đơn vị đang lập", "trang_noi": "Bấm số đợt của phòng bạn (đợt \"Đơn vị đang lập\").",
              "khi": "Cần tài khoản có quyền lập hồ sơ nộp lưu.",
              "noi": "Mở đợt nộp lưu, kiểm tra danh sách rồi bấm \"Gửi lưu trữ\". In Mục lục M04 và Biên bản M05, ký, tải bản quét lên.",
              "nhap": ["Lưu trữ không nhận hồ sơ chưa đầy đủ, chưa biên mục (QT 2719 Điều 6)."]},
@@ -58,7 +133,8 @@ HUONG_DAN = [
         "buoc": [
             {"tieu_de": "Tìm đợt đang chờ nhập", "trang": "dot_nop_luu_ds", "menu": "dot_nop_luu_ds",
              "noi": "Vào \"Nộp lưu\". Lọc trạng thái \"Chờ lưu trữ tiếp nhận\" hoặc xem ở Việc cần làm trên Tổng quan."},
-            {"tieu_de": "Mở đợt và bấm Nhập", "trang": "dot_nop_luu_ds", "khop": r"^/ho-so/nop-luu/\d+/$", "chon": "a.btn", "chu": "Nhập: ghi ký hiệu",
+            {"tieu_de": "Mở đợt và bấm Nhập", "trang": "dot_nop_luu_ds", "khop": _DOT, "chon": "a.btn", "chu": "Nhập: ghi ký hiệu",
+             "trang_chon": _HANG_DOT, "trang_chu": "Chờ lưu trữ tiếp nhận", "trang_noi": "Bấm số của đợt có trạng thái \"Chờ lưu trữ tiếp nhận\".",
              "khi": "Nút hiện khi đợt đang ở \"Chờ lưu trữ tiếp nhận\" và bạn có quyền tiếp nhận.",
              "noi": "Kiểm tra hồ sơ có đầy đủ, đã biên mục. Chưa đạt thì bấm \"Trả lại đơn vị\" và ghi lý do."},
             {"tieu_de": "Chọn phông", "trang": "dot_nop_luu_ds", "khop": r"^/ho-so/nop-luu/\d+/tiep-nhan/$", "chon": "select[name=phong], .card",
@@ -76,6 +152,19 @@ HUONG_DAN = [
             {"tieu_de": "Xác nhận nhập, chuyển kiểm soát", "trang": "dot_nop_luu_ds", "khop": r"^/ho-so/nop-luu/\d+/tiep-nhan/$",
              "chon": "button", "chu": "Xác nhận nhập",
              "noi": "Đợt chuyển cho một cán bộ lưu trữ khác kiểm soát. Nhập sai thì ở trang đợt bấm \"Hủy\" ở dòng đó hoặc nhờ người kiểm soát trả lại."},
+            {"tieu_de": "Sau khi lãnh đạo phê duyệt: lập đợt nhập kho", "trang": "dot_nop_luu_ds", "khop": _DOT,
+             "chon": "a.btn", "chu": "Lập đợt nhập kho cho",
+             "trang_chon": _HANG_DOT, "trang_chu": "chờ nhập kho", "trang_noi": "Bấm số của đợt có trạng thái \"Đã phê duyệt, chờ nhập kho\".",
+             "khi": "Nút hiện khi đợt đã phê duyệt, còn hồ sơ chưa nhập kho và bạn có quyền tiếp nhận.",
+             "noi": "Bấm \"Lập đợt nhập kho cho … hồ sơ này\". Trang tiếp theo là form lập đợt bàn giao nhập kho."},
+            _o("nhap_kho_ds", r"^/ho-so/nhap-kho/them/$", "nguoi_nhan", "Ô: Người quản lý kho nhận",
+               "Chọn người nhận hồ sơ vào kho. Danh sách chỉ có người có quyền nhập kho.",
+               ["Cán bộ lưu trữ kiêm người quản lý kho thì chọn chính mình; khi đó không cần mẫu M06 (QT 2719)."]),
+            _o("nhap_kho_ds", r"^/ho-so/nhap-kho/them/$", "tinh_trang", "Ô: Tình trạng hồ sơ, tài liệu",
+               "Ghi tình trạng tài liệu lúc bàn giao nếu có điều cần ghi. Ô này có thể để trống."),
+            _nut("nhap_kho_ds", r"^/ho-so/nhap-kho/them/$", "Bấm Lưu để lập đợt",
+                 "Bấm \"Lưu\". Hệ thống mở đợt bàn giao nhập kho, đã có sẵn các hồ sơ của đợt nộp lưu. Người quản lý kho "
+                 "mở đợt đó để xếp hộp và xác nhận nhập kho.", "Lưu"),
         ],
     },
     {
@@ -86,7 +175,8 @@ HUONG_DAN = [
         "buoc": [
             {"tieu_de": "Tìm đợt chờ kiểm soát", "trang": "dot_nop_luu_ds", "menu": "dot_nop_luu_ds",
              "noi": "Lọc \"Lưu trữ đã nhập, chờ kiểm soát\" hoặc mở từ Việc cần làm. Bạn phải là người khác người đã nhập, đã lập hoặc đã gửi đợt này."},
-            {"tieu_de": "Đối chiếu ký hiệu, phông, số", "trang": "dot_nop_luu_ds", "khop": r"^/ho-so/nop-luu/\d+/$", "chon": "table", "chu": None,
+            {"tieu_de": "Đối chiếu ký hiệu, phông, số", "trang": "dot_nop_luu_ds", "khop": _DOT, "chon": "table", "chu": None,
+             "trang_chon": _HANG_DOT, "trang_chu": "chờ kiểm soát", "trang_noi": "Bấm số của đợt có trạng thái \"Lưu trữ đã nhập, chờ kiểm soát\".",
              "noi": "Xem từng dòng với hồ sơ thực tế. Hồ sơ nào không nhận thì bấm \"Hủy\" ở dòng đó và ghi lý do."},
             {"tieu_de": "Đạt hoặc trả lại", "trang": "dot_nop_luu_ds", "khop": r"^/ho-so/nop-luu/\d+/$", "chon": "form", "chu": "Kiểm soát đạt",
              "khi": "Khung hiện khi đợt đang chờ kiểm soát và bạn có quyền kiểm soát.",
@@ -99,7 +189,8 @@ HUONG_DAN = [
         "mo_ta": "Phê duyệt đợt nộp lưu, đề xuất xóa hồ sơ, phiếu khai thác.",
         "vai_tro": ["LANH_DAO_LUU_TRU"],
         "buoc": [
-            {"tieu_de": "Phê duyệt đợt nộp lưu", "trang": "dot_nop_luu_ds", "khop": r"^/ho-so/nop-luu/\d+/$", "chon": "form", "chu": "Phê duyệt",
+            {"tieu_de": "Phê duyệt đợt nộp lưu", "trang": "dot_nop_luu_ds", "khop": _DOT, "chon": "form", "chu": "Phê duyệt",
+             "trang_chon": _HANG_DOT, "trang_chu": "chờ lãnh đạo phê duyệt", "trang_noi": "Bấm số của đợt có trạng thái \"Đã kiểm soát, chờ lãnh đạo phê duyệt\".",
              "khi": "Khung hiện khi đợt đã qua kiểm soát. Bạn không duyệt đợt do chính mình nhập, lập hoặc gửi.",
              "noi": "Phê duyệt xong thì hồ sơ \"đã phê duyệt nộp lưu\" và được nhập kho. Chưa duyệt: ghi lý do và trả lại kiểm soát."},
             {"tieu_de": "Duyệt đề xuất xóa hồ sơ", "trang": "de_xuat_xoa_ds", "chon": "table", "chu": None,
@@ -118,13 +209,36 @@ HUONG_DAN = [
         "vai_tro": ["QUAN_LY_KHO"],
         "buoc": [
             {"tieu_de": "Tạo hộp, cặp, bìa", "trang": "hop_ds", "menu": "hop_ds",
-             "noi": "Tạo hộp hoặc cặp trước, đặt vào tầng kệ. Số hộp tự do nhưng không trùng."},
+             "noi": "Tạo hộp hoặc cặp trước, đặt vào tầng kệ. Số hộp tự do nhưng không trùng. Bấm \"Thêm hộp\" ở bước sau."},
+            {"tieu_de": "Bấm Thêm hộp", "trang": "hop_ds", "chon": "a.btn", "chu": "Thêm hộp",
+             "khi": "Nút hiện khi bạn có quyền quản lý hộp.",
+             "noi": "Bấm \"Thêm hộp\" để mở form tạo hộp, cặp hoặc bìa mới."},
+            _o("hop_them", None, "loai", "Ô: Loại dụng cụ",
+               "Chọn hộp, cặp hoặc bìa. Dùng cặp thì nhãn ghi CẶP SỐ, bìa thì BÌA SỐ (QT 2719 mẫu M08)."),
+            _o("hop_them", None, "ma", "Ô: Số hộp/cặp/bìa",
+               "Gõ số hộp, cặp hoặc bìa. Số do bạn đặt, không được trùng với hộp khác."),
+            _o("hop_them", None, "vi_tri", "Ô: Vị trí",
+               "Chọn tầng kệ nơi đặt hộp. Bấm vào ô rồi gõ vài chữ để tìm. Sau này đổi vị trí phải dùng chức năng Di chuyển."),
+            _o("hop_them", None, "don_vi", "Ô: Đơn vị có tài liệu",
+               "Chọn đơn vị có tài liệu trong hộp. Tên đơn vị này in trên nhãn M08."),
+            _nut("hop_them", None, "Bấm Lưu để tạo hộp",
+                 "Bấm \"Lưu\". Hai ô \"Từ hồ sơ số\", \"Đến hồ sơ số\" có thể để trống: sau khi xác nhận nhập kho, nhãn M08 "
+                 "tự cập nhật.", "Lưu"),
             {"tieu_de": "Nhận đợt bàn giao nhập kho", "trang": "nhap_kho_ds", "menu": "nhap_kho_ds",
-             "noi": "Cán bộ lưu trữ lập đợt bàn giao, bạn là người nhận (QT 2719 Điều 11)."},
-            {"tieu_de": "Xếp hộp và xác nhận nhập kho", "trang": "nhap_kho_ds", "khop": r"^/ho-so/nhap-kho/\d+/$", "chon": "a.btn", "chu": "Xếp hộp và xác nhận",
+             "noi": "Cán bộ lưu trữ lập đợt bàn giao (QT 2719 Điều 11). Đợt có tên bạn ở cột \"Nhận\" thì bạn mở và làm tiếp."},
+            {"tieu_de": "Xếp hộp và xác nhận nhập kho", "trang": "nhap_kho_ds", "khop": r"^/ho-so/nhap-kho/\d+/$",
+             "chon": "a.btn", "chu": "Xếp hộp và xác nhận",
+             "trang_chon": _CHON_DOT, "trang_noi": "Bấm số của đợt có tên bạn ở cột \"Nhận\".",
+             "khi": "Nút hiện khi đợt còn hồ sơ chưa xác nhận và bạn có quyền nhập kho.",
              "noi": "Mở đợt, bấm \"Xếp hộp và xác nhận nhập kho\"."},
-            {"tieu_de": "Chọn nơi đặt cho từng hồ sơ", "trang": "nhap_kho_ds", "khop": r"^/ho-so/nhap-kho/\d+/xac-nhan/$", "chon": ".noi-dat, select, input[name^=noi_]", "chu": None,
-             "noi": "Mỗi hồ sơ đặt trong một hộp/cặp/bìa, hoặc để rời tại tầng kệ. Thiếu nơi đặt thì không nhập được. Sau đó in nhãn hộp (M08) hoặc nhãn QR từng hồ sơ."},
+            {"tieu_de": "Chọn nơi đặt cho từng hồ sơ", "trang": "nhap_kho_ds", "khop": r"^/ho-so/nhap-kho/\d+/xac-nhan/$",
+             "chon": ".noi-dat", "chu": None,
+             "noi": "Mỗi hồ sơ đặt trong một hộp/cặp/bìa, hoặc để rời tại tầng kệ. Gõ số hộp (hoặc quét), hoặc gõ mã tầng kệ "
+                    "(ví dụ VH-D01-K01-T01) nếu để rời. Muốn cùng một nơi cho tất cả thì gõ vào ô \"Một nơi đặt cho tất cả\" "
+                    "phía trên rồi bấm \"Điền chỗ trống\". Thiếu nơi đặt thì không nhập được."},
+            _nut("nhap_kho_ds", r"^/ho-so/nhap-kho/\d+/xac-nhan/$", "Bấm Xác nhận nhập kho",
+                 "Sau khi điền đủ nơi đặt, bấm \"Xác nhận nhập kho\". Sau đó in nhãn hộp (M08) hoặc nhãn QR từng hồ sơ.",
+                 "Xác nhận nhập kho", chon="form button.btn-success"),
             {"tieu_de": "Giao và nhận lại tài liệu", "trang": "phieu_ds", "menu": "phieu_ds",
              "noi": "Kiểm tra phiếu yêu cầu, sau khi lãnh đạo duyệt thì giao tài liệu, đối chiếu người nhận và nhận lại khi trả."},
         ],
@@ -143,6 +257,21 @@ HUONG_DAN = [
              "khi": "Bảng hiện khi bạn chọn một trong các nhóm cần rà soát và có quyền tiếp nhận.",
              "noi": "Bấm \"Gán mục danh mục\" ở nhóm, chọn mục trong danh mục đã ban hành, ghi căn cứ, xem trước rồi áp dụng.",
              "nhap": ["Tích \"Đã rà soát xong\" chỉ khi bạn đã đối chiếu bìa hồ sơ.", "Gán nhầm thì làm lại với mục đúng; mọi lần sửa đều có nhật ký."]},
+            _o("het_han", r"^/ho-so/thoi-han-lo/$", "cach", "Ô: Cách xác định thời hạn",
+               "Chọn \"Theo mục danh mục đang hiệu lực\" hoặc \"Nhập tay\". Không có giá trị mặc định: bạn tự chọn."),
+            _o("het_han", r"^/ho-so/thoi-han-lo/$", "loai_ho_so", "Ô: Mục danh mục",
+               "Chọn mục trong danh mục đã ban hành; hồ sơ được gắn luôn vào loại hồ sơ đó. Bấm vào ô rồi gõ vài chữ để tìm.",
+               khi="Dùng khi bạn chọn cách \"Theo mục danh mục\"; chọn \"Nhập tay\" thì dùng ô Thời hạn và Số năm."),
+            _o("het_han", r"^/ho-so/thoi-han-lo/$", "can_cu", "Ô: Căn cứ",
+               "Ghi căn cứ bạn dựa vào để gán thời hạn.",
+               ["Ví dụ: Mục 1203 QĐ 1876/QĐ-NHNo.KH-TH; Theo bìa hồ sơ; Văn bản số ..."]),
+            _o("het_han", r"^/ho-so/thoi-han-lo/$", "xong_ra_soat", "Ô: Đã rà soát xong",
+               "Tích chỉ khi bạn đã đối chiếu bìa hồ sơ; tích thì nội dung \"Cần rà soát\" được xóa."),
+            _nut("het_han", r"^/ho-so/thoi-han-lo/$", "Bấm Xem trước",
+                 "Bấm \"Xem trước\" để xem thời hạn mới của từng hồ sơ trước khi áp dụng.", "Xem trước"),
+            _nut("het_han", r"^/ho-so/thoi-han-lo/$", "Bấm Áp dụng",
+                 "Kiểm tra bảng xem trước rồi bấm \"Áp dụng cho … hồ sơ\". Mỗi hồ sơ ghi một dòng nhật ký.", "Áp dụng cho",
+                 chon="button[name=ap_dung]", khi="Nút chỉ hiện sau khi bạn đã bấm Xem trước."),
         ],
     },
     {
@@ -172,10 +301,26 @@ HUONG_DAN = [
         "buoc": [
             {"tieu_de": "Tra cứu hồ sơ", "trang": "tra_cuu_cong_khai", "chon": "form, input", "chu": None,
              "noi": "Gõ tiêu đề, mã hoặc năm của hồ sơ. Người chưa đăng nhập chỉ xem mã, tiêu đề, năm, đơn vị và thời hạn."},
-            {"tieu_de": "Lập phiếu yêu cầu", "trang": "lap_phieu_cong_khai", "chon": "form", "chu": None,
-             "noi": "Ghi họ tên, chức vụ, đơn vị, hình thức (xem tại chỗ, mang ra, bản sao), mục đích, nội dung cần dùng.",
-             "nhap": ["Phiếu lập không đăng nhập: lưu trữ kiểm tra, lãnh đạo duyệt, khi nhận tài liệu phải xuất trình giấy tờ và ký biên bản.",
-                      "Cán bộ có tài khoản thì đăng nhập, vào Phiếu yêu cầu, mượn trả."]},
+            {"tieu_de": "Mở form lập phiếu", "trang": "tra_cuu_cong_khai", "chon": "a", "chu": "lập phiếu",
+             "noi": "Bấm chữ \"lập phiếu\" ở dòng hướng dẫn phía trên để tự ghi tài liệu cần dùng. Hoặc chọn hồ sơ trong "
+                    "danh sách rồi bấm \"Lập phiếu yêu cầu\"."},
+            _o("lap_phieu_cong_khai", None, "ho_ten", "Ô: Họ và tên người sử dụng tài liệu", "Gõ họ và tên của bạn."),
+            _o("lap_phieu_cong_khai", None, "chuc_vu", "Ô: Chức vụ", "Gõ chức vụ của bạn. Ô này bắt buộc."),
+            _o("lap_phieu_cong_khai", None, "don_vi", "Ô: Đơn vị", "Chọn đơn vị công tác của bạn trong danh sách."),
+            _o("lap_phieu_cong_khai", None, "so_dien_thoai", "Ô: Số điện thoại liên hệ",
+               "Gõ số điện thoại để lưu trữ liên hệ khi cần."),
+            _o("lap_phieu_cong_khai", None, "hinh_thuc", "Ô: Hình thức sử dụng",
+               "Chọn xem tại chỗ, mang ra hoặc sao chụp trong danh sách."),
+            _o("lap_phieu_cong_khai", None, "muc_dich", "Ô: Mục đích sử dụng", "Gõ lý do cần dùng tài liệu."),
+            _o("lap_phieu_cong_khai", None, "noi_dung", "Ô: Hồ sơ, tài liệu yêu cầu",
+               "Ghi tài liệu cần dùng.", ["Số, ký hiệu, ngày tháng, trích yếu văn bản…"]),
+            _o("lap_phieu_cong_khai", None, "so_luong", "Ô: Số lượng",
+               "Số lượng đọc, bản sao hoặc hồ sơ mang ra. Phải là số."),
+            _o("lap_phieu_cong_khai", None, "da_duyet_van_ban", "Ô: Văn bản/Tờ trình đề nghị đã được lãnh đạo duyệt",
+               "Người lập xác nhận trước khi gửi (QT 2719 Đ12 B1). Ô này bắt buộc.",
+               ["Ô \"Số, ngày Văn bản/Tờ trình\" ngay phía trên: ghi số và ngày văn bản đề nghị."]),
+            _nut("lap_phieu_cong_khai", None, "Bấm Gửi phiếu",
+                 "Bấm \"Gửi phiếu\". Lưu trữ kiểm tra, lãnh đạo duyệt. Ô báo đỏ thì sửa rồi gửi lại.", "Gửi phiếu"),
             {"tieu_de": "Theo dõi và trả tài liệu", "trang": "tra_cuu_cong_khai", "chon": "body", "chu": None,
              "noi": "Sau khi được duyệt, đến nhận tại lưu trữ. Trả đúng hạn và nhờ người quản lý kho nhận lại."},
         ],
@@ -217,6 +362,8 @@ def du_lieu_cho_giao_dien(nguoi_dung):
                 "url": url, "khop": b.get("khop") or "^" + url + "$",
                 "chon": (f'.menu-ben a.muc[href="{reverse(b["menu"])}"]' if b.get("menu") else b.get("chon", "")),
                 "chu": b.get("chu") or "",
+                "trang_chon": b.get("trang_chon", ""), "trang_chu": b.get("trang_chu", ""),
+                "trang_noi": b.get("trang_noi", ""),
             })
         ds.append({"ma": g["ma"], "ten": g["ten"], "mo_ta": g["mo_ta"], "buoc": buoc,
                    "thuc_hanh": reverse("thuc_hanh", args=[g["ma"]]) if g["ma"] in thuc_hanh.THUC_HANH else "",

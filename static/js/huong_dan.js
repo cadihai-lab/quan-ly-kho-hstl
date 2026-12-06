@@ -178,18 +178,32 @@
       var kc = 44, duoi = r.bottom + le + kc, top = duoi + c.height < vh ? duoi : Math.max(8, r.top - le - kc - c.height);  // chừa chỗ cho mũi tên
       var left = Math.min(Math.max(8, r.left), Math.max(8, vw - c.width - 8));
       if (vw < 600) { left = 8; }
+      // Màn hình rộng, còn chỗ bên phải chỗ cần bấm: đặt khung bên phải để không che các ô bên dưới.
+      var kn = e.closest ? e.closest("form") : null, phai = Math.max(r.right, kn ? kn.getBoundingClientRect().right : 0);
+      if (vw >= 900 && vw - phai - le >= c.width + kc + 16) {
+        left = phai + le + kc;
+        top = Math.min(Math.max(8, r.top), Math.max(8, vh - c.height - 8));
+      }
       chu_thich.style.top = top + "px"; chu_thich.style.left = left + "px"; chu_thich.style.bottom = "auto";
     }
     ve_mui_ten();
   }
 
-  function hien() {
+  // nhay = true khi vừa mở trang: nếu trang hiện tại không phải trang của bước đang dở nhưng khớp một bước khác của
+  // cùng hướng dẫn (người dùng tự bấm sang trang đó), nhảy tới bước ấy thay vì nói "làm ở trang khác".
+  function hien(nhay) {
     go();
     var t = doc(); if (!t) return;
     tai(function () {
       var g = vai_tro(t.vt); if (!g) { ghi(null); return; }
       var i = Math.max(0, Math.min(t.i, g.buoc.length - 1)), b = g.buoc[i];
       var dung_trang = new RegExp(b.khop).test(location.pathname);
+      if (nhay && !dung_trang) {
+        var j, tim_j = -1;
+        for (j = i + 1; j < g.buoc.length && tim_j < 0; j++) if (new RegExp(g.buoc[j].khop).test(location.pathname)) tim_j = j;
+        for (j = 0; j < i && tim_j < 0; j++) if (new RegExp(g.buoc[j].khop).test(location.pathname)) tim_j = j;
+        if (tim_j >= 0) { i = tim_j; b = g.buoc[i]; dung_trang = true; ghi({ vt: g.ma, i: i }); }
+      }
       chu_thich = tao("aside", "hd-chu-thich"); chu_thich.id = "hd-chu-thich";
       chu_thich.setAttribute("role", "dialog"); chu_thich.setAttribute("aria-live", "polite"); chu_thich.setAttribute("aria-label", "Hướng dẫn: " + g.ten);
       var dau = tao("div", "hd-ct-dau");
@@ -202,8 +216,12 @@
         chu_thich.appendChild(tao("div", "hd-ct-nhap-tieu-de", "Cách nhập"));
         var ul = tao("ul", "hd-ct-nhap"); b.nhap.forEach(function (n) { ul.appendChild(tao("li", "", n)); }); chu_thich.appendChild(ul);
       }
-      var e = dung_trang ? tim(b) : null;
-      if (!dung_trang) {
+      // Đang ở trang danh sách còn bước nằm ở trang chi tiết: chỉ vào mục cần bấm để mở trang chi tiết.
+      var tren_ds = !dung_trang && !!b.trang_chon && location.pathname === b.url;
+      var e = dung_trang ? tim(b) : (tren_ds ? tim({ chon: b.trang_chon, chu: b.trang_chu }) : null);
+      if (tren_ds) {
+        chu_thich.appendChild(tao("p", "hd-ct-luu-y", b.trang_noi || "Mở mục cần làm từ danh sách này."));
+      } else if (!dung_trang) {
         chu_thich.appendChild(tao("p", "hd-ct-luu-y", "Bước này làm ở một trang khác."));
       } else if (!e && b.chon) {
         chu_thich.appendChild(tao("p", "hd-ct-luu-y", b.khi ? b.khi : "Chưa thấy phần này trên trang. Có thể bạn chưa có quyền hoặc hồ sơ chưa ở bước này."));
@@ -212,10 +230,10 @@
       var truoc = tao("button", "btn btn-sm btn-outline-secondary", "Trước"); truoc.type = "button"; truoc.disabled = i === 0;
       truoc.onclick = function () { chuyen(g, i - 1); };
       hang.appendChild(truoc);
-      if (!dung_trang) {
+      if (!dung_trang && !tren_ds) {
         var mo = tao("a", "btn btn-sm btn-success", "Mở trang này"); mo.href = b.url; hang.appendChild(mo);
       }
-      var tiep = tao("button", "btn btn-sm " + (dung_trang ? "btn-success" : "btn-outline-secondary"), i === g.buoc.length - 1 ? "Xong" : "Bước tiếp");
+      var tiep = tao("button", "btn btn-sm " + (dung_trang || tren_ds ? "btn-success" : "btn-outline-secondary"), i === g.buoc.length - 1 ? "Xong" : "Bước tiếp");
       tiep.type = "button";
       tiep.onclick = function () { if (i === g.buoc.length - 1) thoat(); else chuyen(g, i + 1); };
       hang.appendChild(tiep);
@@ -246,5 +264,5 @@
 
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") { if (khung) dong_khung(); else if (chu_thich) thoat(); } });
   Array.prototype.forEach.call(nut, function (n) { n.addEventListener("click", function (ev) { ev.preventDefault(); ghi(null); go(); mo_khung(); }); });
-  if (doc()) hien();
+  if (doc()) hien(true);
 })();

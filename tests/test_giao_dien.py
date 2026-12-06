@@ -202,6 +202,27 @@ class HuongDanVaiTroTest(KhaiThacCoSo):
                     self.assertIn(b["chu"], noi_dung, f'{g["ma"]}: "{b["chu"]}" không còn trong giao diện')
                 re.compile(b.get("khop") or "^/$")
 
+    def test_cac_buoc_huong_dan_hop_le(self):
+        """Mỗi bước: tên trang dịch được, biểu thức khớp biên dịch được, ô nhập chỉ vào có thật trong form,
+        chỉ dẫn ở trang danh sách có kèm câu giải thích."""
+        import re
+        from pathlib import Path
+
+        from apps.tai_khoan.huong_dan import HUONG_DAN
+
+        goc = Path(__file__).resolve().parent.parent / "apps"
+        ma_nguon = "\n".join(p.read_text(encoding="utf-8") for p in list(goc.rglob("forms.py")) + list(goc.rglob("models.py")))
+        for g in HUONG_DAN:
+            for i, b in enumerate(g["buoc"], 1):
+                ten = f'{g["ma"]} bước {i} ({b["tieu_de"]})'
+                reverse(b["trang"])
+                re.compile(b.get("khop") or "^/$")
+                self.assertTrue(b.get("noi"), ten)
+                if b.get("trang_chon"):
+                    self.assertTrue(b.get("trang_noi"), ten + ": thiếu trang_noi")
+                for truong in re.findall(r"#id_(\w+)", b.get("chon", "")):
+                    self.assertIn(truong, ma_nguon, f'{ten}: ô "{truong}" không có trong form nào')
+
 
 class ThucHanhMoPhongTest(KhaiThacCoSo):
     """Thực hành mô phỏng: trang chỉ là chữ và màn hình giả, không ghi dữ liệu."""
