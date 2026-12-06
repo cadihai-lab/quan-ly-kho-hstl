@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Thực hành: {{ ten }}{% endblock %}
+{% block content %}
+<div class="th-dai" role="note"><strong>ĐANG THỰC HÀNH MÔ PHỎNG.</strong> Đây là màn hình giả. Bạn gõ và bấm thật nhưng hệ thống không lưu gì, đóng trang là mất hết.</div>
+<h1 class="h4">Thực hành: {{ ten }}</h1>
+{% include "_thuc_hanh_khung.html" %}
+{{ kich_ban|json_script:"th-du-lieu" }}
+<script src="{% static 'js/thuc_hanh.js' %}"></script>
+{% endblock %}

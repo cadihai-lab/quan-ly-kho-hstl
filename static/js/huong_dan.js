@@ -35,7 +35,12 @@
         if (g.cua_ban) b.appendChild(tao("span", "hd-the-nhan", "Vai trò của bạn"));
         b.appendChild(tao("span", "hd-the-mo-ta", g.mo_ta + " (" + g.buoc.length + " bước)"));
         b.onclick = function () { bat_dau(g.ma, 0); };
-        ds_e.appendChild(b);
+        var o = tao("div", "hd-o"); o.appendChild(b);
+        if (g.thuc_hanh) {
+          var th = tao("a", "btn btn-sm btn-warning hd-thuc-hanh", "Thực hành thử (không lưu)"); th.href = g.thuc_hanh;
+          o.appendChild(th);
+        }
+        ds_e.appendChild(o);
       });
       hop.appendChild(ds_e);
       khung.appendChild(hop);

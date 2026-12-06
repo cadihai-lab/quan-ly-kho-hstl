@@ -12,8 +12,19 @@
   <div class="col-sm-6 col-lg-4"><a class="the-viec card h-100 text-decoration-none" href="{% url 'mo_cong_khai' %}"><div class="card-body">
     <div class="h6 mb-1">Lập hồ sơ (M01–M03)</div><div class="small text-muted">Mở hồ sơ, nhập dần văn bản, kết thúc, in bìa và mục lục, nộp lưu. Có thể chỉ in, không lưu.</div></div></a></div>
 </div>
+<section class="mb-3" id="tap-thu">
+  <div class="th-dai" role="note"><strong>TẬP LÀM THỬ NGAY TẠI ĐÂY.</strong> Màn hình giả, bạn gõ và bấm thật nhưng hệ thống không lưu gì, tải lại trang là mất hết.</div>
+  <div class="d-flex gap-2 flex-wrap mb-2" role="group" aria-label="Chọn việc muốn tập">
+    <button type="button" class="btn btn-outline-primary" data-th-chon="cong_khai_phieu">Tập: tra cứu và lập phiếu yêu cầu</button>
+    <button type="button" class="btn btn-outline-primary" data-th-chon="cong_khai_lap_ho_so">Tập: lập hồ sơ (M01–M03)</button>
+  </div>
+  <div id="th-hop" hidden>{% include "_thuc_hanh_khung.html" %}</div>
+  <p id="th-chua-chon" class="small text-muted mb-0">Chọn một việc ở trên để được hướng dẫn từng bước ngay trên trang này.</p>
+</section>
+{{ kich_ban_cong_khai|json_script:"th-tat-ca" }}
 <div id="ho-so-tren-may" class="card mb-3" hidden><div class="card-body"><div class="h6">Hồ sơ đã mở trên máy này</div><ul class="small mb-0"></ul></div></div>
 <a class="btn btn-outline-primary" href="{% url 'dang_nhap' %}">Đăng nhập</a>
 <button class="btn btn-outline-secondary" type="button" data-mo-huong-dan data-url="{% url 'huong_dan_du_lieu' %}">Hướng dẫn sử dụng</button>
 <script src="{% static 'js/lap_cong_khai.js' %}"></script>
+<script src="{% static 'js/thuc_hanh.js' %}"></script>
 {% endblock %}

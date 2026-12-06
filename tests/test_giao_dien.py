@@ -201,3 +201,42 @@ class HuongDanVaiTroTest(KhaiThacCoSo):
                 if b.get("chu"):
                     self.assertIn(b["chu"], noi_dung, f'{g["ma"]}: "{b["chu"]}" không còn trong giao diện')
                 re.compile(b.get("khop") or "^/$")
+
+
+class ThucHanhMoPhongTest(KhaiThacCoSo):
+    """Thực hành mô phỏng: trang chỉ là chữ và màn hình giả, không ghi dữ liệu."""
+
+    def test_trang_thuc_hanh_khong_ghi_du_lieu(self):
+        from apps.nhat_ky.models import NhatKyHeThong
+        from apps.tai_khoan.thuc_hanh import THUC_HANH
+
+        self.client.force_login(self.luu_tru)
+        truoc = NhatKyHeThong.objects.count()
+        for ma in THUC_HANH:
+            r = self.client.get(reverse("thuc_hanh", args=[ma]))
+            self.assertContains(r, "ĐANG THỰC HÀNH MÔ PHỎNG")
+        self.assertEqual(NhatKyHeThong.objects.count(), truoc)
+        self.assertEqual(self.client.get(reverse("thuc_hanh", args=["khong_co"])).status_code, 404)
+
+    def test_moi_buoc_co_dung_mot_nut_dung(self):
+        from apps.tai_khoan.thuc_hanh import THUC_HANH
+
+        for ma, kb in THUC_HANH.items():
+            for b in kb["buoc"]:
+                self.assertEqual(sum(1 for n in b["nut"] if n.get("dung")), 1, (ma, b["tieu_de"]))
+                for n in b["nut"]:
+                    if not n.get("dung"):
+                        self.assertTrue(n.get("sai"), (ma, n["nhan"]))
+
+    def test_huong_dan_co_duong_dan_thuc_hanh(self):
+        self.client.force_login(self.luu_tru)
+        ds = self.client.get(reverse("huong_dan_du_lieu")).json()["ds"]
+        co = {g["ma"]: g["thuc_hanh"] for g in ds}
+        self.assertEqual(co["kiem_soat"], reverse("thuc_hanh", args=["kiem_soat"]))
+        self.assertEqual(co["quan_tri"], "")
+
+    def test_trang_chung_co_tap_thu_tai_cho(self):
+        r = self.client.get(reverse("trang_chu"), REMOTE_ADDR="192.168.1.50")
+        self.assertContains(r, "TẬP LÀM THỬ NGAY TẠI ĐÂY")
+        self.assertContains(r, 'data-th-chon="cong_khai_phieu"')
+        self.assertContains(r, "th-tat-ca")
