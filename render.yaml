@@ -38,9 +38,9 @@ services:
         sync: false
       - key: S3_SECRET_ACCESS_KEY
         sync: false
-      # Tra cứu không đăng nhập: tắt cho đến khi xác định IP công cộng của chi nhánh (mục 5 của hướng dẫn)
+      # Trang không cần tài khoản mở cho mọi địa chỉ (chi nhánh quyết định 07/12/2026). Xem mục 6 của hướng dẫn.
       - key: MANG_NOI_BO
-        value: ""
+        value: "0.0.0.0/0,::/0"
       - key: SO_PROXY_TIN_CAY
         value: "0"
       - key: SO_LUONG_LUONG
