@@ -15,11 +15,18 @@
 <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'vi_tri_nhan_qr' vt.pk %}">In nhãn QR {% if vt.loai == 'NGAN' %}tầng này{% else %}các tầng kệ{% endif %}</a>{% endif %}
 </div>
 {% if so_do %}<h2 class="h6">Sơ đồ mặt bằng {{ kho.ten }}</h2>
-<p class="small text-muted mb-1">Bấm vào một kệ để mở. Số trên kệ là số hồ sơ đang ở trong kho (trong hộp/cặp/bìa hoặc để rời); màu đậm hơn là kệ đã có tài liệu.{% if vt.pk != kho.pk %} Kệ tô đỏ chứa vị trí đang xem.{% endif %}</p>
+<p class="small text-muted mb-1">Bấm vào một kệ để mở. Số trên kệ là số hồ sơ đang ở trong kho (trong hộp/cặp/bìa hoặc để rời); màu đậm hơn là kệ đã có tài liệu.{% if vt.pk != kho.pk %} Kệ tô đậm chứa vị trí đang xem.{% endif %}</p>
 <div class="so-do-khung mb-3"><svg data-so-do="so-do-du-lieu" role="img" aria-label="Sơ đồ mặt bằng {{ kho.ten }}"></svg></div>
 {{ so_do|json_script:"so-do-du-lieu" }}
 <script src="{% static 'js/so_do.js' %}"></script>{% endif %}
-{% if con %}<h2 class="h6">Vị trí con</h2><ul>{% for c in con %}<li><a href="{% url 'vi_tri_chi_tiet' c.pk %}">{{ c }}</a>{% if not c.con_su_dung %} (ngừng){% endif %}</li>{% endfor %}</ul>{% endif %}
+{% if con %}<h2 class="h6">Vị trí con</h2><ul>{% for c in con %}<li><a href="{% url 'vi_tri_chi_tiet' c.pk %}">{{ c.ten_ngan }}</a>{% if not c.con_su_dung %} (ngừng){% endif %}</li>{% endfor %}</ul>{% endif %}
+{% if so_ho_so %}<h2 class="h6" id="ho-so-o-day">Hồ sơ ở {{ vt.ten_ngan }}</h2>
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon">
+<thead><tr><th>Mã hồ sơ</th><th>Tiêu đề</th><th>Đơn vị</th><th>Nơi đặt</th></tr></thead><tbody>
+{% for h in ds_ho_so %}<tr><td>{{ h.ma|default:"—" }}</td><td><a href="{% url 'ho_so_chi_tiet' h.pk %}">{{ h.tieu_de|truncatechars:110 }}</a></td>
+<td>{{ h.don_vi.ten }}</td><td>{% if h.hop %}{{ h.hop }}{% else %}Để rời tại {{ h.vi_tri.ten_ngan }}{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if so_ho_so > 200 %}<p class="small text-muted">Chỉ hiện 200 hồ sơ đầu; <a href="{% url 'ho_so_ds' %}?hop={{ vt.ma|urlencode }}">xem đủ {{ so_ho_so }} hồ sơ</a>.</p>{% endif %}{% endif %}
 <h2 class="h6">Hộp/cặp/bìa đặt trực tiếp tại đây</h2>
 <form method="get" action="{% url 'hop_nhan' %}" target="_blank">
 <div class="table-responsive"><table class="table table-sm bg-white bang-gon">

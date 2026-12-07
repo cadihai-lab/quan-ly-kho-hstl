@@ -12,7 +12,7 @@
   </div>
 </div>
 {% if tim_loi %}<div class="alert alert-warning">{{ tim_loi }} <a href="{% url 'kho_ds' %}">Bỏ tìm</a></div>
-{% elif tim_thay %}<div class="alert alert-success">Hồ sơ <a href="{% url 'ho_so_chi_tiet' tim_thay.pk %}"><b>{{ tim_thay.ma }}</b></a> đang ở <b>{{ tim_thay.noi_dat }}</b> ({{ vt_tim.kho_goc.ten }}). Vị trí được tô đỏ trên sơ đồ. <a href="{% url 'kho_ds' %}">Bỏ tìm</a></div>{% endif %}
+{% elif tim_thay %}<div class="alert alert-success">Hồ sơ <a href="{% url 'ho_so_chi_tiet' tim_thay.pk %}"><b>{{ tim_thay.ma }}</b></a> đang ở <b>{{ tim_thay.noi_dat }}</b> ({{ vt_tim.kho_goc.ten }}). Vị trí được tô đậm trên sơ đồ. <a href="{% url 'kho_ds' %}">Bỏ tìm</a></div>{% endif %}
 
 {% if ds_kho %}
 <div class="row g-3 mb-4">
@@ -41,7 +41,7 @@
   <div class="col-xl-8">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
       <p class="small text-muted m-0">Bấm vào một kệ để xem thông tin và từng tầng. Màu càng đậm, kệ càng nhiều hồ sơ.</p>
-      <span class="sd-thang-mau">Ít <i style="background:#F6E3E8"></i><i style="background:#EBC1CC"></i><i style="background:#DC93A6"></i><i style="background:#C9677F"></i> Nhiều</span>
+      <span class="sd-thang-mau">Ít <i style="background:#E3EEF8"></i><i style="background:#C2DAF0"></i><i style="background:#93BDE3"></i><i style="background:#5F9AD0"></i> Nhiều</span>
     </div>
     <div class="so-do-khung"><svg data-so-do="{{ k.id_du_lieu }}" data-khung="tt-{{ k.kho.pk }}" role="img" aria-label="Sơ đồ mặt bằng {{ k.kho.ten }}"></svg></div>
     {{ k.so_do|json_script:k.id_du_lieu }}

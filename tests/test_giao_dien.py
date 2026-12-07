@@ -90,10 +90,18 @@ class KhoThongKeGiaoDienTest(KhaiThacCoSo):
         r = self.client.get(reverse("kho_ds"), {"tim": hs.ma.lower()})
         self.assertEqual(r.context["tim_thay"], hs)
         self.assertEqual(r.context["vt_tim"], self.hop.vi_tri)
-        self.assertContains(r, "Vị trí được tô đỏ")
+        self.assertContains(r, "Vị trí được tô đậm")
         r = self.client.get(reverse("kho_ds"), {"tim": "KHONG-CO-MA-NAY"})
         self.assertIsNone(r.context["tim_thay"])
         self.assertContains(r, "Không thấy hồ sơ")
+
+    def test_trang_vi_tri_liet_ke_ho_so_va_ten_ngan(self):
+        self.client.force_login(self.ql_kho)
+        vt = self.hop.vi_tri
+        self.assertEqual(vt.ten_ngan, vt.ten.split(" - ")[0])
+        r = self.client.get(reverse("vi_tri_chi_tiet", args=[vt.pk]))
+        self.assertContains(r, 'id="ho-so-o-day"')
+        self.assertContains(r, self.hs[0].tieu_de[:30])
 
     def test_thong_ke_giu_du_bang_va_co_bieu_do(self):
         self.client.force_login(self.luu_tru)
