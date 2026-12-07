@@ -1,0 +1,12 @@
+{
+  "hosting": {
+    "public": "public",
+    "ignore": ["firebase.json", "**/.*"],
+    "headers": [
+      {"source": "/static/**", "headers": [{"key": "Cache-Control", "value": "no-cache"}]}
+    ],
+    "rewrites": [
+      {"source": "**", "run": {"serviceId": "kho-hstl", "region": "asia-southeast1"}}
+    ]
+  }
+}

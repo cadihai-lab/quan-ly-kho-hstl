@@ -1,0 +1,3 @@
+# Gói thêm khi chạy trên Google Cloud (Cloud Run): lưu tệp đính kèm vào Cloud Storage.
+-r requirements.txt
+django-storages[google]==1.14.6

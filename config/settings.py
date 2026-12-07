@@ -35,6 +35,9 @@ def env(khoa, mac_dinh=None, bat_buoc=False):
 DEBUG = env("DJANGO_DEBUG", "0") == "1"
 SECRET_KEY = env("DJANGO_SECRET_KEY", "chi-dung-khi-phat-trien" if DEBUG else None, bat_buoc=True)
 ALLOWED_HOSTS = [h.strip() for h in env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
+# Địa chỉ gốc (https://tên-miền) người dùng gõ khi ứng dụng chạy sau Firebase Hosting: trình duyệt gửi Origin là
+# tên miền Firebase còn máy chủ nhận Host của Cloud Run, nên phải khai báo để form không bị chặn CSRF.
+CSRF_TRUSTED_ORIGINS = [h.strip() for h in env("CSRF_TRUSTED_ORIGINS", "").split(",") if h.strip()]
 
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -122,8 +125,20 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
-STATIC_ROOT = BASE_DIR / "staticfiles"
+STATIC_ROOT = Path(env("STATIC_ROOT", str(BASE_DIR / "staticfiles")))
 MEDIA_ROOT = Path(env("MEDIA_ROOT", str(BASE_DIR / "media")))
+
+# Chạy trên Google Cloud (Cloud Run + Firebase Hosting), xem docs/TRIEN_KHAI_FIREBASE.md.
+# GS_BUCKET_NAME: tệp đính kèm (bản quét) lưu vào Cloud Storage thay cho thư mục MEDIA_ROOT, vì ổ đĩa của Cloud Run
+# mất khi máy khởi động lại. Không khai báo thì giữ nguyên cách cũ (máy chủ tại chi nhánh).
+GS_BUCKET_NAME = env("GS_BUCKET_NAME", "")
+if GS_BUCKET_NAME:
+    STORAGES = {
+        "default": {"BACKEND": "storages.backends.gcloud.GoogleCloudStorage"},
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
+    GS_DEFAULT_ACL = None  # kho chỉ đọc qua ứng dụng (kiểm tra quyền), không công khai
+    GS_FILE_OVERWRITE = False
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -137,6 +152,13 @@ SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 CSRF_FAILURE_VIEW = "apps.tai_khoan.views.loi_csrf"
 SECURE_CONTENT_TYPE_NOSNIFF = True
+# Firebase Hosting chỉ chuyển tiếp cookie tên "__session" sang Cloud Run, các cookie khác bị bỏ: khi chạy sau Firebase,
+# đặt SESSION_COOKIE_NAME=__session và CSRF_USE_SESSIONS=1 (mã chống giả mạo lưu trong phiên thay cho cookie riêng).
+SESSION_COOKIE_NAME = env("SESSION_COOKIE_NAME", "sessionid")
+CSRF_USE_SESSIONS = env("CSRF_USE_SESSIONS", "0") == "1"
+# Số proxy tin cậy phía trước ứng dụng ghi địa chỉ máy khách vào X-Forwarded-For (Cloud Run, Firebase Hosting).
+# 0 = chỉ tin REMOTE_ADDR (máy chủ tại chi nhánh: Waitress đã lấy IP thật từ Caddy).
+SO_PROXY_TIN_CAY = int(env("SO_PROXY_TIN_CAY", "0"))
 X_FRAME_OPTIONS = "DENY"
 
 # Khóa tài khoản khi đăng nhập sai nhiều lần
