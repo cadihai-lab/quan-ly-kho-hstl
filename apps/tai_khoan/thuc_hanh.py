@@ -18,7 +18,7 @@ THUC_HANH = {
     "lap_ho_so": {
         "ten": "Lập hồ sơ ở phòng",
         "buoc": [
-            {"man": "/ho-so/dang-lap/", "h1": "Hồ sơ đang lập", "tieu_de": "Mở hồ sơ mới",
+            {"man": "/ho-so/dang-lap/", "h1": "Lập hồ sơ", "tieu_de": "Mở hồ sơ mới",
              "noi": "Hồ sơ được mở trên hệ thống ngay khi bắt đầu công việc (QT 2719 Điều 5). Bấm \"Mở hồ sơ mới\".",
              "phu": "QT 2719 Điều 5: mở hồ sơ khi bắt đầu công việc (bìa M01), nhập dần văn bản (mục lục M02), kết thúc hồ sơ khi công việc giải quyết xong.",
              "bang": {"cot": ["Ngày mở", "Tiêu đề", "Đơn vị", "Người mở", "Thời hạn", "Tình trạng"], "dong": [],

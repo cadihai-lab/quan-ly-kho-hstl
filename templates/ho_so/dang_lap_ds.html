@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Hồ sơ đang lập{% endblock %}
+{% block title %}Lập hồ sơ{% endblock %}
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
-  <h1 class="h4 m-0">Hồ sơ đang lập</h1>
+  <h1 class="h4 m-0">Lập hồ sơ</h1>
   <a class="btn btn-success" href="{% url 'ho_so_mo' %}">Mở hồ sơ mới</a>
 </div>
 <p class="small text-muted">QT 2719 Điều 5: mở hồ sơ khi bắt đầu công việc (bìa M01), nhập dần văn bản (mục lục M02), kết thúc hồ sơ khi công việc giải quyết xong (M02 phần thông tin mô tả hoặc chứng từ kết thúc M03). Hồ sơ đã kết thúc: mở hồ sơ, bấm "Nộp lưu" để đưa vào đợt nộp lưu của phòng; khi đó hồ sơ rời danh sách này. Hồ sơ mở nhầm thì bấm "Hủy hồ sơ". Ký hiệu thông tin (mã hồ sơ) do cán bộ lưu trữ ghi khi tiếp nhận. Người không có tài khoản vẫn <a href="{% url 'mau_ho_so_cong_khai' %}">điền và in mẫu</a> được (không lưu).</p>
