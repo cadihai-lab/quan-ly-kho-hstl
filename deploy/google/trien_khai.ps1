@@ -1,4 +1,4 @@
-<#
+﻿<#
 Triển khai Kho HSTL lên Google Cloud: Cloud Run (ứng dụng) + Cloud SQL PostgreSQL 17 (CSDL) + Cloud Storage (tệp đính
 kèm) + Firebase Hosting (địa chỉ https://<project>.web.app, giao diện tĩnh). Xem docs/TRIEN_KHAI_FIREBASE.md.
 
@@ -42,9 +42,11 @@ function G {
     if ($LASTEXITCODE -ne 0) { throw "Lệnh gcloud lỗi: gcloud $($args -join ' ')" }
 }
 function GThu {
-    # Gọi gcloud để kiểm tra có/không, không dừng khi lỗi
-    & gcloud @args --project $DuAn 2>$null | Out-Null
-    return ($LASTEXITCODE -eq 0)
+    # Gọi gcloud để kiểm tra có/không, không dừng khi lỗi (Windows PowerShell 5.1: 2>$null với
+    # ErrorActionPreference=Stop sẽ ném lỗi, nên tạm đặt Continue)
+    $cu = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+    try { & gcloud @args --project $DuAn 2>$null | Out-Null; return ($LASTEXITCODE -eq 0) }
+    finally { $ErrorActionPreference = $cu }
 }
 function NgauNhien([int]$soByte) {
     $b = New-Object byte[] $soByte

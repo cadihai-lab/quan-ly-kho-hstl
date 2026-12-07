@@ -1,0 +1,5 @@
+# Gói thêm khi chạy trên Render + Supabase (docs/TRIEN_KHAI_RENDER.md):
+# lưu tệp đính kèm vào Supabase Storage qua giao thức S3, phục vụ tệp giao diện tĩnh bằng WhiteNoise.
+-r requirements.txt
+django-storages[s3]==1.14.6
+whitenoise==6.9.0
