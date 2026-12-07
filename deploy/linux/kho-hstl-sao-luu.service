@@ -1,0 +1,12 @@
+# Một lần sao lưu CSDL + media bằng scripts/sao_luu.sh (cấu hình SAO_LUU_* trong .env). Gọi từ kho-hstl-sao-luu.timer.
+[Unit]
+Description=Sao lưu Kho HSTL
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=khohstl
+Group=khohstl
+WorkingDirectory=THU_MUC_DU_AN
+ExecStart=/usr/bin/flock -n /tmp/kho-hstl-sao-luu.lock THU_MUC_DU_AN/scripts/sao_luu.sh
+PrivateTmp=false

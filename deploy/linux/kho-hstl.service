@@ -1,0 +1,21 @@
+# Dịch vụ chạy ứng dụng Kho HSTL bằng Waitress (scripts/chay_ung_dung.py), tự chạy lại khi lỗi hoặc khởi động máy.
+# cai_dat_vps.sh thay THU_MUC_DU_AN và chép vào /etc/systemd/system/.
+[Unit]
+Description=Kho HSTL (Django + Waitress)
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+User=khohstl
+Group=khohstl
+WorkingDirectory=THU_MUC_DU_AN
+ExecStart=THU_MUC_DU_AN/venv/bin/python scripts/chay_ung_dung.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

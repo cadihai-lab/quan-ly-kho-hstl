@@ -1,0 +1,11 @@
+# Sao lưu hằng ngày lúc 17:30 giờ Việt Nam (cai_dat_vps.sh đặt múi giờ máy là Asia/Ho_Chi_Minh).
+# Persistent: nếu VPS tắt đúng giờ đó thì chạy bù khi bật lại.
+[Unit]
+Description=Sao lưu Kho HSTL hằng ngày
+
+[Timer]
+OnCalendar=*-*-* 17:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

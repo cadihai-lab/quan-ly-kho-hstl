@@ -14,6 +14,7 @@ Tài liệu này dành cho người cài đặt (quản trị hệ thống) và 
 ### 1.1. Yêu cầu
 
 - Máy chủ tạm của chi nhánh là Windows 11: làm theo mục 1.3. Máy Linux: làm theo mục 1.2.
+- Chuyển lên VPS thuê ngoài (Ubuntu 24.04, có tên miền): làm theo `docs/CHUYEN_LEN_VPS.md`.
 - Python 3.12 trở lên, PostgreSQL 16 trở lên, ổ đĩa thứ hai (hoặc máy khác) để chứa bản sao lưu thứ hai.
 - Đọc mục "Triển khai thật (lưu ý)" trong README trước khi đưa dữ liệu thật vào, nhất là các rủi ro khi đặt máy
   chủ trên máy tính cá nhân và khi mở truy cập từ điện thoại ngoài mạng nội bộ.

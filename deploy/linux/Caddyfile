@@ -1,0 +1,27 @@
+# Caddy trên VPS (Ubuntu): cổng HTTPS phía trước ứng dụng (Waitress ở 127.0.0.1:8000).
+# cai_dat_vps.sh thay TEN_MIEN bằng tên miền thật và chép tệp này vào /etc/caddy/Caddyfile.
+# Có tên miền trỏ về VPS thì Caddy tự xin chứng chỉ Let's Encrypt: điện thoại, máy tính không cần cài chứng chỉ gốc.
+TEN_MIEN {
+	encode gzip
+
+	# Tệp tĩnh (giao diện) lấy từ thư mục collectstatic. no-cache: cập nhật giao diện có hiệu lực ngay.
+	handle_path /static/* {
+		header Cache-Control "no-cache"
+		root * THU_MUC_DU_AN/staticfiles
+		file_server
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	# Lớn hơn TEP_TAI_LEN_TOI_DA_MB (mặc định 20) một chút
+	request_body {
+		max_size 25MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}
