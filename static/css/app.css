@@ -59,11 +59,11 @@
 .sd-o-trong{fill:none;stroke:#8a8a8a;stroke-width:2;stroke-dasharray:6 5}
 .sd-o rect{fill:#ecece8;stroke:#141414;stroke-width:2.5}
 .sd-o.sd-co-hop rect{fill:#c9c9c2}
-.sd-o.sd-muc-1 rect{fill:#F6E3E8}.sd-o.sd-muc-2 rect{fill:#EBC1CC}.sd-o.sd-muc-3 rect{fill:#DC93A6}.sd-o.sd-muc-4 rect{fill:#C9677F}
-.sd-o:hover rect,.sd-o:focus rect{stroke:#AE1C3F;stroke-width:4}
-.sd-o.sd-dang-chon rect{stroke:#AE1C3F;stroke-width:6}
-.sd-o.sd-chon rect{fill:#AE1C3F;stroke:#AE1C3F}
-.sd-o.sd-chon text{fill:#fff;stroke:#AE1C3F}
+.sd-o.sd-muc-1 rect{fill:#E3EEF8}.sd-o.sd-muc-2 rect{fill:#C2DAF0}.sd-o.sd-muc-3 rect{fill:#93BDE3}.sd-o.sd-muc-4 rect{fill:#5F9AD0}
+.sd-o:hover rect,.sd-o:focus rect{stroke:#1F5E99;stroke-width:4}
+.sd-o.sd-dang-chon rect{stroke:#1F5E99;stroke-width:6}
+.sd-o.sd-chon rect{fill:#2F6DB0;stroke:#1F5E99}
+.sd-o.sd-chon text{fill:#fff;stroke:#1F5E99}
 .sd-nhan{font-weight:700;fill:#141414}
 .sd-phu{fill:#141414}
 .sd-o,.sd-o:hover{text-decoration:none}

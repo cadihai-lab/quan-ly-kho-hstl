@@ -64,6 +64,11 @@ class ViTri(models.Model):
         return ket_qua
 
     @property
+    def ten_ngan(self):
+        """Tên để hiện trong danh sách con: bỏ phần " - K01 - D01" thừa, không kèm mã."""
+        return self.ten.split(" - ")[0].strip() or self.ten
+
+    @property
     def duong_dan(self):
         return " › ".join(v.ten for v in reversed([self, *self.ds_to_tien()]))
 

@@ -110,8 +110,10 @@ def vi_tri_chi_tiet(request, pk):
 
     ids = vt.ds_id_hau_due() | {vt.pk}
     trong_kho = HoSo.objects.filter(trang_thai__in=(HoSo.TrangThai.TRONG_KHO, HoSo.TrangThai.CHO_HUY))
+    ds_ho_so = trong_kho.filter(Q(hop__vi_tri_id__in=ids) | Q(vi_tri_id__in=ids)).select_related(
+        "hop", "vi_tri", "don_vi").order_by("ma", "pk")
     return render(request, "kho/vi_tri_chi_tiet.html", {
-        "so_do": so_do, "kho": kho,
+        "so_do": so_do, "kho": kho, "ds_ho_so": ds_ho_so[:200],
         "so_ho_so": trong_kho.filter(Q(hop__vi_tri_id__in=ids) | Q(vi_tri_id__in=ids)).count(),
         "so_de_roi": trong_kho.filter(vi_tri_id__in=ids).count(),
         "vt": vt, "con": vt.vi_tri_con.order_by("ma"), "hop": vt.hop.select_related("don_vi").order_by("ma"),
