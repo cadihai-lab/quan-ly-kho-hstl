@@ -304,6 +304,28 @@ class NhapKhoTest(CoSo):
         self.assertContains(r, "Phòng Tổng hợp")
         self.assertContains(r, "LUUTRU")
 
+    def test_doi_nguoi_nhan_dot_dang_lap(self):
+        c = self.client
+        c.force_login(self.luu_tru)
+        c.post(reverse("nhap_kho_them"), {"nguoi_nhan": self.ql_kho.pk, "tinh_trang": "Tốt"})
+        dot = DotNhapKho.objects.get()
+        url = reverse("nhap_kho_doi_nguoi_nhan", args=[dot.pk])
+        r = c.get(reverse("nhap_kho_chi_tiet", args=[dot.pk]))
+        self.assertContains(r, "xác nhận nhập kho được đợt này")
+        # người không có quyền nhập kho thì không được chọn
+        c.post(url, {"nguoi_nhan": self.lap_th.pk})
+        dot.refresh_from_db()
+        self.assertEqual(dot.nguoi_nhan_id, self.ql_kho.pk)
+        # đổi sang người quản lý kho khác: có hiệu lực và ghi nhật ký
+        ql2 = self.tao("qlkho2", "QUAN_LY_KHO")
+        c.post(url, {"nguoi_nhan": ql2.pk})
+        dot.refresh_from_db()
+        self.assertEqual(dot.nguoi_nhan_id, ql2.pk)
+        self.assertTrue(NhatKyHeThong.objects.filter(mo_ta__contains="Đổi người nhận đợt nhập kho").exists())
+        # người không có quyền tiếp nhận bị từ chối
+        c.force_login(self.lap_th)
+        self.assertEqual(c.post(url, {"nguoi_nhan": self.ql_kho.pk}).status_code, 403)
+
     def test_dot_nhap_kho_het_ho_so_thi_bien_khoi_danh_sach(self):
         d_trong = DotNhapKho.objects.create(nguoi_ban_giao=self.ql_kho, nguoi_nhan=self.ql_kho,
                                             trang_thai="DA_NHAP_KHO")

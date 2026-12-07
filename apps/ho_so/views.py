@@ -730,9 +730,31 @@ def nhap_kho_chi_tiet(request, pk):
         "don_vi", "phong").order_by("phong", "ho_so_so")[:500] if sua else []
     return render(request, "ho_so/nhap_kho_chi_tiet.html", {
         "dot": dot, "ds": dot.ho_so.select_related("don_vi", "phong", "hop", "vi_tri").order_by("phong", "ho_so_so"),
-        "sua": sua, "cho": cho,
+        "sua": sua, "cho": cho, "dang_lap": dang_lap,
+        "ds_nguoi_nhan": _nguoi_nhap_kho().exclude(pk=dot.nguoi_nhan_id) if sua else [],
         "xac_nhan": dang_lap and dot.nguoi_nhan_id == request.user.pk and co_quyen(request.user, QH.NHAP_KHO),
         "form_ban_quet": BanQuetForm()})
+
+
+@require_POST
+def nhap_kho_doi_nguoi_nhan(request, pk):
+    """Đợt còn đang lập: người có quyền tiếp nhận đổi người quản lý kho nhận (tránh đợt bị treo khi người nhận nghỉ)."""
+    if not request.user.is_authenticated:
+        return redirect("dang_nhap")
+    if not co_quyen(request.user, QH.TIEP_NHAN):
+        return tu_choi(request, "Thiếu quyền tiếp nhận")
+    dot = get_object_or_404(DotNhapKho, pk=pk)
+    moi = _nguoi_nhap_kho().filter(pk=request.POST.get("nguoi_nhan") or 0).first()
+    try:
+        if moi is None:
+            raise ValidationError("Chọn người có quyền nhập kho.")
+        with transaction.atomic():
+            dich_vu.doi_nguoi_nhan_nhap_kho(dot, request.user, moi)
+    except ValidationError as e:
+        messages.error(request, " ".join(e.messages))
+    else:
+        messages.success(request, f"Đã đổi người nhận sang {moi.ho_ten or moi.username}.")
+    return redirect("nhap_kho_chi_tiet", pk=dot.pk)
 
 
 @yeu_cau_quyen(QH.NHAP_KHO)

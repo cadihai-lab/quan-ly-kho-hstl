@@ -316,6 +316,23 @@ def huy_ho_so_trong_dot(ho_so, nguoi_dung, ly_do):
 # ---------------- Nhập kho ----------------
 
 @transaction.atomic
+def doi_nguoi_nhan_nhap_kho(dot, nguoi_dung, nguoi_nhan_moi):
+    """Đổi người quản lý kho nhận khi đợt bàn giao nhập kho còn đang lập (chưa xác nhận). Người mới phải có quyền
+    nhập kho: nơi gọi kiểm tra. Có ghi nhật ký."""
+    dot = DotNhapKho.objects.select_for_update(of=("self",)).get(pk=dot.pk)
+    if dot.trang_thai != DotNhapKho.TrangThai.NHAP:
+        raise ValidationError("Đợt nhập kho đã xác nhận, không đổi người nhận được.")
+    cu = dot.nguoi_nhan
+    if cu.pk == nguoi_nhan_moi.pk:
+        raise ValidationError("Người này đã là người nhận của đợt.")
+    dot.nguoi_nhan = nguoi_nhan_moi
+    dot.save(update_fields=["nguoi_nhan"])
+    ten = lambda u: u.ho_ten or u.username  # noqa: E731
+    _ghi(NhatKyHeThong.HanhDong.SUA, nguoi_dung, dot,
+         f"Đổi người nhận đợt nhập kho {dot.pk}: {ten(cu)} → {ten(nguoi_nhan_moi)}")
+
+
+@transaction.atomic
 def them_vao_dot_nhap_kho(dot, ds_ho_so):
     dot = DotNhapKho.objects.select_for_update(of=("self",)).get(pk=dot.pk)
     if dot.trang_thai != DotNhapKho.TrangThai.NHAP:
