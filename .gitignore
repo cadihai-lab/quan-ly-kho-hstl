@@ -8,3 +8,6 @@ __pycache__/
 /sao_luu/
 *.log
 /giong/
+/deploy/google/public/
+/deploy/google/.firebase/
+/deploy/google/firebase.exe

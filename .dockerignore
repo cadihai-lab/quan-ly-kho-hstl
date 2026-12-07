@@ -1,0 +1,14 @@
+.git
+.env
+venv/
+.venv/
+media/
+staticfiles/
+sao_luu/
+giong/
+deploy/google/public/
+deploy/google/.firebase/
+__pycache__/
+*.pyc
+*.log
+tests/
