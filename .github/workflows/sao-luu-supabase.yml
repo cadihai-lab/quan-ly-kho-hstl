@@ -1,0 +1,39 @@
+# Sao lưu CSDL trên Supabase hằng ngày (17:30 giờ Việt Nam) thành tệp tải về được trong tab Actions, giữ 30 ngày.
+# Lần chạy hằng ngày này cũng giữ cho dự án Supabase miễn phí không bị tạm dừng vì 7 ngày không hoạt động.
+# Cần secret SUPABASE_DATABASE_URL (chuỗi Session pooler, cổng 5432) trong Settings > Secrets and variables > Actions.
+name: Sao lưu CSDL Supabase
+
+on:
+  schedule:
+    - cron: "30 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sao-luu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Cài pg_dump 17
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -q && sudo apt-get install -y -q postgresql-client-17
+      - name: Sao lưu
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
+        run: |
+          test -n "$DATABASE_URL" || { echo "Chưa khai báo secret SUPABASE_DATABASE_URL"; exit 1; }
+          mkdir sao_luu
+          /usr/lib/postgresql/17/bin/pg_dump "$DATABASE_URL" -Fc -Z 6 --no-owner --no-acl -n public -f sao_luu/csdl.dump
+          /usr/lib/postgresql/17/bin/pg_restore -l sao_luu/csdl.dump > /dev/null
+          (cd sao_luu && sha256sum csdl.dump > SHA256SUMS)
+          ls -la sao_luu
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sao-luu-${{ github.run_id }}
+          path: sao_luu/
+          retention-days: 30

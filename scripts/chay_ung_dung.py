@@ -21,9 +21,9 @@ def main():
 
     from config.wsgi import application
 
-    if os.environ.get("K_SERVICE"):
-        # Cloud Run (biến K_SERVICE do Cloud Run đặt): nghe cổng $PORT trên mọi giao diện. Chỉ tin X-Forwarded-Proto
-        # của máy chủ Google để Django biết yêu cầu đến qua HTTPS; IP máy khách do Django đọc từ X-Forwarded-For
+    if os.environ.get("K_SERVICE") or os.environ.get("RENDER"):
+        # Cloud Run (K_SERVICE) hoặc Render (RENDER): nghe cổng $PORT trên mọi giao diện. Chỉ tin X-Forwarded-Proto
+        # của proxy nhà cung cấp để Django biết yêu cầu đến qua HTTPS; IP máy khách do Django đọc từ X-Forwarded-For
         # (SO_PROXY_TIN_CAY trong settings).
         serve(application, host="0.0.0.0", port=int(os.environ.get("PORT", "8080")),
               threads=int(os.environ.get("SO_LUONG_LUONG", "8")),

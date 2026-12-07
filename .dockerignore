@@ -12,3 +12,6 @@ __pycache__/
 *.pyc
 *.log
 tests/
+.env.*
+*.bak
+deploy/google/firebase.exe

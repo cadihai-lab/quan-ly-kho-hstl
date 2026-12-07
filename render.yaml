@@ -1,0 +1,47 @@
+# Render Blueprint cho Kho HSTL (docs/TRIEN_KHAI_RENDER.md). CSDL và tệp đính kèm ở Supabase.
+# Các biến sync: false do người cài nhập trên trang Render khi tạo Blueprint (không lưu trong mã nguồn).
+services:
+  - type: web
+    name: kho-hstl
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    buildCommand: pip install -r requirements-render.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && python scripts/chay_ung_dung.py
+    healthCheckPath: /tai-khoan/dang-nhap/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: .onrender.com
+      - key: SU_DUNG_WHITENOISE
+        value: "1"
+      # Chuỗi kết nối Session pooler của Supabase (cổng 5432), dạng postgresql://postgres.<ref>:<mật khẩu>@aws-...pooler.supabase.com:5432/postgres
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_SSLMODE
+        value: require
+      - key: S3_BUCKET
+        value: kho-hstl-tep
+      # https://<ref>.storage.supabase.co/storage/v1/s3
+      - key: S3_ENDPOINT_URL
+        sync: false
+      - key: S3_REGION
+        value: ap-southeast-1
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      # Tra cứu không đăng nhập: tắt cho đến khi xác định IP công cộng của chi nhánh (mục 5 của hướng dẫn)
+      - key: MANG_NOI_BO
+        value: ""
+      - key: SO_PROXY_TIN_CAY
+        value: "0"
+      - key: SO_LUONG_LUONG
+        value: "4"

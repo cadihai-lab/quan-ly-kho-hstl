@@ -62,6 +62,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    *(["whitenoise.middleware.WhiteNoiseMiddleware"] if os.environ.get("SU_DUNG_WHITENOISE") == "1" else []),
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -106,6 +107,23 @@ DATABASES = {
     }
 }
 
+# Chạy trên Render + Supabase (docs/TRIEN_KHAI_RENDER.md): DATABASE_URL dạng
+# postgresql://user:mat_khau@host:5432/postgres thay cho các biến DB_*; DB_SSLMODE=require khi CSDL ở xa.
+DATABASE_URL = env("DATABASE_URL", "")
+if DATABASE_URL:
+    from urllib.parse import unquote, urlsplit
+
+    _u = urlsplit(DATABASE_URL)
+    DATABASES["default"].update({
+        "NAME": _u.path.lstrip("/") or "postgres",
+        "USER": unquote(_u.username or ""),
+        "PASSWORD": unquote(_u.password or ""),
+        "HOST": _u.hostname or "",
+        "PORT": str(_u.port or 5432),
+    })
+if env("DB_SSLMODE", ""):
+    DATABASES["default"]["OPTIONS"] = {"sslmode": env("DB_SSLMODE")}
+
 AUTH_USER_MODEL = "tai_khoan.NguoiDung"
 LOGIN_URL = "dang_nhap"
 LOGIN_REDIRECT_URL = "trang_chu"
@@ -139,6 +157,28 @@ if GS_BUCKET_NAME:
     }
     GS_DEFAULT_ACL = None  # kho chỉ đọc qua ứng dụng (kiểm tra quyền), không công khai
     GS_FILE_OVERWRITE = False
+
+# Kho tệp kiểu S3 (Supabase Storage, Cloudflare R2...): S3_BUCKET cùng S3_ENDPOINT_URL, S3_REGION, S3_ACCESS_KEY_ID,
+# S3_SECRET_ACCESS_KEY. Kho để riêng tư; ứng dụng đọc tệp qua khóa truy cập sau khi kiểm tra quyền người dùng.
+S3_BUCKET = env("S3_BUCKET", "")
+if S3_BUCKET:
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                "bucket_name": S3_BUCKET,
+                "endpoint_url": env("S3_ENDPOINT_URL", bat_buoc=True),
+                "region_name": env("S3_REGION", ""),
+                "access_key": env("S3_ACCESS_KEY_ID", bat_buoc=True),
+                "secret_key": env("S3_SECRET_ACCESS_KEY", bat_buoc=True),
+                "addressing_style": "path",
+                "signature_version": "s3v4",
+                "default_acl": None,
+                "file_overwrite": False,
+            },
+        },
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
