@@ -18,7 +18,7 @@
   - Không có sao lưu tự động.
 - **Nhận giọng nói của trợ lý:** tắt, vì không có mô hình Vosk trên máy 512 MB. Nút micro tự ẩn, các phần khác của
   trợ lý vẫn chạy.
-- **Tra cứu không đăng nhập (`/tra-cuu/`):** tắt (`MANG_NOI_BO` trống). Mở lại cho chi nhánh theo mục 6.
+- **Trang không cần tài khoản (`/`, `/tra-cuu/`, `/lap-ho-so/`):** mở cho mọi địa chỉ (`MANG_NOI_BO=0.0.0.0/0,::/0`), chi nhánh quyết định 07/12/2026. Ai có đường dẫn cũng tra cứu (chỉ mã, tiêu đề, năm, đơn vị, thời hạn) và gửi phiếu được. Muốn thu hẹp lại chỉ mạng chi nhánh thì làm theo mục 6.
 
 ## 1. Supabase
 
@@ -85,10 +85,10 @@ Nên tải một bản về máy ở chi nhánh mỗi tháng.
 - Giữ máy cũ và bản dump ít nhất 1 tháng.
 - Ứng dụng đặt tại máy chủ nước ngoài (Render, Supabase ở Singapore). Bộ phận CNTT của chi nhánh đã được lưu ý.
 
-## 6. Mở tra cứu không đăng nhập cho chi nhánh (tùy chọn)
+## 6. IP máy khách, và thu hẹp trang không cần tài khoản về mạng chi nhánh
 
-Chỉ làm khi chi nhánh có IP công cộng cố định.
+Giới hạn số phiếu mỗi máy và cột IP trong nhật ký cần `SO_PROXY_TIN_CAY` đúng; khi còn là 0, mọi người dùng chung IP của máy trung gian Render. Đo như sau (bước 3 chỉ làm khi muốn thu hẹp, và chi nhánh có IP công cộng cố định):
 
 1. Trên Render, thêm biến `GHI_XFF=1`.
 2. Mở trang từ chi nhánh. Xem dòng `GHI_XFF ... xff=...` trong Logs để biết IP chi nhánh đứng thứ mấy tính từ bên phải.
-3. Đặt `SO_PROXY_TIN_CAY` bằng số đó, `MANG_NOI_BO=<IP>/32`, rồi xóa `GHI_XFF`.
+3. Đặt `SO_PROXY_TIN_CAY` bằng số đó (sửa trong `render.yaml`), nếu muốn thu hẹp thì `MANG_NOI_BO=<IP>/32`, rồi xóa `GHI_XFF`.
