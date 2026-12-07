@@ -163,6 +163,8 @@ HUY_LUU_HO_SO_NAM = int(env("HUY_LUU_HO_SO_NAM", "20"))
 
 TEP_TAI_LEN_TOI_DA_MB = int(env("TEP_TAI_LEN_TOI_DA_MB", "20"))
 DATA_UPLOAD_MAX_MEMORY_SIZE = TEP_TAI_LEN_TOI_DA_MB * 1024 * 1024
+# Trang xác nhận nhập kho có một ô nơi đặt cho mỗi hồ sơ; mặc định Django chỉ nhận 1000 ô nên đợt lớn bị lỗi 400.
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 20000
 
 # Tra cứu hồ sơ và lập phiếu yêu cầu không cần tài khoản (chi nhánh xác nhận 04/12/2026): chỉ mở cho máy trong
 # mạng nội bộ. MANG_NOI_BO: các dải địa chỉ, cách nhau dấu phẩy. Waitress lấy IP thật của máy khách từ Caddy.
