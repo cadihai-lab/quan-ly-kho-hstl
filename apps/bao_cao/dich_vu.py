@@ -18,6 +18,13 @@ HS = HoSo.TrangThai
 DANG_QUAN_LY = (HS.DA_NOP_LUU, HS.TRONG_KHO, HS.CHO_HUY)
 
 
+def _dvs(x):
+    """Chuẩn hóa phạm vi đơn vị: None (toàn chi nhánh), một DonVi, hoặc tập id."""
+    if x is None:
+        return None
+    return {x.pk} if isinstance(x, DonVi) else set(x)
+
+
 def _dem_thoi_han():
     return {
         "tong": Count("id"),
@@ -27,15 +34,18 @@ def _dem_thoi_han():
     }
 
 
-def ho_so_dang_quan_ly(don_vi=None):
+def ho_so_dang_quan_ly(dvs=None):
+    """dvs: tập id đơn vị được tính; None là toàn chi nhánh (không giới hạn)."""
+    dvs = _dvs(dvs)
     qs = HoSo.objects.filter(trang_thai__in=DANG_QUAN_LY)
-    return qs.filter(don_vi=don_vi) if don_vi else qs
+    return qs if dvs is None else qs.filter(don_vi_id__in=dvs)
 
 
-def theo_don_vi(don_vi=None):
+def theo_don_vi(dvs=None):
+    dvs = _dvs(dvs)
     ten = dict(DonVi.objects.values_list("id", "ten"))
     ma = dict(DonVi.objects.values_list("id", "ma"))
-    dong = list(ho_so_dang_quan_ly(don_vi).values("don_vi_id").annotate(
+    dong = list(ho_so_dang_quan_ly(dvs).values("don_vi_id").annotate(
         **_dem_thoi_han(),
         giay=Count("id", filter=Q(hinh_thuc=HoSo.HinhThuc.GIAY)),
         dien_tu=Count("id", filter=Q(hinh_thuc=HoSo.HinhThuc.DIEN_TU)),
@@ -49,8 +59,9 @@ def theo_don_vi(don_vi=None):
     return dong, _cong(dong)
 
 
-def theo_nam(don_vi=None):
-    dong = list(ho_so_dang_quan_ly(don_vi).values("nam_ket_thuc").annotate(**_dem_thoi_han()).order_by())
+def theo_nam(dvs=None):
+    dvs = _dvs(dvs)
+    dong = list(ho_so_dang_quan_ly(dvs).values("nam_ket_thuc").annotate(**_dem_thoi_han()).order_by())
     dong.sort(key=lambda d: (d["nam_ket_thuc"] is None, d["nam_ket_thuc"] or 0))
     return dong, _cong(dong)
 
@@ -70,12 +81,14 @@ def kho():
     return ket_qua
 
 
-def trong_ky(tu, den, don_vi=None):
-    """Hoạt động có ngày trong [tu, den] (ngày, tính theo giờ địa phương)."""
-    hs = HoSo.objects.filter(don_vi=don_vi) if don_vi else HoSo.objects.all()
+def trong_ky(tu, den, dvs=None):
+    """Hoạt động có ngày trong [tu, den] (ngày, tính theo giờ địa phương). dvs: tập id đơn vị, None là toàn chi nhánh;
+    khi có giới hạn, mọi số liệu chỉ tính hồ sơ của các đơn vị đó."""
+    dvs = _dvs(dvs)
+    hs = HoSo.objects.all() if dvs is None else HoSo.objects.filter(don_vi_id__in=dvs)
     giao = GiaoNhan.objects.filter(thoi_gian_giao__date__range=(tu, den))
-    if don_vi:
-        giao = giao.filter(phieu__ho_so__don_vi=don_vi).distinct()
+    if dvs is not None:
+        giao = giao.filter(phieu__ho_so__don_vi_id__in=dvs).distinct()
     phieu = PhieuYeuCau.objects.filter(pk__in=giao.values("phieu_id"))
     khai_thac = [{"hinh_thuc": ten, "so_phieu": phieu.filter(hinh_thuc=ma).count(),
                   "so_luong": giao.filter(phieu__hinh_thuc=ma).aggregate(n=Sum("so_luong"))["n"] or 0}
@@ -88,9 +101,13 @@ def trong_ky(tu, den, don_vi=None):
     dot_dc = DotDieuChuyen.objects.filter(trang_thai=DotDieuChuyen.TrangThai.DA_DIEU_CHUYEN,
                                           thoi_diem_xac_nhan__date__range=(tu, den))
     dong_dc = DongDieuChuyen.objects.filter(dot__in=dot_dc, con_trong_dot=True)
-    if don_vi:
-        da_huy = da_huy.filter(ho_so__don_vi=don_vi)
-        dong_dc = dong_dc.filter(don_vi_cu=don_vi)
+    if dvs is not None:
+        da_huy = da_huy.filter(ho_so__don_vi_id__in=dvs)
+        dong_dc = dong_dc.filter(don_vi_cu_id__in=dvs)
+        dot_huy = dot_huy.filter(dong__ho_so__don_vi_id__in=dvs).distinct()
+        dot_kk = dot_kk.filter(hop__dong__ho_so__don_vi_id__in=dvs).distinct()
+        dong_kk = dong_kk.filter(ho_so__don_vi_id__in=dvs)
+        dot_dc = dot_dc.filter(dong__don_vi_cu_id__in=dvs).distinct()
     return {
         "tiep_nhan": hs.filter(dot_nop_luu__thoi_diem_tiep_nhan__date__range=(tu, den)).count(),
         "nhap_kho": hs.filter(dot_nhap_kho__thoi_diem_nhap_kho__date__range=(tu, den)).count(),
@@ -110,16 +127,17 @@ def trong_ky(tu, den, don_vi=None):
     }
 
 
-def hien_tai(don_vi=None):
+def hien_tai(dvs=None):
     """Số liệu tại thời điểm xem, không theo kỳ."""
+    dvs = _dvs(dvs)
     from apps.khai_thac.dich_vu import qua_han
     from apps.xet_huy.dich_vu import ho_so_dang_xet, ho_so_het_han
 
     het_han = ho_so_het_han().exclude(pk__in=ho_so_dang_xet().values("pk"))
     qh = qua_han()
-    if don_vi:
-        het_han = het_han.filter(don_vi=don_vi)
-        qh = qh.filter(ho_so__don_vi=don_vi).distinct()
+    if dvs is not None:
+        het_han = het_han.filter(don_vi_id__in=dvs)
+        qh = qh.filter(ho_so__don_vi_id__in=dvs).distinct()
     return {"het_han_chua_xet": het_han.count(), "qua_han_tra": qh.count()}
 
 

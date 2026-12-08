@@ -13,7 +13,7 @@
   </div>
 </form>
 {% if sl %}
-<p class="small text-muted">Phạm vi: {{ sl.don_vi|default:"toàn chi nhánh" }} · Lấy số liệu lúc {{ sl.thoi_diem|date:"H:i d/m/Y" }}</p>
+<p class="small text-muted">Phạm vi: {% if sl.don_vi %}{{ sl.don_vi }}{% elif sl.gioi_han %}các đơn vị trong phạm vi được phân quyền cho tài khoản này{% else %}toàn chi nhánh{% endif %} · Lấy số liệu lúc {{ sl.thoi_diem|date:"H:i d/m/Y" }}</p>
 
 <div class="row g-3 mb-4">
   <div class="col-6 col-xl">{% if lk_the.quan_ly %}<a class="the-so chinh" href="{{ lk_the.quan_ly }}">{% else %}<div class="the-so chinh">{% endif %}<span class="the-so-bt"><svg class="bt" aria-hidden="true"><use href="#bt-ho-so"></use></svg></span><div><div class="so">{{ sl.tong_dv.tong|default:0 }}</div><div class="ten">Hồ sơ đang quản lý</div></div>{% if lk_the.quan_ly %}</a>{% else %}</div>{% endif %}</div>

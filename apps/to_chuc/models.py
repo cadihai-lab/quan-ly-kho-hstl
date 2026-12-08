@@ -46,6 +46,11 @@ class DonVi(models.Model):
             dv = dv.don_vi_cha
         return self.ten
 
+    @property
+    def ten_phong_tren_mau(self):
+        """Tên phòng ghi dưới tên chi nhánh ở đầu mẫu biểu; để trống nếu đơn vị là chi nhánh."""
+        return "" if self.loai == self.Loai.CHI_NHANH else self.ten
+
     class Meta:
         verbose_name = "Đơn vị"
         verbose_name_plural = "Đơn vị"

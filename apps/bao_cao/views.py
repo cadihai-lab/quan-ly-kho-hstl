@@ -12,7 +12,7 @@ from apps.nhat_ky import dich_vu as nhat_ky
 from apps.nhat_ky.middleware import lay_ip
 from apps.nhat_ky.models import NhatKyHeThong
 from apps.tai_khoan.forms import FormBootstrap
-from apps.tai_khoan.phan_quyen import co_quyen, tu_choi
+from apps.tai_khoan.phan_quyen import _pham_vi_cua, co_quyen, phan_cong_hieu_luc, tu_choi
 from apps.to_chuc.models import DonVi
 
 from . import dich_vu
@@ -27,6 +27,12 @@ class KyForm(FormBootstrap, forms.Form):
     don_vi = forms.ModelChoiceField(label="Đơn vị hình thành hồ sơ", queryset=DonVi.objects.order_by("ma"),
                                     required=False, empty_label="Toàn chi nhánh")
 
+    def __init__(self, *a, pham_vi=None, **kw):
+        super().__init__(*a, **kw)
+        if pham_vi is not None:  # người dùng chỉ được xem số liệu của các đơn vị trong phạm vi phân quyền
+            self.fields["don_vi"].queryset = DonVi.objects.filter(id__in=pham_vi).order_by("ma")
+            self.fields["don_vi"].empty_label = "Toàn bộ đơn vị của tôi"
+
     def clean(self):
         d = super().clean()
         if d.get("tu") and d.get("den") and d["tu"] > d["den"]:
@@ -36,16 +42,18 @@ class KyForm(FormBootstrap, forms.Form):
 
 def _so_lieu(request):
     hom_nay = timezone.localdate()
-    form = KyForm(request.GET or {"tu": date(hom_nay.year, 1, 1), "den": hom_nay})
+    pham_vi = _pham_vi_cua(phan_cong_hieu_luc(request.user), QUYEN_XEM)  # None: toàn chi nhánh
+    form = KyForm(request.GET or {"tu": date(hom_nay.year, 1, 1), "den": hom_nay}, pham_vi=pham_vi)
     if not form.is_valid():
         return form, None
     tu, den, dv = form.cleaned_data["tu"], form.cleaned_data["den"], form.cleaned_data["don_vi"]
-    theo_dv, tong_dv = dich_vu.theo_don_vi(dv)
-    theo_nam, tong_nam = dich_vu.theo_nam(dv)
+    dvs = {dv.pk} if dv else pham_vi  # tập đơn vị được tính; None là toàn chi nhánh
+    theo_dv, tong_dv = dich_vu.theo_don_vi(dvs)
+    theo_nam, tong_nam = dich_vu.theo_nam(dvs)
     return form, {"tu": tu, "den": den, "don_vi": dv, "thoi_diem": timezone.localtime(),
                   "theo_dv": theo_dv, "tong_dv": tong_dv, "theo_nam": theo_nam, "tong_nam": tong_nam,
-                  "kho": None if dv else dich_vu.kho(), "ky": dich_vu.trong_ky(tu, den, dv),
-                  "hien_tai": dich_vu.hien_tai(dv)}
+                  "kho": None if dvs is not None else dich_vu.kho(), "ky": dich_vu.trong_ky(tu, den, dvs),
+                  "hien_tai": dich_vu.hien_tai(dvs), "gioi_han": pham_vi is not None}
 
 
 def thong_ke(request):
@@ -131,7 +139,8 @@ def _excel(sl):
 
     wb = Workbook()
     dam = Font(bold=True)
-    pham_vi = str(sl["don_vi"]) if sl["don_vi"] else "Toàn chi nhánh"
+    pham_vi = str(sl["don_vi"]) if sl["don_vi"] else (
+        "Các đơn vị trong phạm vi được phân quyền" if sl["gioi_han"] else "Toàn chi nhánh")
 
     def trang(ws, tieu_de, dau, dong):
         ws.append([tieu_de])
