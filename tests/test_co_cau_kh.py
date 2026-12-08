@@ -41,5 +41,5 @@ class CoCauKhanhHoaTest(TestCase):
         self.assertEqual(sorted(DonVi.objects.filter(don_vi_cha=nt).values_list("ma", flat=True)), ["4701-KH", "4701-KTNQ"])
         self.assertEqual(DonVi.objects.filter(don_vi_cha__don_vi_cha=tinh, don_vi_cha__loai="CHI_NHANH", loai="PHONG").count(), 2 + 3 * 4 + 2 * 5)
         self.assertEqual(DonVi.objects.get(ma="BLD").don_vi_cha_id, tinh.pk)
-        self.assertEqual(pgd.ten_tren_mau, "Agribank Chi nhánh Khánh Hòa")
+        self.assertEqual(pgd.ten_tren_mau, "Chi nhánh Khánh Hòa")
         self.assertEqual(DonVi.objects.get(ma="NNT-KH").ten_tren_mau, "Chi nhánh Nam Nha Trang Khánh Hòa")

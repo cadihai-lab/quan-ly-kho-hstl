@@ -137,3 +137,14 @@ class PhamViQuyTrinhTest(CoSo):
         c.force_login(self.dc_toan)
         r = c.get(reverse("dieu_chuyen_ds"))
         self.assertContains(r, reverse("dieu_chuyen_chi_tiet", args=[d_nt.pk]))
+
+
+class PhamViChiNhanhKhongGomChiNhanhConTest(PhamViQuyTrinhTest):
+    def test_pham_vi_chi_nhanh_tinh_khong_gom_chi_nhanh_loai_ii(self):
+        from apps.tai_khoan.phan_quyen import pham_vi_hop_nhat
+        u = self.tao_nguoi("tinh4700", self.vt_xh, self.cn)
+        pv = pham_vi_hop_nhat(u, ["xet_huy.xem"])
+        self.assertIn(self.th.pk, pv)
+        self.assertNotIn(self.cr.pk, pv)
+        self.assertNotIn(self.cr_kt.pk, pv)
+        self.assertNotIn(self.nt_kt.pk, pv)
