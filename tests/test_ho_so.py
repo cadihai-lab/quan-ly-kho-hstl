@@ -107,10 +107,14 @@ class NopLuuTest(CoSo):
         self.assertContains(r, "<th>(7)</th>")
         self.assertNotContains(r, "<th>(8)</th>")
         self.assertNotContains(r, "Ký hiệu thông tin")
-        self.assertContains(r, "LÃNH ĐẠO BỘ PHẬN<br>LƯU TRỮ HIỆN HÀNH")
-        self.assertContains(r, '<b class="ten-dv">CHI NHÁNH THỬ</b>')  # tên chi nhánh, không phải tên phòng
+        self.assertContains(r, "<b>GIÁM ĐỐC</b>")
+        self.assertNotContains(r, "LÃNH ĐẠO BỘ PHẬN<br>LƯU TRỮ HIỆN HÀNH")
+        # Dòng tên đơn vị: chi nhánh, rồi tên phòng lập hồ sơ ở dòng dưới
+        self.assertContains(r, '<b class="ten-dv">CHI NHÁNH THỬ</b><b class="ten-phong">PHÒNG TỔNG HỢP</b>')
+        self.assertContains(r, "Viết bằng chữ: Một hồ sơ/đơn vị bảo quản.")  # điền sẵn, không để chấm
         r = c.get(reverse("dot_in", args=[dot.pk, "m05"]))
         self.assertContains(r, "Tổng số hồ sơ/đơn vị bảo quản: 1")
+        self.assertContains(r, "Bằng chữ: Một</p>")
         self.assertNotContains(r, "Công cụ tra cứu")
         # người lập không có quyền tiếp nhận
         self.assertEqual(c.get(reverse("dot_tiep_nhan", args=[dot.pk])).status_code, 403)

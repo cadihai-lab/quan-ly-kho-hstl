@@ -11,7 +11,7 @@
 - Ông (bà): {{ dot.nguoi_nhan.ho_ten|default:"…………………………………" }} Chức vụ công tác/chức danh: {{ dot.nguoi_nhan.chuc_vu|default:"…………………………" }}<br>
 - Ông (bà): ………………………………… Chức vụ công tác/chức danh: …………………………</p>
 <p>Thống nhất lập biên bản bàn giao tài liệu để nhập kho với những nội dung như sau:</p>
-<p>1. Số lượng tài liệu:<br>- Tổng số hồ sơ/đơn vị bảo quản: {{ tk.tong }}<br>&nbsp;&nbsp;Bằng chữ: ……………………………………………………</p>
+<p>1. Số lượng tài liệu:<br>- Tổng số hồ sơ/đơn vị bảo quản: {{ tk.tong }}<br>&nbsp;&nbsp;Bằng chữ: {{ tk.tong_chu }}</p>
 <p>2. Danh mục hồ sơ, tài liệu chi tiết kèm theo.</p>
 <p>3. Tình trạng hồ sơ, tài liệu: {% if dot.tinh_trang %}{{ dot.tinh_trang }}{% else %}……………………………………………………{% endif %}</p>
 <p>4. Ghi chú: ……………………………………………………………………</p>

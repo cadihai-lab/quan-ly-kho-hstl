@@ -18,6 +18,7 @@ from apps.tai_khoan.phan_quyen import (_pham_vi_cua, co_quyen, don_vi_trong_pham
                                        yeu_cau_quyen)
 
 from . import dich_vu, thoi_han
+from .doc_so import doc_so
 from .forms import BanQuetForm, DotNhapKhoForm, DotNopLuuForm, HoSoForm, NhapTepHoSoForm, PhongForm
 from .models import ChungTuKetThuc, DotNhapKho, DotNopLuu, HoSo, Phong
 
@@ -637,7 +638,7 @@ def dot_ban_quet_xem(request, pk):
 
 
 def _thong_ke(ds):
-    return {"tong": len(ds), "vinh_vien": sum(h.thoi_han_loai == "VINH_VIEN" for h in ds),
+    return {"tong": len(ds), "tong_chu": doc_so(len(ds)), "vinh_vien": sum(h.thoi_han_loai == "VINH_VIEN" for h in ds),
             "co_thoi_han": sum(h.thoi_han_loai != "VINH_VIEN" for h in ds),
             "tong_to": sum(h.so_to_trang or 0 for h in ds)}
 

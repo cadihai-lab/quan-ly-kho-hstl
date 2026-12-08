@@ -1,6 +1,6 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><title>M05 Biên bản giao nhận hồ sơ, tài liệu</title>{% include "ho_so/_in_dau.html" %}</head><body>
 <div class="huong-dan">Mẫu M05 (QT 2719): Biên bản giao nhận hồ sơ, tài liệu, lập 02 bản. Phần chấm ghi tay. Đối chiếu với mẫu giấy trước khi dùng chính thức.</div>
-{% include "ho_so/_in_quoc_hieu.html" with mau="M05" ten_don_vi=dot.don_vi.ten_tren_mau|upper %}
+{% include "ho_so/_in_quoc_hieu.html" with mau="M05" ten_don_vi=dot.don_vi.ten_tren_mau|upper ten_phong=dot.don_vi.ten_phong_tren_mau %}
 <h1>Biên bản giao nhận hồ sơ, tài liệu</h1>
 <p>Căn cứ {% if dot.can_cu %}{{ dot.can_cu }}{% else %}……………………………………{% endif %};</p>
 <p>Chúng tôi gồm:</p>
@@ -11,7 +11,7 @@
 - Ông (bà): ………………………………… Chức vụ công tác/chức danh: …………………………<br>
 - Ông (bà): ………………………………… Chức vụ công tác/chức danh: …………………………</p>
 <p>Thống nhất lập biên bản bàn giao tài liệu với những nội dung như sau:</p>
-<p>1. Số lượng tài liệu:<br>- Tổng số hồ sơ/đơn vị bảo quản: {{ tk.tong }}<br>&nbsp;&nbsp;Bằng chữ: ……………………………………………………</p>
+<p>1. Số lượng tài liệu:<br>- Tổng số hồ sơ/đơn vị bảo quản: {{ tk.tong }}<br>&nbsp;&nbsp;Bằng chữ: {{ tk.tong_chu }}</p>
 <p>2. Mục lục hồ sơ, tài liệu nộp lưu kèm theo.</p>
 <p>3. Ghi chú: ……………………………………………………………………</p>
 <p>Biên bản này được lập thành hai bản, có giá trị như nhau; bên giao giữ một bản, bên nhận giữ một bản./.</p>
