@@ -12,7 +12,7 @@ from apps.ho_so.models import HoSo
 from apps.kho.dich_vu import vi_tri_trong_pham_vi
 from apps.tai_khoan.forms import FormBootstrap
 from apps.tai_khoan.phan_quyen import co_quyen, pham_vi_hop_nhat, tu_choi
-from apps.to_chuc.models import DonVi
+from apps.to_chuc.models import DonVi, ten_in_mau
 
 from . import dich_vu
 from .models import DongKiemKe, DotKiemKe, HopKiemKe
@@ -186,4 +186,4 @@ def bien_ban(request, pk):
     return render(request, "kiem_ke/bien_ban.html", {
         "dot": dot, "th": dich_vu.tong_hop(dot), "chenh_lech": dich_vu.chenh_lech(dot),
         "hop_bat_thuong": dot.hop.filter(Q(khong_tim_thay=True) | ~Q(sai_vi_tri="")).select_related("hop", "vi_tri"),
-        "ten_don_vi": goc.ten if goc else ""})
+        "ten_don_vi": ten_in_mau(goc.ten) if goc else ""})

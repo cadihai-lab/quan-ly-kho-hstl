@@ -13,7 +13,7 @@ from apps.ho_so.models import HoSo
 from apps.kho.models import Hop
 from apps.tai_khoan.forms import FormBootstrap
 from apps.tai_khoan.phan_quyen import co_quyen, pham_vi_hop_nhat, tu_choi
-from apps.to_chuc.models import DonVi
+from apps.to_chuc.models import DonVi, ten_in_mau
 
 from . import dich_vu
 from .models import DotDieuChuyen
@@ -106,7 +106,7 @@ def _loi(request, e):
 
 def _ten_chi_nhanh():
     goc = DonVi.objects.filter(don_vi_cha__isnull=True).order_by("id").first()
-    return goc.ten if goc else ""
+    return ten_in_mau(goc.ten) if goc else ""
 
 
 @xem

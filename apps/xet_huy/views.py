@@ -14,7 +14,7 @@ from django.views.decorators.http import require_POST
 from apps.ho_so.models import HoSo, Phong
 from apps.ho_so.views import loc_ho_so
 from apps.tai_khoan.phan_quyen import co_quyen, pham_vi_hop_nhat, tu_choi
-from apps.to_chuc.models import DonVi
+from apps.to_chuc.models import DonVi, ten_in_mau
 
 from . import dich_vu
 from .forms import BanGiaoForm, DaHuyForm, DotForm, HoiDongForm, QuyetDinhForm, TepForm, ThanhVienForm
@@ -75,7 +75,7 @@ def _dot(request, pk, *select):
 
 def _ten_chi_nhanh():
     goc = DonVi.objects.filter(don_vi_cha__isnull=True).order_by("id").first()
-    return goc.ten if goc else ""
+    return ten_in_mau(goc.ten) if goc else ""
 
 
 def _loi(request, e):
