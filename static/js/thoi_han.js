@@ -15,16 +15,24 @@
   if (th) th.addEventListener('change', capNhat);
   if (radios.length) capNhat();
 
-  const tatCa = document.getElementById('chon-ca-trang');
-  if (tatCa) {
+  // Thanh "n hồ sơ đã chọn" chỉ hiện khi đã chọn ít nhất một hồ sơ (ghim dưới màn hình).
+  const tatCa = [document.getElementById('chon-ca-trang'), document.getElementById('chon-ca-trang-dt')].filter(Boolean);
+  if (tatCa.length) {
     const o = document.querySelectorAll('input[name=id][form=form-lo]');
-    const nut = document.getElementById('nut-sua-da-chon');
+    const thanh = document.getElementById('form-lo');
+    const so = thanh && thanh.querySelector('[data-so-chon]');
     function dem() {
       const n = Array.prototype.filter.call(o, function (x) { return x.checked; }).length;
-      if (nut) { nut.disabled = n === 0; nut.textContent = 'Sửa thời hạn ' + n + ' hồ sơ đã chọn'; }
+      if (thanh) thanh.hidden = n === 0;
+      if (so) so.textContent = n;
+      tatCa.forEach(function (t) { t.checked = n > 0 && n === o.length; t.indeterminate = n > 0 && n < o.length; });
     }
-    tatCa.addEventListener('change', function () { o.forEach(function (x) { x.checked = tatCa.checked; }); dem(); });
+    tatCa.forEach(function (t) {
+      t.addEventListener('change', function () { o.forEach(function (x) { x.checked = t.checked; }); dem(); });
+    });
     o.forEach(function (x) { x.addEventListener('change', dem); });
+    const bo = thanh && thanh.querySelector('[data-bo-chon]');
+    if (bo) bo.addEventListener('click', function () { o.forEach(function (x) { x.checked = false; }); dem(); });
     dem();
   }
 })();

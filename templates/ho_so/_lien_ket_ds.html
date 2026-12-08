@@ -1,0 +1,7 @@
+{# Liên kết sang các trang liên quan của trang Tra cứu hồ sơ. Tham số: lop = lớp CSS (nút hoặc mục menu). #}
+<a class="{{ lop }}" href="{% url 'dot_nop_luu_ds' %}">Đợt nộp lưu</a>
+{% if 'ho_so.tiep_nhan' in quyen or 'kho.nhap_kho' in quyen %}<a class="{{ lop }}" href="{% url 'nhap_kho_ds' %}">Nhập kho</a>{% endif %}
+{% if 'ho_so.tiep_nhan' in quyen %}<a class="{{ lop }}" href="{% url 'phong_ds' %}">Phông</a>{% endif %}
+{% if 'ho_so.de_xuat_xoa' in quyen or 'ho_so.duyet_xoa' in quyen %}<a class="{{ lop }}" href="{% url 'de_xuat_xoa_ds' %}">Đề xuất xóa hồ sơ</a>{% endif %}
+{% if 'ho_so.nhap_du_lieu_cu' in quyen %}<a class="{{ lop }}" href="{% url 'du_lieu_cu' %}">Nhập sổ cũ</a>{% endif %}
+{% if 'ho_so.nhap_du_lieu_cu' in quyen and 'kho.nhap_kho' in quyen %}<a class="{{ lop }}" href="{% url 'nhap_kho_tu_tep' %}">Nhập vào kho từ Excel</a>{% endif %}

@@ -20,6 +20,19 @@ def lop_trang_thai(ma):
     return _MAU.get(ma, "")
 
 
+# Nhãn ngắn cho trạng thái hồ sơ trong bảng danh sách (nhãn đầy đủ của model quá dài, xuống 2-3 dòng).
+# Nhãn đầy đủ vẫn hiện khi rê chuột (title) và ở trang chi tiết.
+_NHAN_NGAN_HO_SO = {
+    "NHAP": "Đang lập", "CHO_TIEP_NHAN": "Chờ tiếp nhận", "DA_NOP_LUU": "Chưa vào kho", "TRONG_KHO": "Trong kho",
+    "CHO_HUY": "Chờ tiêu hủy", "DA_HUY": "Đã tiêu hủy", "DA_CHUYEN_DI": "Đã chuyển đi", "HUY_NHAP": "Đã xóa",
+}
+
+
+@register.filter
+def nhan_ngan_ho_so(ma):
+    return _NHAN_NGAN_HO_SO.get(ma, ma)
+
+
 @register.filter
 def ty_le(gia_tri, toi_da):
     """Phần trăm (0-100, số nguyên) của gia_tri so với toi_da, dùng cho độ dài thanh biểu đồ."""

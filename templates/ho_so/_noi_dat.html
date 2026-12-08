@@ -1,0 +1,1 @@
+{# Nơi đặt hồ sơ, giữ nguyên mã trên một dòng (không ngắt giữa VH-D01-...). Giống HoSo.noi_dat. #}{% if h.hop_id %}{{ h.hop.get_loai_display }} số <span class="text-nowrap">{{ h.hop.ma }}</span> · <span class="text-nowrap">{{ h.hop.vi_tri.ma }}</span>{% elif h.vi_tri_id %}Để rời · <span class="text-nowrap">{{ h.vi_tri.ma }}</span>{% endif %}

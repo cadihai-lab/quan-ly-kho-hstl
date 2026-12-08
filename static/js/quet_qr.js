@@ -126,7 +126,10 @@
     var nut = document.createElement("button");
     nut.type = "button";
     nut.className = "btn btn-outline-primary nut-quet" + (input.classList.contains("form-control-sm") ? " btn-sm" : "");
-    nut.innerHTML = '<svg class="bt" aria-hidden="true"><use href="#bt-camera"/></svg> Quét bằng camera';
+    // data-quet-qr-gon: chỉ hiện biểu tượng (nút nằm liền ô tìm kiếm), chữ đầy đủ ở aria-label/title.
+    var gon = input.hasAttribute("data-quet-qr-gon");
+    nut.innerHTML = '<svg class="bt" aria-hidden="true"><use href="#bt-camera"/></svg>' + (gon ? "" : " Quét bằng camera");
+    if (gon) { nut.setAttribute("aria-label", "Quét mã QR bằng camera"); nut.title = "Quét mã QR bằng camera"; }
     nut.addEventListener("click", function () { moQuet(input); });
     var dich = input.getAttribute("data-quet-qr-sau");
     var cho = dich ? document.querySelector(dich) : null;

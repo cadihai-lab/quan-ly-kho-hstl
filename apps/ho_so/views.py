@@ -166,11 +166,12 @@ def ho_so_ds(request):
         return redirect("ho_so_chi_tiet", pk=dung[0].pk)
     qs, v = loc_ho_so(qs, request.GET, pv)
     ds_don_vi = DonVi.objects.all() if pv is None else DonVi.objects.filter(pk__in=pv)
-    nang_cao = any(v[k] for k in ("don_vi", "nam_tu", "nam_den", "thoi_han", "loai", "hop", "phong", "hinh_thuc",
-                                  "nguon"))
+    so_loc_them = sum(1 for k in ("don_vi", "nam_tu", "nam_den", "thoi_han", "loai", "hop", "phong", "hinh_thuc",
+                                  "nguon") if v[k])
+    nang_cao = so_loc_them > 0
     trang = Paginator(qs, 50).get_page(request.GET.get("trang"))
     return render(request, "ho_so/ho_so_ds.html", {
-        "trang": trang, "v": v, "nang_cao": nang_cao,
+        "trang": trang, "v": v, "nang_cao": nang_cao, "so_loc_them": so_loc_them,
         "ds_trang_thai": [(DANG_QUAN_LY, "Đang quản lý (đã nộp lưu, trong kho, chờ hủy)")]
         + [c for c in TT.choices if c[0] != TT.HUY_NHAP],
         "ds_don_vi": ds_don_vi.order_by("ma"), "ds_thoi_han": LOC_THOI_HAN,
