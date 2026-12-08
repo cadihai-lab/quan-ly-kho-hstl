@@ -3,7 +3,7 @@
   0,
   0,
   1000,
-  1475
+  1440
  ],
  "net": [
   {
@@ -26,8 +26,8 @@
   {
    "x": 40,
    "y": 22,
-   "noi_dung": "KHO LƯU TRỮ HÒN RỚ - TẦNG 1",
-   "co": 24,
+   "noi_dung": "Tầng 1",
+   "co": 22,
    "dam": true
   },
   {
@@ -61,8 +61,8 @@
   {
    "x": 40,
    "y": 522,
-   "noi_dung": "KHO LƯU TRỮ HÒN RỚ - TẦNG 2",
-   "co": 24,
+   "noi_dung": "Tầng 2",
+   "co": 22,
    "dam": true
   },
   {
@@ -124,8 +124,8 @@
   {
    "x": 40,
    "y": 1122,
-   "noi_dung": "KHO LƯU TRỮ HÒN RỚ - TẦNG 3",
-   "co": 24,
+   "noi_dung": "Tầng 3",
+   "co": 22,
    "dam": true
   },
   {
@@ -134,13 +134,6 @@
    "noi_dung": "Dãy 12",
    "co": 16,
    "dam": true
-  },
-  {
-   "x": 40,
-   "y": 1462,
-   "noi_dung": "Mỗi ô là một kệ; các vạch chia là các tầng kệ. Bấm vào kệ để xem tầng và hồ sơ.",
-   "co": 14,
-   "dam": false
   }
  ],
  "o": [
