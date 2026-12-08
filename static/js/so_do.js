@@ -32,7 +32,7 @@
   function pt(x, y, z) { var q = chieu(x, y, z); return q[0].toFixed(1) + "," + q[1].toFixed(1); }
 
   // Chiều cao khối kệ theo số tầng kệ (kệ nhiều tầng cao hơn)
-  function cao_ke(s) { return 8 + 6 * Math.min(Math.max(s.tang || 1, 1), 12); }
+  function cao_ke(s) { return 8 + 7 * Math.min(Math.max(s.tang || 1, 1), 12); }
   // Đổi đường vẽ mặt bằng (M L H V A Z, tọa độ tuyệt đối) sang đường chiếu 3D; cung tròn thành nét thẳng tới điểm cuối
   function duong_3d(d) {
     var tk = d.match(/[MLHVAZmlhvaz]|-?[0-9]*\.?[0-9]+/g) || [], i = 0, lenh = "", x = 0, y = 0, kq = [];
@@ -65,6 +65,25 @@
     t.textContent = noi_dung;
     return t;
   }
+  // Một mặt kệ nhìn thấy từ (x0,y0) tới (x1,y1): nền tối, hộp hồ sơ từng tầng, ván tầng, cột hai đầu
+  function mat_ke(a, x0, y0, x1, y1, cao, n_tang, lop) {
+    tao("polygon", {points: [pt(x0, y0, 0), pt(x1, y1, 0), pt(x1, y1, cao), pt(x0, y0, cao)].join(" "), "class": lop}, a);
+    var dai = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / dai, uy = (y1 - y0) / dai;
+    var cao_tang = cao / n_tang, n_hop = Math.max(1, Math.floor(dai / 9)), rong = dai / n_hop;
+    function diem(t, z) { return pt(x0 + ux * t, y0 + uy * t, z); }
+    for (var t = 0; t < n_tang; t++) {
+      var z0 = t * cao_tang + 3, hh = Math.max(2, (cao_tang - 4) * 0.9);
+      for (var k = 0; k < n_hop; k++) {
+        var s0 = k * rong + 1.2, s1 = (k + 1) * rong - 1.2;
+        tao("polygon", {points: [diem(s0, z0), diem(s1, z0), diem(s1, z0 + hh), diem(s0, z0 + hh)].join(" "),
+                        "class": "sd-hs sd-hs-" + ((k + t) % 3 + 1)}, a);
+      }
+      tao("polygon", {points: [diem(0, t * cao_tang), diem(dai, t * cao_tang), diem(dai, t * cao_tang + 2.5),
+                               diem(0, t * cao_tang + 2.5)].join(" "), "class": "sd-van"}, a);
+    }
+    tao("path", {d: "M" + diem(0, 0) + " L" + diem(0, cao) + " M" + diem(dai, 0) + " L" + diem(dai, cao), "class": "sd-cot"}, a);
+  }
+
   var khoi = [], g_khoi = [];
   function tim_khoi(x, y) {
     for (var i = 0; i < khoi.length; i++) {
@@ -143,17 +162,11 @@
     var tieu_de = tao("title", {}, a);
     tieu_de.textContent = o.ma + ": " + s.tang + " tầng kệ, " + s.ho_so + " hồ sơ trong kho, " + s.hop + " hộp/cặp/bìa";
     if (che3d) {
-      // Khối kệ: cao theo số tầng, hai mặt bên chia vạch theo từng tầng
+      // Kệ thật: cột đứng, ván từng tầng, hộp hồ sơ xếp trên ván (hai mặt nhìn thấy: mặt trước và mặt bên phải)
       var cao = cao_ke(s), n_tang = Math.max(1, s.tang || 1);
       var x2 = o.x + o.w, y2 = o.y + o.h;
-      tao("polygon", {points: [pt(o.x, y2, 0), pt(x2, y2, 0), pt(x2, y2, cao), pt(o.x, y2, cao)].join(" "),
-                      "class": "sd-3d-truoc"}, a);
-      tao("polygon", {points: [pt(x2, o.y, 0), pt(x2, y2, 0), pt(x2, y2, cao), pt(x2, o.y, cao)].join(" "),
-                      "class": "sd-3d-phai"}, a);
-      for (var i = 1; i < n_tang; i++) {
-        var z = cao * i / n_tang;
-        tao("path", {d: "M" + pt(o.x, y2, z) + " L" + pt(x2, y2, z) + " L" + pt(x2, o.y, z), "class": "sd-chia"}, a);
-      }
+      mat_ke(a, o.x, y2, x2, y2, cao, n_tang, "sd-3d-truoc");
+      mat_ke(a, x2, o.y, x2, y2, cao, n_tang, "sd-3d-phai");
       tao("polygon", {points: [pt(o.x, o.y, cao), pt(x2, o.y, cao), pt(x2, y2, cao), pt(o.x, y2, cao)].join(" "),
                       "class": "sd-3d-tren"}, a);
       var q = chieu(o.x + o.w / 2, o.y + o.h / 2, cao), co3 = 14;
