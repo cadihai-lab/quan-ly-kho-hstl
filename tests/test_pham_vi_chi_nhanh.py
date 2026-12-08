@@ -75,3 +75,23 @@ class PhamViChiNhanhTest(CoSo):
         self.client.force_login(self.toan)
         r = self.client.get(reverse("bao_cao_thong_ke"), {"tu": "2020-01-01", "den": "2030-12-31"})
         self.assertIsNotNone(r.context["sl"]["kho"])
+
+
+class GanPhongDuLieuCuTest(PhamViChiNhanhTest):
+    def test_migration_gan_phong_cho_ho_so_so_cu_cua_chi_nhanh_4700(self):
+        import importlib
+        from django.apps import apps
+        from apps.ho_so.models import Phong
+        mg = importlib.import_module("apps.ho_so.migrations.0013_gan_phong_du_lieu_cu")
+        DonVi.objects.filter(pk=self.cn.pk).update(ma="4700")
+        phong = Phong.objects.create(so="9", ten="Phông thử", don_vi=self.cn)
+        c1 = HoSo.objects.filter(don_vi=self.th).first()
+        c2 = HoSo.objects.filter(don_vi=self.cr_kt).first()
+        HoSo.objects.filter(pk__in=[c1.pk, c2.pk]).update(
+            phong=None, nguon="DU_LIEU_CU", trang_thai="DA_NOP_LUU", so_quan_ly=None, ho_so_so=None)
+        mg.gan_phong(apps, None)
+        c1.refresh_from_db()
+        c2.refresh_from_db()
+        self.assertEqual(c1.phong_id, phong.pk)
+        self.assertIsNone(c1.so_quan_ly)
+        self.assertIsNone(c2.phong_id)  # chi nhánh loại II không bị đụng tới
