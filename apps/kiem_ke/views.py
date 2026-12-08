@@ -11,7 +11,7 @@ from django.views.decorators.http import require_POST
 from apps.ho_so.models import HoSo
 from apps.kho.dich_vu import vi_tri_trong_pham_vi
 from apps.tai_khoan.forms import FormBootstrap
-from apps.tai_khoan.phan_quyen import co_quyen, tu_choi
+from apps.tai_khoan.phan_quyen import co_quyen, pham_vi_hop_nhat, tu_choi
 from apps.to_chuc.models import DonVi
 
 from . import dich_vu
@@ -47,6 +47,17 @@ xem = _yeu_cau(lambda u: co_quyen(u, QKK.XEM) or co_quyen(u, QKK.THUC_HIEN), "Th
 thuc_hien = _yeu_cau(lambda u: co_quyen(u, QKK.THUC_HIEN), "Thiếu quyền thực hiện kiểm kê")
 
 
+def dot_trong_pham_vi(user):
+    """Đợt kiểm kê thuộc kho của chi nhánh trong phạm vi người dùng (kho do đơn vị nào quản lý thì thuộc chi nhánh
+    đó). Kho chưa gán đơn vị quản lý chỉ hiện với người xem toàn chi nhánh."""
+    pv = pham_vi_hop_nhat(user, (QKK.XEM, QKK.THUC_HIEN))
+    qs = DotKiemKe.objects.all()
+    if pv is None:
+        return qs
+    return qs.filter(Q(pham_vi__kho__isnull=True, pham_vi__don_vi_quan_ly_id__in=pv)
+                     | Q(pham_vi__kho__don_vi_quan_ly_id__in=pv))
+
+
 class DotForm(FormBootstrap, forms.ModelForm):
     class Meta:
         model = DotKiemKe
@@ -65,7 +76,7 @@ def _loi(request, e):
 
 @xem
 def dot_ds(request):
-    return render(request, "kiem_ke/dot_ds.html", {"ds": DotKiemKe.objects.select_related("pham_vi"),
+    return render(request, "kiem_ke/dot_ds.html", {"ds": dot_trong_pham_vi(request.user).select_related("pham_vi"),
                                                    "thuc_hien": co_quyen(request.user, QKK.THUC_HIEN)})
 
 
@@ -85,7 +96,7 @@ def dot_them(request):
 
 @xem
 def dot_chi_tiet(request, pk):
-    dot = get_object_or_404(DotKiemKe.objects.select_related("pham_vi", "nguoi_lap"), pk=pk)
+    dot = get_object_or_404(dot_trong_pham_vi(request.user).select_related("pham_vi", "nguoi_lap"), pk=pk)
     ma = (request.GET.get("hop") or "").strip()
     if ma:
         hk = (dot.hop.filter(hop__ma__iexact=ma).first()
@@ -108,7 +119,8 @@ def dot_chi_tiet(request, pk):
 
 @thuc_hien
 def hop_kiem(request, pk, hk):
-    hk = get_object_or_404(HopKiemKe.objects.select_related("dot", "hop", "vi_tri"), dot_id=pk, pk=hk)
+    hk = get_object_or_404(HopKiemKe.objects.filter(dot__in=dot_trong_pham_vi(request.user).values("pk"))
+                           .select_related("dot", "hop", "vi_tri"), dot_id=pk, pk=hk)
     dong = list(hk.dong.select_related("ho_so").order_by("-theo_he_thong", "ho_so__ho_so_so", "id"))
     if request.method == "POST" and hk.dot.trang_thai == TT.DANG_KIEM:
         try:
@@ -143,7 +155,7 @@ def hop_kiem(request, pk, hk):
 @require_POST
 @thuc_hien
 def dot_ket_thuc(request, pk):
-    dot = get_object_or_404(DotKiemKe, pk=pk)
+    dot = get_object_or_404(dot_trong_pham_vi(request.user), pk=pk)
     try:
         dich_vu.ket_thuc(dot, request.user, thanh_phan=request.POST.get("thanh_phan", ""),
                          ket_luan=request.POST.get("ket_luan", ""))
@@ -157,7 +169,7 @@ def dot_ket_thuc(request, pk):
 @require_POST
 @thuc_hien
 def dot_dung(request, pk):
-    dot = get_object_or_404(DotKiemKe, pk=pk)
+    dot = get_object_or_404(dot_trong_pham_vi(request.user), pk=pk)
     try:
         dich_vu.dung(dot, request.user, request.POST.get("ly_do", ""))
     except ValidationError as e:
@@ -169,7 +181,7 @@ def dot_dung(request, pk):
 
 @xem
 def bien_ban(request, pk):
-    dot = get_object_or_404(DotKiemKe.objects.select_related("pham_vi"), pk=pk)
+    dot = get_object_or_404(dot_trong_pham_vi(request.user).select_related("pham_vi"), pk=pk)
     goc = DonVi.objects.filter(don_vi_cha__isnull=True).order_by("id").first()
     return render(request, "kiem_ke/bien_ban.html", {
         "dot": dot, "th": dich_vu.tong_hop(dot), "chenh_lech": dich_vu.chenh_lech(dot),

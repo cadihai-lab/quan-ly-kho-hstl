@@ -13,7 +13,7 @@ from django.views.decorators.http import require_POST
 
 from apps.ho_so.models import HoSo, Phong
 from apps.ho_so.views import loc_ho_so
-from apps.tai_khoan.phan_quyen import co_quyen, tu_choi
+from apps.tai_khoan.phan_quyen import co_quyen, pham_vi_hop_nhat, tu_choi
 from apps.to_chuc.models import DonVi
 
 from . import dich_vu
@@ -55,6 +55,24 @@ lap = _yeu_cau(lambda u: co_quyen(u, QX.LAP), "Thiếu quyền lập hồ sơ x�
 thuc_hien = _yeu_cau(lambda u: co_quyen(u, QX.THUC_HIEN), "Thiếu quyền bàn giao, tiêu hủy tài liệu")
 
 
+def _pham_vi(user):
+    """None: xem được mọi chi nhánh; ngược lại tập id đơn vị trong phạm vi xét hủy của người dùng."""
+    return pham_vi_hop_nhat(user, (QX.LAP, QX.THUC_HIEN, QX.XEM))
+
+
+def dot_trong_pham_vi(user):
+    """Đợt xét hủy của chi nhánh trong phạm vi người dùng. Đợt cũ chưa gán chi nhánh chỉ hiện với người xem toàn
+    chi nhánh."""
+    pv = _pham_vi(user)
+    qs = DotXetHuy.objects.all()
+    return qs if pv is None else qs.filter(chi_nhanh_id__in=pv)
+
+
+def _dot(request, pk, *select):
+    qs = dot_trong_pham_vi(request.user)
+    return get_object_or_404(qs.select_related(*select) if select else qs, pk=pk)
+
+
 def _ten_chi_nhanh():
     goc = DonVi.objects.filter(don_vi_cha__isnull=True).order_by("id").first()
     return goc.ten if goc else ""
@@ -90,6 +108,10 @@ def _gom_nhom_thieu_thoi_han(qs):
     return ds
 
 
+def _trong_pv(qs, pv):
+    return qs if pv is None else qs.filter(don_vi_id__in=pv)
+
+
 @xem
 def het_han(request):
     """Danh sách hồ sơ đã hết thời hạn bảo quản (hằng năm, QĐ 424 Đ33 k3) và nhóm không tự xác định được."""
@@ -101,6 +123,9 @@ def het_han(request):
     else:
         nhom = ""
         qs = dich_vu.ho_so_het_han(nam)
+    pv = _pham_vi(request.user)
+    if pv is not None:
+        qs = qs.filter(don_vi_id__in=pv)
     qs = qs.exclude(pk__in=dich_vu.ho_so_dang_xet().values("pk"))
     don_vi, phong = request.GET.get("don_vi", ""), request.GET.get("phong", "")
     if don_vi.isdigit():
@@ -113,25 +138,28 @@ def het_han(request):
     return render(request, "xet_huy/het_han.html", {
         "nhom_ds": nhom_ds, "sua_duoc": co_quyen(request.user, "ho_so.tiep_nhan"),
         "trang": trang, "nam": nam, "nhom": nhom, "don_vi": don_vi, "phong": phong,
-        "so_het_han": dich_vu.ho_so_het_han(nam).exclude(pk__in=dich_vu.ho_so_dang_xet().values("pk")).count(),
-        "so_khac": {k: v.count() for k, v in khac.items()},
-        "ds_don_vi": DonVi.objects.order_by("ma"), "ds_phong": Phong.objects.order_by("so"),
+        "so_het_han": _trong_pv(dich_vu.ho_so_het_han(nam), pv).exclude(
+            pk__in=dich_vu.ho_so_dang_xet().values("pk")).count(),
+        "so_khac": {k: _trong_pv(v, pv).count() for k, v in khac.items()},
+        "ds_don_vi": DonVi.objects.order_by("ma") if pv is None else DonVi.objects.filter(id__in=pv).order_by("ma"),
+        "ds_phong": Phong.objects.order_by("so"),
         "tham_so": urlencode({k: x for k, x in {"nam": nam, "nhom": nhom, "don_vi": don_vi, "phong": phong}.items()
                               if x}),
         "lap": co_quyen(request.user, QX.LAP), "cong_them": settings.HO_SO_HET_HAN_CONG_THEM_NAM,
-        "dot_mo": DotXetHuy.objects.filter(trang_thai=TT.LAP_DANH_MUC)})
+        "dot_mo": dot_trong_pham_vi(request.user).filter(trang_thai=TT.LAP_DANH_MUC)})
 
 
 @xem
 def dot_ds(request):
-    ds = DotXetHuy.objects.select_related("phong")
-    return render(request, "xet_huy/dot_ds.html", {"ds": ds, "lap": co_quyen(request.user, QX.LAP),
-                                                   "qua_han": set(dich_vu.qua_han_huy().values_list("pk", flat=True))})
+    ds = dot_trong_pham_vi(request.user).select_related("phong", "chi_nhanh")
+    return render(request, "xet_huy/dot_ds.html", {
+        "ds": ds, "lap": co_quyen(request.user, QX.LAP),
+        "qua_han": set(dich_vu.qua_han_huy().filter(pk__in=ds.values("pk")).values_list("pk", flat=True))})
 
 
 @lap
 def dot_them(request):
-    form = DotForm(request.POST or None)
+    form = DotForm(request.POST or None, nguoi_dung=request.user)
     if request.method == "POST" and form.is_valid():
         dot = form.save(commit=False)
         dot.nguoi_lap = request.user
@@ -143,12 +171,12 @@ def dot_them(request):
 
 @lap
 def dot_sua(request, pk):
-    dot = get_object_or_404(DotXetHuy, pk=pk)
+    dot = _dot(request, pk)
     if dot.trang_thai != TT.LAP_DANH_MUC:
         messages.error(request, "Danh mục đã trình Hội đồng, không sửa được.")
         return redirect("dot_xet_huy_chi_tiet", pk=pk)
-    form = DotForm(request.POST or None, instance=dot, sua_pham_vi=not dot.dong.filter(
-        con_trong_danh_muc=True).exists())
+    form = DotForm(request.POST or None, instance=dot, nguoi_dung=request.user,
+                   sua_pham_vi=not dot.dong.filter(con_trong_danh_muc=True).exists())
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Đã lưu.")
@@ -158,7 +186,7 @@ def dot_sua(request, pk):
 
 @xem
 def dot_chi_tiet(request, pk):
-    dot = get_object_or_404(DotXetHuy.objects.select_related("phong", "nguoi_lap"), pk=pk)
+    dot = _dot(request, pk, "phong", "nguoi_lap")
     u = request.user
     dong = dot.dong.filter(con_trong_danh_muc=True).select_related("ho_so__hop", "ho_so__vi_tri", "ho_so__don_vi", "ho_so__phong")
     tep = {}
@@ -184,7 +212,7 @@ def dot_chi_tiet(request, pk):
 
 @lap
 def dot_them_ho_so(request, pk):
-    dot = get_object_or_404(DotXetHuy, pk=pk)
+    dot = _dot(request, pk)
     if dot.trang_thai != TT.LAP_DANH_MUC:
         messages.error(request, "Danh mục đã trình Hội đồng.")
         return redirect("dot_xet_huy_chi_tiet", pk=pk)
@@ -211,6 +239,9 @@ def dot_them_ho_so(request, pk):
         qs = dich_vu.ho_so_het_han(dot.nam_xet).exclude(pk__in=dang_xet)
     if dot.phong_id:
         qs = qs.filter(phong_id=dot.phong_id)
+    qs = _trong_pv(qs, _pham_vi(request.user))
+    if dot.chi_nhanh_id:  # chỉ hồ sơ của chính chi nhánh của đợt
+        qs = qs.filter(don_vi_id__in=dot.chi_nhanh.ds_id_cua_chi_nhanh())
     qs = qs.select_related("don_vi", "phong", "hop", "vi_tri").order_by("phong__so", "ho_so_so", "id")
     return render(request, "xet_huy/them_ho_so.html", {
         "dot": dot, "ds": qs[:300], "tong": qs.count(), "che_do": che_do, "co_loc": co_loc, "g": request.GET,
@@ -225,7 +256,7 @@ def _hanh_dong(kiem_tra):
         @kiem_tra
         @wraps(ham)
         def _v(request, pk, **kw):
-            dot = get_object_or_404(DotXetHuy, pk=pk)
+            dot = _dot(request, pk)
             try:
                 tb = ham(request, dot, **kw)
             except ValidationError as e:
@@ -364,7 +395,7 @@ TEP_BUOC = {
 @require_POST
 @xem
 def tep_tai_len(request, pk):
-    dot = get_object_or_404(DotXetHuy, pk=pk)
+    dot = _dot(request, pk)
     form = TepForm(request.POST, request.FILES)
     if not form.is_valid():
         messages.error(request, " ".join(e for v in form.errors.values() for e in v))
@@ -384,6 +415,7 @@ def tep_tai_len(request, pk):
 
 @xem
 def tep_xem(request, pk, tep_id):
+    _dot(request, pk)
     t = get_object_or_404(TepDot, dot_id=pk, pk=tep_id)
     return FileResponse(t.tep.open("rb"), content_type="application/pdf", filename=f"{t.loai}_{pk}_{t.pk}.pdf")
 
@@ -395,7 +427,7 @@ MAU = {"m16", "m17", "m18", "m19", "m20", "m21"}
 def dot_in(request, pk, mau):
     if mau not in MAU:
         raise Http404
-    dot = get_object_or_404(DotXetHuy.objects.select_related("phong"), pk=pk)
+    dot = _dot(request, pk, "phong")
     dong = dot.dong.filter(con_trong_danh_muc=True).select_related("ho_so__hop", "ho_so__vi_tri", "ho_so__phong")
     se_huy = [d for d in dong if not d.giu_lai]
     return render(request, f"xet_huy/in_{mau}.html", {

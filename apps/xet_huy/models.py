@@ -20,6 +20,10 @@ class DotXetHuy(models.Model):
     ten = models.CharField("Tên đợt", max_length=255, help_text="Ví dụ: Xét hủy tài liệu hết thời hạn năm 2026")
     nam_xet = models.PositiveSmallIntegerField("Năm xét hủy",
                                                help_text="Dùng để tính hồ sơ đã hết thời hạn bảo quản.")
+    chi_nhanh = models.ForeignKey("to_chuc.DonVi", verbose_name="Chi nhánh", on_delete=models.PROTECT, null=True,
+                                  blank=True, related_name="+", limit_choices_to={"loai": "CHI_NHANH"},
+                                  help_text="Mỗi đợt xét hủy thuộc về một chi nhánh; chỉ hồ sơ và người của chi "
+                                            "nhánh đó làm được. Để trống ở đợt cũ lập trước khi tách theo chi nhánh.")
     phong = models.ForeignKey("ho_so.Phong", verbose_name="Phông", on_delete=models.PROTECT, null=True, blank=True,
                               related_name="+", help_text="Để trống nếu xét hủy tài liệu chưa xếp phông (sổ cũ).")
     ten_phong_khoi = models.CharField("Phông (khối) ghi trên mẫu", max_length=255, blank=True)

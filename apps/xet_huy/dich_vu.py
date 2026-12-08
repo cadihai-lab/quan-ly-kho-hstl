@@ -75,6 +75,7 @@ def them_ho_so(dot, nguoi_dung, ds_ho_so, *, ly_do, giai_trinh=""):
     if not ids:
         raise ValidationError("Chọn ít nhất một hồ sơ.")
     khoa = list(HoSo.objects.select_for_update(of=("self",)).filter(pk__in=ids).order_by("id"))
+    cua_chi_nhanh = dot.chi_nhanh.ds_id_cua_chi_nhanh() if dot.chi_nhanh_id else None
     het_han = set(ho_so_het_han(dot.nam_xet).filter(pk__in=ids).values_list("pk", flat=True))
     dang_xet = set(ho_so_dang_xet().filter(pk__in=ids).values_list("pk", flat=True))
     loi = []
@@ -85,6 +86,8 @@ def them_ho_so(dot, nguoi_dung, ds_ho_so, *, ly_do, giai_trinh=""):
             loi.append(f"{h}: trạng thái {h.get_trang_thai_display()}")
         elif h.pk in dang_xet:
             loi.append(f"{h}: đã có trong một đợt xét hủy chưa kết thúc")
+        elif cua_chi_nhanh is not None and h.don_vi_id not in cua_chi_nhanh:
+            loi.append(f"{h}: không thuộc chi nhánh của đợt xét hủy")
         elif dot.phong_id and h.phong_id != dot.phong_id:
             loi.append(f"{h}: không thuộc phông của đợt")
         elif not giai_trinh and (ly_do == DongDanhMuc.LyDo.TRUNG_LAP or h.pk not in het_han):
