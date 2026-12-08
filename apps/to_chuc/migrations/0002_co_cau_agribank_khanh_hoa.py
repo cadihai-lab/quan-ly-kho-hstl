@@ -14,10 +14,18 @@ PHONG_TINH = [
     ("KHDN", "Phòng Khách hàng Doanh nghiệp", 2, "PHONG"),
     ("KHCN", "Phòng Khách hàng Cá nhân", 3, "PHONG"),
     ("KTGS", "Phòng Kiểm tra, giám sát nội bộ", 4, "PHONG"),
-    ("QLRR", "Phòng Kế hoạch và Quản lý rủi ro", 5, "PHONG"),
+    ("KHQLRR", "Phòng Kế hoạch và Quản lý rủi ro", 5, "PHONG"),
     ("TH", "Phòng Tổng hợp", 6, "PHONG"),
 ]
-NGUNG = ["KHNV", "DVMK", "DT"]
+# Phòng cũ đã sáp nhập (chi nhánh xác nhận 08/12/2026): Kế hoạch – Nguồn vốn nay là Phòng Kế hoạch và Quản lý rủi ro
+# (đổi mã KHNV thành KHQLRR); Quản lý rủi ro nhập vào phòng đó; Điện toán, Dịch vụ và Marketing nhập vào KTNQ.
+# Phòng đã nhập: ngừng hoạt động, tên ghi rõ nơi đã nhập vào, đặt dưới phòng mới.
+DOI_MA = {"KHNV": "KHQLRR"}
+DA_NHAP = [
+    ("QLRR", "Phòng Quản lý rủi ro (nay nhập vào Phòng Kế hoạch và Quản lý rủi ro)", "KHQLRR"),
+    ("DT", "Phòng Điện toán (nay nhập vào Phòng Kế toán và Ngân quỹ)", "KTNQ"),
+    ("DVMK", "Phòng Dịch vụ và Marketing (nay nhập vào Phòng Kế toán và Ngân quỹ)", "KTNQ"),
+]
 
 KTNQ, KH, TH = ("KTNQ", "Phòng Kế toán và Ngân quỹ"), ("KH", "Phòng Khách hàng"), ("TH", "Phòng Tổng hợp")
 
@@ -50,9 +58,13 @@ def ap_dung(apps, schema_editor):
         dv.save()
         return dv
 
+    for ma_cu, ma_moi in DOI_MA.items():
+        if not DonVi.objects.filter(ma=ma_moi).exists():
+            DonVi.objects.filter(ma=ma_cu).update(ma=ma_moi)
     for ma, ten, thu_tu, loai in PHONG_TINH:
         dat(ma, ten, loai, tinh, thu_tu)
-    DonVi.objects.filter(ma__in=NGUNG, don_vi_cha=tinh).update(con_hieu_luc=False)
+    for ma, ten, ma_moi in DA_NHAP:
+        DonVi.objects.filter(ma=ma).update(ten=ten, con_hieu_luc=False, don_vi_cha=DonVi.objects.get(ma=ma_moi))
     DonVi.objects.filter(ma="PGDNNT").update(don_vi_cha=DonVi.objects.get(ma="KTNQ"))
 
     for i, (ma, ma_cu, ten, phong) in enumerate(CHI_NHANH_LOAI_II):
