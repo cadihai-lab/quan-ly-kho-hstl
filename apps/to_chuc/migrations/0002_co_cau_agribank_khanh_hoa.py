@@ -1,7 +1,7 @@
 """Cơ cấu tổ chức Agribank CN Khánh Hòa do chi nhánh gửi ngày 08/12/2026.
 
 Chỉ chạy khi CSDL đã có chi nhánh tỉnh mã 4700 (bản cài của chi nhánh); cài mới hoặc CSDL kiểm thử thì bỏ qua.
-PGD Nam Nha Trang (PGDNNT) giữ nguyên theo yêu cầu của chi nhánh. Không xóa đơn vị nào: đơn vị không còn trong cơ cấu chuyển sang ngừng hoạt động, hồ sơ cũ giữ nguyên liên kết.
+PGD Nam Nha Trang (PGDNNT) đã giải tán: giữ nguyên tên và 93 hồ sơ, chuyển về dưới Phòng Kế toán và Ngân quỹ (chi nhánh yêu cầu). Không xóa đơn vị nào: đơn vị không còn trong cơ cấu chuyển sang ngừng hoạt động, hồ sơ cũ giữ nguyên liên kết.
 """
 from django.db import migrations
 
@@ -53,6 +53,7 @@ def ap_dung(apps, schema_editor):
     for ma, ten, thu_tu, loai in PHONG_TINH:
         dat(ma, ten, loai, tinh, thu_tu)
     DonVi.objects.filter(ma__in=NGUNG, don_vi_cha=tinh).update(con_hieu_luc=False)
+    DonVi.objects.filter(ma="PGDNNT").update(don_vi_cha=DonVi.objects.get(ma="KTNQ"))
 
     for i, (ma, ma_cu, ten, phong) in enumerate(CHI_NHANH_LOAI_II):
         cn = dat(ma, ten, "CHI_NHANH", tinh, 10 + i, ma_cu)
