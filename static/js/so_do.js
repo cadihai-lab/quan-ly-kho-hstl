@@ -53,6 +53,16 @@
     var tieu_de = tao("title", {}, a);
     tieu_de.textContent = o.ma + ": " + s.tang + " tầng kệ, " + s.ho_so + " hồ sơ trong kho, " + s.hop + " hộp/cặp/bìa";
     tao("rect", {x: o.x, y: o.y, width: o.w, height: o.h}, a);
+    // Vạch chia theo số tầng kệ (dọc theo cạnh dài) để nhìn ra đây là một kệ nhiều tầng
+    var n_tang = s.tang || 0;
+    if (n_tang > 1 && n_tang <= 12) {
+      for (var i = 1; i < n_tang; i++) {
+        var dd = o.w >= o.h
+          ? "M" + (o.x + o.w * i / n_tang) + " " + o.y + " V" + (o.y + o.h)
+          : "M" + o.x + " " + (o.y + o.h * i / n_tang) + " H" + (o.x + o.w);
+        tao("path", {d: dd, "class": "sd-chia"}, a);
+      }
+    }
     var cx = o.x + o.w / 2, cy = o.y + o.h / 2, co = Math.max(12, Math.min(19, o.w / 3.2));
     chu(cx, cy - 3, o.nhan || o.ma, co, "sd-nhan", a);
     chu(cx, cy + co, s.ho_so + " hồ sơ", co * 0.78, "sd-phu", a);
