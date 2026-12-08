@@ -1,5 +1,6 @@
 """Kiểm thử giai đoạn 2: danh mục hồ sơ, thời hạn bảo quản, kho, hộp, nhãn M08."""
 import io
+import json
 from datetime import date
 from pathlib import Path
 
@@ -379,3 +380,23 @@ class SoDoKhoTest(KhoTest):
         r = self.client.get(reverse("kho_ds"))
         self.assertContains(r, f'data-so-do="so-do-{self.kho.pk}"')
         self.assertContains(r, f'id="so-do-{self.kho.pk}"')
+
+
+class SoDoHonRoTest(TestCase):
+    def test_so_do_hon_ro_hop_le_khi_du_ke(self):
+        import importlib
+        from django.apps import apps
+        from apps.kho import dich_vu
+        mg = importlib.import_module("apps.kho.migrations.0006_so_do_hon_ro")
+        du_lieu = json.loads((Path(mg.__file__).resolve().parent.parent / "du_lieu" / "so_do_hon_ro.json").read_text("utf-8"))
+        kho = ViTri.objects.create(ma="HR", ten="Kho Hòn Rớ", loai="KHO")
+        cha = ViTri.objects.create(ma="HR-P", ten="P", loai="PHONG", vi_tri_cha=kho)
+        mg.nap(apps, None)
+        kho.refresh_from_db()
+        self.assertIsNone(kho.so_do)  # thiếu kệ: không nạp
+        for o in du_lieu["o"]:
+            ViTri.objects.create(ma=o["ma"], ten=o["ma"], loai="KE", vi_tri_cha=cha)
+        mg.nap(apps, None)
+        kho.refresh_from_db()
+        self.assertEqual(len(kho.so_do["o"]), 55)
+        self.assertEqual(dich_vu.kiem_tra_so_do(kho, kho.so_do), [])
