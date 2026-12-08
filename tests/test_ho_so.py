@@ -115,6 +115,8 @@ class NopLuuTest(CoSo):
         r = c.get(reverse("dot_in", args=[dot.pk, "m05"]))
         self.assertContains(r, "Tổng số hồ sơ/đơn vị bảo quản: 1")
         self.assertContains(r, "Bằng chữ: Một</p>")
+        self.assertContains(r, "<b>GIÁM ĐỐC</b>")
+        self.assertNotContains(r, "LƯU TRỮ HIỆN HÀNH</b>")
         self.assertNotContains(r, "Công cụ tra cứu")
         # người lập không có quyền tiếp nhận
         self.assertEqual(c.get(reverse("dot_tiep_nhan", args=[dot.pk])).status_code, 403)
