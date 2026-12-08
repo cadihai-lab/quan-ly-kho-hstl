@@ -400,3 +400,13 @@ class SoDoHonRoTest(TestCase):
         kho.refresh_from_db()
         self.assertEqual(len(kho.so_do["o"]), 55)
         self.assertEqual(dich_vu.kiem_tra_so_do(kho, kho.so_do), [])
+
+
+class SoDoKhoiTest(TestCase):
+    def test_khoi_hop_le_va_khong_hop_le(self):
+        from apps.kho import dich_vu
+        kho = ViTri.objects.create(ma="K9", ten="Kho thử", loai="KHO")
+        base = {"khung": [0, 0, 100, 100]}
+        self.assertEqual(dich_vu.kiem_tra_so_do(kho, {**base, "khoi": [{"ten": "Tầng 1", "khung": [0, 0, 100, 50]}]}), [])
+        self.assertTrue(dich_vu.kiem_tra_so_do(kho, {**base, "khoi": [{"ten": "x", "khung": [0, 0, 0, 5]}]}))
+        self.assertTrue(dich_vu.kiem_tra_so_do(kho, {**base, "khoi": "abc"}))

@@ -64,6 +64,12 @@
 .sd-o.sd-dang-chon rect{stroke:#1F5E99;stroke-width:6}
 .sd-o.sd-chon rect{fill:#2F6DB0;stroke:#1F5E99}
 .sd-o.sd-chon text{fill:#fff;stroke:#1F5E99}
+.sd-chu-3d{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.sd-chia{fill:none;stroke:#1F5E99;stroke-width:1;opacity:.7;pointer-events:none}
+.sd-3d-tren{fill:#E3EEF8;stroke:#1F5E99;stroke-width:1.5}.sd-3d-truoc{fill:#9DB8D2;stroke:#1F5E99;stroke-width:1.5}.sd-3d-phai{fill:#7C9AB8;stroke:#1F5E99;stroke-width:1.5}
+.sd-o.sd-muc-1 .sd-3d-tren{fill:#C2DAF0}.sd-o.sd-muc-2 .sd-3d-tren{fill:#93BDE3}.sd-o.sd-muc-3 .sd-3d-tren{fill:#5F9AD0}.sd-o.sd-muc-4 .sd-3d-tren{fill:#2F6DB0}
+.sd-o:hover .sd-3d-tren,.sd-o:focus .sd-3d-tren,.sd-o.sd-dang-chon .sd-3d-tren{stroke:#C2185B;stroke-width:3}
+.sd-o.sd-chon .sd-3d-tren{fill:#2F6DB0}
 .sd-nhan{font-weight:700;fill:#141414}
 .sd-phu{fill:#141414}
 .sd-o,.sd-o:hover{text-decoration:none}
