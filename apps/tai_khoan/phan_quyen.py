@@ -50,7 +50,12 @@ def _pham_vi_cua(phan_cong_list, ma_quyen):
             return None
         tap_id.add(pc.don_vi_pham_vi_id)
         if pc.bao_gom_don_vi_con:
-            tap_id |= pc.don_vi_pham_vi.ds_id_hau_due()
+            dv = pc.don_vi_pham_vi
+            if dv.loai == DonVi.Loai.CHI_NHANH:
+                # Mỗi chi nhánh là một khối riêng: phạm vi chi nhánh không gồm các chi nhánh cấp dưới.
+                tap_id |= dv.ds_id_cua_chi_nhanh()
+            else:
+                tap_id |= dv.ds_id_hau_due()
     return tap_id if co_quyen else set()
 
 
