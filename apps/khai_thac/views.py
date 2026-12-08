@@ -61,10 +61,10 @@ def _lay(request, pk):
 
 
 def _ten_chi_nhanh():
-    from apps.to_chuc.models import DonVi
+    from apps.to_chuc.models import DonVi, ten_in_mau
 
     goc = DonVi.objects.filter(don_vi_cha__isnull=True).order_by("id").first()
-    return goc.ten if goc else ""
+    return ten_in_mau(goc.ten) if goc else ""
 
 
 def _loi(request, e):

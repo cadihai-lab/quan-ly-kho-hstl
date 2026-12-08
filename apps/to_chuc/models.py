@@ -1,5 +1,13 @@
+import re
+
 from django.core.exceptions import ValidationError
 from django.db import models
+
+
+def ten_in_mau(ten):
+    """Tên đơn vị ghi ở đầu mẫu biểu: bỏ chữ "Agribank" đứng đầu vì hai dòng trên đã ghi đủ tên Ngân hàng
+    (chi nhánh yêu cầu 08/12/2026). Tên lưu trong dữ liệu giữ nguyên."""
+    return re.sub(r"^\s*agribank\s+", "", ten or "", flags=re.IGNORECASE)
 
 
 class DonVi(models.Model):
@@ -39,12 +47,12 @@ class DonVi(models.Model):
         dv, da_qua = self, set()
         while dv is not None and dv.pk not in da_qua:
             if dv.loai == self.Loai.CHI_NHANH:
-                return dv.ten
+                return ten_in_mau(dv.ten)
             da_qua.add(dv.pk)
             if dv.don_vi_cha_id is None:
-                return dv.ten
+                return ten_in_mau(dv.ten)
             dv = dv.don_vi_cha
-        return self.ten
+        return ten_in_mau(self.ten)
 
     @property
     def ten_phong_tren_mau(self):
