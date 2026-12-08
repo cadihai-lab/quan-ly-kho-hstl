@@ -53,6 +53,14 @@
     var tieu_de = tao("title", {}, a);
     tieu_de.textContent = o.ma + ": " + s.tang + " tầng kệ, " + s.ho_so + " hồ sơ trong kho, " + s.hop + " hộp/cặp/bìa";
     tao("rect", {x: o.x, y: o.y, width: o.w, height: o.h}, a);
+    // Ký hiệu kệ trên mặt bằng: khung kép (bề sâu ván), đường chéo, chân kệ ở bốn góc
+    var le = Math.max(2, Math.min(4, Math.min(o.w, o.h) / 8)), x2 = o.x + o.w, y2 = o.y + o.h;
+    tao("rect", {x: o.x + le, y: o.y + le, width: o.w - 2 * le, height: o.h - 2 * le, "class": "sd-ke-trong"}, a);
+    tao("path", {d: "M" + (o.x + le) + " " + (o.y + le) + " L" + (x2 - le) + " " + (y2 - le) +
+                    " M" + (x2 - le) + " " + (o.y + le) + " L" + (o.x + le) + " " + (y2 - le), "class": "sd-ke-cheo"}, a);
+    [[o.x, o.y], [x2 - le * 1.6, o.y], [o.x, y2 - le * 1.6], [x2 - le * 1.6, y2 - le * 1.6]].forEach(function (g) {
+      tao("rect", {x: g[0], y: g[1], width: le * 1.6, height: le * 1.6, "class": "sd-ke-chan"}, a);
+    });
     var cx = o.x + o.w / 2, cy = o.y + o.h / 2, co = Math.max(12, Math.min(19, o.w / 3.2));
     chu(cx, cy - 3, o.nhan || o.ma, co, "sd-nhan", a);
     chu(cx, cy + co, s.ho_so + " hồ sơ", co * 0.78, "sd-phu", a);

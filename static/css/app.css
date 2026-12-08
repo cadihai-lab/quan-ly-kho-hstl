@@ -64,6 +64,11 @@
 .sd-o.sd-dang-chon rect{stroke:#1F5E99;stroke-width:6}
 .sd-o.sd-chon rect{fill:#2F6DB0;stroke:#1F5E99}
 .sd-o.sd-chon text{fill:#fff;stroke:#1F5E99}
+.sd-ke-trong{fill:none;stroke:#1F5E99;stroke-width:1.2;pointer-events:none}
+.sd-ke-cheo{fill:none;stroke:#1F5E99;stroke-width:1;opacity:.55;pointer-events:none}
+.sd-ke-chan{fill:#1F5E99;pointer-events:none}
+.sd-nhan,.sd-phu{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.sd-o.sd-chon .sd-nhan,.sd-o.sd-chon .sd-phu{stroke:#2F6DB0}
 .sd-nhan{font-weight:700;fill:#141414}
 .sd-phu{fill:#141414}
 .sd-o,.sd-o:hover{text-decoration:none}
