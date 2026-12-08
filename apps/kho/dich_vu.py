@@ -208,8 +208,7 @@ def vi_tri_trong_pham_vi(nguoi_dung, ma_quyen):
 #    "net":  [{"d": "<đường SVG: chỉ lệnh M L H V A Z và số>", "day": <độ dày nét>, "mo": true|false}],
 #    "chu":  [{"x": .., "y": .., "noi_dung": "..", "co": <cỡ chữ>, "dam": true|false, "giua": true|false}],
 #    "o":    [{"ma": "<mã vị trí thuộc kho>", "x": .., "y": .., "w": .., "h": .., "nhan": "K01"}],
-#    "o_trong": [{"x": .., "y": .., "w": .., "h": ..}],   # chỗ có kệ nhưng chưa có trong dữ liệu
-#    "khoi": [{"ten": "Tầng 1", "khung": [x, y, rộng, cao]}]}  # tùy chọn: từng tầng nhà, để xem 3D tách tầng
+#    "o_trong": [{"x": .., "y": .., "w": .., "h": ..}]}   # chỗ có kệ nhưng chưa có trong dữ liệu
 import re  # noqa: E402
 
 _DUONG_HOP_LE = re.compile(r"^[MLHVAZmlhvaz0-9 .,\-]{1,4000}$")
@@ -227,18 +226,12 @@ def kiem_tra_so_do(kho, du_lieu):
         return ["Sơ đồ chỉ gắn ở cấp Kho."]
     if not isinstance(du_lieu, dict):
         return ["Tệp sơ đồ phải là một đối tượng JSON."]
-    thua = set(du_lieu) - {"khung", "net", "chu", "o", "o_trong", "khoi"}
+    thua = set(du_lieu) - {"khung", "net", "chu", "o", "o_trong"}
     if thua:
         loi.append("Khóa không hỗ trợ: " + ", ".join(sorted(thua)))
     khung = du_lieu.get("khung")
     if not (isinstance(khung, list) and len(khung) == 4 and all(_so(v) for v in khung) and khung[2] > 0 and khung[3] > 0):
         loi.append("'khung' phải là [x, y, rộng, cao] với rộng, cao > 0.")
-    khoi = du_lieu.get("khoi", [])
-    if not (isinstance(khoi, list) and len(khoi) <= 10 and all(
-            isinstance(k, dict) and isinstance(k.get("ten", ""), str) and len(k.get("ten", "")) <= 80
-            and isinstance(k.get("khung"), list) and len(k["khung"]) == 4 and all(_so(v) for v in k["khung"])
-            and k["khung"][2] > 0 and k["khung"][3] > 0 for k in khoi)):
-        loi.append("'khoi' phải là danh sách tối đa 10 khối, mỗi khối có 'khung' [x, y, rộng, cao] (xem 3D theo từng tầng nhà).")
     ds = {k: du_lieu.get(k, []) for k in ("net", "chu", "o", "o_trong")}
     for k, v in ds.items():
         if not isinstance(v, list):
