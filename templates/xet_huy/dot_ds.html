@@ -6,7 +6,7 @@
   <div class="d-flex gap-2"><a class="btn btn-outline-secondary" href="{% url 'het_han' %}">Hồ sơ hết thời hạn</a>{% if lap %}<a class="btn btn-success" href="{% url 'dot_xet_huy_them' %}">Tạo đợt</a>{% endif %}</div>
 </div>
 <div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon"><thead><tr><th>Số</th><th>Tên đợt</th><th class="d-none d-md-table-cell">Năm xét</th><th>Trạng thái</th></tr></thead><tbody>
-{% for d in ds %}<tr><td><a href="{% url 'dot_xet_huy_chi_tiet' d.pk %}">{{ d.pk }}</a></td><td>{{ d.ten }}<div class="small text-muted">{{ d.ten_phong_in }}</div></td><td class="d-none d-md-table-cell">{{ d.nam_xet }}</td>
+{% for d in ds %}<tr><td><a href="{% url 'dot_xet_huy_chi_tiet' d.pk %}">{{ d.pk }}</a></td><td>{{ d.ten }}<div class="small text-muted">{% if d.chi_nhanh %}{{ d.chi_nhanh.ten }}{% if d.ten_phong_in %} · {% endif %}{% endif %}{{ d.ten_phong_in }}</div></td><td class="d-none d-md-table-cell">{{ d.nam_xet }}</td>
 <td class="small">{{ d.get_trang_thai_display }}{% if d.pk in qua_han %} <span class="badge text-bg-danger">quá hạn hủy</span>{% endif %}</td></tr>
 {% empty %}<tr><td colspan="4" class="text-muted">Chưa có đợt xét hủy.</td></tr>{% endfor %}</tbody></table></div>
 {% endblock %}

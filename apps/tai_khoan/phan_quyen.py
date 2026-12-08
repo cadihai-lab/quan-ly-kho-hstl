@@ -54,6 +54,19 @@ def _pham_vi_cua(phan_cong_list, ma_quyen):
     return tap_id if co_quyen else set()
 
 
+def pham_vi_hop_nhat(nguoi_dung, ds_ma_quyen):
+    """Hợp phạm vi đơn vị của nhiều quyền: None nếu có quyền toàn chi nhánh, ngược lại tập id đơn vị (rỗng nếu
+    người dùng không có quyền nào trong danh sách)."""
+    pcs = list(phan_cong_hieu_luc(nguoi_dung))
+    tap = set()
+    for ma in ds_ma_quyen:
+        pv = _pham_vi_cua(pcs, ma)
+        if pv is None:
+            return None
+        tap |= pv
+    return tap
+
+
 def co_quyen(nguoi_dung, ma_quyen, don_vi=None):
     """True nếu người dùng có quyền ma_quyen; nếu truyền don_vi thì phải nằm trong phạm vi."""
     pham_vi = _pham_vi_cua(phan_cong_hieu_luc(nguoi_dung), ma_quyen)

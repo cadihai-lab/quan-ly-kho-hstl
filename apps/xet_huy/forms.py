@@ -4,6 +4,8 @@ from django.utils import timezone
 from apps.danh_muc.forms import kiem_tra_tep_pdf
 from apps.ho_so.models import Phong
 from apps.tai_khoan.forms import FormBootstrap
+from apps.tai_khoan.phan_quyen import pham_vi_hop_nhat
+from apps.to_chuc.models import DonVi
 
 from .models import DotXetHuy, TepDot, ThanhVienHoiDong
 
@@ -13,20 +15,38 @@ NGAY = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
 class DotForm(FormBootstrap, forms.ModelForm):
     class Meta:
         model = DotXetHuy
-        fields = ["ten", "nam_xet", "phong", "ten_phong_khoi", "thuoc_doi_tuong_tham_dinh",
+        fields = ["ten", "nam_xet", "chi_nhanh", "phong", "ten_phong_khoi", "thuoc_doi_tuong_tham_dinh",
                   "tm_hinh_thanh", "tm_tong_so_xac_dinh", "tm_tong_so_chinh_ly", "tm_thoi_gian",
                   "tm_nhom_het_han", "tm_nhom_trung_lap", "tm_nhom_khac"]
         widgets = {k: forms.Textarea(attrs={"rows": 2}) for k in
                    ("tm_hinh_thanh", "tm_nhom_het_han", "tm_nhom_trung_lap", "tm_nhom_khac")}
 
-    def __init__(self, *args, sua_pham_vi=True, **kwargs):
+    def __init__(self, *args, sua_pham_vi=True, nguoi_dung=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["phong"].queryset = Phong.objects.order_by("so")
+        # Chi nhánh: chỉ chọn trong phạm vi của người lập (mỗi chi nhánh là một khối riêng).
+        cn = DonVi.objects.filter(loai="CHI_NHANH", con_hieu_luc=True).order_by("ma")
+        if nguoi_dung is not None:
+            pv = pham_vi_hop_nhat(nguoi_dung, ("xet_huy.lap",))
+            if pv is not None:
+                cn = cn.filter(id__in=pv)
+        self.fields["chi_nhanh"].queryset = cn
+        self.fields["chi_nhanh"].required = False
+        self.fields["chi_nhanh"].empty_label = None if cn.count() == 1 else "---------"
         if not self.instance.pk:
             self.initial.setdefault("nam_xet", timezone.localdate().year)
         if not sua_pham_vi:
             # Đã có hồ sơ trong danh mục: không đổi năm xét, phông.
-            del self.fields["nam_xet"], self.fields["phong"]
+            del self.fields["nam_xet"], self.fields["phong"], self.fields["chi_nhanh"]
+
+    def clean_chi_nhanh(self):
+        cn = self.cleaned_data.get("chi_nhanh")
+        if cn is None:
+            ds = list(self.fields["chi_nhanh"].queryset[:2])
+            if len(ds) == 1:  # chỉ có một chi nhánh trong phạm vi: dùng luôn
+                return ds[0]
+            raise forms.ValidationError("Chọn chi nhánh của đợt xét hủy.")
+        return cn
 
     def clean_nam_xet(self):
         nam = self.cleaned_data["nam_xet"]

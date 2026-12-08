@@ -78,5 +78,25 @@ class DonVi(models.Model):
             dang_xet = con
         return ket_qua
 
+    def chi_nhanh(self):
+        """Chi nhánh chứa đơn vị này (chính nó nếu là chi nhánh); không có thì lấy đơn vị cấp cao nhất."""
+        dv, da_qua = self, set()
+        while dv.loai != self.Loai.CHI_NHANH and dv.don_vi_cha_id and dv.pk not in da_qua:
+            da_qua.add(dv.pk)
+            dv = dv.don_vi_cha
+        return dv
+
+    def ds_id_cua_chi_nhanh(self):
+        """Id đơn vị thuộc riêng chi nhánh này: chính nó và cấp dưới, không gồm chi nhánh cấp dưới và đơn vị của
+        các chi nhánh đó (mỗi chi nhánh là một khối riêng)."""
+        ket_qua, dang_xet = {self.pk}, [self.pk]
+        while dang_xet:
+            con = list(DonVi.objects.filter(don_vi_cha_id__in=dang_xet).exclude(loai=self.Loai.CHI_NHANH)
+                       .values_list("id", flat=True))
+            con = [i for i in con if i not in ket_qua]
+            ket_qua.update(con)
+            dang_xet = con
+        return ket_qua
+
     def delete(self, *args, **kwargs):
         raise ValidationError("Không được xóa đơn vị. Hãy chuyển sang trạng thái ngừng hoạt động.")

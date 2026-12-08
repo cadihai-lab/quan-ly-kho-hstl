@@ -3,6 +3,7 @@ from functools import wraps
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -11,7 +12,7 @@ from apps.danh_muc.forms import kiem_tra_tep_pdf
 from apps.ho_so.models import HoSo
 from apps.kho.models import Hop
 from apps.tai_khoan.forms import FormBootstrap
-from apps.tai_khoan.phan_quyen import co_quyen, tu_choi
+from apps.tai_khoan.phan_quyen import co_quyen, pham_vi_hop_nhat, tu_choi
 from apps.to_chuc.models import DonVi
 
 from . import dich_vu
@@ -48,6 +49,15 @@ lap = _yeu_cau(lambda u: co_quyen(u, QD.LAP), "Thiếu quyền lập đợt đi�
 xac_nhan_q = _yeu_cau(lambda u: co_quyen(u, QD.XAC_NHAN), "Thiếu quyền xác nhận điều chuyển")
 
 
+def dot_trong_pham_vi(user):
+    """Đợt điều chuyển có đơn vị (hoặc hộp) nguồn nằm trong phạm vi người dùng; mỗi chi nhánh chỉ thấy đợt của mình."""
+    pv = pham_vi_hop_nhat(user, (QD.LAP, QD.XAC_NHAN))
+    qs = DotDieuChuyen.objects.all()
+    if pv is None:
+        return qs
+    return qs.filter(Q(tu_don_vi_id__in=pv) | Q(tu_don_vi__isnull=True, tu_hop__don_vi_id__in=pv))
+
+
 class DotForm(FormBootstrap, forms.ModelForm):
     class Meta:
         model = DotDieuChuyen
@@ -58,11 +68,15 @@ class DotForm(FormBootstrap, forms.ModelForm):
                       "tu_hop": "Chỉ dùng khi chuyển sang hộp ở kho khác.",
                       "noi_nhan": "Chỉ dùng khi chuyển ra kho, chi nhánh khác: ghi tên, địa chỉ nơi nhận."}
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, nguoi_dung=None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["tu_don_vi"].queryset = DonVi.objects.order_by("ma")
+        pv = pham_vi_hop_nhat(nguoi_dung, (QD.LAP,)) if nguoi_dung is not None else None
+        tu_dv, tu_hop = DonVi.objects.order_by("ma"), Hop.objects.select_related("vi_tri").order_by("ma")
+        if pv is not None:  # chỉ điều chuyển hồ sơ của đơn vị trong phạm vi mình
+            tu_dv, tu_hop = tu_dv.filter(id__in=pv), tu_hop.filter(don_vi_id__in=pv)
+        self.fields["tu_don_vi"].queryset = tu_dv
         self.fields["den_don_vi"].queryset = DonVi.objects.filter(con_hieu_luc=True).order_by("ma")
-        self.fields["tu_hop"].queryset = Hop.objects.select_related("vi_tri").order_by("ma")
+        self.fields["tu_hop"].queryset = tu_hop
         self.fields["den_hop"].queryset = Hop.objects.filter(con_su_dung=True).select_related("vi_tri").order_by("ma")
 
     def clean(self):
@@ -73,6 +87,16 @@ class DotForm(FormBootstrap, forms.ModelForm):
         for f in bo:
             d[f] = "" if f == "noi_nhan" else None
             setattr(self.instance, f, d[f])
+        # Mỗi chi nhánh là một khối riêng: chuyển trong chi nhánh thì nơi nhận phải cùng chi nhánh với nơi có hồ sơ.
+        # Chuyển sang chi nhánh khác phải dùng loại "Ra kho, chi nhánh khác".
+        if d.get("loai") == L.DON_VI and d.get("tu_don_vi") and d.get("den_don_vi"):
+            if d["tu_don_vi"].chi_nhanh().pk != d["den_don_vi"].chi_nhanh().pk:
+                self.add_error("den_don_vi", "Đơn vị nhận thuộc chi nhánh khác. Chuyển sang chi nhánh khác thì chọn "
+                                             "loại \"Ra kho, chi nhánh khác\".")
+        if d.get("loai") == L.HOP and d.get("tu_hop") and d.get("den_hop"):
+            if d["tu_hop"].don_vi.chi_nhanh().pk != d["den_hop"].don_vi.chi_nhanh().pk:
+                self.add_error("den_hop", "Hộp nhận thuộc chi nhánh khác. Chuyển sang chi nhánh khác thì chọn loại "
+                                          "\"Ra kho, chi nhánh khác\".")
         return d
 
 
@@ -87,13 +111,13 @@ def _ten_chi_nhanh():
 
 @xem
 def dot_ds(request):
-    ds = DotDieuChuyen.objects.select_related("tu_don_vi", "den_don_vi", "tu_hop", "den_hop")
+    ds = dot_trong_pham_vi(request.user).select_related("tu_don_vi", "den_don_vi", "tu_hop", "den_hop")
     return render(request, "dieu_chuyen/dot_ds.html", {"ds": ds, "lap": co_quyen(request.user, QD.LAP)})
 
 
 @lap
 def dot_them(request):
-    form = DotForm(request.POST or None)
+    form = DotForm(request.POST or None, nguoi_dung=request.user)
     if request.method == "POST" and form.is_valid():
         dot = form.save(commit=False)
         dot.nguoi_lap = request.user
@@ -105,7 +129,7 @@ def dot_them(request):
 
 @xem
 def dot_chi_tiet(request, pk):
-    dot = get_object_or_404(DotDieuChuyen.objects.select_related(
+    dot = get_object_or_404(dot_trong_pham_vi(request.user).select_related(
         "tu_don_vi", "den_don_vi", "tu_hop", "den_hop", "nguoi_lap", "nguoi_xac_nhan"), pk=pk)
     u = request.user
     if request.method == "POST":
@@ -137,7 +161,7 @@ def _hanh_dong(kiem_tra):
         @kiem_tra
         @wraps(ham)
         def _v(request, pk, **kw):
-            dot = get_object_or_404(DotDieuChuyen, pk=pk)
+            dot = get_object_or_404(dot_trong_pham_vi(request.user), pk=pk)
             try:
                 tb = ham(request, dot, **kw)
             except ValidationError as e:
@@ -193,7 +217,7 @@ def tep_tai_len(request, dot):
 
 @xem
 def tep_xem(request, pk):
-    dot = get_object_or_404(DotDieuChuyen, pk=pk)
+    dot = get_object_or_404(dot_trong_pham_vi(request.user), pk=pk)
     if not dot.ban_quet:
         raise Http404
     return FileResponse(dot.ban_quet.open("rb"), content_type="application/pdf", filename=f"dieu_chuyen_{pk}.pdf")
@@ -201,7 +225,8 @@ def tep_xem(request, pk):
 
 @xem
 def bien_ban(request, pk):
-    dot = get_object_or_404(DotDieuChuyen.objects.select_related("tu_don_vi", "den_don_vi", "tu_hop", "den_hop"), pk=pk)
+    dot = get_object_or_404(dot_trong_pham_vi(request.user).select_related("tu_don_vi", "den_don_vi", "tu_hop", "den_hop"),
+                            pk=pk)
     return render(request, "dieu_chuyen/bien_ban.html", {
         "dot": dot, "dong": dot.dong.filter(con_trong_dot=True).select_related("ho_so__hop", "ho_so__vi_tri", "ho_so__phong", "hop_cu"),
         "ten_don_vi": _ten_chi_nhanh()})
