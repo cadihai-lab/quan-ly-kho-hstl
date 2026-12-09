@@ -292,6 +292,16 @@ class KhoTest(CoSo):
         with self.assertRaises(ValidationError):
             h1.delete()
 
+    def test_the_kho_dem_ke_va_tang_dang_dung(self):
+        ke = ViTri.objects.create(ma="K1-G1-K1", ten="Kệ 1", loai="KE", vi_tri_cha=self.gia)
+        ViTri.objects.create(ma="K1-G1-K1-T1", ten="T1", loai="NGAN", vi_tri_cha=ke)
+        ViTri.objects.create(ma="K1-G1-K1-T2", ten="T2", loai="NGAN", vi_tri_cha=ke, con_su_dung=False)
+        self.client.force_login(self.ql_kho)
+        r = self.client.get(reverse("kho_ds"))
+        k = next(k for k in r.context["ds_kho"] if k["kho"].pk == self.kho.pk)
+        self.assertEqual((k["so_ke"], k["so_tang"]), (1, 3))  # ngăn 1, ngăn 2, T1; T2 ngừng sử dụng không đếm
+        self.assertContains(r, "<span>kệ</span>", html=False)
+
     def test_pham_vi_kho_theo_don_vi_quan_ly(self):
         self.client.force_login(self.ql_kho)  # phạm vi Phòng Tổng hợp
         r = self.client.get(reverse("kho_ds"))
