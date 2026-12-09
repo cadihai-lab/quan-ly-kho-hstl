@@ -433,3 +433,11 @@ class SoDoHonRoTest(TestCase):
         mg7.cap_nhat(apps, None)  # chạy lại: không đổi gì
         kho.refresh_from_db()
         self.assertEqual({o["ma"]: o["x"] for o in kho.so_do["o"]}, x)
+        # 0008: người dùng xác nhận lại K05 bên trái, K01 bên phải; số tầng giữ nguyên
+        mg8 = importlib.import_module("apps.kho.migrations.0008_hon_ro_day_11_tra_lai")
+        mg8.tra_lai(apps, None)
+        kho.refresh_from_db()
+        x = {o["ma"]: o["x"] for o in kho.so_do["o"]}
+        self.assertGreater(x["HR-D11-K01"], x["HR-D11-K05"])
+        self.assertEqual({o["ma"]: o["x"] for o in du_lieu["o"] if o["ma"] in mg8.X_DUNG}, mg8.X_DUNG)
+        self.assertEqual(dich_vu.so_lieu_so_do(kho)["HR-D11-K05"]["tang"], 5)
