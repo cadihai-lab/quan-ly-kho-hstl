@@ -23,6 +23,20 @@
 {% for d in xet_huy %}<div class="alert alert-{% if d.da_huy %}secondary{% else %}warning{% endif %} small">{% if d.da_huy %}Đã tiêu hủy{% else %}Có trong danh mục xét hủy{% endif %} theo <a href="{% url 'dot_xet_huy_chi_tiet' d.dot_id %}">{{ d.dot }}</a> ({{ d.dot.get_trang_thai_display|lower }}){% if d.giu_lai %}: Hội đồng đề nghị giữ lại{% endif %}.</div>{% endfor %}
 {% if dang_dung %}<div class="alert alert-info small">Đang được sử dụng theo phiếu yêu cầu số {{ dang_dung.pk }} ({{ dang_dung.get_hinh_thuc_display|lower }}){% if dang_dung.han_tra %}, hạn trả {{ dang_dung.han_tra|date:"d/m/Y" }}{% endif %}.</div>{% endif %}
 {% if hs.can_ra_soat %}<div class="alert alert-warning"><strong>Cần rà soát:</strong><ul class="mb-0">{% for d in hs.can_ra_soat.splitlines %}<li>{{ d }}</li>{% endfor %}</ul></div>{% endif %}
+{% if de_xuat_thoi_han is not None %}<div class="card mb-3 border-success" id="de-xuat-thoi-han"><div class="card-body">
+<h2 class="h6">Đề xuất thời hạn bảo quản</h2>
+{% if de_xuat_thoi_han %}<p class="small text-muted mb-2">Hệ thống dò tên hồ sơ với bảng thời hạn QĐ 1876. Đồng ý thì bấm <strong>Nhập</strong>; không đúng thì bấm <strong>Sửa</strong> để tự chọn. Thời hạn chỉ được ghi khi anh/chị bấm.</p>
+{% for d in de_xuat_thoi_han %}<div class="border rounded p-2 mb-2">
+<div><strong>{{ d.hien_thi }}</strong>{% if d.ma != "SO5" %} · Mục {{ d.ma }}{% endif %} {% if d.muc_do == "ro" %}<span class="badge text-bg-success">Khớp rõ</span>{% else %}<span class="badge text-bg-warning">Cần xem kỹ</span>{% endif %}{% if forloop.first and de_xuat_thoi_han|length > 1 %} <span class="badge text-bg-light border">Đề xuất</span>{% endif %}</div>
+<div class="small">{{ d.ten_muc }}</div>
+<div class="small text-muted">{{ d.ly_do }}</div>
+<form method="post" action="{% url 'ho_so_nhap_de_xuat_thoi_han' hs.pk %}" class="d-flex gap-2 mt-2">{% csrf_token %}<input type="hidden" name="ma" value="{{ d.ma }}">
+<button class="btn btn-sm btn-success" type="submit">Nhập {{ d.hien_thi }}</button>
+<a class="btn btn-sm btn-outline-secondary" href="{% url 'ho_so_sua_thoi_han' hs.pk %}?de_xuat={{ d.ma|urlencode }}">Sửa</a></form>
+</div>{% endfor %}
+{% else %}<p class="small mb-2">Chưa tìm được mục nào trong QĐ 1876 khớp với tên hồ sơ này.</p>
+<a class="btn btn-sm btn-outline-success" href="{% url 'ho_so_sua_thoi_han' hs.pk %}">Tự chọn thời hạn</a>{% endif %}
+</div></div>{% endif %}
 <dl class="row bg-white p-3 rounded small">
   <dt class="col-sm-4">Trạng thái</dt><dd class="col-sm-8">{{ hs.get_trang_thai_display }} · {{ hs.get_nguon_display }}</dd>
   <dt class="col-sm-4">Đơn vị</dt><dd class="col-sm-8">{{ hs.don_vi.ten }}</dd>

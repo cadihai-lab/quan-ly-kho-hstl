@@ -52,9 +52,20 @@ def thoi_han_moi(loai_ho_so=None, loai=None, so_nam=None):
     raise ValidationError("Chưa chọn thời hạn.")
 
 
+DONG_RA_SOAT_THOI_HAN = ("Chưa có thời hạn", "Chưa gán thời hạn")
+
+
+def bo_dong_thoi_han(can_ra_soat):
+    """Bỏ các dòng 'cần rà soát' nói về việc chưa có thời hạn, giữ các dòng khác (vị trí, năm...)."""
+    return "\n".join(d for d in (can_ra_soat or "").splitlines()
+                     if d.strip() and not d.strip().startswith(DONG_RA_SOAT_THOI_HAN))
+
+
 def ap_dung(ds_id, *, loai_ho_so=None, loai=None, so_nam=None, can_cu, xong_ra_soat=False, nguoi_dung,
-            mo_ta_lo=""):
+            mo_ta_lo="", chi_bo_ra_soat_thoi_han=False):
     """Ghi thời hạn mới cho các hồ sơ (id) trong một giao dịch. Hồ sơ không sửa được thì dừng cả lô.
+
+    xong_ra_soat xóa hết nội dung 'cần rà soát'; chi_bo_ra_soat_thoi_han chỉ bỏ các dòng về thời hạn.
 
     Trả về số hồ sơ đã đổi (hồ sơ đã đúng thời hạn và không cần xóa cờ rà soát thì bỏ qua).
     """
@@ -84,15 +95,16 @@ def ap_dung(ds_id, *, loai_ho_so=None, loai=None, so_nam=None, can_cu, xong_ra_s
             truoc = {"thoi_han": hs.thoi_han_hien_thi, "loai_ho_so": hs.loai_ho_so.ma if hs.loai_ho_so else "",
                      "can_cu": hs.thoi_han_can_cu, "can_ra_soat": hs.can_ra_soat}
             doi_lh = loai_ho_so is not None and hs.loai_ho_so_id != loai_ho_so.pk
+            ra_soat_moi = ("" if xong_ra_soat else bo_dong_thoi_han(hs.can_ra_soat) if chi_bo_ra_soat_thoi_han
+                           else hs.can_ra_soat)
             if (hs.thoi_han_loai, hs.thoi_han_so_nam, hs.thoi_han_hien_thi) == (loai, so_nam, hien_thi) \
-                    and not doi_lh and hs.thoi_han_can_cu == can_cu and not (xong_ra_soat and hs.can_ra_soat):
+                    and not doi_lh and hs.thoi_han_can_cu == can_cu and ra_soat_moi == hs.can_ra_soat:
                 continue
             hs.thoi_han_loai, hs.thoi_han_so_nam, hs.thoi_han_hien_thi = loai, so_nam, hien_thi
             hs.thoi_han_can_cu = can_cu[:300]
             if loai_ho_so is not None:
                 hs.loai_ho_so = loai_ho_so
-            if xong_ra_soat:
-                hs.can_ra_soat = ""
+            hs.can_ra_soat = ra_soat_moi
             hs.save(update_fields=["thoi_han_loai", "thoi_han_so_nam", "thoi_han_hien_thi", "thoi_han_can_cu",
                                    "loai_ho_so", "can_ra_soat", "ngay_cap_nhat"])
             sau = {"thoi_han": hien_thi, "loai_ho_so": hs.loai_ho_so.ma if hs.loai_ho_so else "",
