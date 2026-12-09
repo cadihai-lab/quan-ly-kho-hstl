@@ -290,7 +290,7 @@ def so_lieu_so_do(kho, vi_tri_dang_xem=None):
 
     from apps.ho_so.models import HoSo
 
-    ds = list(ViTri.objects.filter(kho=kho).values("pk", "ma", "loai", "vi_tri_cha_id"))
+    ds = list(ViTri.objects.filter(kho=kho).values("pk", "ma", "loai", "vi_tri_cha_id", "con_su_dung"))
     con = {}
     for v in ds:
         con.setdefault(v["vi_tri_cha_id"], []).append(v)
@@ -322,12 +322,14 @@ def so_lieu_so_do(kho, vi_tri_dang_xem=None):
             bien = [c for b in bien for c in con.get(b["pk"], [])]
             cay += bien
         ids = {c["pk"] for c in cay}
-        ds_tang = sorted((c for c in cay if c["loai"] == ViTri.Loai.NGAN), key=lambda c: c["ma"])
+        # Tầng kệ đã ngừng sử dụng (vd. kệ thực tế ít tầng hơn) không vẽ, trừ khi vẫn còn hộp/hồ sơ trên đó.
+        ds_tang = sorted((c for c in cay if c["loai"] == ViTri.Loai.NGAN
+                          and (c["con_su_dung"] or hs.get(c["pk"]) or hop.get(c["pk"]))), key=lambda c: c["ma"])
         kq[o["ma"]] = {"pk": v["pk"], "ma": v["ma"],
                        "ds_tang": [{"pk": c["pk"], "ma": c["ma"], "ho_so": hs.get(c["pk"], 0), "hop": hop.get(c["pk"], 0),
                                     "chon": c["pk"] in dang_xem} for c in ds_tang],
                        "hop": sum(hop.get(i, 0) for i in ids), "ho_so": sum(hs.get(i, 0) for i in ids),
-                       "tang": sum(c["loai"] == ViTri.Loai.NGAN for c in cay),
+                       "tang": len(ds_tang),
                        "chon": bool(vi_tri_dang_xem) and vi_tri_dang_xem.pk != kho.pk
                        and (v["pk"] in dang_xem or vi_tri_dang_xem.pk in to_tien(v["pk"]))}
     return kq
