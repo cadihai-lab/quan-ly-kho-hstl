@@ -21,8 +21,8 @@
     <h2>{{ k.kho.ten }} <span class="text-muted small fw-normal">{{ k.kho.ma }}</span>{% if not k.kho.con_su_dung %} <span class="badge bg-secondary">Ngừng</span>{% endif %}</h2>
     <div class="the-kho-so">
       <div><b>{{ k.so_ho_so }}</b><span>hồ sơ</span></div>
+      <div><b>{{ k.so_ke }}</b><span>kệ</span></div>
       <div><b>{{ k.so_tang }}</b><span>tầng kệ</span></div>
-      <div><b>{{ k.cay|length }}</b><span>vị trí</span></div>
       <div><b>{{ k.so_hop }}</b><span>hộp/cặp/bìa</span></div>
     </div>
   </a>
@@ -34,7 +34,7 @@
 <section class="card mb-4" id="kho-{{ k.kho.pk }}"><div class="card-body">
 <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
   <h2 class="h5 m-0"><a href="{% url 'vi_tri_chi_tiet' k.kho.pk %}">{{ k.kho.ten }}</a> <span class="text-muted small">({{ k.kho.ma }})</span>{% if not k.kho.con_su_dung %} <span class="badge bg-secondary">Ngừng</span>{% endif %}</h2>
-  <div class="small"><b>{{ k.so_ho_so }}</b> hồ sơ trong kho · {{ k.so_tang }} tầng kệ · {{ k.so_hop }} hộp/cặp/bìa{% if k.kho.suc_chua_hop is not None %} / sức chứa {{ k.kho.suc_chua_hop }}{% endif %}</div>
+  <div class="small"><b>{{ k.so_ho_so }}</b> hồ sơ trong kho · {{ k.so_ke }} kệ · {{ k.so_tang }} tầng kệ · {{ k.so_hop }} hộp/cặp/bìa{% if k.kho.suc_chua_hop is not None %} / sức chứa {{ k.kho.suc_chua_hop }}{% endif %}</div>
 </div>
 {% if k.so_do %}
 <div class="row g-3 mb-2">

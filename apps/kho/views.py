@@ -46,7 +46,7 @@ def kho_ds(request):
     for v in qs.order_by("ma"):
         theo_cha.setdefault(v.vi_tri_cha_id, []).append(v)
     tat_ca = {v.pk for ds in theo_cha.values() for v in ds}
-    tong, tong_hs, tang = {}, {}, {}
+    tong, tong_hs, tang, ke = {}, {}, {}, {}
 
     def dem(v):
         con = theo_cha.get(v.pk, [])
@@ -54,7 +54,9 @@ def kho_ds(request):
             dem(c)
         tong[v.pk] = v.hop_truc_tiep + sum(tong[c.pk] for c in con)
         tong_hs[v.pk] = hs_truc_tiep.get(v.pk, 0) + sum(tong_hs[c.pk] for c in con)
-        tang[v.pk] = (v.loai == ViTri.Loai.NGAN) + sum(tang[c.pk] for c in con)
+        # Chỉ đếm tầng kệ, kệ đang sử dụng (vd. tầng 6 của kệ thực tế chỉ có 5 tầng thì không đếm).
+        tang[v.pk] = (v.loai == ViTri.Loai.NGAN and v.con_su_dung) + sum(tang[c.pk] for c in con)
+        ke[v.pk] = (v.loai == ViTri.Loai.KE and v.con_su_dung) + sum(ke[c.pk] for c in con)
 
     goc = [v for k, ds in theo_cha.items() if k is None or k not in tat_ca for v in ds]
     tim, tim_thay, tim_loi = (request.GET.get("tim") or "").strip(), None, ""
@@ -85,7 +87,7 @@ def kho_ds(request):
             o = dich_vu.so_lieu_so_do(g, vt_tim if vt_tim is not None and vt_tim.kho_goc.pk == g.pk else None)
             so_do = {"ve": g.so_do, "o": o, "url": reverse("vi_tri_chi_tiet", args=[0]),
                      "url_tra_cuu": reverse("ho_so_ds"), "url_nhan": reverse("vi_tri_nhan_qr", args=[0])}
-        ds_kho.append({"kho": g, "so_hop": tong[g.pk], "so_ho_so": tong_hs[g.pk], "so_tang": tang[g.pk],
+        ds_kho.append({"kho": g, "so_hop": tong[g.pk], "so_ho_so": tong_hs[g.pk], "so_tang": tang[g.pk], "so_ke": ke[g.pk],
                        "cay": cay, "so_do": so_do, "id_du_lieu": f"so-do-{g.pk}"})
     ds_kho.sort(key=lambda k: (k["so_do"] is None, k["kho"].ma))  # kho đã có sơ đồ lên trước
     if vt_tim is not None:  # kho chứa hồ sơ tìm thấy lên đầu
