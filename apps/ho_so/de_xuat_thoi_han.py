@@ -24,6 +24,12 @@ HUONG_DAN_KTNQ = "theo hướng dẫn thời hạn hồ sơ kế toán của Ph�
 # Mã giả: sổ khác không nêu rõ trong QĐ 418, hướng dẫn KTNQ định thời hạn 5 năm (không có mục trong QĐ 1876).
 SO_KHAC_5 = "SO5"
 
+# Mã giả: hồ sơ phát hành thẻ. Mục 1113 tính 5 năm kể từ năm CHẤM DỨT sử dụng thẻ, còn năm kết thúc hồ sơ sổ cũ là
+# năm phát hành; thẻ thường dùng thêm 5 năm (anh Long 09/12/2026). Nên hỏi năm chấm dứt (mặc định năm kết thúc + 5)
+# và lưu 5 + (năm chấm dứt - năm kết thúc hồ sơ) năm tính từ năm kết thúc hồ sơ.
+THE = "1113T"
+THE_DUNG_THEM = 5
+
 RO, CAN_XEM = "ro", "can_xem"
 
 # (biểu thức trên tên hồ sơ đã bỏ ngày tháng, [mã mục...], mức, lý do). Nhiều mục: đề xuất mục đầu, mục sau là lựa chọn.
@@ -62,8 +68,8 @@ QUY_TAC = [
      f"Sổ khác không nêu rõ trong QĐ 418: 5 năm, {HUONG_DAN_KTNQ}"),
     (r"^Sổ theo dõi mượn hồ sơ tài sản", [SO_KHAC_5], CAN_XEM,
      f"Sổ khác không nêu rõ trong QĐ 418: 5 năm, {HUONG_DAN_KTNQ}"),
-    (r"^(Hồ sơ phát hành lại thẻ|Hồ sơ phát hành thẻ|Hồ sơ thẻ phát hành lại)", ["1113"], RO,
-     "Hồ sơ khách hàng phát hành thẻ"),
+    (r"^(Hồ sơ phát hành lại thẻ|Hồ sơ phát hành thẻ|Hồ sơ thẻ phát hành lại)", [THE], RO,
+     "Mục 1113: 5 năm kể từ năm thẻ chấm dứt sử dụng; cần ghi đúng năm chấm dứt"),
     (r"^Hồ sơ ĐVCN thẻ", ["1114"], RO, "Quản lý đơn vị chấp nhận thẻ"),
     (r"^(Hồ sơ ngân hàng điện tử|Hồ sơ Mobile Banking|Hồ sơ SMS Banking|Hồ sơ (dịch vụ )?Internet Banking"
      r"|Hồ sơ đăng ký Agribank E-Banking|Hồ sơ đăng ký ví điện tử|Hồ sơ đăng ký Internet|Hồ sơ viễn thông"
@@ -116,6 +122,9 @@ def _muc(ma, muc_do, ly_do):
         return {"ma": SO_KHAC_5, "ten_muc": "Sổ khác không nêu rõ trong QĐ 418/QĐ-HĐTV-VP", "loai": "SO_NAM",
                 "so_nam": 5, "hien_thi": "5 năm", "muc_do": muc_do, "ly_do": ly_do,
                 "can_cu": f"Sổ khác không nêu rõ trong QĐ 418/QĐ-HĐTV-VP: 5 năm, {HUONG_DAN_KTNQ}"}
+    if ma == THE:
+        kq = _muc("1113", muc_do, ly_do)
+        return kq and dict(kq, the=True)
     m = bang_qd1876().get(ma)
     if m is None:
         return None
@@ -149,4 +158,26 @@ def de_xuat(hs, toi_da=3):
                 diem.append((len(chung) / len(tk | m["tu_khoa"]), len(chung), ma))
         for _, _, ma in sorted(diem, reverse=True)[:2]:
             kq.append(_muc(ma, CAN_XEM, "Tên hồ sơ gần giống tên mục này; chưa chắc, cần xem kỹ"))
+    kq = [x for x in (_the(hs, m) if m["ma"] == "1113" and m.get("the") else m for m in kq) if x]
     return kq[:toi_da]
+
+
+def the_so_nam(hs, nam_cham_dut):
+    """Số năm lưu (tính từ năm kết thúc hồ sơ) cho hồ sơ phát hành thẻ, từ năm thẻ chấm dứt sử dụng."""
+    return 5 + (nam_cham_dut - hs.nam_ket_thuc)
+
+
+def can_cu_the(hs, nam_cham_dut):
+    return (f"Mục 1113 QĐ {SO_QD} (Hồ sơ khách hàng phát hành thẻ: 5 năm kể từ năm chấm dứt sử dụng thẻ); "
+            f"thẻ chấm dứt sử dụng năm {nam_cham_dut}, hồ sơ kết thúc năm {hs.nam_ket_thuc} "
+            f"nên lưu {the_so_nam(hs, nam_cham_dut)} năm")
+
+
+def _the(hs, m):
+    """Đề xuất cho hồ sơ phát hành thẻ: hỏi năm chấm dứt sử dụng thẻ, mặc định năm kết thúc + 5."""
+    if not hs.nam_ket_thuc:
+        return dict(m, the=False, muc_do=CAN_XEM)  # không rõ năm kết thúc: chỉ đề xuất 5 năm của mục 1113, người dùng xem lại
+    nam = hs.nam_ket_thuc + THE_DUNG_THEM
+    so_nam = the_so_nam(hs, nam)
+    return dict(m, ma=THE, so_nam=so_nam, hien_thi=f"{so_nam} năm", can_cu=can_cu_the(hs, nam), the=True,
+                nam_mac_dinh=nam, nam_ket_thuc=hs.nam_ket_thuc)
