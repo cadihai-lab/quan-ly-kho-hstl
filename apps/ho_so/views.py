@@ -1108,6 +1108,17 @@ def ho_so_nhap_de_xuat_thoi_han(request, pk):
     if goi_y is None:
         messages.error(request, "Đề xuất không còn phù hợp (hồ sơ đã có thời hạn hoặc tên đã đổi). Tải lại trang.")
         return redirect("ho_so_chi_tiet", pk=hs.pk)
+    if goi_y.get("the"):
+        # Hồ sơ phát hành thẻ: tính theo năm thẻ chấm dứt sử dụng do người dùng ghi.
+        from django.conf import settings
+
+        nam = request.POST.get("nam_cham_dut", "").strip()
+        so_nam = de_xuat_thoi_han.the_so_nam(hs, int(nam)) if nam.isdigit() else None
+        if so_nam is None or int(nam) < hs.nam_ket_thuc or not (
+                settings.THOI_HAN_NAM_TOI_THIEU <= so_nam <= settings.THOI_HAN_NAM_TOI_DA):
+            messages.error(request, f"Năm thẻ chấm dứt sử dụng không hợp lệ (phải từ {hs.nam_ket_thuc} trở đi).")
+            return redirect("ho_so_chi_tiet", pk=hs.pk)
+        goi_y = dict(goi_y, so_nam=so_nam, hien_thi=f"{so_nam} năm", can_cu=de_xuat_thoi_han.can_cu_the(hs, int(nam)))
     try:
         thoi_han.ap_dung([hs.pk], loai=goi_y["loai"], so_nam=goi_y["so_nam"], can_cu=goi_y["can_cu"],
                          chi_bo_ra_soat_thoi_han=True, nguoi_dung=request.user,

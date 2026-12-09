@@ -174,3 +174,25 @@ class DeXuatThoiHanTest(XetHuyCoSo):
         c.force_login(self.nguoi_dung)
         self.assertNotContains(c.get(reverse("ho_so_chi_tiet", args=[h.pk])), "Đề xuất thời hạn bảo quản")
         self.assertEqual(c.post(reverse("ho_so_nhap_de_xuat_thoi_han", args=[h.pk]), {"ma": "1105"}).status_code, 403)
+
+    def test_ho_so_phat_hanh_the_hoi_nam_cham_dut(self):
+        from apps.ho_so.de_xuat_thoi_han import de_xuat
+
+        h = self.chua_co_thoi_han(self.hs[0], "Hồ sơ phát hành thẻ tín dụng tháng 05/2018")
+        HoSo.objects.filter(pk=h.pk).update(thoi_gian_ket_thuc="05/2018", nam_ket_thuc=2018)
+        h.refresh_from_db()
+        d = de_xuat(h)[0]
+        self.assertEqual((d["ma"], d["hien_thi"], d["nam_mac_dinh"]), ("1113T", "10 năm", 2023))
+        c = self.client
+        c.force_login(self.luu_tru)
+        r = c.get(reverse("ho_so_chi_tiet", args=[h.pk]))
+        self.assertContains(r, "Thẻ chấm dứt sử dụng năm")
+        self.assertContains(r, 'value="2023"')
+        url = reverse("ho_so_nhap_de_xuat_thoi_han", args=[h.pk])
+        c.post(url, {"ma": "1113T", "nam_cham_dut": "2015"})  # trước năm kết thúc: không ghi
+        h.refresh_from_db()
+        self.assertEqual(h.thoi_han_hien_thi, "")
+        c.post(url, {"ma": "1113T", "nam_cham_dut": "2021"})
+        h.refresh_from_db()
+        self.assertEqual((h.thoi_han_so_nam, h.thoi_han_hien_thi), (8, "8 năm"))
+        self.assertIn("chấm dứt sử dụng năm 2021", h.thoi_han_can_cu)
