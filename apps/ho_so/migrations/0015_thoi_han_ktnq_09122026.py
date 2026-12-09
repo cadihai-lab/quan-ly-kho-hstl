@@ -25,7 +25,12 @@ def _bo_dong_thoi_han(rs):
 def ap_dung(apps, schema_editor):
     if schema_editor.connection.vendor != "postgresql":
         return
-    from apps.nhat_ky.dich_vu import HASH_GOC, KHOA_TU_VAN_NHAT_KY, _lam_sach_json, tinh_hash
+    from apps.nhat_ky.dich_vu import (
+        HASH_GOC,
+        KHOA_TU_VAN_NHAT_KY,
+        _lam_sach_json,
+        tinh_hash,
+    )
 
     HoSo = apps.get_model("ho_so", "HoSo")
     DonVi = apps.get_model("to_chuc", "DonVi")
