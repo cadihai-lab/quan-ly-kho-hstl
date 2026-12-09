@@ -21,6 +21,7 @@ urlpatterns = [
     path("<int:pk>/de-xuat-xoa/", v.ho_so_de_xuat_xoa, name="ho_so_de_xuat_xoa"),
     path("de-xuat-xoa/<int:pk>/xu-ly/", v.de_xuat_xoa_xu_ly, name="de_xuat_xoa_xu_ly"),
     path("<int:pk>/thoi-han/", v.ho_so_sua_thoi_han, name="ho_so_sua_thoi_han"),
+    path("<int:pk>/thoi-han/de-xuat/", v.ho_so_nhap_de_xuat_thoi_han, name="ho_so_nhap_de_xuat_thoi_han"),
     path("thoi-han-lo/", v.ho_so_thoi_han_lo, name="ho_so_thoi_han_lo"),
     path("<int:pk>/noi-dat/", v.ho_so_doi_noi_dat, name="ho_so_doi_noi_dat"),
     path("phong/", v.phong_ds, name="phong_ds"),

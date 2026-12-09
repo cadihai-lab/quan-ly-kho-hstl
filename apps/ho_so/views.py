@@ -17,7 +17,7 @@ from apps.tai_khoan.models import NguoiDung
 from apps.tai_khoan.phan_quyen import (_pham_vi_cua, co_quyen, don_vi_trong_pham_vi, phan_cong_hieu_luc, tu_choi,
                                        yeu_cau_quyen)
 
-from . import dich_vu, thoi_han
+from . import de_xuat_thoi_han, dich_vu, thoi_han
 from .doc_so import doc_so
 from .forms import BanQuetForm, DotNhapKhoForm, DotNopLuuForm, HoSoForm, NhapTepHoSoForm, PhongForm
 from .models import ChungTuKetThuc, DotNhapKho, DotNopLuu, HoSo, Phong
@@ -245,12 +245,15 @@ def ho_so_chi_tiet(request, pk):
         kho_id = hs.vi_tri_thuc.kho_goc.pk
         doi_noi_dat = {"hop": ds_hop.filter(vi_tri__kho_id=kho_id).select_related("vi_tri").order_by("ma"),
                        "tang": ds_tang.filter(kho_id=kho_id).order_by("ma")}
+    sua_thoi_han = co_quyen(u, QH.TIEP_NHAN) and thoi_han.ly_do_khong_sua(hs) is None
     return render(request, "ho_so/ho_so_chi_tiet.html", {"hs": hs, "sua_duoc": _sua_duoc(u, hs),
                                                          "lich_su": lich_su, "dang_dung": dang_dung,
                                                          "xet_huy": xet_huy, "doi_noi_dat": doi_noi_dat,
                                                          "de_xuat": _thong_tin_de_xuat_xoa(u, hs),
-                                                         "sua_thoi_han": co_quyen(u, QH.TIEP_NHAN)
-                                                         and thoi_han.ly_do_khong_sua(hs) is None,
+                                                         "sua_thoi_han": sua_thoi_han,
+                                                         "de_xuat_thoi_han": de_xuat_thoi_han.de_xuat(hs)
+                                                         if sua_thoi_han and de_xuat_thoi_han.can_de_xuat(hs)
+                                                         else None,
                                                          "in_nhan": bool(hs.ma) and any(co_quyen(u, m)
                                                                                         for m in _DUOC_IN_NHAN)})
 
@@ -1076,7 +1079,12 @@ def ho_so_sua_thoi_han(request, pk):
     if (ly_do := thoi_han.ly_do_khong_sua(hs)) is not None:
         messages.error(request, f"Không sửa được thời hạn. {ly_do}")
         return redirect("ho_so_chi_tiet", pk=hs.pk)
-    form = ThoiHanForm(request.POST or None, initial={"can_cu": hs.thoi_han_can_cu})
+    initial = {"can_cu": hs.thoi_han_can_cu}
+    # "Sửa" từ ô đề xuất: điền sẵn đề xuất để người dùng chỉnh rồi lưu.
+    goi_y = next((d for d in de_xuat_thoi_han.de_xuat(hs) if d["ma"] == request.GET.get("de_xuat")), None)
+    if goi_y:
+        initial = {"cach": "NHAP_TAY", "thoi_han": goi_y["loai"], "so_nam": goi_y["so_nam"], "can_cu": goi_y["can_cu"]}
+    form = ThoiHanForm(request.POST or None, initial=initial)
     if request.method == "POST" and form.is_valid():
         try:
             so = thoi_han.ap_dung([hs.pk], nguoi_dung=request.user, **form.gia_tri())
@@ -1086,6 +1094,29 @@ def ho_so_sua_thoi_han(request, pk):
             messages.success(request, "Đã sửa thời hạn bảo quản." if so else "Thời hạn không thay đổi.")
             return redirect("ho_so_chi_tiet", pk=hs.pk)
     return render(request, "ho_so/thoi_han.html", {"form": form, "hs": hs})
+
+
+@require_POST
+@_yeu_cau_sua_thoi_han
+def ho_so_nhap_de_xuat_thoi_han(request, pk):
+    """Bấm "Nhập" trên đề xuất thời hạn: tính lại đề xuất phía máy chủ, ghi mục được chọn qua thoi_han.ap_dung."""
+    hs = get_object_or_404(ho_so_trong_pham_vi(request.user), pk=pk)
+    if (ly_do := thoi_han.ly_do_khong_sua(hs)) is not None:
+        messages.error(request, f"Không sửa được thời hạn. {ly_do}")
+        return redirect("ho_so_chi_tiet", pk=hs.pk)
+    goi_y = next((d for d in de_xuat_thoi_han.de_xuat(hs) if d["ma"] == request.POST.get("ma")), None)
+    if goi_y is None:
+        messages.error(request, "Đề xuất không còn phù hợp (hồ sơ đã có thời hạn hoặc tên đã đổi). Tải lại trang.")
+        return redirect("ho_so_chi_tiet", pk=hs.pk)
+    try:
+        thoi_han.ap_dung([hs.pk], loai=goi_y["loai"], so_nam=goi_y["so_nam"], can_cu=goi_y["can_cu"],
+                         chi_bo_ra_soat_thoi_han=True, nguoi_dung=request.user,
+                         mo_ta_lo="nhập theo đề xuất của hệ thống")
+    except ValidationError as e:
+        messages.error(request, " ".join(e.messages))
+    else:
+        messages.success(request, f"Đã nhập thời hạn {goi_y['hien_thi']} ({goi_y['can_cu'][:80]}).")
+    return redirect("ho_so_chi_tiet", pk=hs.pk)
 
 
 def _ho_so_cua_lo(request, du_lieu):
