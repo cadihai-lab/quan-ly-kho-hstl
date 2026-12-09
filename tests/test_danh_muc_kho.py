@@ -400,3 +400,36 @@ class SoDoHonRoTest(TestCase):
         kho.refresh_from_db()
         self.assertEqual(len(kho.so_do["o"]), 55)
         self.assertEqual(dich_vu.kiem_tra_so_do(kho, kho.so_do), [])
+
+    def test_hon_ro_day_11_dao_thu_tu_va_bot_tang(self):
+        import copy
+        import importlib
+        from django.apps import apps
+        from apps.kho import dich_vu
+        mg6 = importlib.import_module("apps.kho.migrations.0006_so_do_hon_ro")
+        mg7 = importlib.import_module("apps.kho.migrations.0007_hon_ro_day_11")
+        du_lieu = json.loads((Path(mg6.__file__).resolve().parent.parent / "du_lieu" / "so_do_hon_ro.json").read_text("utf-8"))
+        cu = copy.deepcopy(du_lieu)  # bố trí cũ đang có trên bản chạy thật: K05 bên trái
+        for o in cu["o"]:
+            if o["ma"] in mg7.X_CU:
+                o["x"] = mg7.X_CU[o["ma"]]
+        kho = ViTri.objects.create(ma="HR", ten="Kho Hòn Rớ", loai="KHO", so_do=cu)
+        cha = ViTri.objects.create(ma="HR-P", ten="P", loai="PHONG", vi_tri_cha=kho)
+        ke = {}
+        for o in du_lieu["o"]:
+            ke[o["ma"]] = ViTri.objects.create(ma=o["ma"], ten=o["ma"], loai="KE", vi_tri_cha=cha)
+        for ma in ("HR-D11-K01", "HR-D11-K05", "HR-D11-K02"):
+            for t in range(1, 7 if ma != "HR-D11-K02" else 6):
+                ViTri.objects.create(ma=f"{ma}-T{t:02d}", ten="t", loai="NGAN", vi_tri_cha=ke[ma])
+        mg7.cap_nhat(apps, None)
+        kho.refresh_from_db()
+        x = {o["ma"]: o["x"] for o in kho.so_do["o"]}
+        self.assertLess(x["HR-D11-K01"], x["HR-D11-K02"])
+        self.assertLess(x["HR-D11-K04"], x["HR-D11-K05"])
+        self.assertFalse(ViTri.objects.get(ma="HR-D11-K01-T06").con_su_dung)
+        self.assertFalse(ViTri.objects.get(ma="HR-D11-K05-T06").con_su_dung)
+        s = dich_vu.so_lieu_so_do(kho)
+        self.assertEqual((s["HR-D11-K01"]["tang"], s["HR-D11-K05"]["tang"], s["HR-D11-K02"]["tang"]), (5, 5, 5))
+        mg7.cap_nhat(apps, None)  # chạy lại: không đổi gì
+        kho.refresh_from_db()
+        self.assertEqual({o["ma"]: o["x"] for o in kho.so_do["o"]}, x)
