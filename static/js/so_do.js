@@ -20,28 +20,51 @@
     t.textContent = noi_dung;
     return t;
   }
+  // Chia sơ đồ theo tầng nhà: mỗi nhãn chữ đậm, cỡ lớn bắt đầu bằng "Tầng ..." mở một dải ngang của bản vẽ.
+  // Kho chỉ có một tầng (không có nhãn như vậy) thì vẽ như cũ, không có nút chọn tầng.
+  var kx = ve.khung[0], ky = ve.khung[1], kw = ve.khung[2], kh = ve.khung[3];
+  var ds_tang = (ve.chu || []).filter(function (c) {
+    return c.dam && (c.co || 20) >= 20 && /^T\u1ea7ng\s+\S+/i.test(c.noi_dung || "");
+  }).sort(function (a, b) { return a.y - b.y; }).map(function (c, i) {
+    return {ten: c.noi_dung, dau: i ? c.y - (c.co || 20) - 8 : ky, so_ke: 0, so_hs: 0};
+  });
+  ds_tang.forEach(function (t, i) { t.cuoi = i + 1 < ds_tang.length ? ds_tang[i + 1].dau : ky + kh; });
+  if (ds_tang.length < 2) ds_tang = [];
+  var nhom = ds_tang.map(function (t, i) { return tao("g", {"data-tang": i}); });
+  function tang_cua(y) {
+    for (var i = ds_tang.length - 1; i >= 0; i--) if (y >= ds_tang[i].dau) return i;
+    return 0;
+  }
+  function cha_theo(y) { return nhom.length ? nhom[tang_cua(y)] : svg; }
   svg.setAttribute("viewBox", ve.khung.join(" "));
   (ve.net || []).forEach(function (n) {
-    tao("path", {d: n.d, "stroke-width": n.day || 2, "class": n.mo ? "sd-net-mo" : "sd-net"});
+    var m = /M\s*-?[\d.]+[\s,]+(-?[\d.]+)/.exec(n.d || "");
+    tao("path", {d: n.d, "stroke-width": n.day || 2, "class": n.mo ? "sd-net-mo" : "sd-net"}, cha_theo(m ? +m[1] : ky));
   });
   (ve.o_trong || []).forEach(function (o) {
-    tao("rect", {x: o.x, y: o.y, width: o.w, height: o.h, "class": "sd-o-trong"});
+    tao("rect", {x: o.x, y: o.y, width: o.w, height: o.h, "class": "sd-o-trong"}, cha_theo(o.y));
   });
   (ve.chu || []).forEach(function (c) {
     var t = tao("text", {x: c.x, y: c.y, "font-size": c.co || 20, "class": "sd-chu" + (c.dam ? " sd-dam" : ""),
-                         "text-anchor": c.giua ? "middle" : "start"});
+                         "text-anchor": c.giua ? "middle" : "start"}, cha_theo(c.y - (c.co || 20) / 2));
     t.textContent = c.noi_dung;
   });
   var khung = svg.getAttribute("data-khung") && document.getElementById(svg.getAttribute("data-khung"));
-  var lon_nhat = 0, o_chon = null;
+  var trong_ban_dau = document.createDocumentFragment();
+  if (khung) khung.childNodes.forEach(function (n) { trong_ban_dau.appendChild(n.cloneNode(true)); });
+  var lon_nhat = 0, o_chon = null, tang_mo = null;
   for (var m in d.o) lon_nhat = Math.max(lon_nhat, d.o[m].ho_so || 0);
   (ve.o || []).forEach(function (o) {
     var s = d.o[o.ma];
     if (!s) return;
     // Mức đậm nhạt theo số hồ sơ (0: trống, 1-4: tăng dần) để nhìn nhanh kệ nào đầy
     var muc = s.ho_so && lon_nhat ? Math.max(1, Math.ceil(s.ho_so * 4 / lon_nhat)) : 0;
-    var a = tao("a", {href: d.url.replace(/0\/?$/, s.pk + "/"), "data-ma": o.ma,
-                      "class": "sd-o sd-muc-" + muc + (s.hop || s.ho_so ? " sd-co-hop" : "") + (s.chon ? " sd-chon" : "")});
+    var so_tang = tang_cua(o.y + o.h / 2);
+    if (ds_tang.length) { ds_tang[so_tang].so_ke++; ds_tang[so_tang].so_hs += s.ho_so || 0; }
+    if (s.chon && tang_mo == null) tang_mo = so_tang;
+    var a = tao("a", {href: d.url.replace(/0\/?$/, s.pk + "/"), "data-ma": o.ma, "data-tang": so_tang,
+                      "class": "sd-o sd-muc-" + muc + (s.hop || s.ho_so ? " sd-co-hop" : "") + (s.chon ? " sd-chon" : "")},
+                  cha_theo(o.y + o.h / 2));
     if (khung) {
       a.addEventListener("click", function (e) {
         if (e.ctrlKey || e.metaKey || e.shiftKey) return;  // giữ cách mở tab mới
@@ -61,11 +84,66 @@
     [[o.x, o.y], [x2 - le * 1.6, o.y], [o.x, y2 - le * 1.6], [x2 - le * 1.6, y2 - le * 1.6]].forEach(function (g) {
       tao("rect", {x: g[0], y: g[1], width: le * 1.6, height: le * 1.6, "class": "sd-ke-chan"}, a);
     });
-    var cx = o.x + o.w / 2, cy = o.y + o.h / 2, co = Math.max(12, Math.min(19, o.w / 3.2));
-    chu(cx, cy - 3, o.nhan || o.ma, co, "sd-nhan", a);
-    chu(cx, cy + co, s.ho_so + " hồ sơ", co * 0.78, "sd-phu", a);
+    // Chữ vừa trong lòng kệ: hai dòng (mã kệ, số hồ sơ) không đè lên viền; kệ hẹp chỉ ghi con số.
+    var cx = o.x + o.w / 2, cy = o.y + o.h / 2, rong = o.w - 4 * le;
+    var co = Math.max(10, Math.min(19, o.w / 3.2, (o.h - 2 * le) / 1.9));
+    chu(cx, cy - co * 0.08, o.nhan || o.ma, co, "sd-nhan", a);
+    var phu = s.ho_so + " hồ sơ", co_phu = co * 0.78;
+    if (phu.length * co_phu * 0.56 > rong) phu = String(s.ho_so);
+    chu(cx, cy + co * 0.86, phu, Math.min(co_phu, rong / Math.max(1, phu.length * 0.56)), "sd-phu", a);
   });
   if (o_chon) chon_o.apply(null, o_chon);
+  if (ds_tang.length) dung_nut_tang();
+
+  // Nút chọn tầng: chỉ hiện sơ đồ của tầng đang chọn, khung nhìn thu lại vừa tầng đó.
+  function dung_nut_tang() {
+    var khoa = "so-do-tang:" + location.pathname + ":" + svg.getAttribute("data-so-do");
+    var nho = null;
+    try { nho = sessionStorage.getItem(khoa); } catch (e) { /* trình duyệt chặn lưu tạm */ }
+    var mo = tang_mo != null ? tang_mo : (nho != null && ds_tang[+nho] ? +nho : 0);
+    var thanh = document.createElement("div");
+    thanh.className = "sd-tang-nut";
+    thanh.setAttribute("role", "group");
+    thanh.setAttribute("aria-label", "Chọn tầng nhà để xem sơ đồ");
+    var nut = ds_tang.map(function (t, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      var ten = document.createElement("b");
+      ten.textContent = t.ten;
+      var so = document.createElement("span"), ke = document.createElement("i");
+      ke.textContent = t.so_ke + " kệ · ";
+      so.appendChild(ke);
+      so.appendChild(document.createTextNode(t.so_hs.toLocaleString("vi-VN") + " hồ sơ"));
+      b.appendChild(ten);
+      b.appendChild(so);
+      b.addEventListener("click", function () {
+        mo_tang(i);
+        try { sessionStorage.setItem(khoa, String(i)); } catch (e) { /* bỏ qua */ }
+      });
+      thanh.appendChild(b);
+      return b;
+    });
+    var vo = svg.closest(".so-do-khung") || svg;
+    vo.parentNode.insertBefore(thanh, vo);
+    function mo_tang(i) {
+      var t = ds_tang[i];
+      nhom.forEach(function (g, j) { g.style.display = j === i ? "" : "none"; });
+      nut.forEach(function (b, j) {
+        b.classList.toggle("dang-mo", j === i);
+        b.setAttribute("aria-pressed", j === i ? "true" : "false");
+      });
+      svg.setAttribute("viewBox", [kx, t.dau, kw, t.cuoi - t.dau].join(" "));
+      if (vo.scrollLeft) vo.scrollLeft = 0;
+      // Kệ đang chọn ở tầng khác thì xoá khung thông tin
+      var dang = svg.querySelector(".sd-dang-chon");
+      if (khung && dang && +dang.getAttribute("data-tang") !== i) {
+        dang.classList.remove("sd-dang-chon");
+        khung.textContent = "";
+        khung.appendChild(trong_ban_dau.cloneNode(true));
+      }
+    }
+    mo_tang(mo);
+  }
 
   // Khung thông tin bên cạnh sơ đồ: dựng bằng createElement/textContent
   function the(ten, lop, noi_dung, cha) {

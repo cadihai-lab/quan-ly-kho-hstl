@@ -50,7 +50,9 @@
 .dau-dang-nhap .khau-hieu { font-style: italic; opacity: .9; }
 /* Sơ đồ mặt bằng kho */
 .so-do-khung{overflow-x:auto;border:1px solid #d4d4d0;background:#fafaf8}
-.so-do-khung svg{display:block;width:100%;min-width:760px;height:auto}
+.so-do-khung svg{display:block;width:100%;height:auto}
+@media (max-width: 767.98px){.so-do-khung svg{min-width:760px}}
+@media (min-width: 768px){.sd-goi-y-vuot{display:none}}
 .so-do-khung text{font-family:Arial,sans-serif;paint-order:stroke;stroke:#fafaf8;stroke-width:4px}
 .sd-net{fill:none;stroke:#141414}
 .sd-net-mo{fill:none;stroke:#8a8a8a}
@@ -277,6 +279,15 @@ a.bd-cot-muc { text-decoration: none; cursor: pointer; } a.bd-cot-muc:hover .bd-
 .the-kho-so b { display: block; font-size: 1.25rem; line-height: 1.2; } .the-kho-so span { font-size: .75rem; color: var(--chu-phu); }
 .sd-thang-mau { display: inline-flex; align-items: center; gap: .3rem; font-size: .78rem; color: var(--chu-phu); }
 .sd-thang-mau i { width: 18px; height: 12px; border: 1px solid #141414; border-radius: 2px; }
+.sd-tang-nut { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .5rem; }
+.sd-tang-nut button { display: flex; flex-direction: column; align-items: flex-start; gap: .05rem; padding: .4rem .9rem; border: 1px solid var(--vien); border-radius: 10px;
+  background: #fff; color: inherit; line-height: 1.2; min-width: 8.5rem; }
+.sd-tang-nut button b { font-size: .95rem; } .sd-tang-nut button span { font-size: .75rem; color: var(--chu-phu); white-space: nowrap; } .sd-tang-nut button i { font-style: normal; }
+.sd-tang-nut button:hover { border-color: var(--mau-chinh); }
+.sd-tang-nut button.dang-mo { background: var(--mau-chinh); border-color: var(--mau-chinh); color: #fff; }
+.sd-tang-nut button.dang-mo span { color: rgba(255,255,255,.85); }
+.sd-tang-nut button:focus-visible { outline: 3px solid #1F5E99; outline-offset: 2px; }
+@media (max-width: 575.98px) { .sd-tang-nut button { flex: 1 1 0; min-width: 0; padding: .4rem .5rem; } .sd-tang-nut button i { display: none; } }
 .sd-tt { background: #fff; border: 1px solid var(--vien); border-radius: 12px; padding: 1rem; position: sticky; top: 80px; }
 .sd-tt-trong { color: var(--chu-phu); font-size: .9rem; }
 .sd-tt-nhan { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--chu-phu); font-weight: 700; }
