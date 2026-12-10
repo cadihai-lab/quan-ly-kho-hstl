@@ -1,12 +1,13 @@
 from django.contrib.auth.signals import user_logged_in, user_logged_out
-from django.db.models.signals import m2m_changed
+from django.db.models.signals import m2m_changed, post_delete, post_save
 from django.dispatch import receiver
 
 from apps.nhat_ky import dich_vu as nhat_ky
 from apps.nhat_ky.middleware import lay_ip, yeu_cau_hien_tai
 from apps.nhat_ky.models import NhatKyHeThong
+from apps.to_chuc.models import DonVi
 
-from .models import VaiTro
+from .models import PhanCong, VaiTro
 
 
 @receiver(user_logged_in)
@@ -42,3 +43,14 @@ def _doi_quyen_vai_tro(sender, instance, action, pk_set, **kwargs):
         du_lieu_truoc={"quyen": truoc},
         du_lieu_sau={"quyen": sau},
     )
+
+
+@receiver(m2m_changed, sender=VaiTro.quyen.through, dispatch_uid="xoa_bo_nho_quyen_vai_tro")
+@receiver(post_save, sender=PhanCong, dispatch_uid="xoa_bo_nho_quyen_phan_cong")
+@receiver(post_delete, sender=PhanCong, dispatch_uid="xoa_bo_nho_quyen_phan_cong_xoa")
+@receiver(post_save, sender=DonVi, dispatch_uid="xoa_bo_nho_quyen_don_vi")
+def _xoa_bo_nho_quyen(sender, **kwargs):
+    """Phân công hoặc quyền của vai trò đổi giữa một yêu cầu: lần kiểm tra quyền sau phải đọc lại CSDL."""
+    from .phan_quyen import xoa_bo_nho_quyen
+
+    xoa_bo_nho_quyen()

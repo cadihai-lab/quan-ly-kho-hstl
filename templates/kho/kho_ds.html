@@ -1,15 +1,13 @@
-{% extends "base.html" %}{% load static %}
+{% extends "base.html" %}{% load giao_dien %}{% load static %}
 {% block title %}Kho lưu trữ{% endblock %}
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-  <h1 class="h4 m-0">Kho lưu trữ</h1>
-  <div class="d-flex flex-wrap gap-2">
-    <form method="get" class="d-flex gap-2" role="search">
-      <input class="form-control" name="tim" value="{{ tim }}" placeholder="Mã hồ sơ cần tìm trên sơ đồ" aria-label="Mã hồ sơ cần tìm trên sơ đồ" style="min-width: 15rem">
-      <button class="btn btn-primary">Tìm</button>
-    </form>
-    {% if co_quyen_sua %}<a class="btn btn-success" href="{% url 'vi_tri_them' %}">Thêm kho</a>{% endif %}
-  </div>
+  <h1 class="h4 m-0 me-auto">Kho lưu trữ</h1>
+  <form method="get" class="d-flex gap-2 tim-tren-so-do order-last order-md-0" role="search">
+    <input class="form-control" name="tim" value="{{ tim }}" placeholder="Mã hồ sơ cần tìm trên sơ đồ" aria-label="Mã hồ sơ cần tìm trên sơ đồ">
+    <button class="btn btn-primary">Tìm</button>
+  </form>
+  {% if co_quyen_sua %}<a class="btn btn-success" href="{% url 'vi_tri_them' %}">Thêm kho</a>{% endif %}
 </div>
 {% if tim_loi %}<div class="alert alert-warning">{{ tim_loi }} <a href="{% url 'kho_ds' %}">Bỏ tìm</a></div>
 {% elif tim_thay %}<div class="alert alert-success">Hồ sơ <a href="{% url 'ho_so_chi_tiet' tim_thay.pk %}"><b>{{ tim_thay.ma }}</b></a> đang ở <b>{{ tim_thay.noi_dat }}</b> ({{ vt_tim.kho_goc.ten }}). Vị trí được tô đậm trên sơ đồ. <a href="{% url 'kho_ds' %}">Bỏ tìm</a></div>{% endif %}
@@ -20,10 +18,10 @@
   <a class="the-kho" href="#kho-{{ k.kho.pk }}">
     <h2>{{ k.kho.ten }} <span class="text-muted small fw-normal">{{ k.kho.ma }}</span>{% if not k.kho.con_su_dung %} <span class="badge bg-secondary">Ngừng</span>{% endif %}</h2>
     <div class="the-kho-so">
-      <div><b>{{ k.so_ho_so }}</b><span>hồ sơ</span></div>
+      <div><b>{{ k.so_ho_so|so }}</b><span>hồ sơ</span></div>
       <div><b>{{ k.so_ke }}</b><span>kệ</span></div>
-      <div><b>{{ k.so_tang }}</b><span>tầng kệ</span></div>
-      <div><b>{{ k.so_hop }}</b><span>hộp/cặp/bìa</span></div>
+      <div><b>{{ k.so_tang|so }}</b><span>tầng kệ</span></div>
+      <div><b>{{ k.so_hop|so }}</b><span>hộp/cặp/bìa</span></div>
     </div>
   </a>
 </div>{% endfor %}
@@ -55,17 +53,11 @@
   </div>
 </div>
 {% else %}<p class="small text-muted mb-2">Chưa có sơ đồ mặt bằng cho kho này.</p>{% endif %}
-{% if k.cay %}<details><summary class="small">Danh sách dãy, kệ, tầng ({{ k.cay|length }} vị trí)</summary>
-<div class="table-responsive mt-2"><table class="table table-sm table-hover bang-gon mb-0">
-<thead><tr><th>Vị trí</th><th>Mã</th><th>Loại</th><th class="text-end">Số hồ sơ</th><th class="text-end">Số hộp</th><th class="text-end">Sức chứa</th><th>Trạng thái</th></tr></thead><tbody>
-{% for v, sau, tong, tong_hs in k.cay %}<tr class="{% if not v.con_su_dung %}text-muted{% endif %}">
-<td class="thut-le-{{ sau }}"><a href="{% url 'vi_tri_chi_tiet' v.pk %}">{{ v.ten }}</a></td><td>{{ v.ma }}</td><td>{{ v.get_loai_display }}</td>
-<td class="text-end">{{ tong_hs }}</td><td class="text-end">{{ tong }}</td>
-<td class="text-end">{% if v.suc_chua_hop is not None %}{{ v.suc_chua_hop }}{% if tong >= v.suc_chua_hop %} <span class="badge bg-danger">đầy</span>{% endif %}{% endif %}</td>
-<td>{% if v.con_su_dung %}Đang dùng{% else %}Ngừng{% endif %}</td></tr>{% endfor %}
-</tbody></table></div></details>{% endif %}
+{% if k.so_vi_tri %}<details class="cay-kho" data-url="{% url 'kho_ds' %}?cay={{ k.kho.pk }}"><summary class="small">Danh sách dãy, kệ, tầng ({{ k.so_vi_tri }} vị trí)</summary>
+<div class="cay-kho-noi-dung mt-2"><p class="small text-muted mb-0">Đang tải… <a href="{% url 'kho_ds' %}?cay={{ k.kho.pk }}">Mở danh sách</a></p></div></details>{% endif %}
 </div></section>
 {% empty %}<p class="text-muted">Chưa có kho nào trong phạm vi của anh/chị.</p>
 {% endfor %}
 <script src="{% static 'js/so_do.js' %}"></script>
+<script src="{% static 'js/cay_kho.js' %}"></script>
 {% endblock %}

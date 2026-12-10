@@ -10,7 +10,7 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from apps.nhat_ky import dich_vu as nhat_ky
-from apps.nhat_ky.middleware import lay_ip
+from apps.nhat_ky.middleware import lay_ip, yeu_cau_hien_tai
 from apps.nhat_ky.models import NhatKyHeThong
 from apps.to_chuc.models import DonVi
 
@@ -26,16 +26,54 @@ class Q_:
     XEM_NHAT_KY = "he_thong.xem_nhat_ky"
 
 
-def phan_cong_hieu_luc(nguoi_dung, ngay=None):
-    if not getattr(nguoi_dung, "is_authenticated", False) or not nguoi_dung.is_active:
-        return PhanCong.objects.none()
-    ngay = ngay or timezone.localdate()
+KHOA_BO_NHO = "_bo_nho_phan_cong"
+
+
+def xoa_bo_nho_quyen(request=None):
+    """Bỏ phân công đã nhớ trong yêu cầu hiện tại (gọi khi phân công, quyền của vai trò thay đổi, hoặc khi chuyển
+    sang kho thử, hoặc khi cây đơn vị đổi)."""
+    request = request or yeu_cau_hien_tai()
+    if request is not None:
+        request.__dict__.pop(KHOA_BO_NHO, None)
+        request.__dict__.pop("_bo_nho_don_vi_con", None)
+
+
+def _truy_van_phan_cong(nguoi_dung, ngay):
     return (
         PhanCong.objects.filter(nguoi_dung=nguoi_dung, tu_ngay__lte=ngay, thoi_diem_ket_thuc__isnull=True)
         .filter(Q(den_ngay__isnull=True) | Q(den_ngay__gte=ngay))
         .select_related("vai_tro", "don_vi_pham_vi")
         .prefetch_related("vai_tro__quyen")
     )
+
+
+def phan_cong_hieu_luc(nguoi_dung, ngay=None):
+    """Danh sách phân công còn hiệu lực.
+
+    Một trang gọi hàm này nhiều lần (menu, từng ô số liệu, từng nút): trong cùng một yêu cầu web chỉ đọc CSDL một lần
+    cho mỗi người dùng. Phân công hoặc quyền của vai trò thay đổi giữa chừng thì bộ nhớ tự xóa (tín hiệu trong
+    apps.tai_khoan.apps)."""
+    if not getattr(nguoi_dung, "is_authenticated", False) or not nguoi_dung.is_active:
+        return []
+    ngay = ngay or timezone.localdate()
+    request = yeu_cau_hien_tai()
+    if request is None:
+        return list(_truy_van_phan_cong(nguoi_dung, ngay))
+    bo_nho = request.__dict__.setdefault(KHOA_BO_NHO, {})
+    khoa = (nguoi_dung.pk, ngay)
+    if khoa not in bo_nho:
+        bo_nho[khoa] = list(_truy_van_phan_cong(nguoi_dung, ngay))
+    return list(bo_nho[khoa])
+
+
+def _don_vi_con(dv):
+    """Id các đơn vị thuộc dv, nhớ trong yêu cầu hiện tại (cây đơn vị không đổi giữa một lần tải trang)."""
+    request = yeu_cau_hien_tai()
+    bo_nho = request.__dict__.setdefault("_bo_nho_don_vi_con", {}) if request is not None else {}
+    if dv.pk not in bo_nho:
+        # Mỗi chi nhánh là một khối riêng: phạm vi chi nhánh không gồm các chi nhánh cấp dưới.
+        bo_nho[dv.pk] = dv.ds_id_cua_chi_nhanh() if dv.loai == DonVi.Loai.CHI_NHANH else dv.ds_id_hau_due()
+    return set(bo_nho[dv.pk])
 
 
 def _pham_vi_cua(phan_cong_list, ma_quyen):
@@ -50,12 +88,7 @@ def _pham_vi_cua(phan_cong_list, ma_quyen):
             return None
         tap_id.add(pc.don_vi_pham_vi_id)
         if pc.bao_gom_don_vi_con:
-            dv = pc.don_vi_pham_vi
-            if dv.loai == DonVi.Loai.CHI_NHANH:
-                # Mỗi chi nhánh là một khối riêng: phạm vi chi nhánh không gồm các chi nhánh cấp dưới.
-                tap_id |= dv.ds_id_cua_chi_nhanh()
-            else:
-                tap_id |= dv.ds_id_hau_due()
+            tap_id |= _don_vi_con(pc.don_vi_pham_vi)
     return tap_id if co_quyen else set()
 
 

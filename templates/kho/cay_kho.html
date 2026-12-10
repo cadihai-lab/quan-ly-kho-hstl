@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Dãy, kệ, tầng · {{ kho.ten }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h4 m-0">Dãy, kệ, tầng của {{ kho.ten }} <span class="text-muted small">({{ kho.ma }})</span></h1>
+  <a class="btn btn-outline-secondary" href="{% url 'kho_ds' %}#kho-{{ kho.pk }}">Về sơ đồ kho</a>
+</div>
+<div class="card"><div class="card-body">{% include "kho/_cay_kho.html" %}</div></div>
+{% endblock %}

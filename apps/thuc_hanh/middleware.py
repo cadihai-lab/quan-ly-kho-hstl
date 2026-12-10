@@ -49,6 +49,9 @@ class ThucHanhMiddleware:
 
         with connection.cursor() as c:
             c.execute(f"SET search_path TO {connection.ops.quote_name(ten)}")
+        from apps.tai_khoan.phan_quyen import xoa_bo_nho_quyen
+
+        xoa_bo_nho_quyen(request)  # phân công đã đọc ở kho thật không dùng cho kho thử
         try:
             return self.get_response(request)
         finally:

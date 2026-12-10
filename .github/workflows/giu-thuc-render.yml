@@ -1,0 +1,25 @@
+# Giữ ứng dụng trên Render (gói miễn phí) không "ngủ" trong giờ làm việc.
+# Render miễn phí tắt máy sau 15 phút không có ai truy cập; người mở trang sau đó phải chờ khoảng 1 phút máy khởi
+# động lại. Việc này gửi một yêu cầu tới trang đăng nhập mỗi 14 phút, từ 7:00 đến khoảng 17:00 giờ Việt Nam, thứ Hai
+# đến thứ Sáu (lịch theo giờ UTC: 0–9 giờ UTC). Ngoài giờ đó máy vẫn ngủ để tiết kiệm giờ chạy miễn phí.
+# Mỗi lần chạy tính khoảng 1 phút GitHub Actions (kho riêng tư miễn phí 2.000 phút/tháng; việc này dùng khoảng
+# 1.100 phút/tháng). Muốn tắt: vào tab Actions > "Giữ Render thức" > Disable workflow.
+# GitHub có thể chạy lịch trễ vài phút vào giờ cao điểm, nên đôi khi máy vẫn có thể ngủ.
+name: Giữ Render thức
+
+on:
+  schedule:
+    - cron: "*/14 0-9 * * 1-5"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  goi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Gọi trang đăng nhập
+        run: |
+          curl -sS -o /dev/null -w "HTTP %{http_code}, %{time_total}s\n" --max-time 120 --retry 2 \
+            https://kho-hstl.onrender.com/tai-khoan/dang-nhap/
