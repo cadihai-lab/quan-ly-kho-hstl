@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load giao_dien %}
 {% block title %}Tổng quan{% endblock %}
 {% block content %}
 <section class="bang-chao mb-4">
@@ -18,7 +18,7 @@
   {% for t in the_so %}
   <div class="col-6 col-xl-3"><a class="the-so {{ t.kieu }}" href="{{ t.url }}">
     <span class="the-so-bt"><svg class="bt"><use href="#bt-{{ t.bt }}"/></svg></span>
-    <div><div class="so">{{ t.so }}</div><div class="ten">{{ t.ten }}</div></div></a></div>
+    <div><div class="so">{{ t.so|so }}</div><div class="ten">{{ t.ten }}</div></div></a></div>
   {% endfor %}
 </div>
 {% endif %}
@@ -44,7 +44,7 @@
       <div class="list-group list-group-flush">
         {% for v in viec %}
         <a class="list-group-item list-group-item-action {% if v.muc == 'nguy' %}nguy{% elif v.so %}co-viec{% endif %}" href="{{ v.url }}">
-          <span class="dem">{{ v.so }}</span><span>{{ v.ten }}</span><svg class="bt"><use href="#bt-mui-ten"/></svg></a>
+          <span class="dem">{{ v.so|so }}</span><span>{{ v.ten }}</span><svg class="bt"><use href="#bt-mui-ten"/></svg></a>
         {% empty %}
         <div class="list-group-item text-muted">Không có việc nào theo vai trò hiện tại.</div>
         {% endfor %}

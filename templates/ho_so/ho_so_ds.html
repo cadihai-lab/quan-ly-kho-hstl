@@ -44,7 +44,7 @@
 </form>
 {% include "_loc_ky.html" with ky=ky_nhap chu="Hồ sơ đưa vào hệ thống" loc_dv=None %}{% include "_loc_ky.html" with ky=ky_huy chu="Hồ sơ đã tiêu hủy" loc_dv=None %}
 <div class="ds-ket-qua">
-  <div><strong>{{ trang.paginator.count }}</strong> hồ sơ{% if trang.paginator.num_pages > 1 %} <span class="text-muted">· đang xem {{ trang.start_index }}–{{ trang.end_index }}</span>{% endif %}{% if tham_so %} · <a href="{% url 'ho_so_ds' %}">Xóa bộ lọc</a>{% endif %}</div>
+  <div><strong>{{ trang.paginator.count|so }}</strong> hồ sơ{% if trang.paginator.num_pages > 1 %} <span class="text-muted">· đang xem {{ trang.start_index }}–{{ trang.end_index }}</span>{% endif %}{% if tham_so %} · <a href="{% url 'ho_so_ds' %}">Xóa bộ lọc</a>{% endif %}</div>
   {% if sua_thoi_han and trang.paginator.count %}<div class="d-flex flex-wrap gap-2 align-items-center">
     <label class="form-check d-md-none m-0 small"><input class="form-check-input" type="checkbox" id="chon-ca-trang-dt" aria-label="Chọn cả trang"> Chọn cả trang</label>
     {% if tham_so %}<form method="get" action="{% url 'ho_so_thoi_han_lo' %}"><input type="hidden" name="tat_ca" value="1"><input type="hidden" name="loc" value="{{ tham_so }}"><button class="btn btn-sm btn-outline-secondary" type="submit" title="Có bước xem trước trước khi áp dụng">Sửa thời hạn tất cả {{ trang.paginator.count }} hồ sơ khớp bộ lọc</button></form>{% endif %}

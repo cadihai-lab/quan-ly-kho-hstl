@@ -10,12 +10,13 @@
 
   var nut = document.getElementById("nut-thu-gon"), KHOA = "kho-hstl-thu-gon";
   function dat(gon) {
-    document.body.classList.toggle("ben-thu-gon", gon);
+    // Lớp đặt trên <html> (đoạn mã nhỏ trong <head> đặt sẵn trước khi vẽ trang, nên menu không bị nhảy khi tải).
+    document.documentElement.classList.toggle("ben-thu-gon", gon);
     if (nut) nut.setAttribute("aria-pressed", gon ? "true" : "false");
   }
-  try { dat(localStorage.getItem(KHOA) === "1"); } catch (e) { /* trình duyệt chặn lưu trữ: bỏ qua */ }
+  dat(document.documentElement.classList.contains("ben-thu-gon"));
   if (nut) nut.addEventListener("click", function () {
-    var gon = !document.body.classList.contains("ben-thu-gon");
+    var gon = !document.documentElement.classList.contains("ben-thu-gon");
     dat(gon);
     try { localStorage.setItem(KHOA, gon ? "1" : "0"); } catch (e) { /* bỏ qua */ }
   });

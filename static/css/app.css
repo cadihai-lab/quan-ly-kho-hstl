@@ -209,7 +209,9 @@ body { background: var(--nen); }
 .the-so.chinh .so { color: var(--mau-chinh); }
 .the-so.xanh { border-left-color: var(--mau-xanh); } .the-so.xanh .the-so-bt { background: #E3F1EA; color: var(--mau-xanh); }
 .the-so.vang { border-left-color: var(--mau-vang); } .the-so.vang .the-so-bt { background: #FFF6CC; color: #6B5300; }
-@media (max-width: 575.98px) { .the-so { flex-direction: column; align-items: flex-start; gap: .5rem; } .the-so-bt { width: 38px; height: 38px; } }
+/* Điện thoại: thẻ số gọn (bỏ biểu tượng) để cả 4 thẻ nằm trong một màn hình, không phải cuộn mới thấy việc cần làm. */
+@media (max-width: 575.98px) { .the-so { padding: .7rem .85rem; gap: .25rem; } .the-so-bt { display: none; }
+  .the-so .so { font-size: 1.4rem; } .the-so .ten { font-size: .8rem; line-height: 1.25; } }
 
 /* Biểu đồ HTML/CSS */
 .bd-ngang li { margin: 0; }
@@ -469,6 +471,7 @@ a.bd-cot-muc { text-decoration: none; cursor: pointer; } a.bd-cot-muc:hover .bd-
   .bang-ds-hs .o-chon { grid-area: chon; width: auto; padding-top: .1rem; }
   .bang-ds-hs .o-chon .form-check-input { width: 1.25em; height: 1.25em; }
   .bang-ds-hs .o-so { grid-area: so; font-size: .82rem; color: var(--chu-phu); align-self: center; }
+  .bang-ds-hs .o-so .text-muted { visibility: hidden; }  /* chưa đánh hồ sơ số: không hiện dấu gạch lẻ trên thẻ */
   .bang-ds-hs .o-tt { grid-area: tt; min-width: 0; text-align: right; }
   .bang-ds-hs .o-tieu { grid-area: tieu; min-width: 0; }
   .ds-tieu-de { -webkit-line-clamp: 3; }
@@ -489,3 +492,8 @@ details[open] > .ds-loc-them::before { transform: rotate(45deg); }
 .bang-ds-hs tbody tr:has(.o-chon input:checked) { background: #FBEFF2; }
 /* Điện thoại: thanh chọn rộng hết, nằm trên nút trợ lý nổi. */
 @media (max-width: 575.98px) { .ds-thanh-chon { margin-right: 0; bottom: 84px; } }
+
+/* Trang Kho: ô tìm hồ sơ trên sơ đồ chiếm cả dòng trên điện thoại, cạnh tiêu đề trên máy tính. */
+.tim-tren-so-do { flex: 1 1 100%; }
+.tim-tren-so-do .form-control { min-width: 0; }
+@media (min-width: 768px) { .tim-tren-so-do { flex: 0 1 22rem; } }

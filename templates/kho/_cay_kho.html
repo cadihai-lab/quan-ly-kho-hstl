@@ -1,0 +1,8 @@
+<div class="table-responsive"><table class="table table-sm table-hover bang-gon mb-0">
+<thead><tr><th>Vị trí</th><th>Mã</th><th>Loại</th><th class="text-end">Số hồ sơ</th><th class="text-end">Số hộp</th><th class="text-end">Sức chứa</th><th>Trạng thái</th></tr></thead><tbody>
+{% for v, sau, tong, tong_hs in cay %}<tr class="{% if not v.con_su_dung %}text-muted{% endif %}">
+<td class="thut-le-{{ sau }}"><a href="{{ url_vi_tri }}{{ v.pk }}/">{{ v.ten }}</a></td><td>{{ v.ma }}</td><td>{{ v.get_loai_display }}</td>
+<td class="text-end">{{ tong_hs }}</td><td class="text-end">{{ tong }}</td>
+<td class="text-end">{% if v.suc_chua_hop is not None %}{{ v.suc_chua_hop }}{% if tong >= v.suc_chua_hop %} <span class="badge bg-danger">đầy</span>{% endif %}{% endif %}</td>
+<td>{% if v.con_su_dung %}Đang dùng{% else %}Ngừng{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>

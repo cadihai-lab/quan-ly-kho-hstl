@@ -305,9 +305,16 @@ class KhoTest(CoSo):
     def test_pham_vi_kho_theo_don_vi_quan_ly(self):
         self.client.force_login(self.ql_kho)  # phạm vi Phòng Tổng hợp
         r = self.client.get(reverse("kho_ds"))
-        ma = {k["kho"].ma for k in r.context["ds_kho"]} | {v.ma for k in r.context["ds_kho"] for v, *_ in k["cay"]}
+        ma = {k["kho"].ma for k in r.context["ds_kho"]}
+        # Bảng dãy, kệ, tầng của từng kho tải riêng khi mở (?cay=<id kho>), chỉ cho kho trong phạm vi.
+        for k in r.context["ds_kho"]:
+            rc = self.client.get(reverse("kho_ds"), {"cay": k["kho"].pk}, headers={"X-Cay-Kho": "1"})
+            self.assertTemplateUsed(rc, "kho/_cay_kho.html")
+            ma |= {v.ma for v, *_ in rc.context["cay"]}
         self.assertIn("K1", ma)
         self.assertNotIn("K2", ma)
+        self.assertEqual(self.client.get(reverse("kho_ds"), {"cay": self.kho2.pk}).status_code, 404)
+        self.assertContains(self.client.get(reverse("kho_ds"), {"cay": self.kho.pk}), "Về sơ đồ kho")
         self.assertEqual(self.client.get(reverse("vi_tri_chi_tiet", args=[self.kho2.pk])).status_code, 403)
         self.assertEqual(self.client.get(reverse("vi_tri_chi_tiet", args=[self.kho.pk])).status_code, 200)
 

@@ -10,6 +10,7 @@
   <link rel="icon" type="image/png" href="{% static 'img/favicon-64.png' %}">
   <link rel="apple-touch-icon" href="{% static 'img/icon-180.png' %}">
   <meta name="csrf-token" content="{{ csrf_token }}">
+  {% if user.is_authenticated %}<script>try{if(localStorage.getItem("kho-hstl-thu-gon")==="1")document.documentElement.classList.add("ben-thu-gon")}catch(e){}</script>{% endif %}
 </head>
 <body class="{% if user.is_authenticated %}co-khung{% else %}khong-khung{% endif %} {% block lop_body %}{% endblock %}">
 {% include "_bieu_tuong.html" %}

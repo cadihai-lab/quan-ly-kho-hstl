@@ -43,3 +43,11 @@ def ty_le(gia_tri, toi_da):
     if toi_da <= 0:
         return 0
     return max(0, min(100, round(gia_tri * 100 / toi_da)))
+
+
+@register.filter
+def so(gia_tri):
+    """Số nguyên có dấu chấm ngăn hàng nghìn theo cách viết tiếng Việt (6500 -> 6.500). Giá trị khác giữ nguyên."""
+    if isinstance(gia_tri, bool) or not isinstance(gia_tri, int):
+        return gia_tri
+    return f"{gia_tri:,}".replace(",", ".")

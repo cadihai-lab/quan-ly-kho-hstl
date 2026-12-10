@@ -104,6 +104,10 @@ DATABASES = {
         "HOST": env("DB_HOST", "127.0.0.1"),
         "PORT": env("DB_PORT", "5432"),
         "ATOMIC_REQUESTS": True,
+        # Giữ kết nối CSDL giữa các yêu cầu thay vì mở mới mỗi lần (mở kết nối tới Supabase qua TLS mất hàng chục ms
+        # trên máy Render free). 0 = đóng sau mỗi yêu cầu như trước. Kiểm tra kết nối còn sống trước khi dùng lại.
+        "CONN_MAX_AGE": int(env("DB_CONN_MAX_AGE", "60")),
+        "CONN_HEALTH_CHECKS": True,
     }
 }
 
@@ -178,6 +182,15 @@ if S3_BUCKET:
             },
         },
         "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
+
+# Khi WhiteNoise phục vụ tệp tĩnh (Render): tên tệp kèm mã băm nội dung (app.3f2a….css) và bản nén gzip/brotli, nên
+# trình duyệt giữ tệp một năm, không hỏi lại máy chủ mỗi lần chuyển trang; sửa tệp thì tên đổi, trình duyệt tải bản
+# mới. Máy chủ tại chi nhánh (Caddy) giữ cách cũ.
+if os.environ.get("SU_DUNG_WHITENOISE") == "1":
+    STORAGES = {
+        **(globals().get("STORAGES") or {"default": {"BACKEND": "django.core.files.storage.FileSystemStorage"}}),
+        "staticfiles": {"BACKEND": "config.tep_tinh.KhoTepTinh"},
     }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
