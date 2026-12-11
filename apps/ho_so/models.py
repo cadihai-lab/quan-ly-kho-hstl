@@ -18,6 +18,17 @@ def nam_cua(thoi_gian):
     return int(m.group(3)) if m else None
 
 
+def khoang_ngay_tim(bat_dau, ket_thuc):
+    """(ngày đầu, ngày cuối) của khoảng thời gian hồ sơ, dùng cho tìm kiếm theo ngày. Thiếu một đầu thì lấy đầu kia."""
+    from .tim_kiem import khoang_cua
+
+    a, b = khoang_cua(bat_dau), khoang_cua(ket_thuc)
+    a, b = a or b, b or a
+    if a is None:
+        return None, None
+    return (a[0], b[1]) if a[0] <= b[1] else (b[0], a[1])
+
+
 def kiem_tra_thoi_gian(gia_tri):
     m = MAU_THOI_GIAN.match((gia_tri or "").strip())
     if not m:
@@ -220,6 +231,11 @@ class HoSo(models.Model):
     so_cu_nguon = models.CharField("Nguồn (tệp, trang tính, dòng)", max_length=300, blank=True)
     # Chuỗi không dấu, chữ thường để tìm "bao cao" ra "Báo cáo". Tự tính khi lưu.
     tim_kiem = models.TextField(editable=False, default="")
+    # Mã và tiêu đề bỏ dấu, cho trang tra cứu không đăng nhập (không tìm trong ghi chú).
+    tim_kiem_cong_khai = models.TextField(editable=False, default="")
+    # Khoảng ngày suy ra từ thời gian bắt đầu - kết thúc (ngày, tháng hoặc năm), để tìm hồ sơ theo một ngày.
+    ngay_bat_dau_tim = models.DateField(editable=False, null=True)
+    ngay_ket_thuc_tim = models.DateField(editable=False, null=True)
     can_ra_soat = models.TextField("Điểm cần rà soát", blank=True,
                                    help_text="Còn nội dung nghĩa là hồ sơ cần cán bộ lưu trữ kiểm tra lại.")
     nguoi_tao = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", null=True,
@@ -313,15 +329,21 @@ class HoSo(models.Model):
         if self.tap_so and self.tong_so_tap and self.tap_so > self.tong_so_tap:
             raise ValidationError({"tap_so": "Tập số lớn hơn tổng số tập."})
 
+    COT_TIM_KIEM = {"tim_kiem", "tim_kiem_cong_khai", "ngay_bat_dau_tim", "ngay_ket_thuc_tim"}
+
     def tinh_tim_kiem(self):
         from apps.danh_muc.dich_vu import _khong_dau
 
         self.tim_kiem = " ".join(_khong_dau(x) for x in (self.ma, self.tieu_de, self.ghi_chu) if x)
+        self.tim_kiem_cong_khai = " ".join(_khong_dau(x) for x in (self.ma, self.tieu_de) if x)
+        self.ngay_bat_dau_tim, self.ngay_ket_thuc_tim = khoang_ngay_tim(self.thoi_gian_bat_dau, self.thoi_gian_ket_thuc)
 
     def save(self, *args, **kwargs):
         self.tinh_tim_kiem()
         if self.thoi_gian_ket_thuc or self.nguon != self.Nguon.DU_LIEU_CU:
             self.nam_ket_thuc = nam_cua(self.thoi_gian_ket_thuc)
+        if kwargs.get("update_fields") is not None:  # cột tìm kiếm luôn đi theo dữ liệu đang có trên đối tượng
+            kwargs["update_fields"] = set(kwargs["update_fields"]) | self.COT_TIM_KIEM
         super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
@@ -347,6 +369,20 @@ class VanBanHoSo(models.Model):
     nguoi_ghi = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", null=True,
                                   blank=True)
     thoi_diem_ghi = models.DateTimeField(auto_now_add=True)
+    # Số ký hiệu, trích yếu, tác giả, ghi chú bỏ dấu: để tìm hồ sơ qua mục lục văn bản.
+    tim_kiem = models.TextField(editable=False, default="")
+
+    def tinh_tim_kiem(self):
+        from apps.danh_muc.dich_vu import _khong_dau
+
+        self.tim_kiem = " ".join(_khong_dau(x) for x in (self.so_ky_hieu, self.trich_yeu, self.tac_gia, self.ghi_chu)
+                                 if x)
+
+    def save(self, *args, **kwargs):
+        self.tinh_tim_kiem()
+        if kwargs.get("update_fields") is not None:
+            kwargs["update_fields"] = set(kwargs["update_fields"]) | {"tim_kiem"}
+        super().save(*args, **kwargs)
 
     class Meta:
         verbose_name = "Văn bản trong hồ sơ (M02)"
