@@ -497,3 +497,21 @@ details[open] > .ds-loc-them::before { transform: rotate(45deg); }
 .tim-tren-so-do { flex: 1 1 100%; }
 .tim-tren-so-do .form-control { min-width: 0; }
 @media (min-width: 768px) { .tim-tren-so-do { flex: 0 1 22rem; } }
+
+/* Nút mũi tên "Quay lại" ở đầu trang con (ứng dụng cài trên máy không có nút Back của trình duyệt) */
+.thanh-quay-lai { margin: -.35rem 0 .6rem; }
+.nut-quay-lai { display: inline-flex; align-items: center; gap: .5rem; max-width: 100%; padding: .2rem .75rem .2rem .2rem;
+  border-radius: 999px; color: var(--mau-chinh); text-decoration: none; font-size: .9rem; line-height: 1.2; }
+.nut-quay-lai .mui-ten { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 34px; height: 34px;
+  border-radius: 50%; background: #fff; border: 1px solid var(--vien); color: var(--mau-chinh);
+  box-shadow: 0 1px 2px rgba(0,0,0,.05); transition: background .12s, color .12s, border-color .12s; }
+.nut-quay-lai .mui-ten .bt { vertical-align: 0; stroke-width: 2.2; }
+.nut-quay-lai .quay-lai-chu { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.nut-quay-lai:hover, .nut-quay-lai:focus-visible { color: var(--mau-chinh-dam); background: var(--mau-chinh-nhat); }
+.nut-quay-lai:hover .mui-ten, .nut-quay-lai:focus-visible .mui-ten { background: var(--mau-chinh); border-color: var(--mau-chinh); color: #fff; }
+@media (max-width: 575.98px) {
+  .thanh-quay-lai { margin: -.25rem 0 .5rem; }
+  .nut-quay-lai .mui-ten { width: 40px; height: 40px; }  /* vùng bấm đủ lớn cho ngón tay */
+  .nut-quay-lai .quay-lai-ten-boc { display: none; }
+}
+@media print { .thanh-quay-lai { display: none !important; } }

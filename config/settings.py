@@ -87,6 +87,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.tai_khoan.context_processors.quyen_nguoi_dung",
+                "apps.tai_khoan.quay_lai.quay_lai",
                 "apps.thuc_hanh.context_processors.thuc_hanh",
             ],
         },

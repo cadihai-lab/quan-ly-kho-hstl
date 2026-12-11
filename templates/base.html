@@ -59,6 +59,7 @@
 {% else %}
 <main class="container pb-5">
 {% endif %}
+  {% if quay_lai %}<nav class="thanh-quay-lai" aria-label="Quay lại"><a class="nut-quay-lai" href="{{ quay_lai.url }}" data-quay-lai title="Quay lại: {{ quay_lai.nhan }}" aria-label="Quay lại: {{ quay_lai.nhan }}"><span class="mui-ten" aria-hidden="true"><svg class="bt"><use href="#bt-quay-lai"/></svg></span><span class="quay-lai-chu">Quay lại<span class="quay-lai-ten-boc">: <span class="quay-lai-ten">{{ quay_lai.nhan }}</span></span></span></a></nav>{% endif %}
   {% for m in messages %}
   <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags|default:'info' }}{% endif %}" role="alert">{{ m }}</div>
   {% endfor %}
@@ -68,6 +69,7 @@
 <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
 <script src="{% static 'js/chon_tim.js' %}"></script>
 <script src="{% static 'js/huong_dan.js' %}"></script>
+<script src="{% static 'js/quay_lai.js' %}"></script>
 {% if user.is_authenticated %}{% include "_tro_ly.html" %}<script src="{% static 'js/khung.js' %}"></script>
 <script src="{% static 'js/tro_ly.js' %}"></script>
 <script src="{% static 'js/quet_qr.js' %}" data-jsqr="{% static 'vendor/jsqr/jsQR.js' %}"></script>{% endif %}
