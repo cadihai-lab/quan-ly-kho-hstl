@@ -14,7 +14,7 @@ import calendar
 import datetime
 import re
 
-from django.db.models import Case, Exists, IntegerField, OuterRef, Q, Value, When
+from django.db.models import Case, Count, Exists, IntegerField, OuterRef, Q, Value, When
 
 _CUM_TU = re.compile(r'"([^"]*)"|“([^”]*)”|(\S+)')
 _NGAY = re.compile(r"^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$")
@@ -118,12 +118,13 @@ def xep_hang(qs, tu_khoa):
 
 
 def gan_van_ban_khop(ds_ho_so, tu_khoa, toi_da=3):
-    """Gắn h.van_ban_khop (tối đa `toi_da` dòng M02 khớp ít nhất một từ khóa) và h.so_van_ban_khop cho từng hồ sơ."""
+    """Gắn cho từng hồ sơ: h.van_ban_khop (tối đa `toi_da` dòng M02 khớp ít nhất một từ khóa), h.so_van_ban_khop và
+    h.so_dong_muc_luc (tổng số dòng mục lục của hồ sơ, để ghi "dòng 3/12")."""
     from .models import VanBanHoSo
 
     ds_ho_so = list(ds_ho_so)
     for h in ds_ho_so:
-        h.van_ban_khop, h.so_van_ban_khop = [], 0
+        h.van_ban_khop, h.so_van_ban_khop, h.so_dong_muc_luc = [], 0, 0
     if not tu_khoa or not ds_ho_so:
         return ds_ho_so
     dk = Q()
@@ -132,6 +133,10 @@ def gan_van_ban_khop(ds_ho_so, tu_khoa, toi_da=3):
         if ngay is not None:
             dk |= Q(ngay__range=ngay)
     theo_id = {h.pk: h for h in ds_ho_so}
+    tong = dict(VanBanHoSo.objects.filter(ho_so_id__in=theo_id).values("ho_so_id").annotate(n=Count("id"))
+                .values_list("ho_so_id", "n"))
+    for h in ds_ho_so:
+        h.so_dong_muc_luc = tong.get(h.pk, 0)
     for vb in VanBanHoSo.objects.filter(dk, ho_so_id__in=theo_id).order_by("ho_so_id", "stt", "id"):
         h = theo_id[vb.ho_so_id]
         h.so_van_ban_khop += 1

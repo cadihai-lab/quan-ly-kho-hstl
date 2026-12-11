@@ -59,7 +59,7 @@
   <a class="ds-tieu-de stretched-link" id="hs-{{ h.pk }}" href="{% url 'ho_so_chi_tiet' h.pk %}">{{ h.tieu_de }}</a>
   <div class="ds-phu">{% if h.ma %}<span class="ds-ma">{{ h.ma }}</span>{% endif %}{% if h.so_tap_hien_thi %}<span>{{ h.so_tap_hien_thi }}</span>{% endif %}{% if h.can_ra_soat %}<span class="badge text-bg-warning" title="{{ h.can_ra_soat }}">cần rà soát</span>{% endif %}</div>
   <div class="ds-phu d-md-none"><span>{{ h.don_vi.ten }}</span><span>{{ h.nam_ket_thuc|default:"chưa rõ năm" }}</span><span>{{ h.thoi_han_hien_thi|default:"chưa có thời hạn" }}</span></div>
-  {% if h.van_ban_khop %}<ul class="ds-vb-khop" aria-label="Văn bản trong mục lục khớp từ khóa">{% for vb in h.van_ban_khop %}<li><span class="ds-vb-nhan">Văn bản</span>{% if vb.so_ky_hieu %} <span class="ds-ma">{{ vb.so_ky_hieu }}</span>{% endif %}{% if vb.ngay %} · {{ vb.ngay|date:"d/m/Y" }}{% endif %} · {{ vb.trich_yeu|truncatechars:140 }}{% if vb.tac_gia %} <span class="text-muted">({{ vb.tac_gia|truncatechars:60 }})</span>{% endif %}</li>{% endfor %}{% if h.so_van_ban_khop > h.van_ban_khop|length %}<li class="text-muted">Tổng cộng {{ h.so_van_ban_khop }} văn bản khớp, mở hồ sơ để xem hết</li>{% endif %}</ul>{% endif %}
+  {% if h.van_ban_khop %}{% include "ho_so/_van_ban_khop.html" %}{% endif %}
   {% if h.noi_dat %}<div class="ds-noi-dat d-md-none">{% include "ho_so/_noi_dat.html" %}</div>{% endif %}
 </td>
 <td class="o-dv">{{ h.don_vi.ten }}</td>

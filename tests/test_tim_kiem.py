@@ -41,7 +41,8 @@ class TimKiemTest(KhaiThacCoSo):
                                       thoi_gian_bat_dau="01/02/2012", thoi_gian_ket_thuc="20/04/2012",
                                       trang_thai=HoSo.TrangThai.TRONG_KHO, hop=self.hop, ghi_chu="Ghi chú nội bộ Bích Ngọc")
         VanBanHoSo.objects.create(ho_so=self.td, stt=1, so_ky_hieu="123/HĐTD", ngay=datetime.date(2012, 2, 10),
-                                  trich_yeu="Hợp đồng tín dụng Công ty Việt Anh Thử", tac_gia="Giám đốc Trần Thử")
+                                  trich_yeu="Hợp đồng tín dụng Công ty Việt Anh Thử", tac_gia="Giám đốc Trần Thử",
+                                  to_so="7")
         VanBanHoSo.objects.create(ho_so=self.td, stt=2, trich_yeu="Biên bản định giá tài sản",
                                   ngay=datetime.date(2012, 3, 1))
         self.client.force_login(self.luu_tru)
@@ -63,6 +64,20 @@ class TimKiemTest(KhaiThacCoSo):
         # mỗi từ có thể nằm ở hồ sơ hoặc ở văn bản
         self.assertEqual(self.ma_ket_qua(self.tim("tín dụng định giá")), ["KTNQ-HSTD-2012-0001"])
         self.assertEqual(self.ma_ket_qua(self.tim("viet anh dinh gia khong co")), [])
+
+    def test_ghi_ro_dong_muc_luc_va_noi_dat(self):
+        vb = VanBanHoSo.objects.get(stt=1)
+        r = self.tim("viet anh")
+        self.assertContains(r, "Dòng số 1/2")
+        self.assertContains(r, "Tờ số 7")
+        self.assertContains(r, "Lấy tài liệu:")
+        self.assertContains(r, "H-001")  # hộp chứa hồ sơ
+        self.assertContains(r, f"?vb={vb.pk}#vb-{vb.pk}")
+        # trang hồ sơ hiện cả mục lục, tô sáng dòng được chọn
+        r = self.client.get(reverse("ho_so_chi_tiet", args=[self.td.pk]), {"vb": vb.pk})
+        self.assertContains(r, "Mục lục văn bản (2 dòng)")
+        self.assertContains(r, f'id="vb-{vb.pk}" class="vb-chon"')
+        self.assertContains(r, "Biên bản định giá tài sản")
 
     def test_cum_tu_trong_ngoac_kep(self):
         self.assertEqual(self.ma_ket_qua(self.tim('"viet anh"')), ["KTNQ-HSTD-2012-0001"])

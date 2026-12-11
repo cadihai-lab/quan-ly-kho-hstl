@@ -55,6 +55,11 @@
   {% if hs.dot_nhap_kho %}<dt class="col-sm-4">Đợt nhập kho</dt><dd class="col-sm-8"><a href="{% url 'nhap_kho_chi_tiet' hs.dot_nhap_kho.pk %}">Số {{ hs.dot_nhap_kho.pk }}</a></dd>{% endif %}
   {% if hs.ghi_chu %}<dt class="col-sm-4">Ghi chú</dt><dd class="col-sm-8">{{ hs.ghi_chu|linebreaksbr }}</dd>{% endif %}
 </dl>
+{% if muc_luc %}<h2 class="h6" id="muc-luc">Mục lục văn bản ({{ muc_luc|length }} dòng)</h2>
+<div class="table-responsive bg-white rounded mb-3"><table class="table table-sm small mb-0 align-top">
+<thead><tr><th>Số TT</th><th>Số, ký hiệu</th><th>Ngày</th><th>Trích yếu nội dung</th><th>Tác giả</th><th>Tờ số</th><th>Ghi chú</th></tr></thead><tbody>
+{% for v in muc_luc %}<tr id="vb-{{ v.pk }}"{% if v.pk == vb_chon %} class="vb-chon" aria-current="true"{% endif %}><td>{{ v.stt }}</td><td>{{ v.so_ky_hieu }}</td><td class="text-nowrap">{{ v.ngay|date:"d/m/Y" }}</td><td>{{ v.trich_yeu }}</td><td>{{ v.tac_gia }}</td><td>{{ v.to_so }}</td><td>{{ v.ghi_chu }}</td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
 {% if hs.nguon == 'DU_LIEU_CU' %}
 <h2 class="h6">Nguyên văn sổ cũ</h2>
 <dl class="row bg-white p-3 rounded small">

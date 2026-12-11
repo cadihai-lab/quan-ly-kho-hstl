@@ -1,0 +1,10 @@
+{# Văn bản trong mục lục (M02) khớp từ khóa, dưới tiêu đề hồ sơ trong kết quả tìm: dòng số mấy của mục lục, tờ số, và hồ sơ đó đang nằm ở đâu (yêu cầu 11/12/2026). #}
+<div class="ds-vb-khop">
+  <div class="ds-vb-dau">Tìm thấy trong mục lục văn bản của hồ sơ này</div>
+  <ul>{% for vb in h.van_ban_khop %}
+  <li><a class="ds-vb-lien-ket" href="{% url 'ho_so_chi_tiet' h.pk %}?vb={{ vb.pk }}#vb-{{ vb.pk }}" title="Mở hồ sơ, tô sáng dòng này trong mục lục">
+    <span class="ds-vb-dong">Dòng số {{ vb.stt }}{% if h.so_dong_muc_luc %}/{{ h.so_dong_muc_luc }}{% endif %}</span>{% if vb.to_so %} <span class="ds-vb-to">Tờ số {{ vb.to_so }}</span>{% endif %}
+    {% if vb.so_ky_hieu %}<span class="ds-ma">{{ vb.so_ky_hieu }}</span> · {% endif %}{% if vb.ngay %}{{ vb.ngay|date:"d/m/Y" }} · {% endif %}{{ vb.trich_yeu|truncatechars:140 }}{% if vb.tac_gia %} <span class="text-muted">({{ vb.tac_gia|truncatechars:60 }})</span>{% endif %}</a></li>{% endfor %}
+  {% if h.so_van_ban_khop > h.van_ban_khop|length %}<li class="text-muted">Tổng cộng {{ h.so_van_ban_khop }} dòng khớp, mở hồ sơ để xem hết</li>{% endif %}</ul>
+  <div class="ds-vb-noi"><b>Lấy tài liệu:</b> hồ sơ <span class="ds-ma">{{ h.ma|default:"(chưa có mã)" }}</span>{% if h.ho_so_so %} (hồ sơ số {{ h.phong.so }}/{{ h.ho_so_so }}){% endif %}{% if h.noi_dat %} · {{ h.noi_dat }}{% elif h.so_cu_vi_tri %} · theo sổ cũ: {{ h.so_cu_vi_tri }}{% else %} · chưa có nơi đặt trong kho{% endif %}</div>
+</div>
