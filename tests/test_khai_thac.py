@@ -61,7 +61,7 @@ class KhaiThacCoSo(CoSo):
 class TraCuuTest(KhaiThacCoSo):
     def test_tim_khong_dau_va_loc(self):
         self.client.force_login(self.luu_tru)
-        r = self.client.get(reverse("ho_so_ds"), {"q": "hs-1"})
+        r = self.client.get(reverse("ho_so_ds"), {"q": "hs-1", "trang_thai": "TRONG_KHO"})
         self.assertEqual(r.context["trang"].paginator.count, 1)
         r = self.client.get(reverse("ho_so_ds"), {"q": "HỒ SƠ"})
         self.assertEqual(r.context["trang"].paginator.count, 2)

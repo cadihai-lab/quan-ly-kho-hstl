@@ -57,7 +57,7 @@ class TimKiemTest(KhaiThacCoSo):
         r = self.tim("viet anh")
         self.assertEqual(self.ma_ket_qua(r), ["KTNQ-HSTD-2012-0001"])
         self.assertContains(r, "123/HĐTD")
-        self.assertContains(r, "Hợp đồng tín dụng Công ty Việt Anh Thử")
+        self.assertContains(r, "Hợp đồng tín dụng Công ty <mark>Việt</mark> <mark>Anh</mark> Thử")
         self.assertNotContains(r, "Biên bản định giá tài sản")  # chỉ hiện văn bản khớp
         self.assertEqual(self.ma_ket_qua(self.tim("123/hđtd")), ["KTNQ-HSTD-2012-0001"])
         self.assertEqual(self.ma_ket_qua(self.tim("tran thu")), ["KTNQ-HSTD-2012-0001"])  # tác giả
@@ -132,3 +132,47 @@ class TimKiemTest(KhaiThacCoSo):
         r = self.tim("")
         self.assertNotContains(r, "{#")
         self.assertContains(r, 'id="bt-noi-dat"')
+
+
+class TimChinhXacTest(TimKiemTest):
+    """Cải tiến A+B+C (anh Long chọn 11/12/2026): đầu từ, xếp điểm, tô đậm, hiểu mã phòng / vị trí / năm."""
+
+    def test_khop_dau_tu(self):
+        HoSo.objects.create(don_vi=self.kt, ma="ZZ-2", tieu_de="Hồ sơ thanh toán Khánh Hòa", hop=self.hop,
+                            trang_thai=HoSo.TrangThai.TRONG_KHO)
+        self.assertEqual(self.ma_ket_qua(self.tim("anh", trang_thai="TRONG_KHO")), ["KTNQ-HSTD-2012-0001"])
+        self.assertEqual(self.ma_ket_qua(self.tim("khan", trang_thai="TRONG_KHO")), ["ZZ-2"])  # đầu từ vẫn khớp
+        self.assertEqual(self.ma_ket_qua(self.tim("hstd", trang_thai="TRONG_KHO")), ["KTNQ-HSTD-2012-0001"])
+
+    def test_dung_ma_mo_thang(self):
+        r = self.tim("ktnq-hstd-2012-0001")
+        self.assertRedirects(r, reverse("ho_so_chi_tiet", args=[self.td.pk]))
+
+    def test_xep_diem_va_to_dam(self):
+        a = HoSo.objects.create(don_vi=self.kt, ma="ZZ-3", tieu_de="Biên bản họp", ghi_chu="Có nhắc Việt Anh",
+                                hop=self.hop, trang_thai=HoSo.TrangThai.TRONG_KHO, thoi_gian_ket_thuc="2020")
+        b = HoSo.objects.create(don_vi=self.kt, ma="ZZ-4", tieu_de="Công ty Việt Anh vay vốn", hop=self.hop,
+                                trang_thai=HoSo.TrangThai.TRONG_KHO, thoi_gian_ket_thuc="2001")
+        # tiêu đề có nguyên cụm > chỉ ghi chú > chỉ mục lục văn bản (dù năm mới hơn)
+        self.assertEqual(self.ma_ket_qua(self.tim("viet anh")), [b.ma, a.ma, "KTNQ-HSTD-2012-0001"])
+        self.assertContains(self.tim("viet anh"), "Công ty <mark>Việt</mark> <mark>Anh</mark> vay vốn")
+
+    def test_hieu_ma_phong_vi_tri_nam(self):
+        r = self.tim("ktnq tín dụng")
+        self.assertEqual(self.ma_ket_qua(r), ["KTNQ-HSTD-2012-0001"])
+        self.assertContains(r, "Đơn vị: Phòng Kế toán ngân quỹ")
+        self.assertContains(r, "?q=t%C3%ADn+d%E1%BB%A5ng")  # bỏ nhãn phòng thì giữ phần còn lại
+        # hồ sơ phòng Tổng hợp cũng chứa "hồ sơ" nhưng bị lọc theo phòng
+        self.assertEqual(sorted(self.ma_ket_qua(self.tim("th ho so"))), ["HS-0", "HS-1"])
+        r = self.tim("k1-n1 2025")  # mã tầng kệ + năm
+        self.assertEqual(len(self.ma_ket_qua(r)), 2)
+        self.assertContains(r, "Vị trí: K1-N1")
+        self.assertContains(r, "Năm 2025")
+        self.assertEqual(sorted(self.ma_ket_qua(self.tim("h-001 2012"))), ["KTNQ-CTKT-2012-0050", "KTNQ-HSTD-2012-0001"])
+        # trong ngoặc kép thì không hiểu thành mã
+        self.assertEqual(sorted(self.ma_ket_qua(self.tim('"ktnq"'))), ["KTNQ-CTKT-2012-0050", "KTNQ-HSTD-2012-0001"])
+        self.assertNotContains(self.tim('"ktnq"'), "Đơn vị: Phòng Kế toán")
+
+    def test_to_dam_giu_dau(self):
+        self.assertEqual(tim_kiem.to_dam("Nguyễn Thị Ánh, Khánh", ["anh"]), "Nguyễn Thị <mark>Ánh</mark>, Khánh")
+        self.assertEqual(tim_kiem.to_dam("<b>Đà</b>", ["da"]), "&lt;b&gt;<mark>Đà</mark>&lt;/b&gt;")

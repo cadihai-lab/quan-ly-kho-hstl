@@ -470,6 +470,12 @@ a.bd-cot-muc { text-decoration: none; cursor: pointer; } a.bd-cot-muc:hover .bd-
 .ds-vb-dong { background: var(--mau-chinh); color: #fff; }
 .ds-vb-to { background: #E3E6EA; }
 .ds-vb-noi { padding-top: .25rem; border-top: 1px dashed #D5D9DF; }
+/* Tìm kiếm: nhãn cách hệ thống hiểu từ khóa (phòng, vị trí, năm…), bấm để bỏ; từ khóa tô đậm trong kết quả. */
+.nhan-tim { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: -.25rem 0 .75rem; font-size: .85rem; }
+.nhan-tim-muc { display: inline-flex; gap: .35rem; align-items: center; padding: .15rem .6rem; border-radius: 999px;
+  background: var(--mau-chinh-nhat); color: var(--mau-chinh); text-decoration: none; font-weight: 600; }
+.nhan-tim-muc:hover { background: var(--mau-chinh); color: #fff; }
+.ds-tieu-de mark, .ds-ma mark, .ds-vb-khop mark { padding: 0 .1em; border-radius: 3px; background: #FFE58A; color: inherit; }
 tr.vb-chon > td { background: #FFF6CC !important; }
 /* Nơi đặt hồ sơ: mã vị trí đậm, từng cấp ghi rõ (Kho / Tầng nhà / Dãy / Kệ / Tầng kệ). */
 .nd-gon { display: inline-block; max-width: 100%; padding: .3rem .55rem; border-radius: 8px; background: var(--mau-chinh-nhat);

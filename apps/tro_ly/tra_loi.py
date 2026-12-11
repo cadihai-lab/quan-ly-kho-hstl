@@ -214,12 +214,13 @@ def _tra_ma_ho_so(user, ch):
             nut.append({"nhan": "Xem trên sơ đồ kho", "url": f"{reverse('kho_ds')}?{urlencode({'tim': h.ma})}"})
         return _kq(dong, nut=nut, loai="ho_so")
     # Không khớp đúng: thử tìm gần đúng theo từ khóa.
-    qs2, _ = _loc(user, {"q": ch.ma[0]})
+    # Ngoặc kép: tìm như chữ, không hiểu thành mã phòng / vị trí / hộp (mã vị trí do _tra_ma_vi_tri trả lời).
+    qs2, _ = _loc(user, {"q": f'"{ch.ma[0]}"'})
     n = qs2.count()
     if n:
         return _kq([f"Không có hồ sơ mang đúng mã {ch.ma[0]}, nhưng có {_so(n)} hồ sơ chứa chuỗi này."],
                    ds=[_dong_ho_so(h) for h in qs2.select_related("don_vi")[:TOI_DA_DONG]],
-                   nut=[{"nhan": "Xem tất cả", "url": f"{reverse('ho_so_ds')}?{urlencode({'q': ch.ma[0]})}"}],
+                   nut=[{"nhan": "Xem tất cả", "url": f"{reverse('ho_so_ds')}?{urlencode({'q': f'"{ch.ma[0]}"'})}"}],
                    loai="ho_so")
     return None
 

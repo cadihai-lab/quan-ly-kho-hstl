@@ -97,3 +97,11 @@ def cac_cap_noi_dat(context, vi_tri):
         ds.append(_cap_vi_tri(loai, ten))
         nut = cha
     return list(reversed(ds))
+
+
+@register.filter
+def to_dam(van_ban, cac_chu):
+    """Tô đậm (<mark>) các từ khóa tìm kiếm trong văn bản, so không dấu, theo đầu từ (apps.ho_so.tim_kiem)."""
+    from apps.ho_so.tim_kiem import to_dam as _to_dam
+
+    return _to_dam(van_ban, cac_chu or [])
