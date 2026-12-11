@@ -244,7 +244,10 @@ def ho_so_chi_tiet(request, pk):
         doi_noi_dat = {"hop": ds_hop.filter(vi_tri__kho_id=kho_id).select_related("vi_tri").order_by("ma"),
                        "tang": ds_tang.filter(kho_id=kho_id).order_by("ma")}
     sua_thoi_han = co_quyen(u, QH.TIEP_NHAN) and thoi_han.ly_do_khong_sua(hs) is None
+    vb_chon = request.GET.get("vb", "")
     return render(request, "ho_so/ho_so_chi_tiet.html", {"hs": hs, "sua_duoc": _sua_duoc(u, hs),
+                                                         "muc_luc": list(hs.van_ban.order_by("stt", "id")),
+                                                         "vb_chon": int(vb_chon) if vb_chon.isdigit() else None,
                                                          "lich_su": lich_su, "dang_dung": dang_dung,
                                                          "xet_huy": xet_huy, "doi_noi_dat": doi_noi_dat,
                                                          "de_xuat": _thong_tin_de_xuat_xoa(u, hs),
