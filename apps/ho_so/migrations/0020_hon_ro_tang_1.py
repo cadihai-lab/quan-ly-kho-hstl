@@ -2,7 +2,7 @@
 
 Dữ liệu: du_lieu/hon_ro_tang1_11122026.json (lập từ các dòng "Kho Hòn Rớ – tầng 1" của TONG_HOP_KET_QUA_2006-2024.xlsx).
 Phân phòng theo người dùng xác nhận 11/12/2026: tín dụng doanh nghiệp, TTQT, tỷ giá -> KHDN; tín dụng cá nhân, hồ sơ
-thẻ -> KHCN; kế hoạch, báo cáo, xử lý rủi ro -> KHQLRR; kiểm tra giám sát -> KTGS; tổ chức cán bộ, hành chính,
+thẻ -> KHCN; kế hoạch, báo cáo, xử lý rủi ro -> KHQLRR; kiểm tra giám sát -> KTNB (Phòng Kiểm tra, giám sát nội bộ); tổ chức cán bộ, hành chính,
 công đoàn, nhà khách, xây dựng cơ bản -> TH. Tên khách hàng giữ nguyên trong tiêu đề (người dùng đồng ý 11/12/2026).
 Mỗi dòng một hồ sơ, nguồn "Nhập dữ liệu cũ", đặt thẳng lên tầng kệ, trạng thái "Trong kho".
 Thời hạn: chỉ chứng từ kế toán Nhà khách 20 năm (mục 1203 QĐ 1876); còn lại để trống, gắn "cần rà soát".
@@ -85,6 +85,8 @@ def ap_dung(apps, schema_editor):
         h.ngay_bat_dau_tim, h.ngay_ket_thuc_tim = khoang_ngay_tim(h.thoi_gian_bat_dau, h.thoi_gian_ket_thuc)
         moi.append(h)
         da_co.add((dv.pk, o["ma"].upper()))
+    if not moi:
+        return
     HoSo.objects.bulk_create(moi, batch_size=500)
     dem = {}
     for h in moi:

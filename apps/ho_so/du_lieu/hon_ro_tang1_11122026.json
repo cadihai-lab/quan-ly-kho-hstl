@@ -70,8 +70,8 @@
 "ghi_chu": "1 tập; 1 hộp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 86; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2006, nhóm XIII. HS TỔ CHỨC CÁN BỘ, STT 2"
 },
 {
-"ma": "HR-KTGS-KTGS-2006-0001",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2006-0001",
+"dv": "KTNB",
 "tieu_de": "HS kiểm tra: DK, Bình Tân, K.Vĩnh năm 2006",
 "bd": "01/01/2006",
 "kt": "31/12/2006",
@@ -250,8 +250,8 @@
 "ghi_chu": "1 tập; 1 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 87; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2007, nhóm XIV. HS TỔ CHỨC CÁN BỘ, STT 5"
 },
 {
-"ma": "HR-KTGS-KTGS-2007-0001",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2007-0001",
+"dv": "KTNB",
 "tieu_de": "HS kiểm tra: Bình Tân, K.Vĩnh năm 2007",
 "bd": "01/01/2007",
 "kt": "31/12/2007",
@@ -460,8 +460,8 @@
 "ghi_chu": "1 tập; 1 quyển; Kho Hòn Rớ – tầng 1 – sổ kho tờ 97; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2008, nhóm XV. HS HÀNH CHÍNH, CÔNG VĂN, STT 2"
 },
 {
-"ma": "HR-KTGS-KTGS-2008-0001",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2008-0001",
+"dv": "KTNB",
 "tieu_de": "HS kiểm tra: DK, Bình Tân, K.Vĩnh năm 2008",
 "bd": "01/01/2008",
 "kt": "31/12/2008",
@@ -470,8 +470,8 @@
 "ghi_chu": "1 tập; 1 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 80; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2008, nhóm XVI. HS KIỂM TRA, GIÁM SÁT, STT 1"
 },
 {
-"ma": "HR-KTGS-KTGS-2008-0002",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2008-0002",
+"dv": "KTNB",
 "tieu_de": "BB kiểm tra Cam Lâm năm 2008–2020",
 "bd": "01/01/2008",
 "kt": "31/12/2020",
@@ -480,8 +480,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 82; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2008, nhóm XVI. HS KIỂM TRA, GIÁM SÁT, STT 2"
 },
 {
-"ma": "HR-KTGS-KTGS-2008-0003",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2008-0003",
+"dv": "KTNB",
 "tieu_de": "BC phòng chống tham nhũng năm 2008–2020",
 "bd": "01/01/2008",
 "kt": "31/12/2020",
@@ -720,8 +720,8 @@
 "ghi_chu": "1 tập; Kho Hòn Rớ – tầng 1 – sổ kho tờ 96; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2009, nhóm XI. HS HÀNH CHÍNH, CÔNG VĂN, STT 12"
 },
 {
-"ma": "HR-KTGS-KTGS-2009-0001",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2009-0001",
+"dv": "KTNB",
 "tieu_de": "HS kiểm tra: DK, Bình Tân, K.Vĩnh năm 2009",
 "bd": "01/01/2009",
 "kt": "31/12/2009",
@@ -730,8 +730,8 @@
 "ghi_chu": "1 tập; 1 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 80; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2009, nhóm XII. HS KIỂM TRA, GIÁM SÁT, STT 1"
 },
 {
-"ma": "HR-KTGS-KTGS-2009-0002",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2009-0002",
+"dv": "KTNB",
 "tieu_de": "HS kiểm tra Cam Ranh (2009 + 2012) năm 2009",
 "bd": "01/01/2009",
 "kt": "31/12/2009",
@@ -740,8 +740,8 @@
 "ghi_chu": "1 tập; 1 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 80; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2009, nhóm XII. HS KIỂM TRA, GIÁM SÁT, STT 2"
 },
 {
-"ma": "HR-KTGS-KTGS-2009-0003",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2009-0003",
+"dv": "KTNB",
 "tieu_de": "Báo cáo phòng chống tham nhũng năm 2009–2013",
 "bd": "01/01/2009",
 "kt": "31/12/2013",
@@ -750,8 +750,8 @@
 "ghi_chu": "1 tập; 1 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 80; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2009, nhóm XII. HS KIỂM TRA, GIÁM SÁT, STT 3"
 },
 {
-"ma": "HR-KTGS-KTGS-2009-0004",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2009-0004",
+"dv": "KTNB",
 "tieu_de": "HS liên quan kiểm tra CN Nha Trang năm 2009–2014",
 "bd": "01/01/2009",
 "kt": "31/12/2014",
@@ -990,8 +990,8 @@
 "ghi_chu": "1 tập; Kho Hòn Rớ – tầng 1 – sổ kho tờ 96; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2010, nhóm XVI. HS HÀNH CHÍNH, CÔNG VĂN, STT 13"
 },
 {
-"ma": "HR-KTGS-KTGS-2010-0001",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2010-0001",
+"dv": "KTNB",
 "tieu_de": "HS kiểm tra: DK, PGD Nam NT, K.Vĩnh năm 2010",
 "bd": "01/01/2010",
 "kt": "31/12/2010",
@@ -1000,8 +1000,8 @@
 "ghi_chu": "1 tập; 1 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 80; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2010, nhóm XVII. HS KIỂM TRA, GIÁM SÁT, STT 1"
 },
 {
-"ma": "HR-KTGS-KTGS-2010-0002",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2010-0002",
+"dv": "KTNB",
 "tieu_de": "HS kiểm tra V.Ninh năm 2010",
 "bd": "01/01/2010",
 "kt": "31/12/2010",
@@ -1010,8 +1010,8 @@
 "ghi_chu": "1 tập; 1 cặp; Sổ ghi năm \"2000\", đọc là 2010 (theo thứ tự dòng); Kho Hòn Rớ – tầng 1 – sổ kho tờ 80; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2010, nhóm XVII. HS KIỂM TRA, GIÁM SÁT, STT 2"
 },
 {
-"ma": "HR-KTGS-KTGS-2010-0003",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2010-0003",
+"dv": "KTNB",
 "tieu_de": "BB kiểm tra NHNo năm 2010–2020",
 "bd": "01/01/2010",
 "kt": "31/12/2020",
@@ -1020,8 +1020,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 82; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2010, nhóm XVII. HS KIỂM TRA, GIÁM SÁT, STT 3"
 },
 {
-"ma": "HR-KTGS-KTGS-2010-0004",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2010-0004",
+"dv": "KTNB",
 "tieu_de": "BC khiếu nại, tố cáo, tiếp công dân năm 2010–2020",
 "bd": "01/01/2010",
 "kt": "31/12/2020",
@@ -1260,8 +1260,8 @@
 "ghi_chu": "2 tập; Tháng 3, 4, 7, 10, 11 sổ để trống; Kho Hòn Rớ – tầng 1 – sổ kho tờ 96; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2011, nhóm XIV. HS HÀNH CHÍNH, CÔNG VĂN, STT 9"
 },
 {
-"ma": "HR-KTGS-KTGS-2011-0001",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2011-0001",
+"dv": "KTNB",
 "tieu_de": "HS kiểm tra: DK, Bình Tân, K.Vĩnh năm 2011",
 "bd": "01/01/2011",
 "kt": "31/12/2011",
@@ -1270,8 +1270,8 @@
 "ghi_chu": "1 tập; 1 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 80; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2011, nhóm XV. HS KIỂM TRA, GIÁM SÁT, STT 1"
 },
 {
-"ma": "HR-KTGS-KTGS-2011-0002",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2011-0002",
+"dv": "KTNB",
 "tieu_de": "BC chỉnh sửa sau thanh tra năm 2011–2013",
 "bd": "01/01/2011",
 "kt": "31/12/2013",
@@ -1280,8 +1280,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 80; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2011, nhóm XV. HS KIỂM TRA, GIÁM SÁT, STT 2"
 },
 {
-"ma": "HR-KTGS-KTGS-2011-0003",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2011-0003",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra Hội sở năm 2011–2015",
 "bd": "01/01/2011",
 "kt": "31/12/2015",
@@ -1290,8 +1290,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 81; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2011, nhóm XV. HS KIỂM TRA, GIÁM SÁT, STT 3"
 },
 {
-"ma": "HR-KTGS-KTGS-2011-0004",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2011-0004",
+"dv": "KTNB",
 "tieu_de": "BB kiểm tra NHNN năm 2011–2020",
 "bd": "01/01/2011",
 "kt": "31/12/2020",
@@ -1300,8 +1300,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 82; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2011, nhóm XV. HS KIỂM TRA, GIÁM SÁT, STT 4"
 },
 {
-"ma": "HR-KTGS-KTGS-2011-0005",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2011-0005",
+"dv": "KTNB",
 "tieu_de": "Chương trình, kế hoạch kiểm tra kiểm soát năm 2011–2020",
 "bd": "01/01/2011",
 "kt": "31/12/2020",
@@ -1510,8 +1510,8 @@
 "ghi_chu": "2 tập; 2 quyển; Kho Hòn Rớ – tầng 1 – sổ kho tờ 98; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2012, nhóm XIV. HS HÀNH CHÍNH, CÔNG VĂN, STT 2"
 },
 {
-"ma": "HR-KTGS-KTGS-2012-0001",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2012-0001",
+"dv": "KTNB",
 "tieu_de": "HS kiểm tra: DK, K.Vĩnh, PGD Nam NT, toàn tỉnh năm 2012",
 "bd": "01/01/2012",
 "kt": "31/12/2012",
@@ -1520,8 +1520,8 @@
 "ghi_chu": "1 tập; 1 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 80; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2012, nhóm XV. HS KIỂM TRA, GIÁM SÁT, STT 1"
 },
 {
-"ma": "HR-KTGS-KTGS-2012-0002",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2012-0002",
+"dv": "KTNB",
 "tieu_de": "Tổng hợp báo cáo năm 2012–2020",
 "bd": "01/01/2012",
 "kt": "31/12/2020",
@@ -1830,8 +1830,8 @@
 "ghi_chu": "2 tập; P. Tổng hợp gửi tạm (chưa nhập kho) – chưa nằm trong sổ quản lý kho; Kho Hòn Rớ – tầng 1 – Kệ lẻ – Kệ 2 – Tầng 1; Kho Hòn Rớ – tầng 1 – sổ kho tờ 45; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2013, nhóm XIV. HS XÂY DỰNG CƠ BẢN, TRỤ SỞ, STT 4"
 },
 {
-"ma": "HR-KTGS-KTGS-2013-0001",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2013-0001",
+"dv": "KTNB",
 "tieu_de": "HS kiểm tra: DK, KV, CN Nha Trang, toàn tỉnh năm 2013",
 "bd": "01/01/2013",
 "kt": "31/12/2013",
@@ -2140,8 +2140,8 @@
 "ghi_chu": "1 tập; Tháng 4 sổ để trống; Kho Hòn Rớ – tầng 1 – sổ kho tờ 97; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2014, nhóm XV. HS HÀNH CHÍNH, CÔNG VĂN, STT 12"
 },
 {
-"ma": "HR-KTGS-KTGS-2014-0001",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2014-0001",
+"dv": "KTNB",
 "tieu_de": "HS cung cấp thông tin năm 2014",
 "bd": "01/01/2014",
 "kt": "31/12/2014",
@@ -2150,8 +2150,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 80; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2014, nhóm XVI. HS KIỂM TRA, GIÁM SÁT, STT 1"
 },
 {
-"ma": "HR-KTGS-KTGS-2014-0002",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2014-0002",
+"dv": "KTNB",
 "tieu_de": "BC chỉnh sửa sau thanh tra năm 2014",
 "bd": "01/01/2014",
 "kt": "31/12/2014",
@@ -2160,8 +2160,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 80; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2014, nhóm XVI. HS KIỂM TRA, GIÁM SÁT, STT 2"
 },
 {
-"ma": "HR-KTGS-KTGS-2014-0003",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2014-0003",
+"dv": "KTNB",
 "tieu_de": "HS kiểm tra: DK, Nam NT, KV năm 2014",
 "bd": "01/01/2014",
 "kt": "31/12/2014",
@@ -2170,8 +2170,8 @@
 "ghi_chu": "1 tập; 1 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 80; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2014, nhóm XVI. HS KIỂM TRA, GIÁM SÁT, STT 3"
 },
 {
-"ma": "HR-KTGS-KTGS-2014-0004",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2014-0004",
+"dv": "KTNB",
 "tieu_de": "BC phòng chống tham nhũng năm 2014–2016",
 "bd": "01/01/2014",
 "kt": "31/12/2016",
@@ -2510,8 +2510,8 @@
 "ghi_chu": "2 tập; Kho Hòn Rớ – tầng 1 – sổ kho tờ 97; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2015, nhóm XVI. HS HÀNH CHÍNH, CÔNG VĂN, STT 7"
 },
 {
-"ma": "HR-KTGS-KTGS-2015-0001",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2015-0001",
+"dv": "KTNB",
 "tieu_de": "BC chỉnh sửa sau thanh tra năm 2015",
 "bd": "01/01/2015",
 "kt": "31/12/2015",
@@ -2520,8 +2520,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 81; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2015, nhóm XVII. HS KIỂM TRA, GIÁM SÁT, STT 1"
 },
 {
-"ma": "HR-KTGS-KTGS-2015-0002",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2015-0002",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra toàn tỉnh (hoạt động và tăng trưởng?), Nam NT, DK, KV năm 2015",
 "bd": "01/01/2015",
 "kt": "31/12/2015",
@@ -2530,8 +2530,8 @@
 "ghi_chu": "1 tập; 1 cặp; đọc chưa chắc; Kho Hòn Rớ – tầng 1 – sổ kho tờ 81; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2015, nhóm XVII. HS KIỂM TRA, GIÁM SÁT, STT 2"
 },
 {
-"ma": "HR-KTGS-KTGS-2015-0003",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2015-0003",
+"dv": "KTNB",
 "tieu_de": "HS cung cấp thông tin năm 2015–2016",
 "bd": "01/01/2015",
 "kt": "31/12/2016",
@@ -2540,8 +2540,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 81; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2015, nhóm XVII. HS KIỂM TRA, GIÁM SÁT, STT 3"
 },
 {
-"ma": "HR-KTGS-KTGS-2015-0004",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2015-0004",
+"dv": "KTNB",
 "tieu_de": "BC phòng chống tham nhũng năm 2015–2020",
 "bd": "01/01/2015",
 "kt": "31/12/2020",
@@ -2550,8 +2550,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 82; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2015, nhóm XVII. HS KIỂM TRA, GIÁM SÁT, STT 4"
 },
 {
-"ma": "HR-KTGS-KTGS-2015-0005",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2015-0005",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra nghiệp vụ V.Thọ năm 2015–2020",
 "bd": "01/01/2015",
 "kt": "31/12/2020",
@@ -2560,8 +2560,8 @@
 "ghi_chu": "1 tập; 1 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 82; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2015, nhóm XVII. HS KIỂM TRA, GIÁM SÁT, STT 5"
 },
 {
-"ma": "HR-KTGS-KTGS-2015-0006",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2015-0006",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra nghiệp vụ Chợ Xóm Mới năm 2015–2020",
 "bd": "01/01/2015",
 "kt": "31/12/2020",
@@ -3080,8 +3080,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 89; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2016, nhóm XVIII. HS TỔ CHỨC CÁN BỘ, STT 8"
 },
 {
-"ma": "HR-KTGS-KTGS-2016-0001",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2016-0001",
+"dv": "KTNB",
 "tieu_de": "HS kiểm tra Nam NT, DK, K.Vĩnh năm 2016",
 "bd": "01/01/2016",
 "kt": "31/12/2016",
@@ -3090,8 +3090,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 81; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2016, nhóm XX. HS KIỂM TRA, GIÁM SÁT, STT 1"
 },
 {
-"ma": "HR-KTGS-KTGS-2016-0002",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2016-0002",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra N.Hòa năm 2016",
 "bd": "01/01/2016",
 "kt": "31/12/2016",
@@ -3100,8 +3100,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 81; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2016, nhóm XX. HS KIỂM TRA, GIÁM SÁT, STT 2"
 },
 {
-"ma": "HR-KTGS-KTGS-2016-0003",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2016-0003",
+"dv": "KTNB",
 "tieu_de": "BC VB 5996, QĐ 450, xử lý cán bộ liên quan KH vay (DK) năm 2016",
 "bd": "01/01/2016",
 "kt": "31/12/2016",
@@ -3110,8 +3110,8 @@
 "ghi_chu": "1 tập; 1 cặp; tên KH đọc chưa rõ; Kho Hòn Rớ – tầng 1 – sổ kho tờ 81; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2016, nhóm XX. HS KIỂM TRA, GIÁM SÁT, STT 3"
 },
 {
-"ma": "HR-KTGS-KTGS-2016-0004",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2016-0004",
+"dv": "KTNB",
 "tieu_de": "BC chỉnh sửa sau thanh tra năm 2016–2017",
 "bd": "01/01/2016",
 "kt": "31/12/2017",
@@ -3120,8 +3120,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 81; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2016, nhóm XX. HS KIỂM TRA, GIÁM SÁT, STT 4"
 },
 {
-"ma": "HR-KTGS-KTGS-2016-0005",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2016-0005",
+"dv": "KTNB",
 "tieu_de": "HS kiểm tra CN Nha Trang năm 2016–2019",
 "bd": "01/01/2016",
 "kt": "31/12/2019",
@@ -3130,8 +3130,8 @@
 "ghi_chu": "1 tập; 1 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 82; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2016, nhóm XX. HS KIỂM TRA, GIÁM SÁT, STT 5"
 },
 {
-"ma": "HR-KTGS-KTGS-2016-0006",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2016-0006",
+"dv": "KTNB",
 "tieu_de": "HS kiểm tra V.Hiệp năm 2016–2019",
 "bd": "01/01/2016",
 "kt": "31/12/2019",
@@ -3140,8 +3140,8 @@
 "ghi_chu": "1 tập; 1 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 82; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2016, nhóm XX. HS KIỂM TRA, GIÁM SÁT, STT 6"
 },
 {
-"ma": "HR-KTGS-KTGS-2016-0007",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2016-0007",
+"dv": "KTNB",
 "tieu_de": "HS kiểm tra Cam Ranh năm 2016–2019",
 "bd": "01/01/2016",
 "kt": "31/12/2019",
@@ -3150,8 +3150,8 @@
 "ghi_chu": "1 tập; 1 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 82; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2016, nhóm XX. HS KIỂM TRA, GIÁM SÁT, STT 7"
 },
 {
-"ma": "HR-KTGS-KTGS-2016-0008",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2016-0008",
+"dv": "KTNB",
 "tieu_de": "HS kiểm tra V.Ninh năm 2016–2019",
 "bd": "01/01/2016",
 "kt": "31/12/2019",
@@ -3160,8 +3160,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 82; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2016, nhóm XX. HS KIỂM TRA, GIÁM SÁT, STT 8"
 },
 {
-"ma": "HR-KTGS-KTGS-2016-0009",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2016-0009",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra Hội sở năm 2016–2020",
 "bd": "01/01/2016",
 "kt": "31/12/2020",
@@ -3690,8 +3690,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 89; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2017, nhóm XVIII. HS TỔ CHỨC CÁN BỘ, STT 10"
 },
 {
-"ma": "HR-KTGS-KTGS-2017-0001",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2017-0001",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra thu 4711 – CN K.Sơn năm 2017",
 "bd": "01/01/2017",
 "kt": "31/12/2017",
@@ -3700,8 +3700,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 81; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2017, nhóm XX. HS KIỂM TRA, GIÁM SÁT, STT 1"
 },
 {
-"ma": "HR-KTGS-KTGS-2017-0002",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2017-0002",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra N.Hòa năm 2017",
 "bd": "01/01/2017",
 "kt": "31/12/2017",
@@ -3710,8 +3710,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 81; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2017, nhóm XX. HS KIỂM TRA, GIÁM SÁT, STT 2"
 },
 {
-"ma": "HR-KTGS-KTGS-2017-0003",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2017-0003",
+"dv": "KTNB",
 "tieu_de": "HS cung cấp thông tin năm 2017",
 "bd": "01/01/2017",
 "kt": "31/12/2017",
@@ -3720,8 +3720,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 81; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2017, nhóm XX. HS KIỂM TRA, GIÁM SÁT, STT 3"
 },
 {
-"ma": "HR-KTGS-KTGS-2017-0004",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2017-0004",
+"dv": "KTNB",
 "tieu_de": "HS kiểm tra DK, Nam NT, K.Vĩnh năm 2017",
 "bd": "01/01/2017",
 "kt": "31/12/2017",
@@ -4050,8 +4050,8 @@
 "ghi_chu": "4 tập; 4 cặp; Của Bộ phận Kinh doanh ngoại hối (BP KDNH); Kho Hòn Rớ – tầng 1 – sổ kho tờ 56 (tiếp); Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2018, nhóm XIV. HS TTQT, TỶ GIÁ, STT 4"
 },
 {
-"ma": "HR-KTGS-KTGS-2018-0001",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2018-0001",
+"dv": "KTNB",
 "tieu_de": "HS cung cấp thông tin năm 2018",
 "bd": "01/01/2018",
 "kt": "31/12/2018",
@@ -4060,8 +4060,8 @@
 "ghi_chu": "1 tập; 1 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 81; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2018, nhóm XIX. HS KIỂM TRA, GIÁM SÁT, STT 1"
 },
 {
-"ma": "HR-KTGS-KTGS-2018-0002",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2018-0002",
+"dv": "KTNB",
 "tieu_de": "HS kiểm tra DK, Nam NT, K.Vĩnh năm 2018",
 "bd": "01/01/2018",
 "kt": "31/12/2018",
@@ -4070,8 +4070,8 @@
 "ghi_chu": "1 tập; 1 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 81; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2018, nhóm XIX. HS KIỂM TRA, GIÁM SÁT, STT 2"
 },
 {
-"ma": "HR-KTGS-KTGS-2018-0003",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2018-0003",
+"dv": "KTNB",
 "tieu_de": "HS kiểm tra N.Hòa năm 2018",
 "bd": "01/01/2018",
 "kt": "31/12/2018",
@@ -4080,8 +4080,8 @@
 "ghi_chu": "1 tập; 1 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 81; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2018, nhóm XIX. HS KIỂM TRA, GIÁM SÁT, STT 3"
 },
 {
-"ma": "HR-KTGS-KTGS-2018-0004",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2018-0004",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra đột xuất ATM năm 2018–2019",
 "bd": "01/01/2018",
 "kt": "31/12/2019",
@@ -4090,8 +4090,8 @@
 "ghi_chu": "1 tập; 1 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 81; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2018, nhóm XIX. HS KIỂM TRA, GIÁM SÁT, STT 4"
 },
 {
-"ma": "HR-KTGS-KTGS-2018-0005",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2018-0005",
+"dv": "KTNB",
 "tieu_de": "BC chỉnh sửa sau thanh tra năm 2018–2020",
 "bd": "01/01/2018",
 "kt": "31/12/2020",
@@ -4820,8 +4820,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 89; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2019, nhóm XVII. HS TỔ CHỨC CÁN BỘ, STT 14"
 },
 {
-"ma": "HR-KTGS-KTGS-2019-0001",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2019-0001",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra chấp hành nghiệp vụ K.Sơn năm 2019",
 "bd": "01/01/2019",
 "kt": "31/12/2019",
@@ -4830,8 +4830,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 81; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2019, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 1"
 },
 {
-"ma": "HR-KTGS-KTGS-2019-0002",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2019-0002",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra Ninh Hòa năm 2019",
 "bd": "01/01/2019",
 "kt": "31/12/2019",
@@ -4840,8 +4840,8 @@
 "ghi_chu": "1 tập; 1 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 81; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2019, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 2"
 },
 {
-"ma": "HR-KTGS-KTGS-2019-0003",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2019-0003",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra DK, Nam NT, K.Vĩnh năm 2019",
 "bd": "01/01/2019",
 "kt": "31/12/2019",
@@ -4850,8 +4850,8 @@
 "ghi_chu": "1 tập; 1 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 81; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2019, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 3"
 },
 {
-"ma": "HR-KTGS-KTGS-2019-0004",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2019-0004",
+"dv": "KTNB",
 "tieu_de": "BC pháp chế năm 2019",
 "bd": "01/01/2019",
 "kt": "31/12/2019",
@@ -4860,8 +4860,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 81; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2019, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 4"
 },
 {
-"ma": "HR-KTGS-KTGS-2019-0005",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2019-0005",
+"dv": "KTNB",
 "tieu_de": "Cung cấp thông tin năm 2019",
 "bd": "01/01/2019",
 "kt": "31/12/2019",
@@ -4870,8 +4870,8 @@
 "ghi_chu": "1 tập; 1 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 81; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2019, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 5"
 },
 {
-"ma": "HR-KTGS-KTGS-2019-0006",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2019-0006",
+"dv": "KTNB",
 "tieu_de": "Kế hoạch tự kiểm tra, BC kết quả tự kiểm tra năm 2019–2022",
 "bd": "01/01/2019",
 "kt": "31/12/2022",
@@ -4880,8 +4880,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 83; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2019, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 6"
 },
 {
-"ma": "HR-KTGS-KTGS-2019-0007",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2019-0007",
+"dv": "KTNB",
 "tieu_de": "Tổng kết kiểm tra HĐKD năm 2019–2022",
 "bd": "01/01/2019",
 "kt": "31/12/2022",
@@ -5540,8 +5540,8 @@
 "ghi_chu": "1 tập; 1 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 90; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2020, nhóm XVII. HS TỔ CHỨC CÁN BỘ, STT 8"
 },
 {
-"ma": "HR-KTGS-KTGS-2020-0001",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2020-0001",
+"dv": "KTNB",
 "tieu_de": "BB kiểm tra điều hành năm 2020",
 "bd": "01/01/2020",
 "kt": "31/12/2020",
@@ -5550,8 +5550,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 82; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2020, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 1"
 },
 {
-"ma": "HR-KTGS-KTGS-2020-0002",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2020-0002",
+"dv": "KTNB",
 "tieu_de": "BC tự kiểm tra năm 2020",
 "bd": "01/01/2020",
 "kt": "31/12/2020",
@@ -5560,8 +5560,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 82; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2020, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 2"
 },
 {
-"ma": "HR-KTGS-KTGS-2020-0003",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2020-0003",
+"dv": "KTNB",
 "tieu_de": "HS kiểm tra V.Ninh năm 2020",
 "bd": "01/01/2020",
 "kt": "31/12/2020",
@@ -5570,8 +5570,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 82; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2020, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 3"
 },
 {
-"ma": "HR-KTGS-KTGS-2020-0004",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2020-0004",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra DK, Nam NT, KV năm 2020",
 "bd": "01/01/2020",
 "kt": "31/12/2020",
@@ -5580,8 +5580,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 82; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2020, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 4"
 },
 {
-"ma": "HR-KTGS-KTGS-2020-0005",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2020-0005",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra Nha Trang, CR, K.Sơn năm 2020",
 "bd": "01/01/2020",
 "kt": "31/12/2020",
@@ -5590,8 +5590,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 82; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2020, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 5"
 },
 {
-"ma": "HR-KTGS-KTGS-2020-0006",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2020-0006",
+"dv": "KTNB",
 "tieu_de": "BC pháp chế năm 2020",
 "bd": "01/01/2020",
 "kt": "31/12/2020",
@@ -5600,8 +5600,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 82; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2020, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 6"
 },
 {
-"ma": "HR-KTGS-KTGS-2020-0007",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2020-0007",
+"dv": "KTNB",
 "tieu_de": "Cung cấp thông tin năm 2020",
 "bd": "01/01/2020",
 "kt": "31/12/2020",
@@ -5610,8 +5610,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 82; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2020, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 7"
 },
 {
-"ma": "HR-KTGS-KTGS-2020-0008",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2020-0008",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra ATM năm 2020",
 "bd": "01/01/2020",
 "kt": "31/12/2020",
@@ -5620,8 +5620,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 82; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2020, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 8"
 },
 {
-"ma": "HR-KTGS-KTGS-2020-0009",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2020-0009",
+"dv": "KTNB",
 "tieu_de": "BC khiếu nại, tố cáo, tiếp công dân năm 2020",
 "bd": "01/01/2020",
 "kt": "31/12/2020",
@@ -6390,8 +6390,8 @@
 "ghi_chu": "5 tập; 5 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 66; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2021, nhóm XVIII. HS HÀNH CHÍNH, CÔNG VĂN, STT 1"
 },
 {
-"ma": "HR-KTGS-KTGS-2021-0001",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2021-0001",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra Hội sở, NT, CR, Nam NT năm 2021",
 "bd": "01/01/2021",
 "kt": "31/12/2021",
@@ -6400,8 +6400,8 @@
 "ghi_chu": "1 tập; 1 cặp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 82; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2021, nhóm XX. HS KIỂM TRA, GIÁM SÁT, STT 1"
 },
 {
-"ma": "HR-KTGS-KTGS-2021-0002",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2021-0002",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra Cam Lâm, V.Thọ, Chợ XM, KS, KV, NN, NH, V.Hiệp năm 2021",
 "bd": "01/01/2021",
 "kt": "31/12/2021",
@@ -6410,8 +6410,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 82; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2021, nhóm XX. HS KIỂM TRA, GIÁM SÁT, STT 2"
 },
 {
-"ma": "HR-KTGS-KTGS-2021-0003",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2021-0003",
+"dv": "KTNB",
 "tieu_de": "BC pháp chế năm 2021",
 "bd": "01/01/2021",
 "kt": "31/12/2021",
@@ -6420,8 +6420,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 82; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2021, nhóm XX. HS KIỂM TRA, GIÁM SÁT, STT 3"
 },
 {
-"ma": "HR-KTGS-KTGS-2021-0004",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2021-0004",
+"dv": "KTNB",
 "tieu_de": "Cung cấp thông tin, KNTC năm 2021",
 "bd": "01/01/2021",
 "kt": "31/12/2021",
@@ -7020,8 +7020,8 @@
 "ghi_chu": "2 tập; 2 hộp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 90; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2022, nhóm XVII. HS TỔ CHỨC CÁN BỘ, STT 9"
 },
 {
-"ma": "HR-KTGS-KTGS-2022-0001",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2022-0001",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra Hội sở, NT, Chợ XM năm 2022",
 "bd": "01/01/2022",
 "kt": "31/12/2022",
@@ -7030,8 +7030,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 83; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2022, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 1"
 },
 {
-"ma": "HR-KTGS-KTGS-2022-0002",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2022-0002",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra Cam Ranh năm 2022",
 "bd": "01/01/2022",
 "kt": "31/12/2022",
@@ -7040,8 +7040,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 83; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2022, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 2"
 },
 {
-"ma": "HR-KTGS-KTGS-2022-0003",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2022-0003",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra KV, DK năm 2022",
 "bd": "01/01/2022",
 "kt": "31/12/2022",
@@ -7050,8 +7050,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 83; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2022, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 3"
 },
 {
-"ma": "HR-KTGS-KTGS-2022-0004",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2022-0004",
+"dv": "KTNB",
 "tieu_de": "BC PCTN, giải quyết KNTC, pháp chế năm 2022",
 "bd": "01/01/2022",
 "kt": "31/12/2022",
@@ -7060,8 +7060,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 83; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2022, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 4"
 },
 {
-"ma": "HR-KTGS-KTGS-2022-0005",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2022-0005",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra CL, V.Hiệp năm 2022",
 "bd": "01/01/2022",
 "kt": "31/12/2022",
@@ -7070,8 +7070,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 83; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2022, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 5"
 },
 {
-"ma": "HR-KTGS-KTGS-2022-0006",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2022-0006",
+"dv": "KTNB",
 "tieu_de": "Vụ án (tên đọc chưa rõ) T1, T2 năm 2022",
 "bd": "01/01/2022",
 "kt": "31/12/2022",
@@ -7080,8 +7080,8 @@
 "ghi_chu": "2 tập; 2 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 83; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2022, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 6"
 },
 {
-"ma": "HR-KTGS-KTGS-2022-0007",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2022-0007",
+"dv": "KTNB",
 "tieu_de": "Cung cấp thông tin năm 2022",
 "bd": "01/01/2022",
 "kt": "31/12/2022",
@@ -7090,8 +7090,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 83; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2022, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 7"
 },
 {
-"ma": "HR-KTGS-KTGS-2022-0008",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2022-0008",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra nghiệp vụ VN, NH, Nam NT, V.Thọ năm 2022",
 "bd": "01/01/2022",
 "kt": "31/12/2022",
@@ -7100,8 +7100,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 83; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2022, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 8"
 },
 {
-"ma": "HR-KTGS-KTGS-2022-0009",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2022-0009",
+"dv": "KTNB",
 "tieu_de": "BC công tác KTKSNB năm 2022",
 "bd": "01/01/2022",
 "kt": "31/12/2022",
@@ -7910,8 +7910,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 92; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2023, nhóm XVII. HS TỔ CHỨC CÁN BỘ, STT 17"
 },
 {
-"ma": "HR-KTGS-KTGS-2023-0001",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2023-0001",
+"dv": "KTNB",
 "tieu_de": "HS kiểm tra V.Ninh năm 2023",
 "bd": "01/01/2023",
 "kt": "31/12/2023",
@@ -7920,8 +7920,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 83; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2023, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 1"
 },
 {
-"ma": "HR-KTGS-KTGS-2023-0002",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2023-0002",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra nghiệp vụ NT, KV năm 2023",
 "bd": "01/01/2023",
 "kt": "31/12/2023",
@@ -7930,8 +7930,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 83; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2023, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 2"
 },
 {
-"ma": "HR-KTGS-KTGS-2023-0003",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2023-0003",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra nghiệp vụ CR, Xóm Mới năm 2023",
 "bd": "01/01/2023",
 "kt": "31/12/2023",
@@ -7940,8 +7940,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 83; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2023, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 3"
 },
 {
-"ma": "HR-KTGS-KTGS-2023-0004",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2023-0004",
+"dv": "KTNB",
 "tieu_de": "Đột xuất ATKQ, chỉnh sửa sai, tự kiểm tra, BC giải quyết KNTC, PCTN năm 2023",
 "bd": "01/01/2023",
 "kt": "31/12/2023",
@@ -7950,8 +7950,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 83; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2023, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 4"
 },
 {
-"ma": "HR-KTGS-KTGS-2023-0005",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2023-0005",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra nghiệp vụ DK, CL, VH, KS năm 2023",
 "bd": "01/01/2023",
 "kt": "31/12/2023",
@@ -7960,8 +7960,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 83; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2023, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 5"
 },
 {
-"ma": "HR-KTGS-KTGS-2023-0006",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2023-0006",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra BHTG, PCRR CNTT, SPDV, KHDN, kiểm tra Hội sở năm 2023",
 "bd": "01/01/2023",
 "kt": "31/12/2023",
@@ -7970,8 +7970,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 83; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2023, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 6"
 },
 {
-"ma": "HR-KTGS-KTGS-2023-0007",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2023-0007",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra V.Thọ năm 2023",
 "bd": "01/01/2023",
 "kt": "31/12/2023",
@@ -7980,8 +7980,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 83; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2023, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 7"
 },
 {
-"ma": "HR-KTGS-KTGS-2023-0008",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2023-0008",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra N.Hòa năm 2023",
 "bd": "01/01/2023",
 "kt": "31/12/2023",
@@ -7990,8 +7990,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 83; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2023, nhóm XVIII. HS KIỂM TRA, GIÁM SÁT, STT 8"
 },
 {
-"ma": "HR-KTGS-KTGS-2023-0009",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2023-0009",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra Nam NT năm 2023",
 "bd": "01/01/2023",
 "kt": "31/12/2023",
@@ -8950,8 +8950,8 @@
 "ghi_chu": "2 tập; Số tập tháng 1, 4, 12 viết đè, đọc là 2; Kho Hòn Rớ – tầng 1 – sổ kho tờ 97; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2024, nhóm XVI. HS HÀNH CHÍNH, CÔNG VĂN, STT 15"
 },
 {
-"ma": "HR-KTGS-KTGS-2024-0001",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2024-0001",
+"dv": "KTNB",
 "tieu_de": "BC giám sát khoản vay mới năm 2024",
 "bd": "01/01/2024",
 "kt": "31/12/2024",
@@ -8960,8 +8960,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 83; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2024, nhóm XVII. HS KIỂM TRA, GIÁM SÁT, STT 1"
 },
 {
-"ma": "HR-KTGS-KTGS-2024-0002",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2024-0002",
+"dv": "KTNB",
 "tieu_de": "BC giám sát dữ liệu trên hệ thống APICAS năm 2024",
 "bd": "01/01/2024",
 "kt": "31/12/2024",
@@ -8970,8 +8970,8 @@
 "ghi_chu": "4 tập; 4 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 83; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2024, nhóm XVII. HS KIỂM TRA, GIÁM SÁT, STT 2"
 },
 {
-"ma": "HR-KTGS-KTGS-2024-0003",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2024-0003",
+"dv": "KTNB",
 "tieu_de": "BC kết quả giám sát năm 2024",
 "bd": "01/01/2024",
 "kt": "31/12/2024",
@@ -8980,8 +8980,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 83; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2024, nhóm XVII. HS KIỂM TRA, GIÁM SÁT, STT 3"
 },
 {
-"ma": "HR-KTGS-KTGS-2024-0004",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2024-0004",
+"dv": "KTNB",
 "tieu_de": "BC giám sát các khoản vay mới năm 2024",
 "bd": "01/01/2024",
 "kt": "31/12/2024",
@@ -8990,8 +8990,8 @@
 "ghi_chu": "1 tập; 1 kẹp; Kho Hòn Rớ – tầng 1 – sổ kho tờ 83; Nguồn: TONG_HOP_KET_QUA_2006-2024.xlsx, sheet 2024, nhóm XVII. HS KIỂM TRA, GIÁM SÁT, STT 4"
 },
 {
-"ma": "HR-KTGS-KTGS-2024-0005",
-"dv": "KTGS",
+"ma": "HR-KTNB-KTGS-2024-0005",
+"dv": "KTNB",
 "tieu_de": "Kiểm tra ATM, ATKQ, chuẩn mực giao dịch KH, giám sát camera năm 2024",
 "bd": "01/01/2024",
 "kt": "31/12/2024",
