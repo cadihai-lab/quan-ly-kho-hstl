@@ -79,7 +79,7 @@ class DoiNoiDatTest(KiemKeCoSo):
         self.client.post(reverse("ho_so_doi_noi_dat", args=[h.pk]), {"noi_den": "k1-n2", "ly_do": "Xếp lại"})
         h.refresh_from_db()
         self.assertEqual(h.vi_tri.ma, "K1-N2")
-        self.assertContains(self.client.get(reverse("ho_so_chi_tiet", args=[h.pk])), "Để rời tại K1-N2")
+        self.assertContains(self.client.get(reverse("ho_so_chi_tiet", args=[h.pk])), '<span class="nd-kieu">Để rời tại</span> <strong class="nd-ma">K1-N2</strong>')
         # người không có quyền nhập kho không đổi được
         self.client.force_login(self.nguoi_dung)
         r = self.client.post(reverse("ho_so_doi_noi_dat", args=[h.pk]), {"noi_den": "H-001", "ly_do": "x"})

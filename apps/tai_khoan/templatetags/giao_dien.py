@@ -51,3 +51,49 @@ def so(gia_tri):
     if isinstance(gia_tri, bool) or not isinstance(gia_tri, int):
         return gia_tri
     return f"{gia_tri:,}".replace(",", ".")
+
+
+# ---- Nơi đặt hồ sơ, ghi rõ từng cấp (Kho / Tầng nhà / Dãy / Kệ / Tầng kệ) ----
+# Tên vị trí do người dùng nhập ("Dãy kệ 12", "Kệ 02 - D12", "Tầng 04 - K02 - D12"); ở đây chỉ bỏ phần
+# " - D12" thừa và chữ đầu trùng với tên cấp, để hiện "Dãy 12", "Kệ 02", "Tầng kệ 04".
+# Tên không theo mẫu thì giữ nguyên.
+import re as _re
+
+_TIEN_TO = {
+    "KHO": ("Kho", r"kho\s+"),
+    "GIA": ("Dãy", r"(dãy\s+kệ|dãy|giá)\s+"),
+    "KE": ("Kệ", r"kệ\s+"),
+    "NGAN": ("Tầng kệ", r"(tầng\s+kệ|tầng|ngăn)\s+"),
+}
+
+
+def _cap_vi_tri(loai, ten):
+    ten_ngan = (ten or "").split(" - ")[0].strip() or (ten or "")
+    if loai == "PHONG":
+        m = _re.match(r"(tầng\s+nhà|phòng)\s+(.+)$", ten_ngan, _re.I)
+        if m:
+            return ("Tầng nhà" if m.group(1).lower().startswith("tầng") else "Phòng"), m.group(2)
+        return "Phòng", ten_ngan
+    nhan, mau = _TIEN_TO.get(loai, ("", ""))
+    m = _re.match(mau + r"(.+)$", ten_ngan, _re.I) if mau else None
+    return nhan, (m.group(m.lastindex) if m else ten_ngan)
+
+
+@register.simple_tag(takes_context=True)
+def cac_cap_noi_dat(context, vi_tri):
+    """Danh sách [(tên cấp, giá trị)] từ Kho xuống vị trí. Cả cây vị trí đọc một lần cho mỗi trang (vài trăm dòng)."""
+    if vi_tri is None:
+        return []
+    cay = context.render_context.get("_cay_vi_tri")
+    if cay is None:
+        from apps.kho.models import ViTri
+        cay = {i: (cha, loai, ten) for i, cha, loai, ten in
+               ViTri.objects.values_list("id", "vi_tri_cha_id", "loai", "ten")}
+        context.render_context["_cay_vi_tri"] = cay
+    ds, nut, da_qua = [], vi_tri.pk, set()
+    while nut in cay and nut not in da_qua:
+        da_qua.add(nut)
+        cha, loai, ten = cay[nut]
+        ds.append(_cap_vi_tri(loai, ten))
+        nut = cha
+    return list(reversed(ds))

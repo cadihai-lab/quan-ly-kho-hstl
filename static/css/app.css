@@ -456,7 +456,36 @@ a.bd-cot-muc { text-decoration: none; cursor: pointer; } a.bd-cot-muc:hover .bd-
 .ds-phu { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .6rem; margin-top: .2rem; font-size: .82rem; color: var(--chu-phu); }
 .ds-phu:empty { display: none; }
 .ds-ma { font-family: SFMono-Regular, Consolas, "Liberation Mono", monospace; font-size: .8rem; color: #3D434B; }
-.ds-noi-dat { font-size: .8rem; color: var(--chu-phu); margin-top: .25rem; }
+.ds-noi-dat { margin-top: .35rem; }
+/* Nơi đặt hồ sơ: mã vị trí đậm, từng cấp ghi rõ (Kho / Tầng nhà / Dãy / Kệ / Tầng kệ). */
+.nd-gon { display: inline-block; max-width: 100%; padding: .3rem .55rem; border-radius: 8px; background: var(--mau-chinh-nhat);
+  border-left: 3px solid var(--mau-chinh); font-size: .82rem; line-height: 1.35; color: #3D434B; }
+.nd-gon-dau { display: flex; align-items: center; gap: .3rem; flex-wrap: wrap; }
+.nd-gon-dau .bt { width: 15px; height: 15px; color: var(--mau-chinh); }
+.nd-ma { font-family: SFMono-Regular, Consolas, "Liberation Mono", monospace; font-weight: 700; color: var(--mau-chinh-dam);
+  white-space: nowrap; letter-spacing: .01em; }
+.nd-gon .nd-ma { font-size: .88rem; }
+.nd-gon-cap { display: flex; flex-wrap: wrap; gap: 0 .3rem; margin-top: .1rem; color: var(--chu-phu); font-size: .78rem; }
+.nd-gon-cap b { color: #1E2329; font-weight: 600; }
+.nd-ngan { color: #A0A6AE; }
+.nd-khoi { display: inline-block; max-width: 100%; padding: .6rem .8rem .7rem; border-radius: var(--bo-goc);
+  background: var(--mau-chinh-nhat); border: 1px solid #EBC7D1; border-left: 4px solid var(--mau-chinh); }
+.nd-khoi-dau { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .4rem; }
+.nd-khoi-dau .bt { width: 20px; height: 20px; color: var(--mau-chinh); }
+.nd-khoi .nd-ma { font-size: 1.15rem; }
+.nd-khoi .nd-ma-phu { font-size: 1rem; }
+.nd-khoi a.nd-ma { text-decoration: underline; text-underline-offset: 3px; }
+.nd-kieu { color: #3D434B; }
+.nd-cap { list-style: none; display: flex; flex-wrap: wrap; align-items: stretch; gap: .35rem .95rem; margin: .5rem 0 0; padding: 0; }
+.nd-cap li { display: flex; flex-direction: column; min-width: 4.2rem; padding: .3rem .6rem; border-radius: 8px; background: #fff;
+  border: 1px solid #E5C3CC; position: relative; }
+.nd-cap li + li::before { content: "›"; position: absolute; left: -.48rem; top: 50%; transform: translate(-50%, -50%);
+  color: var(--mau-chinh); font-weight: 700; }
+.nd-cap .nd-nhan { font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; color: var(--chu-phu); line-height: 1.2; }
+.nd-cap .nd-gt { font-size: 1rem; font-weight: 700; color: #1E2329; line-height: 1.3; white-space: nowrap; }
+.nd-cap li:last-child { background: var(--mau-chinh); border-color: var(--mau-chinh); }
+.nd-cap li:last-child .nd-nhan { color: #F6D5DE; }
+.nd-cap li:last-child .nd-gt { color: #fff; }
 .bang-ds-hs .nhan-tt { white-space: nowrap; }
 @media (min-width: 768px) { .bang-ds-hs .o-tieu { min-width: 20rem; } }
 /* Điện tử: mỗi hồ sơ là một thẻ (bảng 3 cột hẹp làm tiêu đề xuống 8-10 dòng). */

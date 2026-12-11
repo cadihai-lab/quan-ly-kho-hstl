@@ -50,7 +50,7 @@
   <dt class="col-sm-4">Thời gian</dt><dd class="col-sm-8">{{ hs.thoi_gian_bat_dau|default:"?" }} – {{ hs.thoi_gian_ket_thuc|default:"?" }}{% if hs.nam_ket_thuc %} (năm kết thúc {{ hs.nam_ket_thuc }}){% endif %}</dd>
   <dt class="col-sm-4">Số tờ/số trang</dt><dd class="col-sm-8">{{ hs.so_to_trang|default:"–" }} · {{ hs.get_hinh_thuc_display }}{% if hs.so_tap_hien_thi %} · {{ hs.so_tap_hien_thi }}{% endif %}</dd>
   <dt class="col-sm-4">Phông / số quản lý / hồ sơ số</dt><dd class="col-sm-8">{{ hs.phong.so|default:"–" }} / {{ hs.so_quan_ly|default:"–" }} / {{ hs.ho_so_so|default:"–" }}</dd>
-  <dt class="col-sm-4">Nơi đặt</dt><dd class="col-sm-8">{% if hs.hop %}{{ hs.hop.get_loai_display }} số <a href="{% url 'hop_chi_tiet' hs.hop.pk %}">{{ hs.hop.ma }}</a> · {{ hs.hop.vi_tri.ma }}{% elif hs.vi_tri %}Để rời tại {{ hs.vi_tri.ma }} ({{ hs.vi_tri.duong_dan }}){% else %}–{% endif %}</dd>
+  <dt class="col-sm-4">Nơi đặt</dt><dd class="col-sm-8">{% include "ho_so/_noi_dat_khoi.html" %}</dd>
   {% if hs.dot_nop_luu %}<dt class="col-sm-4">Đợt nộp lưu</dt><dd class="col-sm-8"><a href="{% url 'dot_nop_luu_chi_tiet' hs.dot_nop_luu.pk %}">Số {{ hs.dot_nop_luu.pk }}</a></dd>{% endif %}
   {% if hs.dot_nhap_kho %}<dt class="col-sm-4">Đợt nhập kho</dt><dd class="col-sm-8"><a href="{% url 'nhap_kho_chi_tiet' hs.dot_nhap_kho.pk %}">Số {{ hs.dot_nhap_kho.pk }}</a></dd>{% endif %}
   {% if hs.ghi_chu %}<dt class="col-sm-4">Ghi chú</dt><dd class="col-sm-8">{{ hs.ghi_chu|linebreaksbr }}</dd>{% endif %}
