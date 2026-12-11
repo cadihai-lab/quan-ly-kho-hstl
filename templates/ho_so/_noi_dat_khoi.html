@@ -1,0 +1,6 @@
+{% load giao_dien %}{# Nơi đặt hồ sơ ở trang chi tiết: khối nổi bật, mã vị trí đậm, từng cấp Kho / Tầng nhà / Dãy / Kệ / Tầng kệ ghi rõ. #}{% if hs.hop %}{% cac_cap_noi_dat hs.hop.vi_tri as cap %}{% elif hs.vi_tri %}{% cac_cap_noi_dat hs.vi_tri as cap %}{% endif %}{% if hs.hop or hs.vi_tri %}<div class="nd-khoi">
+<div class="nd-khoi-dau"><svg class="bt" aria-hidden="true"><use href="#bt-noi-dat"/></svg>
+{% if hs.hop %}<span class="nd-kieu">Trong {{ hs.hop.get_loai_display|lower }} số</span> <a class="nd-ma" href="{% url 'hop_chi_tiet' hs.hop.pk %}">{{ hs.hop.ma }}</a> <span class="nd-kieu">tại</span> <strong class="nd-ma nd-ma-phu">{{ hs.hop.vi_tri.ma }}</strong>
+{% else %}<span class="nd-kieu">Để rời tại</span> <strong class="nd-ma">{{ hs.vi_tri.ma }}</strong>{% endif %}</div>
+{% if cap %}<ol class="nd-cap">{% for nhan, gt in cap %}<li><span class="nd-nhan">{{ nhan }}</span><span class="nd-gt">{{ gt }}</span></li>{% endfor %}{% if hs.hop %}<li class="nd-hop"><span class="nd-nhan">{{ hs.hop.get_loai_display }}</span><span class="nd-gt">{{ hs.hop.ma }}</span></li>{% endif %}</ol>{% endif %}
+</div>{% else %}–{% endif %}
