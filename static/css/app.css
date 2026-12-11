@@ -457,6 +457,12 @@ a.bd-cot-muc { text-decoration: none; cursor: pointer; } a.bd-cot-muc:hover .bd-
 .ds-phu:empty { display: none; }
 .ds-ma { font-family: SFMono-Regular, Consolas, "Liberation Mono", monospace; font-size: .8rem; color: #3D434B; }
 .ds-noi-dat { margin-top: .35rem; }
+/* Dòng mục lục văn bản (M02) khớp từ khóa, hiện dưới tiêu đề hồ sơ trong kết quả tìm. */
+.ds-vb-khop { list-style: none; margin: .35rem 0 0; padding: .25rem .5rem; border-left: 3px solid #C9CED6; background: #F6F7F9;
+  border-radius: 6px; font-size: .8rem; line-height: 1.4; color: #3D434B; }
+.ds-vb-khop li + li { margin-top: .15rem; }
+.ds-vb-nhan { display: inline-block; padding: 0 .35rem; margin-right: .2rem; border-radius: 4px; background: #E3E6EA;
+  font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; }
 /* Nơi đặt hồ sơ: mã vị trí đậm, từng cấp ghi rõ (Kho / Tầng nhà / Dãy / Kệ / Tầng kệ). */
 .nd-gon { display: inline-block; max-width: 100%; padding: .3rem .55rem; border-radius: 8px; background: var(--mau-chinh-nhat);
   border-left: 3px solid var(--mau-chinh); font-size: .82rem; line-height: 1.35; color: #3D434B; }

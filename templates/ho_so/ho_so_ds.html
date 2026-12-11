@@ -16,7 +16,7 @@
     <div class="col-12 col-lg">
       <div class="input-group">
         <span class="input-group-text bg-white"><svg class="bt" aria-hidden="true"><use href="#bt-tim"/></svg></span>
-        <input class="form-control border-start-0 ps-0" type="search" name="q" value="{{ v.q }}" placeholder="Mã, tiêu đề, số ký hiệu, hồ sơ số…" title="Gõ có dấu hoặc không dấu: mã hồ sơ, tiêu đề, số ký hiệu danh mục, hồ sơ số" aria-label="Từ khóa: mã hồ sơ, tiêu đề, số ký hiệu danh mục, hồ sơ số" data-quet-qr data-quet-qr-gon>
+        <input class="form-control border-start-0 ps-0" type="search" name="q" value="{{ v.q }}" placeholder="Mã, tiêu đề, văn bản trong hồ sơ, ngày 15/03/2012…" title="Gõ có dấu hoặc không dấu. Tìm trong mã, tiêu đề, ghi chú hồ sơ và mục lục văn bản (số ký hiệu, trích yếu, tác giả). Gõ ngày 15/03/2012 hoặc tháng 03/2012 để tìm theo thời gian. Đặt cụm từ trong ngoặc kép để tìm đúng cụm." aria-label="Từ khóa: mã, tiêu đề, văn bản trong hồ sơ, ngày" data-quet-qr data-quet-qr-gon>
       </div>
     </div>
     <div class="col col-lg-3"><select class="form-select" name="trang_thai" aria-label="Trạng thái"><option value="">Mọi trạng thái</option>
@@ -59,6 +59,7 @@
   <a class="ds-tieu-de stretched-link" id="hs-{{ h.pk }}" href="{% url 'ho_so_chi_tiet' h.pk %}">{{ h.tieu_de }}</a>
   <div class="ds-phu">{% if h.ma %}<span class="ds-ma">{{ h.ma }}</span>{% endif %}{% if h.so_tap_hien_thi %}<span>{{ h.so_tap_hien_thi }}</span>{% endif %}{% if h.can_ra_soat %}<span class="badge text-bg-warning" title="{{ h.can_ra_soat }}">cần rà soát</span>{% endif %}</div>
   <div class="ds-phu d-md-none"><span>{{ h.don_vi.ten }}</span><span>{{ h.nam_ket_thuc|default:"chưa rõ năm" }}</span><span>{{ h.thoi_han_hien_thi|default:"chưa có thời hạn" }}</span></div>
+  {% if h.van_ban_khop %}<ul class="ds-vb-khop" aria-label="Văn bản trong mục lục khớp từ khóa">{% for vb in h.van_ban_khop %}<li><span class="ds-vb-nhan">Văn bản</span>{% if vb.so_ky_hieu %} <span class="ds-ma">{{ vb.so_ky_hieu }}</span>{% endif %}{% if vb.ngay %} · {{ vb.ngay|date:"d/m/Y" }}{% endif %} · {{ vb.trich_yeu|truncatechars:140 }}{% if vb.tac_gia %} <span class="text-muted">({{ vb.tac_gia|truncatechars:60 }})</span>{% endif %}</li>{% endfor %}{% if h.so_van_ban_khop > h.van_ban_khop|length %}<li class="text-muted">Tổng cộng {{ h.so_van_ban_khop }} văn bản khớp, mở hồ sơ để xem hết</li>{% endif %}</ul>{% endif %}
   {% if h.noi_dat %}<div class="ds-noi-dat d-md-none">{% include "ho_so/_noi_dat.html" %}</div>{% endif %}
 </td>
 <td class="o-dv">{{ h.don_vi.ten }}</td>

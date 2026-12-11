@@ -17,7 +17,7 @@ from apps.tai_khoan.models import NguoiDung
 from apps.tai_khoan.phan_quyen import (_pham_vi_cua, co_quyen, don_vi_trong_pham_vi, phan_cong_hieu_luc, tu_choi,
                                        yeu_cau_quyen)
 
-from . import de_xuat_thoi_han, dich_vu, thoi_han
+from . import de_xuat_thoi_han, dich_vu, thoi_han, tim_kiem
 from .doc_so import doc_so
 from .forms import BanQuetForm, DotNhapKhoForm, DotNopLuuForm, HoSoForm, NhapTepHoSoForm, PhongForm
 from .models import ChungTuKetThuc, DotNhapKho, DotNopLuu, HoSo, Phong
@@ -100,16 +100,11 @@ DANG_QUAN_LY = "DANG_QUAN_LY"
 
 def loc_ho_so(qs, g, pham_vi_don_vi):
     """Áp bộ lọc tra cứu từ tham số GET. Trả về (queryset, dict giá trị đã nhận)."""
-    from apps.danh_muc.dich_vu import _khong_dau
-
     v = {k: (g.get(k) or "").strip() for k in ("q", "trang_thai", "ra_soat", "don_vi", "nam_tu", "nam_den",
                                               "thoi_han", "loai", "hop", "phong", "hinh_thuc", "nguon",
                                               "nhap_tu", "nhap_den", "huy_tu", "huy_den")}
-    for tu in _khong_dau(v["q"]).split():
-        dk = Q(tim_kiem__contains=tu) | Q(loai_ho_so__ma=tu)
-        if tu.isdigit():
-            dk |= Q(ho_so_so=int(tu))
-        qs = qs.filter(dk)
+    v["q"] = v["q"][:300]
+    qs, _ = tim_kiem.loc(qs, v["q"])  # mã, tiêu đề, ghi chú, mục lục văn bản, ngày, "cụm từ" (apps.ho_so.tim_kiem)
     if v["trang_thai"] in TT.values:
         qs = qs.filter(trang_thai=v["trang_thai"])
     elif v["trang_thai"] == DANG_QUAN_LY:
@@ -165,11 +160,14 @@ def ho_so_ds(request):
     if ma and request.GET.get("qr") == "1" and (dung := list(qs.filter(ma__iexact=ma)[:2])) and len(dung) == 1:
         return redirect("ho_so_chi_tiet", pk=dung[0].pk)
     qs, v = loc_ho_so(qs, request.GET, pv)
+    tu_khoa = tim_kiem.tach_tu_khoa(v["q"])
+    qs = tim_kiem.xep_hang(qs, tu_khoa)
     ds_don_vi = DonVi.objects.all() if pv is None else DonVi.objects.filter(pk__in=pv)
     so_loc_them = sum(1 for k in ("don_vi", "nam_tu", "nam_den", "thoi_han", "loai", "hop", "phong", "hinh_thuc",
                                   "nguon") if v[k])
     nang_cao = so_loc_them > 0
     trang = Paginator(qs, 50).get_page(request.GET.get("trang"))
+    trang.object_list = tim_kiem.gan_van_ban_khop(trang.object_list, tu_khoa)
     return render(request, "ho_so/ho_so_ds.html", {
         "trang": trang, "v": v, "nang_cao": nang_cao, "so_loc_them": so_loc_them,
         "ds_trang_thai": [(DANG_QUAN_LY, "Đang quản lý (đã nộp lưu, trong kho, chờ hủy)")]
