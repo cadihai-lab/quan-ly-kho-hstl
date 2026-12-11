@@ -15,10 +15,6 @@ jobs:
           DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
           PGOPTIONS: "-c default_transaction_read_only=on"
         run: |
-          psql "$DATABASE_URL" -c "select app, name, applied from django_migrations where app in ('ho_so','kho') order by id desc limit 5" \
-            -c "select id, thoi_gian, hanh_dong, left(mo_ta,120), left(du_lieu_sau::text,400) from nhat_ky_nhatkyhethong order by id desc limit 4" \
-            -c "select d.ma, h.trang_thai, count(*), count(h.vi_tri_id) from ho_so_hoso h join to_chuc_donvi d on d.id=h.don_vi_id where h.ma like 'HR-%' group by 1,2 order by 1,2" \
-            -c "select k.id, k.ma, k.loai, k.kho_id from kho_vitri k where k.ma in ('HR','HR-L1','HR-D01','HR-D01-K01','HR-D01-K01-T01','HR-L1-K01-T01','HR-D04-K01-T01')" \
-            -c "select v.loai, v.con_su_dung, count(*), min(v.ma), max(v.ma), count(distinct v.kho_id) from kho_vitri v where v.ma like 'HR%' group by 1,2" \
-            -c "select v.ma, count(*) from ho_so_hoso h join kho_vitri v on v.id=h.vi_tri_id where v.ma like 'HR-D0_-%' or v.ma like 'HR-L1%' group by 1 order by 1 limit 20" \
-            -c "select id, ma, ten, loai from kho_vitri where loai='KHO'"
+          psql "$DATABASE_URL" -c "select d.id, d.ma, d.ten, d.loai, d.con_hieu_luc, c.ma cha from to_chuc_donvi d left join to_chuc_donvi c on c.id=d.don_vi_cha_id where c.ma='4700' or d.ma in ('KHDN','KHCN','KHQLRR','KTGS','TH','KTNQ','4700') order by d.ma" \
+            -c "select v.ma, v.loai, v.con_su_dung from kho_vitri v where v.ma in ('VH-D01-K03-T01','VH-D01-K02-T01','VH-D03-K04-T03','VH-D03-K04-T05')" \
+            -c "select h.ma, h.tieu_de, v.ma vt, h.trang_thai from ho_so_hoso h left join kho_vitri v on v.id=h.vi_tri_id where h.tieu_de in ('Chứng từ kế toán ngày 02/01/2007','Chứng từ kế toán ngày 02/04/2007','Chứng từ kế toán ngày 01/10/2010')"
