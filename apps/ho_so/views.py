@@ -155,20 +155,24 @@ def ho_so_ds(request):
 
     pv = _pham_vi_xem(request.user)
     qs = ho_so_trong_pham_vi(request.user).select_related("don_vi", "phong", "hop__vi_tri", "vi_tri", "loai_ho_so")
-    # Quét QR dán trên hồ sơ bằng camera (nút quét gửi kèm qr=1): khớp đúng một mã hồ sơ thì mở luôn hồ sơ đó.
+    # Gõ hoặc quét QR đúng nguyên mã hồ sơ (không kèm bộ lọc nào khác): khớp đúng một hồ sơ thì mở thẳng hồ sơ đó.
     ma = (request.GET.get("q") or "").strip()
-    if ma and request.GET.get("qr") == "1" and (dung := list(qs.filter(ma__iexact=ma)[:2])) and len(dung) == 1:
+    if ma and " " not in ma and not any(request.GET.get(k) for k in request.GET if k not in ("q", "qr")) \
+            and len(dung := list(qs.filter(ma__iexact=ma)[:2])) == 1:
         return redirect("ho_so_chi_tiet", pk=dung[0].pk)
     qs, v = loc_ho_so(qs, request.GET, pv)
-    tu_khoa = tim_kiem.tach_tu_khoa(v["q"])
-    qs = tim_kiem.xep_hang(qs, tu_khoa)
+    pt = tim_kiem.phan_tich(v["q"])
+    qs = tim_kiem.xep_hang(qs, pt, v["q"])
     ds_don_vi = DonVi.objects.all() if pv is None else DonVi.objects.filter(pk__in=pv)
     so_loc_them = sum(1 for k in ("don_vi", "nam_tu", "nam_den", "thoi_han", "loai", "hop", "phong", "hinh_thuc",
                                   "nguon") if v[k])
     nang_cao = so_loc_them > 0
     trang = Paginator(qs, 50).get_page(request.GET.get("trang"))
-    trang.object_list = tim_kiem.gan_van_ban_khop(trang.object_list, tu_khoa)
+    trang.object_list = tim_kiem.gan_van_ban_khop(trang.object_list, pt)
     return render(request, "ho_so/ho_so_ds.html", {
+        "tu_khoa": pt.cac_chu,
+        "nhan_tim": [(nhan, urlencode({k: x for k, x in dict(v, q=q_moi).items() if x}))
+                     for nhan, q_moi in pt.nhan()],
         "trang": trang, "v": v, "nang_cao": nang_cao, "so_loc_them": so_loc_them,
         "ds_trang_thai": [(DANG_QUAN_LY, "Đang quản lý (đã nộp lưu, trong kho, chờ hủy)")]
         + [c for c in TT.choices if c[0] != TT.HUY_NHAP],

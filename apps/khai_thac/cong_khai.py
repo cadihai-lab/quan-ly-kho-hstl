@@ -46,13 +46,13 @@ def _chi_noi_bo(view):
 
 
 def _tim(q, nam):
-    from apps.ho_so.tim_kiem import tach_tu_khoa
+    from apps.ho_so.tim_kiem import mau_dau_tu, phan_tich
 
     # Chỉ tìm trên mã và tiêu đề (đúng các trường được hiện), không tìm trong ghi chú hay mục lục văn bản, để người
     # không đăng nhập không dò được thông tin khách hàng ghi ở đó (11/12/2026).
     qs = HoSo.objects.filter(trang_thai__in=HIEN_THI)
-    for tu, _ngay in tach_tu_khoa(q):
-        qs = qs.filter(tim_kiem_cong_khai__contains=tu)
+    for t in phan_tich(q, hieu_ma=False).tu:  # khớp theo đầu từ, như trang Tra cứu hồ sơ
+        qs = qs.filter(tim_kiem_cong_khai__regex=mau_dau_tu(t.chu))
     if nam.isdigit():
         qs = qs.filter(nam_ket_thuc=int(nam))
     return qs.select_related("don_vi").only(

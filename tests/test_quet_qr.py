@@ -39,5 +39,8 @@ class QuetQrHoSoTest(KiemKeCoSo):
         hs = self.hs[1]
         self.assertRedirects(self.client.get(reverse("ho_so_ds"), {"q": hs.ma, "qr": "1"}),
                              reverse("ho_so_chi_tiet", args=[hs.pk]))
-        # Gõ tìm bình thường (không qua nút quét) vẫn ra danh sách
-        self.assertEqual(self.client.get(reverse("ho_so_ds"), {"q": hs.ma}).status_code, 200)
+        # Gõ đúng nguyên mã (không qua nút quét) cũng mở thẳng hồ sơ (anh Long chọn 11/12/2026); kèm bộ lọc khác
+        # hoặc gõ một phần mã thì vẫn ra danh sách.
+        self.assertRedirects(self.client.get(reverse("ho_so_ds"), {"q": hs.ma}), reverse("ho_so_chi_tiet", args=[hs.pk]))
+        self.assertEqual(self.client.get(reverse("ho_so_ds"), {"q": hs.ma, "trang_thai": "TRONG_KHO"}).status_code, 200)
+        self.assertEqual(self.client.get(reverse("ho_so_ds"), {"q": hs.ma[:-1]}).status_code, 200)
