@@ -55,3 +55,26 @@ class QuayLai(CoSo):
         self.client.logout()
         r = self.client.get(reverse("dang_nhap"))
         self.assertNotContains(r, "data-quay-lai")
+
+
+class KhongLoChuThich(CoSo):
+    """Chú thích {# #} của Django chỉ được nằm trên một dòng; xuống dòng là in nguyên văn ra đầu trang."""
+
+    def test_khong_trang_nao_in_chu_thich(self):
+        r = self.client.get(reverse("dang_nhap"))
+        self.assertNotContains(r, "{#")
+        self.assertContains(r, 'id="bt-noi-dat"')
+        self.client.force_login(self.luu_tru)
+        for ten in ("trang_chu", "ho_so_ds", "kho_ds"):
+            r = self.client.get(reverse(ten))
+            self.assertNotContains(r, "{#", msg_prefix=ten)
+            self.assertNotContains(r, "#}", msg_prefix=ten)
+
+    def test_moi_template_chu_thich_mot_dong(self):
+        from pathlib import Path
+
+        from django.conf import settings
+        for tep in Path(settings.BASE_DIR, "templates").rglob("*.html"):
+            for so, dong in enumerate(tep.read_text(encoding="utf-8").splitlines(), 1):
+                if "{#" in dong:
+                    self.assertIn("#}", dong[dong.index("{#"):], f"{tep}:{so} chú thích {{# #}} xuống dòng")
