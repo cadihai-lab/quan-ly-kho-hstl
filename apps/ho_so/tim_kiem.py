@@ -3,8 +3,9 @@
 Yêu cầu của chi nhánh (11/12/2026): tra thông tin khách hàng qua tiêu đề hồ sơ và mục lục văn bản; tìm phải dễ và
 chính xác nhất. Quy tắc:
 - Gõ có dấu hay không dấu đều được. Mỗi từ khớp theo ĐẦU TỪ: "anh" khớp "Anh", "Ánh" nhưng không khớp "Khánh";
-  "nguy" vẫn khớp "Nguyễn". Gõ nhiều từ thì hồ sơ phải có đủ các từ (mỗi từ có thể nằm ở hồ sơ hoặc ở một văn bản
-  trong mục lục của hồ sơ).
+  "nguy" vẫn khớp "Nguyễn". Gõ nhiều từ thì hồ sơ phải có đủ các từ ở chính hồ sơ, hoặc có MỘT dòng mục lục mà mỗi
+  từ nằm ở dòng đó hoặc ở hồ sơ (12/12/2026: không ghép các từ rải ở nhiều dòng khác nhau). Các dòng mục lục khớp
+  hiện theo thứ tự: có nguyên cụm đã gõ > nhiều từ hơn > số thứ tự dòng.
 - "cụm từ" trong ngoặc kép: phải có nguyên cụm, đúng thứ tự, bắt đầu ở đầu một từ. Cụm trong ngoặc không được hiểu
   thành mã phòng hay vị trí.
 - Ngày 15/03/2012 (hoặc 15-03-2012, 15.03.2012), tháng 03/2012, năm 2012: khớp hồ sơ có khoảng thời gian bắt đầu -
@@ -12,7 +13,7 @@ chính xác nhất. Quy tắc:
 - Mã phòng (KTNQ, CR-KTNQ…), mã vị trí kho (HR-D03, VH-D01-K05-T06…) và số hộp/cặp/bìa gõ trong ô tìm được hiểu thành
   bộ lọc (hiện thành nhãn trên trang để bỏ đi được), không so như chữ.
 - Kết quả xếp theo điểm: đúng mã hồ sơ > nguyên cụm trong mã/tiêu đề > đủ từ trong mã/tiêu đề > đủ từ trong hồ sơ
-  (kể cả ghi chú, khoảng thời gian) > chỉ khớp nhờ mục lục văn bản; cùng điểm thì năm kết thúc mới hơn trước.
+  (kể cả ghi chú, khoảng thời gian) > có dòng mục lục chứa nguyên cụm > chỉ khớp nhờ mục lục văn bản; cùng điểm thì năm kết thúc mới hơn trước.
 - Trang tra cứu không đăng nhập chỉ tìm trên mã và tiêu đề (apps.khai_thac.cong_khai).
 
 Chỉ dùng biểu thức chính quy có sẵn của PostgreSQL trên cột đã bỏ dấu, không cần tiện ích mở rộng.
@@ -171,23 +172,58 @@ def _q_ngay(ngay):
     return Q(ngay_bat_dau_tim__isnull=False, ngay_bat_dau_tim__lte=kt, ngay_ket_thuc_tim__gte=bd)
 
 
-def _dk_van_ban(t):
-    from .models import VanBanHoSo
-
+def _dk_van_ban_tu(t):
+    """Một từ khóa khớp trên chính dòng mục lục (văn bản M02)."""
     dk = _q_chu("tim_kiem", t.chu)
     if t.ngay is not None:
         dk |= Q(ngay__range=t.ngay)
-    return VanBanHoSo.objects.filter(dk, ho_so=OuterRef("pk"))
+    return dk
+
+
+def _dk_ho_so_tu(t, tien_to=""):
+    """Một từ khóa khớp trên các cột của chính hồ sơ (tien_to="ho_so__" khi viết từ phía văn bản)."""
+    dk = Q(**{f"{tien_to}tim_kiem__regex": mau_dau_tu(t.chu)}) | Q(**{f"{tien_to}loai_ho_so__ma__iexact": t.chu})
+    if t.chu.isdigit() and len(t.chu) < 9 and not _NAM.match(t.chu):
+        dk |= Q(**{f"{tien_to}ho_so_so": int(t.chu)})
+    if t.ngay is not None:
+        bd, kt = t.ngay
+        dk |= Q(**{f"{tien_to}ngay_bat_dau_tim__isnull": False, f"{tien_to}ngay_bat_dau_tim__lte": kt,
+                   f"{tien_to}ngay_ket_thuc_tim__gte": bd})
+    return dk
+
+
+def _dk_dong_du_tu(cac_tu):
+    """Điều kiện trên VanBanHoSo: mỗi từ khóa nằm ở chính dòng mục lục này hoặc ở hồ sơ chứa nó.
+    Nhờ vậy gõ "Phan Thị Minh" chỉ khớp dòng có đủ cả ba từ, không ghép "Phan" ở dòng 1 với "Minh" ở dòng 90
+    và "Thị" ở tên người ký (lỗi báo ngày 12/12/2026)."""
+    dk = Q()
+    for t in cac_tu:
+        dk &= _dk_van_ban_tu(t) | _dk_ho_so_tu(t, "ho_so__")
+    return dk
 
 
 def dieu_kien(t):
-    """Điều kiện Q cho một từ khóa (so như chữ) trên hồ sơ, kể cả mục lục văn bản của hồ sơ."""
-    dk = _q_chu("tim_kiem", t.chu) | Q(loai_ho_so__ma__iexact=t.chu) | Exists(_dk_van_ban(t))
-    if t.chu.isdigit() and len(t.chu) < 9 and not _NAM.match(t.chu):
-        dk |= Q(ho_so_so=int(t.chu))
-    if t.ngay is not None:
-        dk |= _q_ngay(t.ngay)
-    return dk
+    """Điều kiện Q cho MỘT từ khóa (so như chữ) trên hồ sơ, kể cả mục lục văn bản của hồ sơ."""
+    return dieu_kien_chu([t])
+
+
+def dieu_kien_chu(cac_tu):
+    """Điều kiện Q cho các từ khóa so như chữ: hồ sơ có đủ các từ ở chính nó, hoặc có MỘT dòng mục lục mà mỗi từ
+    nằm ở dòng đó hoặc ở hồ sơ (ví dụ năm ở tiêu đề hồ sơ, tên khách hàng ở dòng mục lục)."""
+    from .models import VanBanHoSo
+
+    if not cac_tu:
+        return Q()
+    o_ho_so = Q()
+    for t in cac_tu:
+        o_ho_so &= _dk_ho_so_tu(t)
+    return o_ho_so | Exists(VanBanHoSo.objects.filter(_dk_dong_du_tu(cac_tu), ho_so=OuterRef("pk")))
+
+
+def _cum_day_du(cac_tu):
+    """Cả chuỗi từ khóa như một cụm (để xếp dòng/hồ sơ có nguyên cụm lên đầu); chỉ có nghĩa khi có từ 2 từ."""
+    cum = " ".join(t.chu for t in cac_tu)
+    return cum if " " in cum else None
 
 
 def dieu_kien_loc(t):
@@ -203,7 +239,10 @@ def loc(qs, q):
     """Lọc hồ sơ theo chuỗi tìm kiếm. Trả về (queryset, PhanTich)."""
     pt = phan_tich(q)
     for t in pt.tu:
-        qs = qs.filter(dieu_kien(t) if t.loai == "CHU" else dieu_kien_loc(t))
+        if t.loai != "CHU":
+            qs = qs.filter(dieu_kien_loc(t))
+    if pt.chu:
+        qs = qs.filter(dieu_kien_chu(pt.chu))
     return qs, pt
 
 
@@ -228,33 +267,47 @@ def xep_hang(qs, pt, q=""):
             ho_so &= con
         tong = tong + _diem(_q_chu("tim_kiem_cong_khai", " ".join(pt.cac_chu)), 300) + _diem(tieu_de, 200) \
             + _diem(ho_so, 100)
+        if cum := _cum_day_du(chu):
+            from .models import VanBanHoSo
+
+            # Có một dòng mục lục chứa nguyên cụm (đúng thứ tự, liền nhau): xếp trên hồ sơ chỉ có các từ rời rạc.
+            tong = tong + _diem(Exists(VanBanHoSo.objects.filter(_q_chu("tim_kiem", cum), ho_so=OuterRef("pk"))), 50)
     return qs.annotate(_diem=tong).order_by("-_diem", F("nam_ket_thuc").desc(nulls_last=True),
                                             *qs.model._meta.ordering)
 
 
 def gan_van_ban_khop(ds_ho_so, tu_khoa, toi_da=3):
-    """Gắn cho từng hồ sơ: h.van_ban_khop (tối đa `toi_da` dòng M02 khớp ít nhất một từ khóa), h.so_van_ban_khop và
-    h.so_dong_muc_luc (tổng số dòng mục lục của hồ sơ, để ghi "dòng 3/12"). tu_khoa: PhanTich hoặc [(chữ, ngày)]."""
+    """Gắn cho từng hồ sơ: h.van_ban_khop (tối đa `toi_da` dòng M02 khớp tốt nhất), h.so_van_ban_khop và
+    h.so_dong_muc_luc (tổng số dòng mục lục của hồ sơ, để ghi "dòng 3/12"). tu_khoa: PhanTich hoặc [(chữ, ngày)].
+
+    Một dòng được tính là khớp khi mỗi từ khóa nằm ở dòng đó hoặc ở hồ sơ, và dòng có chứa ít nhất một từ khóa.
+    Thứ tự: dòng có nguyên cụm đã gõ > dòng chứa nhiều từ khóa hơn > số thứ tự dòng."""
     from .models import VanBanHoSo
 
     if isinstance(tu_khoa, PhanTich):
-        tu_khoa = [(t.chu, t.ngay) for t in tu_khoa.chu]
+        cac_tu = tu_khoa.chu
+    else:
+        cac_tu = [TuKhoa(goc=chu, chu=chu, ngay=ngay) for chu, ngay in tu_khoa]
     ds_ho_so = list(ds_ho_so)
     for h in ds_ho_so:
         h.van_ban_khop, h.so_van_ban_khop, h.so_dong_muc_luc = [], 0, 0
-    if not tu_khoa or not ds_ho_so:
+    if not cac_tu or not ds_ho_so:
         return ds_ho_so
-    dk = Q()
-    for chu, ngay in tu_khoa:
-        dk |= _q_chu("tim_kiem", chu)
-        if ngay is not None:
-            dk |= Q(ngay__range=ngay)
+    co_tu = Q()
+    diem = Value(0, output_field=IntegerField())
+    for t in cac_tu:
+        co_tu |= _dk_van_ban_tu(t)
+        diem = diem + _diem(_dk_van_ban_tu(t), 10)
+    if cum := _cum_day_du(cac_tu):
+        diem = diem + _diem(_q_chu("tim_kiem", cum), 1000)
     theo_id = {h.pk: h for h in ds_ho_so}
     tong = dict(VanBanHoSo.objects.filter(ho_so_id__in=theo_id).values("ho_so_id").annotate(n=Count("id"))
                 .values_list("ho_so_id", "n"))
     for h in ds_ho_so:
         h.so_dong_muc_luc = tong.get(h.pk, 0)
-    for vb in VanBanHoSo.objects.filter(dk, ho_so_id__in=theo_id).order_by("ho_so_id", "stt", "id"):
+    dong = (VanBanHoSo.objects.filter(_dk_dong_du_tu(cac_tu), co_tu, ho_so_id__in=theo_id)
+            .annotate(_diem=diem).order_by("ho_so_id", "-_diem", "stt", "id"))
+    for vb in dong:
         h = theo_id[vb.ho_so_id]
         h.so_van_ban_khop += 1
         if len(h.van_ban_khop) < toi_da:

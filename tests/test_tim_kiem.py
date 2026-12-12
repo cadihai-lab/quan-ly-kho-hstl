@@ -176,3 +176,51 @@ class TimChinhXacTest(TimKiemTest):
     def test_to_dam_giu_dau(self):
         self.assertEqual(tim_kiem.to_dam("Nguyễn Thị Ánh, Khánh", ["anh"]), "Nguyễn Thị <mark>Ánh</mark>, Khánh")
         self.assertEqual(tim_kiem.to_dam("<b>Đà</b>", ["da"]), "&lt;b&gt;<mark>Đà</mark>&lt;/b&gt;")
+
+
+class TimTenNhieuTuTest(KhaiThacCoSo):
+    """Lỗi báo 12/12/2026: gõ họ tên khách hàng nhiều từ thì hồ sơ hiện ra do các từ nằm rải ở nhiều dòng mục lục
+    (và ở tên người ký), còn đúng dòng có nguyên họ tên lại không hiện. Tên dưới đây đều là tên bịa."""
+
+    tim = TimKiemTest.tim
+    ma_ket_qua = TimKiemTest.ma_ket_qua
+
+    def setUp(self):
+        super().setUp()
+        self.client.force_login(self.luu_tru)
+        self.dv = HoSo.objects.create(don_vi=self.kt, ma="KTNQ-HSDV-2024-0001", tieu_de="Hồ sơ dịch vụ năm 2024",
+                                      trang_thai=HoSo.TrangThai.TRONG_KHO, hop=self.hop)
+        for stt, ten in enumerate(["Đào Văn Thử", "Lê Thị Mẫu", "Võ Bình Minh", "Đào Kim Thử"], start=1):
+            VanBanHoSo.objects.create(ho_so=self.dv, stt=stt, trich_yeu=f"Bộ hồ sơ mở tài khoản - {ten}",
+                                      tac_gia="Phó phòng Hà Thị Giả")
+        VanBanHoSo.objects.create(ho_so=self.dv, stt=90, trich_yeu="Bộ hồ sơ ngân hàng điện tử - Đào Thị Minh")
+        # Hồ sơ chỉ có các từ rời rạc ở những dòng khác nhau: không được hiện.
+        self.roi = HoSo.objects.create(don_vi=self.kt, ma="KTNQ-HSDV-2024-0002", tieu_de="Hồ sơ dịch vụ khác",
+                                       trang_thai=HoSo.TrangThai.TRONG_KHO, hop=self.hop)
+        for stt, ten in enumerate(["Đào Văn Một", "Ngô Thị Hai", "Lý Minh Ba"], start=1):
+            VanBanHoSo.objects.create(ho_so=self.roi, stt=stt, trich_yeu=f"Bộ hồ sơ mở tài khoản - {ten}")
+
+    def test_ho_ten_phai_nam_tron_mot_dong(self):
+        r = self.tim("Đào Thị Minh")
+        self.assertEqual(self.ma_ket_qua(r), ["KTNQ-HSDV-2024-0001"])
+        h = r.context["trang"][0]
+        self.assertEqual([vb.stt for vb in h.van_ban_khop], [90])  # đúng dòng 90 hiện ra, không phải dòng 1-3
+        self.assertEqual(h.so_van_ban_khop, 1)
+        self.assertContains(r, "Dòng số 90/5")
+        self.assertContains(r, "<mark>Đào</mark> <mark>Thị</mark> <mark>Minh</mark>")
+
+    def test_nguyen_cum_xep_truoc_tu_roi(self):
+        # Dòng có đủ từ nhưng không liền nhau vẫn khớp, nhưng dòng có nguyên cụm đứng đầu.
+        VanBanHoSo.objects.create(ho_so=self.dv, stt=5, trich_yeu="Minh Đào - giấy đề nghị", tac_gia="Lê Thị Bốn")
+        h = self.tim("Đào Thị Minh").context["trang"][0]
+        self.assertEqual([vb.stt for vb in h.van_ban_khop], [90, 5])
+
+    def test_tu_o_ho_so_va_dong_muc_luc(self):
+        # Năm ở hồ sơ, họ tên ở dòng mục lục: vẫn tìm được, và chỉ hiện dòng có họ tên.
+        h = self.tim("Võ Bình Minh 2024").context["trang"][0]
+        self.assertEqual(h.ma, "KTNQ-HSDV-2024-0001")
+        self.assertEqual([vb.stt for vb in h.van_ban_khop], [3])
+
+    def test_mot_tu_xep_dong_theo_so_thu_tu(self):
+        h = next(x for x in self.tim("Thử").context["trang"] if x.ma == "KTNQ-HSDV-2024-0001")
+        self.assertEqual([vb.stt for vb in h.van_ban_khop], [1, 4])
