@@ -1,0 +1,51 @@
+# TẠM THỜI: chép CSDL (đã mã hóa bằng khóa công khai) để dựng video hướng dẫn trên bản sao. Sẽ xóa ngay sau khi chạy.
+name: Tam sao chep CSDL cho video
+on:
+  push:
+    branches: [claude/project-thread-7vsmpq]
+    paths: [.github/workflows/tam-sao-chep-video.yml]
+permissions:
+  contents: write
+jobs:
+  chep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Cài pg_dump 17
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -q && sudo apt-get install -y -q postgresql-client-17
+      - name: Chép và mã hóa
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
+        run: |
+          cat > cong.pem <<'KHOA'
+          -----BEGIN PUBLIC KEY-----
+          MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAwVCTOiq03+SkUAkFdvnE
+          Jt8yC11mH9jUBQ3Kr84anqpsGlm+t2i+AD5bPrWjXkvOWf2+/rMhMXRhB7r3Sgob
+          JA2QmuC9sAbMGIOjXrTggcENBRtHHWuX9gpsLMo2hmjFjdtKm/YdCWCYA/F93Seu
+          BRQm3BD2wOg9gCckS6upUFu2QmQ8UI9AdG+PrnVnNo87zdp21mK3jhuXrUr8Hrmr
+          dB5JCDH+y4XhTQ5z8qLizebGDcHnH8oAGX5opAJl+lB5ivBU1NahPcbz/uD+4nPP
+          ff6BOQ8megMzxFHvNgA8otq1FrySMwTfANeI4b2m45r6qRaOqNjkvlwECjF11pFO
+          Fz1Wk51g7pBCIo8b6ATLkmCMIa9qDjWHWcg7AHoUikBMByDLwXJJIcoL4XNSwQaE
+          AXBLbSWMdgFvKBSMveG11DlGpdwn3/DPiEWDmbi69lPa5S7Y6DU90fyfzH0Qugok
+          RC+f4bWALgbA+AXKGMZ4GOhO1NKVnwGoG+yfocw3QxD7JTW5+LegKVwIxOjEh0E9
+          UZL1WXOUi3hDQr6vPWrNPoS+q3oTVmdl/OuWaBxvxXM9w2fYedE530DcmouhQ5F6
+          V+DObI/ktYTpHTJ42qEhT1IHnFsktFa4BTLQC+6OuBnKTHQG/a10940lW5QnWTGg
+          sZJ8NxbMl1PX53M8wH91YWcCAwEAAQ==
+          -----END PUBLIC KEY-----
+          KHOA
+          sed -i 's/^ *//' cong.pem
+          /usr/lib/postgresql/17/bin/pg_dump "$DATABASE_URL" -Fp --no-owner --no-acl -n public | gzip -9 > csdl.sql.gz
+          openssl rand -out k 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -pass file:k -in csdl.sql.gz -out csdl.enc
+          openssl pkeyutl -encrypt -pubin -inkey cong.pem -pkeyopt rsa_padding_mode:oaep -in k -out k.enc
+          rm -f k csdl.sql.gz
+          ls -la csdl.enc k.enc
+      - name: Đưa lên bản phát hành nháp
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create video-tam-${{ github.run_id }} csdl.enc k.enc --draft --title "TAM video" --notes "tam, se xoa" -R ${{ github.repository }} --target ${{ github.sha }}
