@@ -5,9 +5,9 @@ from apps.to_chuc.models import DonVi
 from apps.ho_so.models import HoSo, VanBanHoSo
 from apps.kho.models import ViTri
 th = DonVi.objects.filter(ma="TH").first()
-u = NguoiDung(username="baocao.chupanh", ho_ten="Ảnh chụp báo cáo", don_vi=th, bat_buoc_doi_mat_khau=False)
+u = NguoiDung(username="baocao.chupanh", ho_ten="Cán bộ lưu trữ", chuc_vu="Cán bộ lưu trữ", don_vi=th, bat_buoc_doi_mat_khau=False)
 u.set_password(os.environ["MK_CHUP"]); u.save()
-for v in VaiTro.objects.all():
+for v in VaiTro.objects.filter(ma__in=["CAN_BO_LUU_TRU","QUAN_LY_KHO","LANH_DAO_LUU_TRU","QUAN_TRI_HE_THONG"]):
     PhanCong.objects.create(nguoi_dung=u, vai_tro=v, don_vi_pham_vi=None)
 out = {}
 hs = HoSo.objects.filter(ma="HR-KTNQ-HSDV-2024-0009").first()

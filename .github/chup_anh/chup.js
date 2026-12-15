@@ -7,15 +7,30 @@ const ids = JSON.parse(fs.readFileSync('/tmp/ids.json'));
 const TEN = JSON.parse(fs.readFileSync('/tmp/ten_kh.json'));
 const che = async (p) => p.evaluate((TEN) => {
   const anTen = (s) => s.split(/\s+/).map((w, i) => i === 0 ? w : w[0] + '***').join(' ');
-  const map = TEN.map(t => [t, anTen(t)]);
-  const sua = (s) => { for (const [a, b] of map) if (s.includes(a)) s = s.split(a).join(b);
-    return s.replace(/\b(\d{7})\d{4}(\d{2})\b/g, '$1••••$2'); };
-  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  let n; while ((n = w.nextNode())) { const v = sua(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+  // Ghép mọi đoạn chữ trên trang (kể cả chữ bị tô đậm tách ra) để tìm và che họ tên, số tài khoản
+  const nodes = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let n, S = ''; const st = [];
+  while ((n = w.nextNode())) { st.push(S.length); nodes.push(n); S += n.nodeValue; }
+  const m = [];
+  for (const t of TEN) { let i = 0; while ((i = S.indexOf(t, i)) >= 0) { m.push([i, i + t.length, anTen(t)]); i += t.length; } }
+  const re = /(?<!\d)(\d{7})(\d{4})(\d{2})(?!\d)/g; let r;
+  while ((r = re.exec(S))) m.push([r.index, r.index + 13, r[1] + '••••' + r[3]]);
+  m.sort((x, y) => y[0] - x[0]);
+  let last = Infinity;
+  for (const [a, b, rep] of m) {
+    if (b > last) continue; last = a;
+    let k = st.length - 1; while (st[k] > a) k--;
+    let first = true;
+    for (let j = k; j < nodes.length && st[j] < b; j++) {
+      const v = nodes[j].nodeValue, s0 = st[j];
+      const x = Math.max(a - s0, 0), y = Math.min(b - s0, v.length);
+      nodes[j].nodeValue = v.slice(0, x) + (first ? rep : '') + v.slice(y); first = false;
+    }
+  }
+  const sua = (s) => { for (const t of TEN) if (s.includes(t)) s = s.split(t).join(anTen(t)); return s.replace(/(?<!\d)(\d{7})\d{4}(\d{2})(?!\d)/g, '$1••••$2'); };
   document.querySelectorAll('input').forEach(i => { if (i.value) i.value = sua(i.value); });
-  // ẩn tài khoản dùng để chụp ảnh
-  document.querySelectorAll('tr, li, .the, .dong').forEach(e => { if (/baocao\.chupanh|Ảnh chụp báo cáo/.test(e.textContent) && e.textContent.length < 600) e.style.display = 'none'; });
-  document.querySelectorAll('header *, nav *').forEach(e => { if (e.children.length === 0 && /Ảnh chụp báo cáo|baocao\.chupanh/.test(e.textContent)) e.textContent = e.textContent.replace(/Ảnh chụp báo cáo|baocao\.chupanh/g, 'Cán bộ lưu trữ'); });
+  document.querySelectorAll('tr, li').forEach(e => { if (/baocao\.chupanh/.test(e.textContent) && e.textContent.length < 600) e.style.display = 'none'; });
+  document.querySelectorAll('body *').forEach(e => { const c = getComputedStyle(e); if (c.position === 'fixed' && e.getBoundingClientRect().top > 300 && e.getBoundingClientRect().left > 600) e.style.display = 'none'; });
 }, TEN);
 (async () => {
   const br = await chromium.launch({ args: ['--lang=vi-VN'] });
