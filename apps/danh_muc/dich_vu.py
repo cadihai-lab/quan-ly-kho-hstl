@@ -44,6 +44,21 @@ def phan_tich_thoi_han(chu):
     return LoaiHoSo.LoaiThoiHan.KHAC, None
 
 
+def _o_chu(c):
+    """Ô Excel -> chữ: ngày dạng dd/mm/yyyy, số nguyên không kèm '.0'."""
+    import datetime
+
+    if c is None:
+        return ""
+    if isinstance(c, datetime.datetime):
+        c = c.date()
+    if isinstance(c, datetime.date):
+        return c.strftime("%d/%m/%Y")
+    if isinstance(c, float) and c.is_integer():
+        return str(int(c))
+    return str(c)
+
+
 def doc_tep(tep, cot=None, bat_buoc=None):
     """Đọc tệp .csv (UTF-8) hoặc .xlsx thành danh sách dict theo tên cột chuẩn."""
     cot = COT if cot is None else cot
@@ -53,7 +68,8 @@ def doc_tep(tep, cot=None, bat_buoc=None):
         from openpyxl import load_workbook
 
         wb = load_workbook(tep, read_only=True, data_only=True)
-        dong = [[("" if c is None else str(c)) for c in r] for r in wb.worksheets[0].iter_rows(values_only=True)]
+        dong = [[_o_chu(c) for c in r] for r in wb.worksheets[0].iter_rows(values_only=True)]
+        wb.close()
     elif ten.endswith(".csv"):
         noi_dung = tep.read()
         try:
@@ -88,6 +104,9 @@ def kiem_tra_dong(ds):
         thieu = [k for k in BAT_BUOC if not d.get(k)]
         if thieu:
             loi.append(f"Dòng {n}: thiếu {', '.join(thieu)}.")
+            continue
+        if d["ten"].strip().lower().startswith("(ví dụ"):
+            loi.append(f"Dòng {n}: dòng ví dụ của tệp mẫu, hãy xóa trước khi nhập.")
             continue
         try:
             stt = int(float(d["stt"]))
@@ -167,3 +186,28 @@ def ghi_nhan_ban_hanh(bang, nguoi_dung):
 def loai_ho_so_hieu_luc():
     """Các loại hồ sơ của danh mục đang hiệu lực (dùng cho giai đoạn lập hồ sơ)."""
     return LoaiHoSo.objects.filter(bang__trang_thai=BangDanhMuc.TrangThai.HIEU_LUC)
+
+
+def tep_mau():
+    """Tệp mẫu .xlsx để nhập danh mục hồ sơ (dữ liệu ví dụ hư cấu)."""
+    from apps.ho_so.tep_mau import DAU_VI_DU, tao_tep
+
+    return tao_tep(
+        ten_trang="Danh muc",
+        tieu_de=["STT", "Số và ký hiệu", "Nhóm", "Tên loại hồ sơ, tài liệu", "Thời hạn bảo quản", "Ghi chú"],
+        vi_du=[[1, "VD.01", "Nhóm ví dụ: Văn bản chung", f"{DAU_VI_DU} Hồ sơ ví dụ thứ nhất", "Vĩnh viễn", ""],
+               [2, "VD.02", "Nhóm ví dụ: Văn bản chung", f"{DAU_VI_DU} Hồ sơ ví dụ thứ hai", "10 năm", ""]],
+        huong_dan=[
+            ("STT", "Có", "Số thứ tự trong quyết định ban hành danh mục. Không trùng."),
+            ("Số và ký hiệu", "Có", "Số, ký hiệu của loại hồ sơ trong danh mục (ví dụ 1203). Không trùng."),
+            ("Nhóm", "Có", "Tên nhóm hồ sơ; các dòng cùng nhóm ghi giống hệt nhau."),
+            ("Tên loại hồ sơ, tài liệu", "Có", "Ghi đúng như quyết định."),
+            ("Thời hạn bảo quản", "Có", "'Vĩnh viễn' hoặc 'N năm' (từ 2 đến 70 năm, QĐ 424 Điều 9). Ghi khác thì "
+                                        "giữ nguyên văn và đánh dấu xem xét riêng."),
+            ("Ghi chú", "Không", ""),
+        ],
+        do_rong=[6, 14, 36, 60, 18, 30],
+        cot_chu=[1],
+        ghi_chu_cuoi="Nội dung tệp THAY TOÀN BỘ các dòng của bản nháp danh mục. Chỉ ghi đúng nội dung quyết định "
+                     "đã ban hành; không tự đặt thời hạn.",
+    )

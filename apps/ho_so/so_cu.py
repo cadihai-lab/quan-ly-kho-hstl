@@ -196,6 +196,9 @@ def doc_so_cu(duong_dan_hoac_tep):
                 if any(v not in (None, "") for v in r[:len(ten)]) and not isinstance(td, int):
                     bo_qua += 1
                 continue
+            if td.strip().lower().startswith("(ví dụ"):  # dòng ví dụ của tệp mẫu: không nhập
+                bo_qua += 1
+                continue
             d["_dong"] = k
             ds.append(d)
         ket_qua[ws.title] = {"dong": ds, "bo_qua": bo_qua}

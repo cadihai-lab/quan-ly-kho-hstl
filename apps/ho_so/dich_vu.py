@@ -438,6 +438,9 @@ def kiem_tra_dong_ho_so(ds, *, don_vi):
     can = ["tieu_de", "bat_dau", "ket_thuc", "so_to", "ma_loai"]
     for d in ds:
         n = d["_dong"]
+        if d.get("tieu_de", "").strip().lower().startswith("(ví dụ"):
+            loi.append(f"Dòng {n}: dòng ví dụ của tệp mẫu, hãy xóa trước khi nhập.")
+            continue
         thieu = [k for k in can if not d.get(k)]
         if thieu:
             loi.append(f"Dòng {n}: thiếu {', '.join(thieu)}.")

@@ -3,6 +3,7 @@
 {% block content %}
 <h1 class="h4">Nhập hồ sơ vào kho từ tệp Excel</h1>
 <div class="card mb-3"><div class="card-body">
+<p><a class="btn btn-outline-primary btn-sm" href="{% url 'nhap_kho_tep_mau' %}">Tải file Excel mẫu</a></p>
 <p class="mb-2">Dùng cho hồ sơ <b>đang nằm sẵn trên kệ</b> mà chưa có trong hệ thống. Mỗi dòng là một hồ sơ, kèm nơi đặt.</p>
 <ol class="small mb-3">
   <li>Tải <a href="{% url 'nhap_kho_tep_mau' %}"><b>tệp mẫu</b></a>, điền theo trang "Huong dan" trong tệp (xóa 2 dòng ví dụ).</li>
