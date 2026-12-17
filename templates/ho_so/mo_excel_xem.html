@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Xem trước mở hồ sơ từ Excel{% endblock %}
+{% block content %}
+<h1 class="h4">Xem trước mở hồ sơ: {{ phien.ten }}</h1>
+<p class="small text-muted">Trang tính "{{ du_lieu.ten_trang }}", dòng tiêu đề cột là dòng {{ du_lieu.dong_tieu_de }}.{% if du_lieu.bo_qua %} Cột {{ du_lieu.bo_qua|join:", " }} trong tệp được bỏ qua (mã hồ sơ do lưu trữ ghi khi tiếp nhận).{% endif %}</p>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3"><div class="the-so"><div><div class="so">{{ so_dong }}</div><div class="ten">Dòng hồ sơ trong tệp</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="the-so xanh"><div><div class="so">{{ ket_qua|length }}</div><div class="ten">Dòng hợp lệ</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="the-so vang"><div><div class="so">{{ so_luu_y }}</div><div class="ten">Dòng có lưu ý</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="the-so chinh"><div><div class="so">{{ loi|length }}</div><div class="ten">Lỗi phải sửa ({{ so_dong_loi }} dòng)</div></div></div></div>
+</div>
+{% if loi %}
+<div class="alert alert-danger"><b>Chưa mở được hồ sơ nào: sửa {{ loi|length }} lỗi dưới đây trong tệp rồi tải lại.</b>
+<div class="small mt-1">Mỗi lỗi ghi rõ dòng và cột như khi mở tệp bằng Excel. Bấm "Tải tệp đã đánh dấu lỗi" để có tệp tô đỏ đúng ô sai, sửa ngay trên tệp đó rồi kéo thả lại vào ô bên dưới.</div></div>
+<div class="table-responsive bang-cuon mb-3"><table class="table table-sm bang-gon bang-dinh mb-0">
+<thead><tr><th>Dòng</th><th>Ô</th><th>Cột</th><th>Đang ghi</th><th>Lỗi</th><th>Cách sửa</th></tr></thead><tbody>
+{% for x in loi|slice:":300" %}<tr class="table-danger">
+<td>{{ x.dong|default:"" }}</td><td class="text-nowrap fw-bold">{{ x.o }}</td><td>{% if x.cot %}{{ x.cot }} · {{ x.ten_cot }}{% endif %}</td>
+<td>{{ x.gia_tri }}</td><td>{{ x.loi }}</td><td class="small">{{ x.cach_sua }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if loi|length > 300 %}<p class="small text-muted">Chỉ hiện 300 lỗi đầu; tệp đánh dấu lỗi có đủ {{ loi|length }} lỗi.</p>{% endif %}
+{% endif %}
+<div class="d-flex flex-wrap gap-2 mb-3 align-items-start">
+  {% if not loi and ket_qua %}<form method="post">{% csrf_token %}<button class="btn btn-success" name="nhap" value="1">Mở {{ ket_qua|length }} hồ sơ</button></form>{% endif %}
+  {% if loi %}<a class="btn btn-danger" href="?tai_loi=1">Tải tệp đã đánh dấu lỗi</a>{% endif %}
+  <a class="btn btn-outline-secondary" href="?huy=1">Hủy</a>
+</div>
+{% if loi %}<div class="card mb-3"><div class="card-body py-2"><form method="post" enctype="multipart/form-data">{% csrf_token %}
+<label class="form-label small mb-1" for="tep-sua">Đã sửa tệp? Kéo thả tệp mới vào đây:</label>
+<input type="file" name="tep" id="tep-sua" accept="{{ form.fields.tep.widget.attrs.accept }}" data-keo-tha data-tu-gui required></form></div></div>{% endif %}
+<h2 class="h6">Các hồ sơ sẽ mở{% if loi %} (dòng hợp lệ){% endif %}</h2>
+<div class="table-responsive bang-cuon"><table class="table table-sm bang-gon bang-dinh mb-0">
+<thead><tr><th>Dòng</th><th>Đơn vị</th><th>Loại hồ sơ (danh mục)</th><th>Thời hạn</th><th>Tiêu đề hồ sơ</th><th>Ngày mở</th><th>Hình thức</th><th>Ghi chú</th><th>Lưu ý</th></tr></thead><tbody>
+{% for k in ket_qua|slice:":500" %}<tr>
+<td>{{ k.dong }}</td><td class="text-nowrap">{{ k.don_vi.ma }}</td><td><b>{{ k.loai.ma }}</b> {{ k.loai.ten|truncatechars:60 }}</td><td class="small">{{ k.loai.thoi_han_hien_thi }}</td>
+<td>{{ k.tieu_de|truncatechars:140 }}</td><td class="text-nowrap">{{ k.ngay_mo|date:"d/m/Y" }}</td><td>{% if k.hinh_thuc == "DIEN_TU" %}Điện tử{% else %}Giấy{% endif %}</td><td class="small">{{ k.ghi_chu|truncatechars:60 }}</td>
+<td class="small">{% for r in k.luu_y %}<span class="badge text-bg-warning text-wrap text-start">{{ r }}</span> {% endfor %}</td></tr>
+{% empty %}<tr><td colspan="9" class="text-muted">Không có dòng hợp lệ.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if ket_qua|length > 500 %}<p class="small text-muted mt-1">Chỉ hiện 500 dòng đầu; khi bấm Mở sẽ mở đủ {{ ket_qua|length }} hồ sơ.</p>{% endif %}
+{% endblock %}

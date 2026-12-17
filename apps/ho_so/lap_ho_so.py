@@ -23,7 +23,7 @@ from apps.tai_khoan.phan_quyen import co_quyen, don_vi_trong_pham_vi, tu_choi, y
 
 from . import dich_vu
 from .doc_so import doc_so
-from .forms import KetThucHoSoForm, MoHoSoForm, VanBanForm
+from .forms import KetThucHoSoForm, MoHoSoExcelForm, MoHoSoForm, VanBanForm
 from .models import ChungTuKetThuc, DotNopLuu, HoSo, VanBanHoSo
 from .views import QH, _yeu_cau_xem, ho_so_trong_pham_vi
 
@@ -130,7 +130,101 @@ def ho_so_mo(request):
             messages.success(request, "Đã mở hồ sơ. Nhập dần văn bản trong quá trình giải quyết công việc.")
             return redirect("ho_so_lap", pk=hs.pk)
     return render(request, "ho_so/form.html", {"form": form, "tieu_de": "Mở hồ sơ (Bước 1, bìa M01)",
-                                               "chon_luu": True})
+                                               "chon_luu": True, "mo_excel": True})
+
+
+TEP_TOI_DA_MB = 20
+
+
+@yeu_cau_quyen(QH.LAP)
+def ho_so_mo_tep_mau(request):
+    from . import mo_ho_so_excel as mx
+    from .tep_mau import tra_ve
+
+    return tra_ve(mx.tep_mau(request.user), "mau_mo_ho_so_M01.xlsx")
+
+
+@yeu_cau_quyen(QH.LAP)
+def ho_so_mo_excel(request):
+    """Mở nhiều hồ sơ (M01) từ Excel: kéo thả tệp, xem trước, báo lỗi từng ô, bấm Mở (tất cả hoặc không)."""
+    import hashlib
+    import uuid
+    from pathlib import Path
+
+    from . import mo_ho_so_excel as mx
+    from .tep_mau import tra_ve
+    from .views import _thu_muc_tam
+
+    trang = reverse("ho_so_mo_excel")
+    khoa = "mo_ho_so_excel"
+    phien = request.session.get(khoa)
+
+    def bo_phien():
+        if phien:
+            (_thu_muc_tam() / phien["tep_tam"]).unlink(missing_ok=True)
+        request.session.pop(khoa, None)
+
+    def trang_tai_len(form):
+        return render(request, "ho_so/mo_excel.html", {
+            "form": form, "chua_co_danh_muc": not mx.danh_muc_hieu_luc(), "toi_da": mx.TOI_DA_DONG,
+            "toi_da_mb": TEP_TOI_DA_MB})
+
+    if request.method == "POST" and "tep" in request.FILES:
+        form = MoHoSoExcelForm(request.POST, request.FILES)
+        if not form.is_valid():
+            return trang_tai_len(form)
+        tep = form.cleaned_data["tep"]
+        if tep.size > TEP_TOI_DA_MB * 1024 * 1024:
+            messages.error(request, f"Tệp {tep.name} nặng quá {TEP_TOI_DA_MB} MB. Hãy chia nhỏ tệp.")
+            return redirect(trang)
+        noi_dung = tep.read()
+        sha = hashlib.sha256(noi_dung).hexdigest()
+        if dich_vu.da_nhap_tep(sha):
+            messages.error(request, f"Tệp {tep.name} đã được nhập trước đây (trùng nội dung), không nhập lại để "
+                                    "tránh mở trùng hồ sơ.")
+            return redirect(trang)
+        try:
+            mx.doc_tep(noi_dung, tep.name)
+        except ValidationError as e:
+            messages.error(request, f"Tệp {tep.name}: " + " ".join(e.messages))
+            return redirect(trang)
+        duong_dan = _thu_muc_tam() / f"{uuid.uuid4().hex}.tam"
+        duong_dan.write_bytes(noi_dung)
+        bo_phien()
+        request.session[khoa] = {"tep_tam": duong_dan.name, "ten": Path(tep.name).name[:150], "sha": sha}
+        return redirect(trang)
+    if request.GET.get("huy"):
+        bo_phien()
+        return redirect(trang)
+    if not phien or not (_thu_muc_tam() / phien["tep_tam"]).exists():
+        request.session.pop(khoa, None)
+        return trang_tai_len(MoHoSoExcelForm())
+
+    try:
+        du_lieu = mx.doc_tep((_thu_muc_tam() / phien["tep_tam"]).read_bytes(), phien["ten"])
+    except ValidationError as e:
+        bo_phien()
+        messages.error(request, " ".join(e.messages))
+        return redirect(trang)
+    if request.GET.get("tai_loi"):
+        _, loi = mx.kiem_tra(du_lieu, user=request.user)
+        goc = Path(phien["ten"]).stem.encode("ascii", "ignore").decode() or "tep"
+        return tra_ve(mx.tep_danh_dau_loi(du_lieu, loi), f"danh_dau_loi_{goc[:60]}.xlsx")
+    if request.method == "POST" and "nhap" in request.POST:
+        try:
+            moi = mx.nhap(du_lieu, user=request.user, ten_tep=phien["ten"], sha256=phien["sha"])
+        except ValidationError as e:
+            messages.error(request, " ".join(e.messages))
+        else:
+            bo_phien()
+            messages.success(request, f"Đã mở {len(moi)} hồ sơ từ tệp {phien['ten']}. Nhập dần văn bản (mục lục) "
+                                      "vào từng hồ sơ, hoặc nhập mục lục bằng Excel.")
+            return redirect("ho_so_dang_lap")
+    ket_qua, loi = mx.kiem_tra(du_lieu, user=request.user)
+    return render(request, "ho_so/mo_excel_xem.html", {
+        "phien": phien, "du_lieu": du_lieu, "ket_qua": ket_qua, "loi": loi, "so_dong": len(du_lieu["ds"]),
+        "so_dong_loi": len({x.dong for x in loi}), "so_luu_y": sum(bool(k["luu_y"]) for k in ket_qua),
+        "form": MoHoSoExcelForm()})
 
 
 def trang_lap(request, hs, duoc_sua, urls, them=None):

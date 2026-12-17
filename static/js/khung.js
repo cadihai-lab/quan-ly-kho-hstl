@@ -2,9 +2,12 @@
 (function () {
   var duong = location.pathname, tot = null, dai = -1;
   document.querySelectorAll(".menu-ben a.muc").forEach(function (a) {
-    var p = new URL(a.href, location.href).pathname;
-    var khop = a.hasAttribute("data-chinh-xac") ? duong === p : duong.indexOf(p) === 0;
-    if (khop && p.length > dai) { tot = a; dai = p.length; }
+    // data-cung-nhom: các đường dẫn khác cũng thuộc mục này (ví dụ /ho-so/mo/ thuộc "Lập hồ sơ").
+    [new URL(a.href, location.href).pathname].concat((a.getAttribute("data-cung-nhom") || "").split(" ").filter(Boolean))
+      .forEach(function (p) {
+        var khop = a.hasAttribute("data-chinh-xac") ? duong === p : duong.indexOf(p) === 0;
+        if (khop && p.length > dai) { tot = a; dai = p.length; }
+      });
   });
   if (tot) { tot.classList.add("dang-mo"); tot.setAttribute("aria-current", "page"); }
 
