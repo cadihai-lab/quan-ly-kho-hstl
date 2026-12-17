@@ -3,6 +3,7 @@
 {% block content %}
 <h1 class="h4">{{ tieu_de }}</h1>
 {% if chon_luu %}{% include "ho_so/_chon_luu.html" with chon="luu" %}{% endif %}
+{% if mo_excel %}<p class="small">Cần mở nhiều hồ sơ cùng lúc? <a href="{% url 'ho_so_mo_excel' %}">Mở nhiều hồ sơ từ tệp Excel</a> (kéo thả tệp, có file mẫu).</p>{% endif %}
 <div class="col-md-7"><form method="post">{% include "_form.html" %}
 <button class="btn btn-success" type="submit">Lưu</button> <a class="btn btn-link" href="javascript:history.back()">Hủy</a></form></div>
 {% endblock %}

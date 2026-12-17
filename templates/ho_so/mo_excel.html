@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Mở nhiều hồ sơ từ Excel{% endblock %}
+{% block content %}
+<h1 class="h4">Mở nhiều hồ sơ (bìa M01) từ tệp Excel</h1>
+{% if chua_co_danh_muc %}<div class="alert alert-warning">Chưa có danh mục hồ sơ đang hiệu lực nên chưa mở hồ sơ được. Cán bộ lưu trữ cần ghi nhận ban hành danh mục hồ sơ trước.</div>{% endif %}
+<div class="card mb-3"><div class="card-body">
+<p class="mb-2"><a class="btn btn-outline-primary btn-sm" href="{% url 'ho_so_mo_tep_mau' %}">Tải file Excel mẫu</a>
+<span class="small text-muted">Tệp mẫu có sẵn ô chọn đơn vị, mã loại hồ sơ và trang danh mục loại hồ sơ đang hiệu lực.</span></p>
+<ol class="small mb-3">
+  <li>Tải <b>file Excel mẫu</b>, mỗi dòng ghi một hồ sơ cần mở, <b>xóa các dòng ví dụ</b>.</li>
+  <li>Cột bắt buộc: <b>Mã loại hồ sơ (danh mục)</b> và <b>Tiêu đề hồ sơ</b>. Để trống Đơn vị thì lấy đơn vị của bạn; để trống Ngày mở thì lấy hôm nay; để trống Hình thức là Giấy.</li>
+  <li><b>Kéo thả tệp</b> vào ô bên dưới (hoặc bấm vào ô để chọn tệp). Đọc được Excel (.xlsx, .xlsm, .xls), LibreOffice/WPS (.ods), CSV/TXT, cả tệp .xls do phần mềm khác xuất ra.</li>
+  <li>Hệ thống kiểm tra cả tệp và cho xem trước. Lỗi được chỉ rõ <b>dòng, cột, ô</b>, giá trị đang ghi và cách sửa; có thể tải về tệp đã <b>tô đỏ ô sai</b> để sửa. Chưa mở hồ sơ nào cho tới khi bấm <b>Mở hồ sơ</b>.</li>
+  <li>Mã hồ sơ (ký hiệu thông tin) do cán bộ lưu trữ ghi khi tiếp nhận, không ghi ở đây. Tối đa {{ toi_da }} hồ sơ, {{ toi_da_mb }} MB mỗi tệp; một tệp chỉ nhập một lần.</li>
+</ol>
+<form method="post" enctype="multipart/form-data" class="col-lg-8">{% include "_form.html" %}
+<button class="btn btn-primary">Tải lên và xem trước</button> <a class="btn btn-link" href="{% url 'ho_so_dang_lap' %}">Quay về Lập hồ sơ</a></form>
+</div></div>
+{% endblock %}

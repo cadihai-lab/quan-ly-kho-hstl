@@ -564,3 +564,12 @@ details[open] > .ds-loc-them::before { transform: rotate(45deg); }
   .nut-quay-lai .quay-lai-ten-boc { display: none; }
 }
 @media print { .thanh-quay-lai { display: none !important; } }
+
+/* Ô kéo thả tệp (keo_tha.js) */
+.vung-keo-tha { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: 1.6rem 1rem;
+  border: 2px dashed #d3a9b6; border-radius: .75rem; background: #fdf7f9; cursor: pointer; text-align: center;
+  transition: background .15s, border-color .15s; margin-bottom: .25rem; }
+.vung-keo-tha:hover, .vung-keo-tha.dang-keo { border-color: #AE1C3F; background: #f7e8ec; }
+.vung-keo-tha.da-chon { border-style: solid; }
+.vung-keo-tha.dang-gui { opacity: .75; cursor: progress; }
+.vung-keo-tha .vkt-bieu { font-size: 2rem; line-height: 1; color: #AE1C3F; }

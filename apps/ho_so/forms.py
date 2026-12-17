@@ -86,7 +86,14 @@ class BanQuetForm(FormBootstrap, forms.Form):
 
 
 class NhapTepHoSoForm(FormBootstrap, forms.Form):
-    tep = forms.FileField(label="Tệp danh sách hồ sơ (.xlsx hoặc .csv)")
+    # data-keo-tha: ô kéo thả tệp (static/js/keo_tha.js); data-tu-gui: thả tệp là gửi luôn để xem trước.
+    tep = forms.FileField(label="Tệp danh sách hồ sơ (.xlsx hoặc .csv)",
+                          widget=forms.ClearableFileInput(attrs={"data-keo-tha": "", "data-tu-gui": ""}))
+
+
+class MoHoSoExcelForm(FormBootstrap, forms.Form):
+    tep = forms.FileField(label="Tệp danh sách hồ sơ cần mở", widget=forms.ClearableFileInput(attrs={
+        "data-keo-tha": "", "data-tu-gui": "", "accept": ".xlsx,.xlsm,.xltx,.xltm,.xls,.ods,.csv,.tsv,.txt,.xml,.htm,.html"}))
 
 
 class PhongForm(FormBootstrap, forms.ModelForm):
