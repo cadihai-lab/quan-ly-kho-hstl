@@ -6,6 +6,7 @@
   <div class="d-flex gap-2">{% if in_nhan %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'ho_so_nhan_qr' %}?id={{ hs.pk }}">In nhãn QR</a>{% endif %}
   {% if sua_thoi_han %}<a class="btn btn-sm btn-outline-success" href="{% url 'ho_so_sua_thoi_han' hs.pk %}">Sửa thời hạn</a>{% endif %}
   {% if hs.trang_thai == "NHAP" %}<a class="btn btn-sm btn-outline-primary" href="{% url 'ho_so_lap' hs.pk %}">Lập hồ sơ, in M01–M03</a>{% endif %}{% if hs.trang_thai != "NHAP" and hs.ma and hs.nguon != "DU_LIEU_CU" %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'ho_so_in_lap' hs.pk 'm01' %}">In bìa M01</a>{% endif %}
+  {% if them_muc_luc and hs.trang_thai != "NHAP" %}<a class="btn btn-sm btn-outline-primary" href="{% url 'ho_so_muc_luc_excel' hs.pk %}">Nhập mục lục từ Excel</a>{% endif %}
   {% if sua_duoc %}<a class="btn btn-sm btn-outline-success" href="{% url 'ho_so_sua' hs.pk %}">Sửa</a>{% endif %}</div>
 </div>
 {% if de_xuat %}{% if de_xuat.cho %}<div class="alert alert-warning small">

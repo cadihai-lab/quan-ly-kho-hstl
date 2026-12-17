@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Xem trước nhập mục lục{% endblock %}
+{% block content %}
+<h1 class="h4">Xem trước mục lục: {{ phien.ten }}</h1>
+<p class="small text-muted">Trang tính "{{ ten_trang }}"{% if hs %} · vào hồ sơ {{ hs.ma|default:"đang lập" }}: {{ hs.tieu_de|truncatechars:100 }}{% endif %}</p>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3"><div class="the-so"><div><div class="so">{{ so_dong }}</div><div class="ten">Dòng trong tệp</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="the-so xanh"><div><div class="so">{{ ket_qua|length }}</div><div class="ten">Dòng hợp lệ ({{ so_ho_so }} hồ sơ)</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="the-so vang"><div><div class="so">{{ so_canh_bao }}</div><div class="ten">Dòng có lưu ý</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="the-so chinh"><div><div class="so">{{ loi|length }}</div><div class="ten">Lỗi phải sửa</div></div></div></div>
+</div>
+{% if loi %}<div class="alert alert-danger"><b>Chưa nhập được: sửa các lỗi sau trong tệp rồi tải lại.</b>
+<ul class="mb-0 small">{% for l in loi|slice:":100" %}<li>{{ l }}</li>{% endfor %}{% if loi|length > 100 %}<li>… và {{ loi|length|add:"-100" }} lỗi khác</li>{% endif %}</ul></div>{% endif %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% if not loi and ket_qua %}<form method="post">{% csrf_token %}<button class="btn btn-success" name="nhap" value="1">Nhập {{ ket_qua|length }} văn bản</button></form>{% endif %}
+  <a class="btn btn-outline-secondary" href="?huy=1">{% if loi %}Hủy, tải tệp khác{% else %}Hủy{% endif %}</a>
+</div>
+<div class="table-responsive bang-cuon"><table class="table table-sm bang-gon bang-dinh mb-0">
+<thead><tr><th>Dòng</th><th>Mã hồ sơ</th><th>Số TT</th><th>Số và ký hiệu</th><th>Ngày</th><th>Tên loại và trích yếu nội dung</th><th>Tác giả</th><th>Tờ số</th><th>Ghi chú</th><th>Lưu ý</th></tr></thead><tbody>
+{% for k in ket_qua|slice:":500" %}<tr>
+<td>{{ k.dong }}</td><td class="text-nowrap">{{ k.hs.ma|default:"(đang lập)" }}</td><td>{{ k.stt }}{% if k.stt_tu_dong %} <span class="badge text-bg-light">tự đánh</span>{% endif %}</td>
+<td>{{ k.so_ky_hieu }}</td><td class="text-nowrap">{{ k.ngay|date:"d/m/Y" }}</td><td>{{ k.trich_yeu|truncatechars:120 }}</td><td>{{ k.tac_gia }}</td><td>{{ k.to_so }}</td><td>{{ k.ghi_chu }}</td>
+<td class="small">{% for r in k.canh_bao %}<span class="badge text-bg-warning text-wrap text-start">{{ r }}</span> {% endfor %}</td></tr>
+{% empty %}<tr><td colspan="10" class="text-muted">Không có dòng hợp lệ.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if ket_qua|length > 500 %}<p class="small text-muted mt-1">Chỉ hiện 500 dòng đầu; khi bấm Nhập sẽ nhập đủ {{ ket_qua|length }} dòng.</p>{% endif %}
+{% endblock %}

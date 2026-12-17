@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Nhập mục lục từ Excel{% endblock %}
+{% block content %}
+<h1 class="h4">Nhập mục lục văn bản (M02) từ tệp Excel{% if hs %}: <span class="text-nowrap">{{ hs.ma|default:"hồ sơ đang lập" }}</span>{% endif %}</h1>
+{% if hs %}<p class="small text-muted mb-2">{{ hs.tieu_de|truncatechars:160 }} · {{ hs.don_vi.ten }}</p>{% endif %}
+<div class="card mb-3"><div class="card-body">
+<p><a class="btn btn-outline-primary btn-sm" href="{% url 'muc_luc_tep_mau' %}">Tải file Excel mẫu</a></p>
+<ol class="small mb-3">
+  <li>Tải <b>file Excel mẫu</b>, điền theo trang "Huong dan" trong tệp, <b>xóa các dòng ví dụ</b>.</li>
+  {% if hs %}<li>Mọi dòng trong tệp được thêm vào mục lục của hồ sơ này; cột <b>Mã hồ sơ</b> để trống hoặc ghi đúng mã {{ hs.ma }}.</li>
+  {% else %}<li>Mỗi dòng là một văn bản; cột <b>Mã hồ sơ</b> cho biết văn bản thuộc hồ sơ nào. Một tệp có thể gồm mục lục của nhiều hồ sơ.</li>{% endif %}
+  <li>Cột bắt buộc: <b>Tên loại và trích yếu nội dung</b>{% if not hs %}, <b>Mã hồ sơ</b>{% endif %}. Để trống <b>Số TT</b> thì hệ thống đánh số tiếp theo.</li>
+  <li>Tải tệp lên để xem trước. Có lỗi thì sửa tệp rồi tải lại; chưa ghi gì cho tới khi bấm <b>Nhập</b>.</li>
+  <li>Chỉ <b>thêm</b> dòng mục lục, không sửa, không xóa dòng đã có. Số TT đã có, văn bản đã có (cùng số ký hiệu, ngày, trích yếu) bị báo lỗi để không ghi trùng. Một tệp chỉ nhập một lần.</li>
+</ol>
+<form method="post" enctype="multipart/form-data" class="col-md-7">{% include "_form.html" %}<button class="btn btn-primary">Tải lên và xem trước</button>
+{% if hs %} <a class="btn btn-link" href="{% if hs.trang_thai == 'NHAP' %}{% url 'ho_so_lap' hs.pk %}{% else %}{% url 'ho_so_chi_tiet' hs.pk %}{% endif %}">Quay về hồ sơ</a>{% endif %}</form>
+</div></div>
+<p class="small text-muted">Hồ sơ phòng đang lập: người lập hồ sơ của phòng nhập. Hồ sơ đã nộp lưu, đang trong kho: cán bộ lưu trữ nhập. Mỗi lần nhập ghi nhật ký hệ thống. Tên, CIF khách hàng (nếu có) được ghép vào trích yếu dạng "… KH: &lt;họ tên&gt;. CIF: &lt;mã&gt;" để tìm theo khách hàng.</p>
+{% endblock %}

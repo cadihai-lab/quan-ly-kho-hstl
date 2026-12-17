@@ -5,3 +5,4 @@
 {% if 'ho_so.de_xuat_xoa' in quyen or 'ho_so.duyet_xoa' in quyen %}<a class="{{ lop }}" href="{% url 'de_xuat_xoa_ds' %}">Đề xuất xóa hồ sơ</a>{% endif %}
 {% if 'ho_so.nhap_du_lieu_cu' in quyen %}<a class="{{ lop }}" href="{% url 'du_lieu_cu' %}">Nhập sổ cũ</a>{% endif %}
 {% if 'ho_so.nhap_du_lieu_cu' in quyen and 'kho.nhap_kho' in quyen %}<a class="{{ lop }}" href="{% url 'nhap_kho_tu_tep' %}">Nhập vào kho từ Excel</a>{% endif %}
+{% if 'ho_so.lap_nop_luu' in quyen or 'ho_so.nhap_du_lieu_cu' in quyen or 'ho_so.tiep_nhan' in quyen %}<a class="{{ lop }}" href="{% url 'muc_luc_nhap_excel' %}">Nhập mục lục từ Excel</a>{% endif %}

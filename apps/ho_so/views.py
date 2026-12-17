@@ -248,6 +248,8 @@ def ho_so_chi_tiet(request, pk):
         doi_noi_dat = {"hop": ds_hop.filter(vi_tri__kho_id=kho_id).select_related("vi_tri").order_by("ma"),
                        "tang": ds_tang.filter(kho_id=kho_id).order_by("ma")}
     sua_thoi_han = co_quyen(u, QH.TIEP_NHAN) and thoi_han.ly_do_khong_sua(hs) is None
+    from .muc_luc_excel import ly_do_khong_them
+    them_muc_luc = ly_do_khong_them(u, hs) is None
     vb_chon = request.GET.get("vb", "")
     return render(request, "ho_so/ho_so_chi_tiet.html", {"hs": hs, "sua_duoc": _sua_duoc(u, hs),
                                                          "muc_luc": list(hs.van_ban.order_by("stt", "id")),
@@ -256,6 +258,7 @@ def ho_so_chi_tiet(request, pk):
                                                          "xet_huy": xet_huy, "doi_noi_dat": doi_noi_dat,
                                                          "de_xuat": _thong_tin_de_xuat_xoa(u, hs),
                                                          "sua_thoi_han": sua_thoi_han,
+                                                         "them_muc_luc": them_muc_luc,
                                                          "de_xuat_thoi_han": de_xuat_thoi_han.de_xuat(hs)
                                                          if sua_thoi_han and de_xuat_thoi_han.can_de_xuat(hs)
                                                          else None,
@@ -977,6 +980,78 @@ def du_lieu_cu(request):
         "chon_trang": {t for t in trang if request.POST.get(f"trang_{t}")} if request.method == "POST" else set(trang)})
 
 
+def dot_tep_mau(request):
+    """Tệp mẫu danh sách hồ sơ (M04) để nhập vào đợt nộp lưu."""
+    from .tep_mau import DAU_VI_DU, tao_tep, tra_ve
+
+    if not request.user.is_authenticated:
+        return redirect("dang_nhap")
+    noi_dung = tao_tep(
+        ten_trang="Ho so",
+        tieu_de=["Mã loại", "Tiêu đề", "Thời gian bắt đầu", "Thời gian kết thúc", "Số tờ", "Hình thức", "Tập số",
+                 "Tổng số tập", "Ghi chú"],
+        vi_du=[["1203", f"{DAU_VI_DU} Chứng từ kế toán ngày 02/01/2024", "02/01/2024", "02/01/2024", 150, "Giấy",
+                "", "", ""],
+               ["1203", f"{DAU_VI_DU} Chứng từ kế toán ngày 03/01/2024", "03/01/2024", "03/01/2024", 320, "Giấy",
+                1, 2, "Tập 1/2"]],
+        huong_dan=[
+            ("Mã loại", "Có", "Số, ký hiệu loại hồ sơ trong danh mục ĐANG HIỆU LỰC (trang Danh mục). Thời hạn bảo "
+                              "quản lấy theo danh mục, không ghi trong tệp."),
+            ("Tiêu đề", "Có", "Tiêu đề hồ sơ/đơn vị bảo quản."),
+            ("Thời gian bắt đầu / kết thúc", "Có", "dd/mm/yyyy (hoặc mm/yyyy, yyyy)."),
+            ("Số tờ", "Có", "Số nguyên dương (số tờ, số trang)."),
+            ("Hình thức", "Không", "Giấy hoặc Điện tử. Để trống = Giấy."),
+            ("Tập số / Tổng số tập", "Không", "Hồ sơ nhiều tập: tập số mấy trên tổng số tập."),
+            ("Ghi chú", "Không", ""),
+        ],
+        do_rong=[10, 55, 16, 16, 8, 10, 8, 10, 24],
+        cot_chu=[0, 2, 3],
+        ghi_chu_cuoi="Không ghi mã hồ sơ (ký hiệu thông tin): cán bộ lưu trữ ghi khi tiếp nhận.",
+    )
+    return tra_ve(noi_dung, "mau_danh_sach_ho_so_nop_luu_M04.xlsx")
+
+
+def so_cu_tep_mau(request):
+    """Tệp mẫu sổ quản lý hồ sơ cũ: đúng các tiêu đề cột mà chức năng Nhập sổ cũ nhận ra."""
+    from .tep_mau import DAU_VI_DU, tao_tep, tra_ve
+
+    if not request.user.is_authenticated:
+        return redirect("dang_nhap")
+    if not co_quyen(request.user, QH.DU_LIEU_CU):
+        return tu_choi(request, "Thiếu quyền nhập dữ liệu cũ")
+    noi_dung = tao_tep(
+        ten_trang="So cu",
+        tieu_de=["STT", "Ngày tháng nhập", "Tài liệu của đơn vị", "Hộp/cặp số", "Hồ sơ số/đơn vị bảo quản",
+                 "Tiêu đề hồ sơ/đơn vị bảo quản", "Thời gian", "Thời hạn bảo quản", "Ngày công việc kết thúc",
+                 "Số tờ", "Giá số", "Ghi chú"],
+        vi_du=[[1, "15/03/2016", "Phòng Kế toán và ngân quỹ", "12", "3",
+                f"{DAU_VI_DU} Chứng từ kế toán tháng 01/2015", "01/01/2015 - 31/01/2015", "20 năm", "31/01/2015",
+                210, "VH-D01-K01-T01", ""],
+               [2, "15/03/2016", "Phòng Tổng hợp", "13", "1", f"{DAU_VI_DU} Hồ sơ hội nghị ví dụ năm 2015", "2015",
+                "Vĩnh viễn", "", 45, "", ""]],
+        huong_dan=[
+            ("STT", "Không", "Số thứ tự trong sổ."),
+            ("Ngày tháng nhập", "Không", "Ngày hồ sơ nhập kho (dd/mm/yyyy)."),
+            ("Tài liệu của đơn vị", "Nên có", "Tên đơn vị như ghi trong sổ; bước xem trước sẽ chọn đơn vị trong hệ "
+                                              "thống cho từng tên."),
+            ("Hộp/cặp số, Hồ sơ số, Giá số", "Không", "Giữ nguyên văn để đối chiếu (không dùng làm số trong phông)."),
+            ("Tiêu đề hồ sơ/đơn vị bảo quản", "Có", "Dòng không có tiêu đề bị bỏ qua."),
+            ("Thời gian", "Nên có", "'dd/mm/yyyy - dd/mm/yyyy', 'mm/yyyy' hoặc năm. Sổ thật có thể dùng tên cột "
+                                    "'Ngày tháng BĐ - KT'."),
+            ("Thời hạn bảo quản", "Nên có", "'Vĩnh viễn' hoặc 'N năm'. Trống hoặc không đọc được thì hồ sơ gắn "
+                                            "'cần rà soát' (hệ thống không tự đoán)."),
+            ("Ngày công việc kết thúc", "Không", "Nếu có thì dùng làm năm kết thúc để tính thời hạn."),
+            ("Số tờ", "Nên có", "Số nguyên."),
+            ("Ghi chú", "Không", ""),
+        ],
+        do_rong=[6, 14, 26, 10, 12, 50, 26, 14, 14, 8, 16, 20],
+        cot_chu=[1, 3, 4, 6, 8],
+        ghi_chu_cuoi="Mỗi trang tính là một sổ hoặc một phần sổ; có thể có nhiều trang tính. Hồ sơ nhập vào trạng "
+                     "thái 'Đã nộp lưu, chưa vào kho'.",
+    )
+    return tra_ve(noi_dung, "mau_so_quan_ly_ho_so_cu.xlsx")
+
+
 def _duoc_nhap_excel(user):
     return co_quyen(user, QH.DU_LIEU_CU) and co_quyen(user, QH.NHAP_KHO)
 
@@ -1058,6 +1133,101 @@ def nhap_kho_tu_tep(request):
     return render(request, "ho_so/nhap_kho_tu_tep_xem.html", {
         "phien": phien, "ket_qua": ket_qua, "loi": loi, "so_dong": len(ds),
         "so_ra_soat": sum(bool(k["ra_soat"]) for k in ket_qua)})
+
+
+# ---------------- Nhập mục lục văn bản (M02) từ Excel ----------------
+
+def muc_luc_tep_mau(request):
+    from .muc_luc_excel import tep_mau
+    from .tep_mau import tra_ve
+
+    if not request.user.is_authenticated:
+        return redirect("dang_nhap")
+    return tra_ve(tep_mau(), "mau_nhap_muc_luc_M02.xlsx")
+
+
+def muc_luc_nhap_excel(request, pk=None):
+    """Nhập mục lục (M02) từ Excel: tải tệp, xem trước, báo lỗi từng dòng, bấm Nhập (tất cả hoặc không).
+
+    pk: nhập cho một hồ sơ (từ trang hồ sơ); không có pk: mỗi dòng ghi Mã hồ sơ, một tệp nhiều hồ sơ.
+    """
+    import hashlib
+    import uuid
+
+    from . import muc_luc_excel as ml
+
+    if not request.user.is_authenticated:
+        return redirect("dang_nhap")
+    hs = None
+    if pk is not None:
+        hs = get_object_or_404(ho_so_trong_pham_vi(request.user).select_related("don_vi", "dot_nop_luu"), pk=pk)
+        if (ly_do := ml.ly_do_khong_them(request.user, hs)) is not None:
+            return tu_choi(request, f"Không bổ sung mục lục được: {ly_do}")
+        trang = reverse("ho_so_muc_luc_excel", args=[hs.pk])
+    else:
+        if not ml.duoc_vao_trang(request.user):
+            return tu_choi(request, "Thiếu quyền nhập mục lục (cần quyền lập hồ sơ hoặc quyền của lưu trữ)")
+        trang = reverse("muc_luc_nhap_excel")
+    khoa = "muc_luc_excel"
+    phien = request.session.get(khoa)
+    if phien and phien.get("ho_so") != (hs.pk if hs else None):  # phiên của trang khác: bỏ
+        (_thu_muc_tam() / phien["tep_tam"]).unlink(missing_ok=True)
+        request.session.pop(khoa, None)
+        phien = None
+    if request.method == "POST" and "tep" in request.FILES:
+        form = NhapTepHoSoForm(request.POST, request.FILES)
+        if form.is_valid():
+            tep = form.cleaned_data["tep"]
+            if not tep.name.lower().endswith(".xlsx"):
+                messages.error(request, "Chỉ nhận tệp Excel .xlsx.")
+                return redirect(trang)
+            noi_dung = tep.read()
+            sha = hashlib.sha256(noi_dung).hexdigest()
+            if dich_vu.da_nhap_tep(sha):
+                messages.error(request, "Tệp này đã được nhập trước đây (trùng nội dung).")
+                return redirect(trang)
+            duong_dan = _thu_muc_tam() / f"{uuid.uuid4().hex}.xlsx"
+            duong_dan.write_bytes(noi_dung)
+            if phien:
+                (_thu_muc_tam() / phien["tep_tam"]).unlink(missing_ok=True)
+            request.session[khoa] = {"tep_tam": duong_dan.name, "ten": tep.name[:150], "sha": sha,
+                                     "ho_so": hs.pk if hs else None}
+            return redirect(trang)
+    if request.GET.get("huy") and phien:
+        (_thu_muc_tam() / phien["tep_tam"]).unlink(missing_ok=True)
+        del request.session[khoa]
+        return redirect(trang)
+    if not phien or not (_thu_muc_tam() / phien["tep_tam"]).exists():
+        request.session.pop(khoa, None)
+        form = NhapTepHoSoForm()
+        form.fields["tep"].label = "Tệp mục lục (.xlsx)"
+        return render(request, "ho_so/muc_luc_excel.html", {"form": form, "hs": hs})
+
+    duong_dan = _thu_muc_tam() / phien["tep_tam"]
+    try:
+        ten_trang, ds = ml.doc_tep(duong_dan)
+    except ValidationError as e:
+        duong_dan.unlink(missing_ok=True)
+        request.session.pop(khoa, None)
+        messages.error(request, " ".join(e.messages))
+        return redirect(trang)
+    if request.method == "POST" and "nhap" in request.POST:
+        try:
+            n, so_hs = ml.nhap(ds, user=request.user, ten_tep=phien["ten"], sha256=phien["sha"], ho_so=hs)
+        except ValidationError as e:
+            messages.error(request, " ".join(e.messages))
+        else:
+            duong_dan.unlink(missing_ok=True)
+            request.session.pop(khoa, None)
+            messages.success(request, f"Đã nhập {n} văn bản vào mục lục của {so_hs} hồ sơ.")
+            if hs:
+                return redirect(reverse("ho_so_lap", args=[hs.pk]) if hs.trang_thai == TT.NHAP
+                                else reverse("ho_so_chi_tiet", args=[hs.pk]) + "#muc-luc")
+            return redirect(trang)
+    ket_qua, loi = ml.kiem_tra(ds, user=request.user, ho_so=hs)
+    return render(request, "ho_so/muc_luc_excel_xem.html", {
+        "phien": phien, "hs": hs, "ten_trang": ten_trang, "ket_qua": ket_qua, "loi": loi, "so_dong": len(ds),
+        "so_ho_so": len({k["hs"].pk for k in ket_qua}), "so_canh_bao": sum(bool(k["canh_bao"]) for k in ket_qua)})
 
 
 # ---------------- Sửa thời hạn bảo quản (từng hồ sơ / theo lô) ----------------

@@ -5,6 +5,7 @@ from . import views
 urlpatterns = [
     path("", views.bang_ds, name="danh_muc_ds"),
     path("them/", views.bang_them, name="danh_muc_them"),
+    path("mau.xlsx", views.tep_mau, name="danh_muc_tep_mau"),
     path("<int:pk>/", views.bang_chi_tiet, name="danh_muc_chi_tiet"),
     path("<int:pk>/sua/", views.bang_sua, name="danh_muc_sua"),
     path("<int:pk>/nhap-tep/", views.bang_nhap_tep, name="danh_muc_nhap_tep"),

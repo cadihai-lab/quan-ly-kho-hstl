@@ -94,6 +94,13 @@ def bang_nhap_tep(request, pk):
 
 
 @yeu_cau_quyen(QDM.QUAN_LY)
+def tep_mau(request):
+    from apps.ho_so.tep_mau import tra_ve
+
+    return tra_ve(dich_vu.tep_mau(), "mau_danh_muc_ho_so.xlsx")
+
+
+@yeu_cau_quyen(QDM.QUAN_LY)
 def loai_sua(request, pk):
     loai = get_object_or_404(LoaiHoSo.objects.select_related("bang"), pk=pk)
     if not loai.bang.sua_duoc:

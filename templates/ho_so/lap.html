@@ -41,6 +41,7 @@
 {% if duoc_sua %}<td><form method="post" action="{{ urls.bo_goc }}{{ v.pk }}/bo/">{% csrf_token %}<button class="btn btn-sm btn-link text-danger p-0">Bỏ dòng</button></form></td>{% endif %}</tr>
 {% empty %}<tr><td colspan="8" class="text-muted">Chưa có văn bản.</td></tr>{% endfor %}
 </tbody></table></div>
+{% if form and not cong_khai and request.user.is_authenticated %}<div class="mt-2"><a class="btn btn-sm btn-outline-primary" href="{% url 'ho_so_muc_luc_excel' hs.pk %}">Nhập nhiều văn bản từ Excel</a> <a class="btn btn-sm btn-link" href="{% url 'muc_luc_tep_mau' %}">Tải file Excel mẫu</a></div>{% endif %}
 {% if form %}<details class="mt-2"{% if form.errors %} open{% endif %}><summary class="btn btn-sm btn-success">Thêm văn bản</summary>
 <div class="col-md-8 mt-2"><form method="post">{% include "_form.html" %}<button class="btn btn-success" type="submit">Thêm</button></form></div></details>{% endif %}
 {% if cong_khai %}<span data-ho-so-cong-khai="{{ hs.tieu_de|truncatechars:80 }}" hidden></span><script src="{% static 'js/lap_cong_khai.js' %}"></script>{% endif %}

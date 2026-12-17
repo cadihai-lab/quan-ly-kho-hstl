@@ -3,6 +3,7 @@
 {% block content %}
 <h1 class="h4">Nhập tệp cho danh mục QĐ {{ bang.so_quyet_dinh }}</h1>
 <p>Nội dung tệp sẽ <strong>thay toàn bộ</strong> các dòng hiện có của bản nháp này. Hệ thống kiểm tra hết tệp; có một lỗi thì không nhập dòng nào.</p>
+<p><a class="btn btn-outline-primary btn-sm" href="{% url 'danh_muc_tep_mau' %}">Tải file Excel mẫu</a> <span class="small text-muted">điền theo trang "Huong dan" trong tệp, xóa các dòng ví dụ rồi tải lên.</span></p>
 <ul class="small">
   <li>Cột bắt buộc: <code>stt</code>, <code>ma</code> (số và ký hiệu), <code>nhom</code>, <code>ten</code>, <code>thoi_han</code>; tùy chọn <code>ghi_chu</code>.</li>
   <li>Thời hạn ghi "Vĩnh viễn" hoặc "N năm" (từ 2 đến 70 năm theo QĐ 424 Điều 9). Ghi khác (ví dụ "Đến khi văn bản hết hiệu lực thi hành") được giữ nguyên văn và đánh dấu xem xét riêng.</li>

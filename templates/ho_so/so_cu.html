@@ -2,6 +2,7 @@
 {% block title %}Nhập sổ cũ{% endblock %}
 {% block content %}
 <h1 class="h4">Nhập sổ quản lý hồ sơ/tài liệu cũ</h1>
+<p><a class="btn btn-outline-primary btn-sm" href="{% url 'so_cu_tep_mau' %}">Tải file Excel mẫu</a> <span class="small text-muted">sổ đang có sẵn thì tải lên nguyên tệp; chưa có sổ Excel thì điền theo tệp mẫu (xóa các dòng ví dụ).</span></p>
 <ul class="small">
 <li>Tải tệp Excel (.xlsx) của sổ. Hệ thống tìm dòng tiêu đề cột ("Tiêu đề hồ sơ/đơn vị bảo quản", "Thời hạn"…) trên từng trang tính.</li>
 <li>Bước sau sẽ cho xem trước, chọn trang tính và chọn đơn vị trong hệ thống cho từng tên đơn vị ghi trong sổ. Chưa ghi gì cho tới khi bấm "Nhập".</li>
