@@ -91,5 +91,5 @@ try {
 if ($CoTacVu) {
     Start-ScheduledTask -TaskName $TacVu
     Write-Output "Đã chạy lại tác vụ $TacVu"
-} else { Write-Output "Chưa có tác vụ $TacVu: tạo theo hướng dẫn mục 1.3 bước 7." }
+} else { Write-Output "Chưa có tác vụ ${TacVu}: tạo theo hướng dẫn mục 1.3 bước 7." }
 Write-Output "CẬP NHẬT XONG"
