@@ -14,6 +14,8 @@ Tài liệu này dành cho người cài đặt (quản trị hệ thống) và 
 ### 1.1. Yêu cầu
 
 - Máy chủ tạm của chi nhánh là Windows 11: làm theo mục 1.3. Máy Linux: làm theo mục 1.2.
+- **Máy chủ trong mạng nội bộ không có Internet, khoảng 500 người dùng** (quyết định 21/12/2026): làm theo
+  `docs/CHUYEN_VE_MANG_NOI_BO.md` (cài từ gói không cần mạng, chuyển dữ liệu từ Supabase, chạy nhiều tiến trình).
 - Đưa lên Google Cloud (Firebase Hosting + Cloud Run + Cloud SQL): làm theo `docs/TRIEN_KHAI_FIREBASE.md`.
 - Đưa lên Render + Supabase (gói miễn phí): làm theo `docs/TRIEN_KHAI_RENDER.md`.
 - Python 3.12 trở lên, PostgreSQL 16 trở lên, ổ đĩa thứ hai (hoặc máy khác) để chứa bản sao lưu thứ hai.

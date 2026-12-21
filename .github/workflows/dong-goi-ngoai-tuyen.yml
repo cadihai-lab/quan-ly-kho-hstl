@@ -14,8 +14,6 @@ name: Đóng gói cài đặt không cần mạng
 
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-4kudte]  # TẠM để chạy thử, bỏ trước khi gộp
 
 permissions:
   contents: read
