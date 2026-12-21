@@ -81,7 +81,9 @@ foreach ($dong in $DsDayDu) {
     }
 }
 $DsPhucHoi = Join-Path $env:TEMP "kho_hstl_ds_phuc_hoi_$PID.txt"
-$DsDayDu | Where-Object { $_ -notmatch '^\d+; \d+ \d+ (EXTENSION|COMMENT - EXTENSION) ' } |
+# Bản sao lưu từ Supabase (.github/workflows/sao-luu-supabase.yml, pg_dump -n public) có lệnh CREATE SCHEMA public:
+# CSDL mới đã có sẵn schema public nên bỏ dòng đó (và lời chú thích của nó), nếu không sẽ lỗi "already exists".
+$DsDayDu | Where-Object { $_ -notmatch '^\d+; \d+ \d+ (EXTENSION|COMMENT - EXTENSION|SCHEMA - public|COMMENT - SCHEMA public) ' } |
     Set-Content -Encoding ascii $DsPhucHoi  # pg_restore -L chỉ dùng số thứ tự đầu dòng
 
 Write-Output "3. Phục hồi dữ liệu"

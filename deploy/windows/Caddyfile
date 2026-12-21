@@ -13,8 +13,16 @@ kho-hstl.noibo {
 		file_server
 	}
 
+	# Ứng dụng chạy SO_TIEN_TRINH tiến trình (scripts/chay_ung_dung.py), mỗi tiến trình một cổng 8000, 8001...
+	# Liệt kê đủ các cổng đó ở đây. least_conn: gửi yêu cầu cho tiến trình đang rảnh nhất. lb_try_duration: một
+	# tiến trình đang khởi động lại thì thử tiến trình khác thay vì báo lỗi cho người dùng.
+	# Chỉ chạy 1 tiến trình (SO_TIEN_TRINH=1) thì để lại một dòng: reverse_proxy 127.0.0.1:8000
 	handle {
-		reverse_proxy 127.0.0.1:8000
+		reverse_proxy 127.0.0.1:8000 127.0.0.1:8001 127.0.0.1:8002 127.0.0.1:8003 {
+			lb_policy least_conn
+			lb_try_duration 5s
+			fail_duration 10s
+		}
 	}
 
 	# Giới hạn kích thước tệp tải lên: lớn hơn TEP_TAI_LEN_TOI_DA_MB (mặc định 20) một chút

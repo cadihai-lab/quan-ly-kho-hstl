@@ -1,0 +1,78 @@
+# Đóng gói Kho HSTL để cài hoặc cập nhật trên máy chủ KHÔNG có Internet (mạng nội bộ chi nhánh).
+# Chạy tay: tab Actions > "Đóng gói cài đặt không cần mạng" > Run workflow (chọn nhánh main).
+# Tải tệp kết quả (artifact) về một máy có Internet, chép qua USB sang máy chủ, giải nén, rồi chạy
+# cap_nhat_ngoai_tuyen.ps1 trong gói. Xem docs/CHUYEN_VE_MANG_NOI_BO.md.
+#
+# Gói gồm:
+#   nguon.zip                  mã nguồn đúng phiên bản đã chọn
+#   wheels\                    mọi thư viện Python cho Windows x64, Python 3.12 (cài không cần mạng)
+#   caddy.exe                  Caddy cho Windows x64 (cổng HTTPS)
+#   cap_nhat_ngoai_tuyen.ps1   kịch bản cài/cập nhật
+#   PHIEN_BAN.txt, SHA256SUMS
+# Bộ cài Python 3.12 và PostgreSQL 17 không có trong gói: tải bằng trình duyệt (hướng dẫn mục 2).
+name: Đóng gói cài đặt không cần mạng
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-4kudte]  # TẠM để chạy thử, bỏ trước khi gộp
+
+permissions:
+  contents: read
+
+env:
+  CADDY_PHIEN_BAN: "2.10.2"
+
+jobs:
+  dong-goi:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+      - name: Đóng gói
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory goi | Out-Null
+          git archive --format=zip -o goi\nguon.zip HEAD
+          if ($LASTEXITCODE -ne 0) { throw "git archive lỗi" }
+          python -m pip wheel -r requirements.txt -w goi\wheels --disable-pip-version-check -q
+          if ($LASTEXITCODE -ne 0) { throw "pip wheel lỗi" }
+          Invoke-WebRequest -Uri "https://github.com/caddyserver/caddy/releases/download/v$env:CADDY_PHIEN_BAN/caddy_$($env:CADDY_PHIEN_BAN)_windows_amd64.zip" -OutFile caddy.zip
+          Expand-Archive caddy.zip -DestinationPath caddy_tam
+          Copy-Item caddy_tam\caddy.exe goi\
+          Copy-Item scripts\cap_nhat_ngoai_tuyen.ps1 goi\
+          $sha = git rev-parse --short HEAD
+          $ngay = (Get-Date).ToUniversalTime().AddHours(7).ToString("dd/MM/yyyy HH:mm")
+          Set-Content -Encoding utf8BOM goi\PHIEN_BAN.txt @("Mã nguồn: $env:GITHUB_REF_NAME @ $sha", "Đóng gói: $ngay (giờ Việt Nam)", "Caddy: $env:CADDY_PHIEN_BAN")
+          Push-Location goi
+          $dong = Get-ChildItem -File -Recurse | Where-Object Name -ne "SHA256SUMS" | Sort-Object FullName | ForEach-Object {
+            $ten = (Resolve-Path -Relative $_.FullName).Substring(2) -replace '\\', '/'
+            "$((Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLower())  $ten" }
+          [IO.File]::WriteAllLines("$PWD\SHA256SUMS", [string[]]$dong)
+          Pop-Location
+          Get-ChildItem -Recurse goi | Select-Object FullName, Length | Format-Table -AutoSize
+      - name: Thử cài từ gói, không dùng mạng (máy mới, chưa có .env)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          $env:PIP_NO_INDEX = "1"
+          & .\goi\cap_nhat_ngoai_tuyen.ps1 -DuAn C:\thu-kho-hstl -Python (Get-Command python).Source
+          if (-not (Test-Path C:\thu-kho-hstl\venv\Scripts\python.exe)) { throw "Không tạo được venv" }
+          Set-Content -Encoding ascii C:\thu-kho-hstl\.env @("DJANGO_SECRET_KEY=thu-goi-ngoai-tuyen-chuoi-dai-1234567890-abcdefghijklmnop", "DJANGO_DEBUG=0", "DJANGO_ALLOWED_HOSTS=localhost", "DB_PASSWORD=thu")
+          Push-Location C:\thu-kho-hstl
+          .\venv\Scripts\python.exe manage.py check
+          if ($LASTEXITCODE -ne 0) { throw "manage.py check lỗi" }
+          .\venv\Scripts\python.exe -c "import django, psycopg, waitress, openpyxl, segno, xlrd, vosk; print('Thư viện OK', django.get_version())"
+          if ($LASTEXITCODE -ne 0) { throw "Thiếu thư viện" }
+          Pop-Location
+          .\goi\caddy.exe version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goi-kho-hstl-ngoai-tuyen-${{ github.run_number }}
+          path: goi/
+          retention-days: 30
