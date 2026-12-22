@@ -275,7 +275,10 @@ def _xh_xoa(d, nguoi_dung):
     HoSo.objects.filter(pk__in=ids).filter(Q(hop__isnull=False) | Q(vi_tri__isnull=False)).update(
         trang_thai=HS.TRONG_KHO)
     HoSo.objects.filter(pk__in=ids, trang_thai=HS.CHO_HUY).update(trang_thai=HS.DA_NOP_LUU)
-    kq = _xoa_het(TepDot.objects.filter(dot=d), ThanhVienHoiDong.objects.filter(dot=d),
+    # Ý kiến giữ lại của thành viên hội đồng (bảng của PR #94, có thể gộp sau): xóa trước vì trỏ tới thành viên và dòng
+    y_kien = [f.related_model.objects.filter(dong__dot=d) for f in DongDanhMuc._meta.related_objects
+              if f.name == "y_kien"]
+    kq = _xoa_het(*y_kien, TepDot.objects.filter(dot=d), ThanhVienHoiDong.objects.filter(dot=d),
                   DongDanhMuc.objects.filter(dot=d), _mot(d))
     return {**kq, "ho_so_het_cho_huy": ids}
 
