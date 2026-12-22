@@ -53,6 +53,27 @@ function Tim-Python {
     }
     return ""
 }
+function Mac-Dinh($v, $md) { if ($v) { $v } else { $md } }
+function Dang-Nhap-Postgres($kv) {
+    # $kv: các dòng .env. Biến môi trường PG_ADMIN_PASSWORD (vừa nhập) được ưu tiên; trống thì psql tự dùng pgpass.conf.
+    $cuEap = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+    $env:PGPASSWORD = Mac-Dinh $env:PG_ADMIN_PASSWORD $kv["PG_ADMIN_PASSWORD"]
+    & (Join-Path $PgBin "psql.exe") -w -h (Mac-Dinh $kv["DB_HOST"] "127.0.0.1") -p (Mac-Dinh $kv["DB_PORT"] "5432") `
+        -U (Mac-Dinh $kv["PG_ADMIN_USER"] "postgres") -d postgres -Atc "SELECT 1" 2>$null | Out-Null
+    $duoc = $LASTEXITCODE -eq 0
+    Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue
+    $ErrorActionPreference = $cuEap
+    return $duoc
+}
+function Dem-Ho-So($kv, $csdl) {
+    $cuEap = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+    $env:PGPASSWORD = $kv["DB_PASSWORD"]
+    $so = & (Join-Path $PgBin "psql.exe") -w -h (Mac-Dinh $kv["DB_HOST"] "127.0.0.1") -p (Mac-Dinh $kv["DB_PORT"] "5432") `
+        -U (Mac-Dinh $kv["DB_USER"] "kho_hstl_app") -d $csdl -Atc "SELECT count(*) FROM ho_so_hoso" 2>$null
+    Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue
+    $ErrorActionPreference = $cuEap
+    return (Mac-Dinh "$so".Trim() "?")
+}
 function Bo-Cai($mau) { Get-ChildItem -File (Join-Path $Goi "bo_cai") -Filter $mau -ErrorAction SilentlyContinue | Select-Object -First 1 }
 
 $laAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
@@ -199,10 +220,38 @@ if (-not $CaiMoi) {
         if (-not $KhongHoi -and (Read-Host "Gõ NAP rồi Enter để nạp, Enter để bỏ qua") -eq "NAP") { $DuLieu = Join-Path $Goi "du_lieu" }
     }
     if ($DuLieu) {
+        # Tạo CSDL mới cần mật khẩu postgres. Máy cài từ trước có thể không ghi mật khẩu này trong .env: thử, sai thì hỏi.
+        $kv = @{}
+        Get-Content -Encoding UTF8 $TepEnv | Where-Object { $_ -match '^([A-Z_0-9]+)=(.*)$' } |
+            ForEach-Object { if ($_ -match '^([A-Z_0-9]+)=(.*)$') { $kv[$Matches[1]] = $Matches[2].Trim() } }
+        $dangNhapDuoc = $false
+        for ($lan = 0; $lan -lt 4; $lan++) {
+            if ($lan -gt 0) {
+                if ($KhongHoi) { break }
+                $ss = Read-Host -AsSecureString "Nhập mật khẩu tài khoản postgres của PostgreSQL trên máy này (lần $lan/3)"
+                $env:PG_ADMIN_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($ss))
+            }
+            if (Dang-Nhap-Postgres $kv) { $dangNhapDuoc = $true; break }
+        }
+        if (-not $dangNhapDuoc) {
+            if ($KhongHoi) { throw "Không đăng nhập được PostgreSQL bằng tài khoản quản trị." }
+            Write-Warning "Không đăng nhập được PostgreSQL: CHƯA nạp dữ liệu. Ứng dụng vẫn chạy với CSDL cũ. Chạy lại CAI_DAT.bat để thử lại."
+            $DuLieu = ""
+        }
+    }
+    if ($DuLieu) {
         $moi = "kho_hstl_" + (Get-Date -Format "yyyyMMdd_HHmm")
         Buoc "Nạp dữ liệu từ $DuLieu vào CSDL mới $moi"
-        Chay "powershell.exe" @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", (Join-Path $DuAn "scripts\phuc_hoi.ps1"),
-                                "-Nguon", $DuLieu, "-CsdlDich", $moi, "-MediaDich", $DuAn)
+        try {
+            Chay "powershell.exe" @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", (Join-Path $DuAn "scripts\phuc_hoi.ps1"),
+                                    "-Nguon", $DuLieu, "-CsdlDich", $moi, "-MediaDich", $DuAn)
+        } catch {
+            if ($KhongHoi) { throw }
+            Write-Warning "NẠP DỮ LIỆU LỖI: $_. Ứng dụng chạy tiếp với CSDL cũ, dữ liệu cũ không đổi. Chụp màn hình này gửi lại."
+            $DuLieu = ""
+        }
+    }
+    if ($DuLieu) {
         $noiDung = Get-Content -Encoding UTF8 $TepEnv
         $cu = (($noiDung | Where-Object { $_ -like "DB_NAME=*" }) -replace '^DB_NAME=', '')
         if (-not $cu) { $cu = "kho_hstl" }
@@ -211,6 +260,7 @@ if (-not $CaiMoi) {
         else { $noiDung += "DB_NAME=$moi" }
         [IO.File]::WriteAllLines($TepEnv, [string[]]$noiDung, (New-Object Text.UTF8Encoding($false)))
         Write-Host "Ứng dụng chuyển sang CSDL $moi. CSDL cũ $cu vẫn còn: muốn quay lại thì sửa DB_NAME=$cu trong .env." -ForegroundColor Green
+        Write-Host "Số hồ sơ: CSDL cũ $(Dem-Ho-So $kv $cu), CSDL mới $(Dem-Ho-So $kv $moi)" -ForegroundColor Green
     }
 }
 
