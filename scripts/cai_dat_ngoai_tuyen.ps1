@@ -44,6 +44,11 @@ function Tim-Python {
                      "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe")) {
         if (Test-Path $p) { return $p }
     }
+    # Python 3.12 đã cài ở chỗ khác: đọc đường dẫn trong registry (bản 64-bit)
+    foreach ($k in @("HKLM:\SOFTWARE\Python\PythonCore\3.12\InstallPath", "HKCU:\SOFTWARE\Python\PythonCore\3.12\InstallPath")) {
+        $p = (Get-ItemProperty -Path $k -ErrorAction SilentlyContinue).ExecutablePath
+        if ($p -and (Test-Path $p)) { return $p }
+    }
     return ""
 }
 function Bo-Cai($mau) { Get-ChildItem -File (Join-Path $Goi "bo_cai") -Filter $mau -ErrorAction SilentlyContinue | Select-Object -First 1 }
@@ -87,7 +92,8 @@ if (-not $Python) {
     $p = Start-Process -Wait -PassThru $bc.FullName -ArgumentList @("/quiet", "InstallAllUsers=1", "TargetDir=C:\Python312",
         "Include_test=0", "Include_launcher=0", "PrependPath=0", "Shortcuts=0")
     if ($p.ExitCode -ne 0) { throw "Cài Python lỗi (mã $($p.ExitCode))" }
-    $Python = "C:\Python312\python.exe"
+    $Python = Tim-Python
+    if (-not $Python) { throw "Đã chạy bộ cài nhưng không thấy Python 3.12" }
 }
 Write-Host "Dùng $Python"
 
