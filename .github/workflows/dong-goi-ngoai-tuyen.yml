@@ -10,7 +10,7 @@ name: Đóng gói cài đặt không cần mạng
 
 on:
   push:
-    branches: [main, claude/project-thread-4kudte]  # TẠM: nhánh thử, bỏ trước khi gộp
+    branches: [main]
   workflow_dispatch:
 
 permissions:

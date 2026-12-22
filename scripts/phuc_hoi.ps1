@@ -74,7 +74,8 @@ if ($DungSql) { $DsDayDu = @() }
 $Sql = Join-Path $Nguon "csdl.sql"
 if ($DungSql) {
     if (-not (Test-Path $Sql)) { throw "pg_restore không đọc được csdl.dump (bản PostgreSQL mới hơn?) và không có csdl.sql" }
-    Write-Output "   pg_restore máy này không đọc được csdl.dump: dùng csdl.sql"
+    if ($docDuoc) { Write-Output "   Nạp từ csdl.sql (theo yêu cầu -DungSql)" }
+    else { Write-Output "   pg_restore máy này không đọc được csdl.dump (bản PostgreSQL mới hơn): dùng csdl.sql" }
 }
 
 Write-Output "2. Tạo CSDL mới $CsdlDich (chủ sở hữu $DbUser)"
