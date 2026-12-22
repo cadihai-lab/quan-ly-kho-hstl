@@ -1,5 +1,9 @@
 # Đưa Kho HSTL lên Render (ứng dụng) + Supabase (CSDL, tệp đính kèm), gói miễn phí
 
+> **ĐÃ NGỪNG DÙNG từ 22/12/2026.** Ứng dụng chạy trong mạng nội bộ, xem `docs/CHUYEN_VE_MANG_NOI_BO.md`. Workflow giữ
+> Render thức đã bỏ, `render.yaml` đặt `autoDeploy: false`. Muốn mở lại bản web: Render > kho-hstl > **Resume Web
+> Service**, rồi **Manual Deploy** để lên mã mới nhất. Phần dưới giữ lại để tra cứu.
+
 > **Trạng thái kiểm thử:**
 > - Đã chạy thử trên máy phát triển: kết nối bằng `DATABASE_URL`, lưu và đọc tệp qua giao thức S3 (dùng máy giả lập
 >   S3), WhiteNoise phục vụ tệp giao diện, Waitress ở chế độ Render. 262 ca kiểm thử đạt.
@@ -9,9 +13,7 @@
 
 - **Render:**
   - Máy 512 MB RAM.
-  - Không có ai dùng 15 phút thì máy ngủ. Lần mở đầu sau đó chờ khoảng 1 phút. Workflow `.github/workflows/giu-thuc-render.yml`
-    gọi trang đăng nhập mỗi 14 phút từ 7:00 đến khoảng 17:00, thứ Hai đến thứ Sáu, để máy không ngủ trong giờ làm việc
-    (khoảng 1.100 phút GitHub Actions/tháng). Tắt ở tab Actions nếu không cần.
+  - Không có ai dùng 15 phút thì máy ngủ. Lần mở đầu sau đó chờ khoảng 1 phút.
   - Máy yếu, nên ứng dụng giữ kết nối CSDL giữa các yêu cầu (`DB_CONN_MAX_AGE`, mặc định 60 giây; đặt 0 để mở kết
     nối mới mỗi lần như trước) và tệp tĩnh có tên kèm mã băm, nén gzip, trình duyệt nhớ một năm.
   - 750 giờ chạy mỗi tháng, đủ cho một ứng dụng.
@@ -70,7 +72,7 @@ Trên máy chủ Windows, trong PowerShell (thay CHUOI bằng chuỗi Session po
 4. Mở `https://kho-hstl.onrender.com` (hoặc tên Render cấp), đăng nhập bằng tài khoản cũ, rồi vào Nhật ký → Kiểm tra
    toàn vẹn.
 
-Từ đó, mỗi lần gộp PR vào `main`, Render tự cập nhật. Không cần lệnh triển khai.
+Gộp PR vào `main` không còn tự cập nhật Render (`autoDeploy: false`). Cần thì bấm **Manual Deploy** trên Render.
 
 ## 4. Sao lưu hằng ngày bằng GitHub Actions
 
