@@ -11,7 +11,7 @@ from django.urls import NoReverseMatch, reverse
 TRANG_GOC = {
     "trang_chu", "dang_nhap", "ho_so_ds", "ho_so_dang_lap", "dot_nop_luu_ds", "nhap_kho_ds", "danh_muc_ds",
     "kho_ds", "hop_ds", "so_ra_vao", "so_chia_khoa", "phieu_ds", "kiem_ke_ds", "dieu_chuyen_ds",
-    "dot_xet_huy_ds", "bao_cao_thong_ke", "don_vi_ds", "nguoi_dung_ds", "vai_tro_ds", "nhat_ky_ds",
+    "dot_xet_huy_ds", "hoi_dong_xet_huy_ds", "bao_cao_thong_ke", "don_vi_ds", "nguoi_dung_ds", "vai_tro_ds", "nhat_ky_ds",
     "tra_cuu_cong_khai", "mo_cong_khai",
 }
 
@@ -24,6 +24,7 @@ TRANG_CHA = [
     ("van_ban_xoa", "ho_so_dang_lap", "Lập hồ sơ"),
     ("dot_ho_so_da_lap", "dot_nop_luu_ds", "Nộp lưu"),
     ("dot_xet_huy_", "dot_xet_huy_ds", "Xét hủy"),
+    ("hoi_dong_xet_huy_", "hoi_dong_xet_huy_ds", "Hội đồng xét hủy"),
     ("het_han", "dot_xet_huy_ds", "Xét hủy"),
     ("dot_", "dot_nop_luu_ds", "Nộp lưu"),
     ("nhap_kho_", "nhap_kho_ds", "Nhập kho"),

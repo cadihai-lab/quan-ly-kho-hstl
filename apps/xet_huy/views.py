@@ -4,6 +4,7 @@ from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.http import FileResponse, Http404
@@ -71,6 +72,26 @@ def dot_trong_pham_vi(user):
 def _dot(request, pk, *select):
     qs = dot_trong_pham_vi(request.user)
     return get_object_or_404(qs.select_related(*select) if select else qs, pk=pk)
+
+
+# Văn bản thành viên Hội đồng được xem khi không có quyền xét hủy: đúng phần Hội đồng phải xem xét (QĐ 424 Đ17 k4).
+HOI_DONG_XEM = {"m16", "m17", "m18", "QD_HOI_DONG"}
+
+
+def _dot_doc(request, pk, van_ban):
+    """Đợt để đọc một văn bản: theo quyền xét hủy trong phạm vi, hoặc theo tư cách thành viên Hội đồng của đợt.
+    Trả về None nếu không được xem."""
+    u = request.user
+    if _xem_duoc(u):
+        dot = dot_trong_pham_vi(u).select_related("phong").filter(pk=pk).first()
+        if dot:
+            return dot
+    if (van_ban in HOI_DONG_XEM or van_ban.lower() in HOI_DONG_XEM) and dich_vu.tham_gia_hoi_dong(u).filter(
+            dot_id=pk).exists():
+        return DotXetHuy.objects.select_related("phong").get(pk=pk)
+    if _xem_duoc(u):
+        raise Http404
+    return None
 
 
 def _ten_chi_nhanh():
@@ -194,15 +215,19 @@ def dot_chi_tiet(request, pk):
         tep.setdefault(t.loai, []).append(t)
     ds_tep = [(ma, ten, tep.get(ma, [])) for ma, ten in TepDot.Loai.choices]
     han = dich_vu.han_huy(dot)
+    thanh_vien = list(dot.thanh_vien.filter(con_hieu_luc=True).select_related("nguoi_dung"))
+    form_tv = ThanhVienForm(dot=dot) if dot.trang_thai == TT.HOI_DONG and co_quyen(u, QX.LAP) else None
     tep_cho_phep = [(ma, ten) for ma, ten in TepDot.Loai.choices
                     if dot.trang_thai in TEP_BUOC[ma][1] and co_quyen(u, TEP_BUOC[ma][0])]
     return render(request, "xet_huy/dot_chi_tiet.html", {
         "dot": dot, "dong": dong, "tep_cho_phep": tep_cho_phep, "so_giu_lai": sum(d.giu_lai for d in dong), "ds_tep": ds_tep,
-        "thanh_vien": dot.thanh_vien.filter(con_hieu_luc=True),
+        "thanh_vien": thanh_vien, "la_thanh_vien": next((t for t in thanh_vien if t.nguoi_dung_id == u.pk), None),
+        "so_da_gui": sum(bool(t.gui_luc) for t in thanh_vien), "can_tong_hop": _can_tong_hop(dot, thanh_vien),
+        "ds_tai_khoan": form_tv.fields["nguoi_dung"].choices if form_tv else [],
         "loi_hoi_dong": dich_vu.kiem_tra_hoi_dong(dot) if dot.trang_thai == TT.HOI_DONG else [],
         "lap": co_quyen(u, QX.LAP), "thuc_hien": co_quyen(u, QX.THUC_HIEN),
         "form_hoi_dong": HoiDongForm(instance=dot) if dot.trang_thai == TT.HOI_DONG else None,
-        "form_thanh_vien": ThanhVienForm(), "form_tep": TepForm(),
+        "form_thanh_vien": form_tv, "form_tep": TepForm(),
         "form_qd": QuyetDinhForm(initial={"ngay": timezone.localdate()}),
         "form_ban_giao": BanGiaoForm(initial={"ngay": timezone.localdate()}),
         "form_da_huy": DaHuyForm(initial={"ngay": timezone.localdate()}),
@@ -297,24 +322,24 @@ def hoi_dong_luu(request, dot):
 
 @_hanh_dong(lap)
 def thanh_vien_them(request, dot):
-    if dot.trang_thai != TT.HOI_DONG:
-        raise ValidationError("Chỉ ghi thành viên khi Hội đồng đang xem xét.")
-    form = ThanhVienForm(request.POST)
+    form = ThanhVienForm(request.POST, dot=dot)
     if not form.is_valid():
-        raise ValidationError("Ghi đủ họ tên, chức vụ và vai trò.")
-    tv = form.save(commit=False)
-    tv.dot = dot
-    tv.save()
-    return f"Đã thêm {tv}."
+        raise ValidationError([e for v in form.errors.values() for e in v])
+    tv = dich_vu.them_thanh_vien(dot, form.save(commit=False))
+    return f"Đã thêm {tv}." + (f" Tài khoản {tv.nguoi_dung.username} vào được mục Hội đồng xét hủy để cho ý kiến."
+                               if tv.nguoi_dung_id else "")
+
+
+@_hanh_dong(lap)
+def thanh_vien_gan(request, dot, tv_id):
+    tk = request.POST.get("nguoi_dung", "")
+    tv = dich_vu.gan_tai_khoan(dot, tv_id, int(tk) if tk.isdigit() else None)
+    return f"Đã gắn tài khoản {tv.nguoi_dung.username} cho {tv.ho_ten}."
 
 
 @_hanh_dong(lap)
 def thanh_vien_bo(request, dot, tv_id):
-    if dot.trang_thai != TT.HOI_DONG:
-        raise ValidationError("Chỉ sửa thành viên khi Hội đồng đang xem xét.")
-    tv = get_object_or_404(ThanhVienHoiDong, dot=dot, pk=tv_id)
-    tv.con_hieu_luc = False
-    tv.save()
+    tv = dich_vu.bo_thanh_vien(dot, tv_id)
     return f"Đã bỏ {tv.ho_ten} (vẫn lưu trong nhật ký)."
 
 
@@ -413,24 +438,107 @@ def tep_tai_len(request, pk):
     return redirect("dot_xet_huy_chi_tiet", pk=pk)
 
 
-@xem
+@login_required
 def tep_xem(request, pk, tep_id):
-    _dot(request, pk)
-    t = get_object_or_404(TepDot, dot_id=pk, pk=tep_id)
+    t = TepDot.objects.filter(dot_id=pk, pk=tep_id).first()
+    if _dot_doc(request, pk, t.loai if t else "") is None:
+        return tu_choi(request, "Thiếu quyền xem xét hủy tài liệu")
+    if t is None:
+        raise Http404
     return FileResponse(t.tep.open("rb"), content_type="application/pdf", filename=f"{t.loai}_{pk}_{t.pk}.pdf")
 
 
 MAU = {"m16", "m17", "m18", "m19", "m20", "m21"}
 
 
-@xem
+@login_required
 def dot_in(request, pk, mau):
     if mau not in MAU:
         raise Http404
-    dot = _dot(request, pk, "phong")
+    dot = _dot_doc(request, pk, mau)
+    if dot is None:
+        return tu_choi(request, "Thiếu quyền xem xét hủy tài liệu")
     dong = dot.dong.filter(con_trong_danh_muc=True).select_related("ho_so__hop", "ho_so__vi_tri", "ho_so__phong")
     se_huy = [d for d in dong if not d.giu_lai]
     return render(request, f"xet_huy/in_{mau}.html", {
         "dot": dot, "dong": dong, "se_huy": se_huy, "giu_lai": [d for d in dong if d.giu_lai],
         "thanh_vien": dot.thanh_vien.filter(con_hieu_luc=True), "ten_don_vi": _ten_chi_nhanh(),
         "huong": "landscape" if mau == "m16" else "portrait"})
+
+
+# ---------------- Hội đồng xét hủy: thành viên tự xem danh mục, cho ý kiến (QĐ 424 Đ17 k4) ----------------
+
+def _can_tong_hop(dot, thanh_vien):
+    """Có ý kiến mới hơn lần tổng hợp cuối."""
+    gui = [t.gui_luc for t in thanh_vien if t.gui_luc]
+    return bool(gui) and (not dot.tong_hop_luc or max(gui) > dot.tong_hop_luc)
+
+
+@login_required
+def hoi_dong_ds(request):
+    """Các đợt mà người đăng nhập là thành viên Hội đồng."""
+    ds = dich_vu.tham_gia_hoi_dong(request.user).select_related("dot__chi_nhanh", "dot__phong").order_by("-dot_id")
+    return render(request, "xet_huy/hoi_dong_ds.html", {"ds": ds})
+
+
+@login_required
+def hoi_dong_y_kien(request, pk, tv_id):
+    """Thành viên xem danh mục, cho ý kiến. Thành viên chưa có tài khoản: lưu trữ ghi theo phiếu ý kiến giấy."""
+    u = request.user
+    tv = dich_vu.tham_gia_hoi_dong(u).filter(dot_id=pk, pk=tv_id).first()
+    ghi_thay = False
+    if tv is None:
+        if not co_quyen(u, QX.LAP):
+            return tu_choi(request, "Không phải thành viên Hội đồng xét hủy của đợt này")
+        dot = _dot(request, pk)
+        tv = get_object_or_404(ThanhVienHoiDong, dot=dot, pk=tv_id, con_hieu_luc=True, nguoi_dung__isnull=True)
+        ghi_thay = True
+    dot = DotXetHuy.objects.select_related("phong", "chi_nhanh").get(pk=pk)
+    mo = dot.trang_thai == TT.HOI_DONG
+    giu = {y.dong_id: y.ly_do for y in tv.y_kien.filter(giu_lai=True)}
+    y_kien_chung = tv.y_kien_chung
+    if request.method == "POST":
+        giu = {int(i): request.POST.get(f"ly_do_{i}", "").strip() for i in request.POST.getlist("giu_lai")
+               if i.isdigit()}
+        y_kien_chung = request.POST.get("y_kien_chung", "")
+        try:
+            dich_vu.gui_y_kien(tv, u, giu_lai=giu, y_kien_chung=y_kien_chung)
+        except ValidationError as e:
+            _loi(request, e)  # hiện lại đúng những gì vừa nhập
+        else:
+            messages.success(request, f"Đã ghi ý kiến của {tv.ho_ten}." if ghi_thay else "Đã gửi ý kiến của bạn.")
+            return redirect("dot_xet_huy_chi_tiet", pk=pk) if ghi_thay else redirect(request.path)
+    dong = list(dot.dong.filter(con_trong_danh_muc=True).select_related("ho_so__hop", "ho_so__vi_tri",
+                                                                       "ho_so__don_vi"))
+    for d in dong:
+        d.toi_giu, d.toi_ly_do = d.pk in giu, giu.get(d.pk, "")
+    thanh_vien = list(dot.thanh_vien.filter(con_hieu_luc=True))
+    return render(request, "xet_huy/hoi_dong_y_kien.html", {
+        "dot": dot, "tv": tv, "dong": dong, "mo": mo, "ghi_thay": ghi_thay, "y_kien_chung": y_kien_chung,
+        "thanh_vien": thanh_vien, "so_da_gui": sum(bool(t.gui_luc) for t in thanh_vien),
+        "can_tong_hop": _can_tong_hop(dot, thanh_vien),
+        "la_thu_ky": not ghi_thay and tv.vai_tro == ThanhVienHoiDong.VaiTro.THU_KY,
+        "ds_tep": dot.tep.filter(loai__in=["M16", "M17", "QD_HOI_DONG", "M18"])})
+
+
+@require_POST
+@login_required
+def hoi_dong_tong_hop(request, pk):
+    """Lưu trữ hoặc Thư ký Hội đồng tổng hợp ý kiến các thành viên vào biên bản M18."""
+    u = request.user
+    thu_ky = dich_vu.tham_gia_hoi_dong(u).filter(dot_id=pk, vai_tro=ThanhVienHoiDong.VaiTro.THU_KY).first()
+    ve = redirect("hoi_dong_xet_huy_y_kien", pk=pk, tv_id=thu_ky.pk) if thu_ky else None
+    if co_quyen(u, QX.LAP) and dot_trong_pham_vi(u).filter(pk=pk).exists():
+        ve = redirect("dot_xet_huy_chi_tiet", pk=pk)
+    if ve is None:
+        return tu_choi(request, "Chỉ lưu trữ hoặc Thư ký Hội đồng tổng hợp ý kiến")
+    try:
+        ngang = dich_vu.tong_hop_y_kien(DotXetHuy.objects.get(pk=pk), u)
+    except ValidationError as e:
+        _loi(request, e)
+    else:
+        messages.success(request, "Đã tổng hợp ý kiến vào danh mục và biên bản M18. In M18 để Hội đồng ký.")
+        if ngang:
+            messages.warning(request, f"{ngang} hồ sơ có ý kiến ngang nhau, tạm để giữ lại. Hội đồng thảo luận, "
+                                      "kết luận rồi lưu trữ sửa ở cột Ý kiến Hội đồng.")
+    return ve

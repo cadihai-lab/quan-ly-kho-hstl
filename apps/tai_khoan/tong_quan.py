@@ -79,6 +79,14 @@ def chi_so(user):
             viec.append(_viec("Phiếu đã duyệt, chờ giao tài liệu", dp["giao"], f"{url}?loc={PT.DA_DUYET}"))
         viec.append(_viec("Tài liệu đang cho sử dụng", dp["dang_dung"], f"{url}?loc={PT.DANG_SU_DUNG}"))
         viec.append(_viec("Phiếu quá hạn trả", qua_han, f"{url}?loc=qua_han", "nguy" if qua_han else "thuong"))
+    from apps.xet_huy.dich_vu import tham_gia_hoi_dong
+    from apps.xet_huy.models import DotXetHuy
+
+    # Theo tư cách thành viên của từng đợt, không theo vai trò; không là thành viên thì không hiện dòng này.
+    cho_y_kien = tham_gia_hoi_dong(user).filter(dot__trang_thai=DotXetHuy.TrangThai.HOI_DONG, gui_luc__isnull=True).count()
+    if cho_y_kien:
+        viec.append(_viec("Danh mục xét hủy chờ ý kiến của bạn (thành viên Hội đồng)", cho_y_kien,
+                          reverse("hoi_dong_xet_huy_ds")))
     return the_so, viec
 
 

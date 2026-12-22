@@ -3,7 +3,9 @@
 Các phương án chi nhánh xác nhận ngày 02/12/2026:
 1. Hồ sơ kết thúc năm Y, thời hạn N năm: vào danh sách hết hạn từ năm Y + N + settings.HO_SO_HET_HAN_CONG_THEM_NAM.
 2. Mỗi đợt có ô "thuộc đối tượng thẩm định"; có đánh dấu thì phải có văn bản thẩm định trước khi ghi quyết định.
-3. Thành viên Hội đồng ghi dạng chữ; M18, M19 ký tay rồi tải bản quét; số, ngày quyết định do người dùng nhập.
+3. M18, M19 ký tay rồi tải bản quét; số, ngày quyết định do người dùng nhập. Thành viên Hội đồng gắn tài khoản
+   (chi nhánh yêu cầu 22/12/2026) để tự xem danh mục, cho ý kiến; hệ thống tổng hợp theo đa số vào biên bản M18.
+   Thành viên chưa có tài khoản thì lưu trữ ghi theo phiếu ý kiến giấy.
 4. Hồ sơ vĩnh viễn không bao giờ được hủy; hồ sơ hệ thống không tự xác định được hạn thì thêm tay, bắt buộc
    giải trình; "Trùng lặp" chọn tay, bắt buộc giải trình.
 5. Vẫn cho mượn trong lúc Hội đồng xem xét; từ khi có quyết định hủy thì khóa. Hồ sơ đã hủy không bị xóa.
@@ -16,7 +18,7 @@ from django.utils import timezone
 
 from apps.ho_so.models import HoSo
 
-from .models import DongDanhMuc, DotXetHuy, TepDot, ThanhVienHoiDong
+from .models import DongDanhMuc, DotXetHuy, TepDot, ThanhVienHoiDong, YKienGiuLai
 
 TT = DotXetHuy.TrangThai
 HS = HoSo.TrangThai
@@ -148,6 +150,179 @@ def kiem_tra_hoi_dong(dot):
     return loi
 
 
+def tham_gia_hoi_dong(nguoi_dung):
+    """Tư cách thành viên Hội đồng còn hiệu lực của một tài khoản, ở các đợt đã trình và chưa kết thúc.
+
+    Quyền xem của thành viên đi theo đợt: Hội đồng tự giải thể khi xong việc (QĐ 424 Đ17 k1) thì hết quyền xem."""
+    if not getattr(nguoi_dung, "is_authenticated", False):
+        return ThanhVienHoiDong.objects.none()
+    return ThanhVienHoiDong.objects.filter(
+        nguoi_dung=nguoi_dung, con_hieu_luc=True,
+        dot__trang_thai__in=[TT.HOI_DONG, TT.DA_HOP, TT.DA_QUYET_DINH, TT.DA_BAN_GIAO])
+
+
+def tai_khoan_chon_duoc(dot):
+    """Tài khoản đang hoạt động thuộc chi nhánh của đợt, chưa là thành viên Hội đồng của đợt."""
+    from apps.tai_khoan.models import NguoiDung
+
+    qs = NguoiDung.objects.filter(is_active=True)
+    if dot.chi_nhanh_id:
+        qs = qs.filter(don_vi_id__in=dot.chi_nhanh.ds_id_cua_chi_nhanh())
+    da_co = dot.thanh_vien.filter(con_hieu_luc=True, nguoi_dung__isnull=False).values("nguoi_dung_id")
+    return qs.exclude(pk__in=da_co).select_related("don_vi").order_by("ho_ten", "username")
+
+
+def _khoa_hoi_dong(dot):
+    dot = _khoa(dot)
+    if dot.trang_thai != TT.HOI_DONG:
+        raise ValidationError("Đợt không ở bước Hội đồng xem xét.")
+    return dot
+
+
+def _bo_tong_hop(dot):
+    """Thành phần Hội đồng đổi: bản tổng hợp cũ không còn đúng, phải tổng hợp lại."""
+    if dot.tong_hop_luc:
+        dot.tong_hop_luc = None
+        dot.save()
+
+
+@transaction.atomic
+def them_thanh_vien(dot, tv):
+    dot = _khoa_hoi_dong(dot)
+    if tv.nguoi_dung_id and not tai_khoan_chon_duoc(dot).filter(pk=tv.nguoi_dung_id).exists():
+        raise ValidationError("Tài khoản không thuộc chi nhánh của đợt, đã khóa hoặc đã có trong Hội đồng.")
+    tv.dot = dot
+    tv.save()
+    _bo_tong_hop(dot)
+    return tv
+
+
+@transaction.atomic
+def gan_tai_khoan(dot, tv_id, tai_khoan_id):
+    """Gắn tài khoản cho thành viên đã ghi tên trước đó."""
+    dot = _khoa_hoi_dong(dot)
+    tv = ThanhVienHoiDong.objects.select_for_update().filter(dot=dot, pk=tv_id, con_hieu_luc=True).first()
+    if tv is None:
+        raise ValidationError("Thành viên không còn trong Hội đồng.")
+    if tv.nguoi_dung_id:
+        raise ValidationError("Thành viên đã có tài khoản. Muốn đổi thì bỏ thành viên rồi thêm lại.")
+    if tv.gui_luc:
+        raise ValidationError("Đã ghi ý kiến theo phiếu giấy của thành viên này. Muốn đổi thì bỏ rồi thêm lại.")
+    tk = tai_khoan_chon_duoc(dot).filter(pk=tai_khoan_id).first()
+    if tk is None:
+        raise ValidationError("Chọn tài khoản thuộc chi nhánh của đợt và chưa có trong Hội đồng.")
+    tv.nguoi_dung = tk
+    tv.save()
+    return tv
+
+
+@transaction.atomic
+def bo_thanh_vien(dot, tv_id):
+    dot = _khoa_hoi_dong(dot)
+    tv = ThanhVienHoiDong.objects.select_for_update().filter(dot=dot, pk=tv_id, con_hieu_luc=True).first()
+    if tv is None:
+        raise ValidationError("Thành viên không còn trong Hội đồng.")
+    tv.con_hieu_luc = False
+    tv.save()
+    _bo_tong_hop(dot)
+    return tv
+
+
+@transaction.atomic
+def gui_y_kien(tv, nguoi_dung, *, giu_lai, y_kien_chung=""):
+    """Ghi ý kiến của một thành viên. giu_lai: {id dòng danh mục: lý do}; dòng không có trong đó là đồng ý hủy.
+
+    Thành viên có tài khoản thì chỉ chính người đó ghi; chưa có tài khoản thì lưu trữ ghi theo phiếu giấy."""
+    dot = _khoa_hoi_dong(tv.dot)
+    tv = ThanhVienHoiDong.objects.select_for_update().filter(pk=tv.pk, con_hieu_luc=True).first()
+    if tv is None:
+        raise ValidationError("Thành viên không còn trong Hội đồng.")
+    if tv.nguoi_dung_id and tv.nguoi_dung_id != nguoi_dung.pk:
+        raise ValidationError("Thành viên này có tài khoản, phải tự cho ý kiến.")
+    dong = {d.pk: d for d in _dong_hieu_luc(dot).select_related("ho_so")}
+    giu_lai = {k: (v or "").strip() for k, v in giu_lai.items() if k in dong}
+    thieu = [str(dong[k].ho_so) for k, v in giu_lai.items() if not v]
+    if thieu:
+        raise ValidationError("Ghi lý do đề nghị giữ lại: " + "; ".join(thieu[:5])
+                              + (f" … và {len(thieu) - 5} hồ sơ khác" if len(thieu) > 5 else "") + ".")
+    cu = {y.dong_id: y for y in tv.y_kien.all()}
+    for pk, ly_do in giu_lai.items():
+        y = cu.get(pk) or YKienGiuLai(thanh_vien=tv, dong=dong[pk])
+        if y.pk is None or not y.giu_lai or y.ly_do != ly_do:
+            y.giu_lai, y.ly_do = True, ly_do
+            y.save()
+    for pk, y in cu.items():
+        if y.giu_lai and pk not in giu_lai:
+            y.giu_lai = False
+            y.save()
+    tv.y_kien_chung = (y_kien_chung or "").strip()
+    tv.gui_luc, tv.nguoi_ghi = timezone.now(), nguoi_dung
+    tv.save()
+    return tv
+
+
+@transaction.atomic
+def tong_hop_y_kien(dot, nguoi_dung):
+    """Tổng hợp ý kiến các thành viên vào danh mục và biên bản M18: kết luận theo đa số, ghi đủ ý kiến khác nhau
+    (QĐ 424 Đ17 k4). Ngang nhau thì chưa có đa số đồng ý hủy: để giữ lại, Hội đồng thảo luận rồi sửa ở danh mục.
+
+    Trả về số hồ sơ có ý kiến ngang nhau."""
+    dot = _khoa_hoi_dong(dot)
+    tv = list(dot.thanh_vien.filter(con_hieu_luc=True))
+    chua = [t.ho_ten for t in tv if not t.gui_luc]
+    if not tv or chua:
+        raise ValidationError("Chưa đủ ý kiến của các thành viên" + (": " + ", ".join(chua) if chua else "") + ".")
+    dong = list(_dong_hieu_luc(dot).select_related("ho_so"))
+    ten = {t.pk: t.ho_ten for t in tv}
+    theo_dong, theo_tv = {}, {}
+    for y in YKienGiuLai.objects.filter(thanh_vien__in=tv, giu_lai=True).order_by("dong_id", "thanh_vien_id"):
+        theo_dong.setdefault(y.dong_id, []).append(y)
+        theo_tv.setdefault(y.thanh_vien_id, []).append(y)
+    n, ngang = len(tv), 0
+    for d in dong:
+        ds = theo_dong.get(d.pk, [])
+        giu, y_kien = len(ds) * 2 >= n and bool(ds), ""
+        if ds:
+            y_kien = f"{len(ds)}/{n} thành viên đề nghị giữ lại: " + "; ".join(f"{ten[y.thanh_vien_id]}: {y.ly_do}"
+                                                                              for y in ds)
+            if len(ds) * 2 == n:
+                ngang += 1
+                y_kien = "Ý kiến ngang nhau, chưa có đa số đồng ý hủy. " + y_kien
+        if d.giu_lai != giu or d.y_kien_hoi_dong != y_kien:
+            d.giu_lai, d.y_kien_hoi_dong = giu, y_kien
+            d.save()
+    ma = {d.pk: d.ho_so.ma or str(d.ho_so) for d in dong}
+    cau = []
+    for t in tv:
+        ds = theo_tv.get(t.pk, [])
+        if ds:
+            y = (f"đồng ý hủy {len(dong) - len(ds)}/{len(dong)} hồ sơ, đề nghị giữ lại {len(ds)} hồ sơ: "
+                 + "; ".join(f"{ma[x.dong_id]} ({x.ly_do})" for x in ds))
+        else:
+            y = f"đồng ý hủy toàn bộ {len(dong)} hồ sơ trong danh mục"
+        cau.append(f"- {t.ho_ten}, {t.chuc_vu} ({t.get_vai_tro_display()}): {y}."
+                   + (f" Ý kiến khác: {t.y_kien_chung}" if t.y_kien_chung else ""))
+    dot.y_kien_hop = "\n".join(cau)
+    dot.tong_hop_luc = timezone.now()
+    dot.save()
+    return ngang
+
+
+def _kiem_tra_y_kien(dot):
+    """Hội đồng có dùng tài khoản hoặc đã có ý kiến trên hệ thống: phải đủ ý kiến, đã tổng hợp, và bản M18 đã ký
+    phải là bản in sau lần tổng hợp cuối. Hội đồng chỉ họp giấy (không ai gắn tài khoản) thì giữ cách làm cũ."""
+    tv = list(dot.thanh_vien.filter(con_hieu_luc=True))
+    if not any(t.nguoi_dung_id or t.gui_luc for t in tv):
+        return
+    chua = [t.ho_ten for t in tv if not t.gui_luc]
+    if chua:
+        raise ValidationError("Chưa có ý kiến của thành viên: " + ", ".join(chua) + ".")
+    if not dot.tong_hop_luc or max(t.gui_luc for t in tv) > dot.tong_hop_luc:
+        raise ValidationError("Có ý kiến thành viên chưa được tổng hợp. Bấm \"Tổng hợp ý kiến vào biên bản\".")
+    if not dot.tep.filter(loai=TepDot.Loai.M18, thoi_diem__gte=dot.tong_hop_luc).exists():
+        raise ValidationError("Bản quét M18 tải lên trước lần tổng hợp ý kiến cuối. In lại M18, ký và tải bản quét mới.")
+
+
 @transaction.atomic
 def ghi_ket_qua_hop(dot, nguoi_dung):
     """Bước 2 xong: Hội đồng đã họp, biên bản M18 đã ký. Dòng giữ lại và ý kiến đã ghi trên từng dòng."""
@@ -162,6 +337,7 @@ def ghi_ket_qua_hop(dot, nguoi_dung):
     if loi:
         raise ValidationError(loi)
     _can_tep(dot, TepDot.Loai.QD_HOI_DONG, TepDot.Loai.M18)
+    _kiem_tra_y_kien(dot)
     giu = _dong_hieu_luc(dot).filter(giu_lai=True)
     if giu.filter(y_kien_hoi_dong="").exists():
         raise ValidationError("Ghi lý do Hội đồng đề nghị giữ lại cho từng hồ sơ giữ lại.")

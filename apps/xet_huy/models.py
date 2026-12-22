@@ -50,6 +50,7 @@ class DotXetHuy(models.Model):
     y_kien_hop = models.TextField("Ý kiến các thành viên", blank=True,
                                   help_text="Ý kiến khác nhau phải được ghi vào biên bản (QĐ 424 Đ17 k4).")
     bieu_quyet = models.CharField("Tỷ lệ nhất trí (…/…)", max_length=20, blank=True)
+    tong_hop_luc = models.DateTimeField("Tổng hợp ý kiến thành viên lúc", null=True, blank=True, editable=False)
     # Thẩm định
     tham_dinh_so = models.CharField("Số, ngày văn bản thẩm định / cho ý kiến", max_length=200, blank=True)
     # Quyết định hủy (M19)
@@ -138,6 +139,14 @@ class ThanhVienHoiDong(models.Model):
     ho_ten = models.CharField("Họ và tên", max_length=150)
     chuc_vu = models.CharField("Chức vụ, đơn vị", max_length=255)
     vai_tro = models.CharField("Vai trò trong Hội đồng", max_length=10, choices=VaiTro.choices)
+    nguoi_dung = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="Tài khoản", on_delete=models.PROTECT,
+                                   null=True, blank=True, related_name="hoi_dong_xet_huy",
+                                   help_text="Gắn tài khoản thì thành viên tự xem danh mục và cho ý kiến. Để trống nếu "
+                                             "người đó chưa có tài khoản: lưu trữ ghi theo phiếu ý kiến giấy.")
+    y_kien_chung = models.TextField("Ý kiến khác", blank=True)
+    gui_luc = models.DateTimeField("Đã cho ý kiến lúc", null=True, blank=True, editable=False)
+    nguoi_ghi = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="Người ghi ý kiến", on_delete=models.PROTECT,
+                                  null=True, blank=True, related_name="+", editable=False)
     con_hieu_luc = models.BooleanField(default=True, editable=False)
 
     class Meta:
@@ -145,12 +154,38 @@ class ThanhVienHoiDong(models.Model):
         verbose_name_plural = "Thành viên Hội đồng xét hủy"
         ordering = ["dot", "vai_tro", "id"]
         default_permissions = ()
+        constraints = [models.UniqueConstraint(fields=["dot", "nguoi_dung"], condition=models.Q(con_hieu_luc=True),
+                                               name="xet_huy_mot_tai_khoan_mot_thanh_vien")]
 
     def __str__(self):
         return f"{self.ho_ten} - {self.get_vai_tro_display()}"
 
     def delete(self, *args, **kwargs):
         raise ValidationError("Không xóa thành viên; đánh dấu không còn hiệu lực khi nhập nhầm.")
+
+
+class YKienGiuLai(models.Model):
+    """Hồ sơ mà một thành viên Hội đồng đề nghị giữ lại. Hồ sơ không có dòng ở đây là thành viên đồng ý hủy.
+
+    Thành viên đổi ý thì đặt giu_lai = False, không xóa dòng (hồ sơ về việc hủy, QĐ 424 Đ18 k5)."""
+
+    thanh_vien = models.ForeignKey(ThanhVienHoiDong, on_delete=models.PROTECT, related_name="y_kien")
+    dong = models.ForeignKey(DongDanhMuc, on_delete=models.PROTECT, related_name="y_kien")
+    giu_lai = models.BooleanField("Đề nghị giữ lại", default=True)
+    ly_do = models.TextField("Lý do")
+
+    class Meta:
+        verbose_name = "Ý kiến giữ lại của thành viên Hội đồng"
+        verbose_name_plural = "Ý kiến giữ lại của thành viên Hội đồng"
+        ordering = ["thanh_vien", "dong"]
+        default_permissions = ()
+        constraints = [models.UniqueConstraint(fields=["thanh_vien", "dong"], name="xet_huy_mot_y_kien_mot_dong")]
+
+    def __str__(self):
+        return f"{self.thanh_vien.ho_ten}: {'giữ lại' if self.giu_lai else 'đồng ý hủy'} {self.dong.ho_so}"
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("Không xóa ý kiến của thành viên Hội đồng.")
 
 
 class TepDot(models.Model):

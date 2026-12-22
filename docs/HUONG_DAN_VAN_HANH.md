@@ -167,6 +167,8 @@ tác 30 phút thì phiên đăng nhập hết hạn. Trên điện thoại, dùn
 - Bàn giao nhập kho cho quản lý kho (M06, M07).
 - Xét hủy: xem danh sách hồ sơ hết hạn, lập đợt (M16, M17), trình Hội đồng, ghi kết quả họp, quyết định, bàn giao,
   biên bản hủy (M18–M21).
+- Hội đồng xét hủy: khi đợt đã trình, thêm từng thành viên và chọn tài khoản của người đó (chưa có tài khoản thì chỉ ghi
+  họ tên, sau đó ghi ý kiến theo phiếu giấy). Đủ ý kiến thì bấm **Tổng hợp ý kiến vào biên bản**, in M18, ký, tải bản quét.
 - Điều chuyển: lập đợt (sang đơn vị khác; sang hộp ở kho khác; ra kho, chi nhánh khác), gửi Lãnh đạo lưu trữ xác nhận.
 
 **Người quản lý kho**
@@ -179,6 +181,10 @@ tác 30 phút thì phiên đăng nhập hết hạn. Trên điện thoại, dùn
 **Lãnh đạo lưu trữ**
 - Duyệt phiếu khai thác, xác nhận điều chuyển. Người lập không tự xác nhận đợt của mình.
 - Xem Thống kê, xuất Excel.
+
+**Thành viên Hội đồng xét hủy** (QĐ 424 Điều 17): không cần giao vai trò. Người được gắn tài khoản vào Hội đồng của đợt nào
+thì thấy mục **Hội đồng xét hủy**: xem danh mục M16, thuyết minh M17, đánh dấu hồ sơ đề nghị giữ lại kèm lý do rồi gửi ý
+kiến; sửa được đến khi lưu trữ ghi kết quả họp. Đợt kết thúc thì hết quyền xem. Thư ký Hội đồng cũng tổng hợp được ý kiến.
 
 **Kiểm tra kiểm soát:** xem kiểm kê, xét hủy, thống kê.
 
