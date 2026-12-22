@@ -13,16 +13,11 @@
 #   SUPABASE_S3_ENDPOINT    https://<ref>.storage.supabase.co/storage/v1/s3   (S3_ENDPOINT_URL trên Render)
 #   SUPABASE_S3_KEY_ID      S3_ACCESS_KEY_ID trên Render
 #   SUPABASE_S3_SECRET      S3_SECRET_ACCESS_KEY trên Render
-# Thiếu 3 secret S3 thì việc này dừng, trừ khi chọn "bo_qua_tep" (chỉ khi chắc chắn chưa ai tải tệp lên).
+# Thiếu 3 secret S3: việc này tự kiểm tra trong CSDL; chưa có tệp đính kèm nào thì bỏ qua phần tệp, có thì dừng và báo.
 name: Xuất dữ liệu về mạng nội bộ
 
 on:
   workflow_dispatch:
-    inputs:
-      bo_qua_tep:
-        description: "Bỏ qua tệp đính kèm (chỉ chọn khi chắc chắn chưa có tệp nào trên Supabase Storage)"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -54,18 +49,29 @@ jobs:
           /usr/lib/postgresql/17/bin/psql "$DATABASE_URL" -At -F ' ' -f /tmp/dem.sql | sort > xuat/dem_dong.txt
           echo "Số bảng: $(wc -l < xuat/dem_dong.txt)"
       - name: Tải tệp đính kèm từ Supabase Storage
-        if: ${{ !inputs.bo_qua_tep }}
         env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
           AWS_ACCESS_KEY_ID: ${{ secrets.SUPABASE_S3_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.SUPABASE_S3_SECRET }}
           AWS_DEFAULT_REGION: ap-southeast-1
           S3_ENDPOINT: ${{ secrets.SUPABASE_S3_ENDPOINT }}
         run: |
-          test -n "$AWS_ACCESS_KEY_ID" -a -n "$AWS_SECRET_ACCESS_KEY" -a -n "$S3_ENDPOINT" || {
-            echo "Thiếu secret SUPABASE_S3_ENDPOINT / SUPABASE_S3_KEY_ID / SUPABASE_S3_SECRET"; exit 1; }
+          # Đếm số ô trong CSDL trỏ tới tệp đính kèm (đường dẫn bắt đầu bằng thư mục upload_to của các FileField)
+          /usr/lib/postgresql/17/bin/psql "$DATABASE_URL" -Atc "
+            select coalesce(string_agg(format('select count(*) from public.%I where %I ~ ''^(danh_muc|dieu_chuyen|khai_thac|nop_luu|nhap_kho|xet_huy)/''', table_name, column_name), ' union all '), 'select 0')
+            from information_schema.columns
+            where table_schema = 'public' and data_type in ('character varying', 'text')" > /tmp/dem_tep.sql
+          SO_TEP=$(/usr/lib/postgresql/17/bin/psql "$DATABASE_URL" -At -f /tmp/dem_tep.sql | awk '{s+=$1} END {print s+0}')
+          echo "Số tệp đính kèm CSDL đang trỏ tới: $SO_TEP"
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ] || [ -z "$S3_ENDPOINT" ]; then
+            if [ "$SO_TEP" = "0" ]; then
+              echo "Chưa có tệp đính kèm nào và chưa khai báo secret S3: bỏ qua phần tệp."; exit 0
+            fi
+            echo "Có $SO_TEP tệp đính kèm nhưng thiếu secret SUPABASE_S3_ENDPOINT / SUPABASE_S3_KEY_ID / SUPABASE_S3_SECRET"; exit 1
+          fi
           mkdir -p media
           aws s3 sync "s3://kho-hstl-tep" media --endpoint-url "$S3_ENDPOINT" --only-show-errors
-          echo "Số tệp: $(find media -type f | wc -l)"
+          echo "Số tệp tải về: $(find media -type f | wc -l)"
           tar -czf xuat/media.tar.gz media
       - name: Mã băm
         run: |
