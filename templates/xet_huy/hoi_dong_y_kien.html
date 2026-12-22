@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Ý kiến Hội đồng xét hủy{% endblock %}
+{% block content %}
+<h1 class="h5">{{ dot }}</h1>
+{% if ghi_thay %}<div class="alert alert-warning small">Ghi ý kiến của <strong>{{ tv.ho_ten }}</strong> ({{ tv.get_vai_tro_display }}) theo phiếu ý kiến giấy, vì thành viên này chưa có tài khoản. Hệ thống ghi lại người nhập là bạn.</div>{% endif %}
+<dl class="row bg-white p-3 rounded small">
+  <dt class="col-sm-4">Thành viên</dt><dd class="col-sm-8">{{ tv.ho_ten }}, {{ tv.chuc_vu }} · {{ tv.get_vai_tro_display }}</dd>
+  <dt class="col-sm-4">Trạng thái đợt</dt><dd class="col-sm-8">{{ dot.get_trang_thai_display }}</dd>
+  <dt class="col-sm-4">Ý kiến</dt><dd class="col-sm-8">{% if tv.gui_luc %}<span class="text-success">Đã gửi lúc {{ tv.gui_luc|date:"H:i d/m/Y" }}</span>{% if mo %}, còn sửa được đến khi ghi kết quả họp{% endif %}{% else %}<span class="text-danger">Chưa gửi</span>{% endif %} · Hội đồng: {{ so_da_gui }}/{{ thanh_vien|length }} đã cho ý kiến</dd>
+</dl>
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_xet_huy_in' dot.pk 'm16' %}">Xem danh mục M16</a>
+  <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_xet_huy_in' dot.pk 'm17' %}">Xem thuyết minh M17</a>
+  <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_xet_huy_in' dot.pk 'm18' %}">Xem biên bản M18</a>
+  {% for t in ds_tep %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_xet_huy_tep_xem' dot.pk t.pk %}">Bản quét: {{ t.get_loai_display }}</a>{% endfor %}
+</div>
+{% if la_thu_ky and mo %}<div class="card mb-3"><div class="card-body"><h2 class="h6">Thư ký: tổng hợp ý kiến</h2>
+{% if can_tong_hop %}<p class="small text-danger mb-1">Có ý kiến chưa được tổng hợp vào biên bản.</p>{% elif dot.tong_hop_luc %}<p class="small text-success mb-1">Đã tổng hợp lúc {{ dot.tong_hop_luc|date:"H:i d/m/Y" }}.</p>{% endif %}
+<ul class="small mb-2">{% for t in thanh_vien %}<li>{{ t.ho_ten }}: {% if t.gui_luc %}đã cho ý kiến{% else %}<span class="text-danger">chưa</span>{% endif %}</li>{% endfor %}</ul>
+<form method="post" action="{% url 'hoi_dong_xet_huy_tong_hop' dot.pk %}"{% if dot.y_kien_hop %} onsubmit="return confirm('Tổng hợp lại sẽ ghi đè phần Ý kiến các thành viên và cột Ý kiến Hội đồng đang có. Tiếp tục?')"{% endif %}>{% csrf_token %}<button class="btn btn-sm btn-success"{% if so_da_gui < thanh_vien|length %} disabled{% endif %}>Tổng hợp ý kiến vào biên bản</button></form></div></div>{% endif %}
+
+<h2 class="h6">Danh mục đề nghị hủy ({{ dong|length }} hồ sơ)</h2>
+{% if mo %}<p class="small text-muted">Hồ sơ không đánh dấu nghĩa là đồng ý hủy. Hồ sơ nào cần giữ thì đánh dấu "Giữ lại" và ghi lý do.</p>{% endif %}
+<form method="post" id="form-y-kien">{% csrf_token %}
+<div class="table-responsive"><table class="table table-sm bg-white bang-gon"><thead><tr><th>Hồ sơ</th><th class="d-none d-md-table-cell">Hộp/nơi đặt</th><th>Lý do hủy</th><th style="min-width:12rem">Ý kiến</th></tr></thead><tbody>
+{% for d in dong %}<tr><td>{{ d.ho_so }}<div class="small text-muted">{{ d.ho_so.thoi_han_hien_thi }}, kết thúc {{ d.ho_so.nam_ket_thuc|default:"?" }}{% if d.ho_so.don_vi %} · {{ d.ho_so.don_vi.ten }}{% endif %}</div></td>
+<td class="d-none d-md-table-cell">{{ d.ho_so.ma_noi_dat|default:d.ho_so.so_cu_vi_tri|default:"–" }}</td>
+<td class="small">{{ d.get_ly_do_display }}{% if d.giai_trinh %}<div class="text-muted">{{ d.giai_trinh }}</div>{% endif %}</td>
+<td class="small">{% if mo %}<div class="form-check"><input class="form-check-input" type="checkbox" name="giu_lai" value="{{ d.pk }}" id="g{{ d.pk }}"{% if d.toi_giu %} checked{% endif %}><label class="form-check-label" for="g{{ d.pk }}">Giữ lại</label></div><input class="form-control form-control-sm" name="ly_do_{{ d.pk }}" value="{{ d.toi_ly_do }}" placeholder="Lý do giữ lại (bắt buộc)" aria-label="Lý do giữ lại"{% if not d.toi_giu %} hidden{% endif %}>{% elif d.toi_giu %}<strong>Giữ lại.</strong> {{ d.toi_ly_do }}{% elif tv.gui_luc %}Đồng ý hủy{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% if mo %}<div class="col-lg-8 mt-3"><label class="form-label small" for="y_kien_chung">Ý kiến khác (nếu có)</label><textarea class="form-control mb-3" name="y_kien_chung" id="y_kien_chung" rows="3">{{ y_kien_chung }}</textarea>
+<button class="btn btn-success mb-3">{% if tv.gui_luc %}Gửi lại ý kiến{% else %}Gửi ý kiến{% endif %}</button></div>
+{% elif tv.y_kien_chung %}<p class="small"><strong>Ý kiến khác:</strong> {{ tv.y_kien_chung|linebreaksbr }}</p>{% endif %}</form>
+<script src="{% static 'js/y_kien_hoi_dong.js' %}"></script>
+{% endblock %}

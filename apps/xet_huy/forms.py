@@ -60,7 +60,7 @@ class HoiDongForm(FormBootstrap, forms.ModelForm):
         model = DotXetHuy
         fields = ["qd_hoi_dong_so", "ngay_hop", "noi_hop", "can_cu_hop", "y_kien_hop", "bieu_quyet"]
         widgets = {"ngay_hop": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
-                   "y_kien_hop": forms.Textarea(attrs={"rows": 3})}
+                   "y_kien_hop": forms.Textarea(attrs={"rows": 8})}
 
     def clean_ngay_hop(self):
         v = self.cleaned_data.get("ngay_hop")
@@ -72,7 +72,33 @@ class HoiDongForm(FormBootstrap, forms.ModelForm):
 class ThanhVienForm(FormBootstrap, forms.ModelForm):
     class Meta:
         model = ThanhVienHoiDong
-        fields = ["ho_ten", "chuc_vu", "vai_tro"]
+        fields = ["nguoi_dung", "ho_ten", "chuc_vu", "vai_tro"]
+
+    def __init__(self, *args, dot, **kwargs):
+        super().__init__(*args, **kwargs)
+        from .dich_vu import tai_khoan_chon_duoc
+
+        o = self.fields["nguoi_dung"]
+        o.queryset = tai_khoan_chon_duoc(dot)
+        o.empty_label = "Chưa có tài khoản"
+        o.label_from_instance = lambda u: " - ".join(
+            x for x in (u.ho_ten or u.username, u.chuc_vu, u.don_vi.ten if u.don_vi_id else "", u.username) if x)
+        # Chọn tài khoản thì được bỏ trống họ tên, chức vụ: lấy theo tài khoản.
+        self.fields["ho_ten"].required = self.fields["chuc_vu"].required = False
+        self.fields["ho_ten"].widget.attrs["placeholder"] = "Để trống: lấy theo tài khoản"
+        self.fields["chuc_vu"].widget.attrs["placeholder"] = "Để trống: lấy theo tài khoản"
+        self.fields["vai_tro"].initial = ThanhVienHoiDong.VaiTro.UY_VIEN
+
+    def clean(self):
+        d = super().clean()
+        u = d.get("nguoi_dung")
+        if u:
+            d["ho_ten"] = d.get("ho_ten") or u.ho_ten or u.username
+            d["chuc_vu"] = d.get("chuc_vu") or ", ".join(x for x in (u.chuc_vu, u.don_vi.ten if u.don_vi_id else "")
+                                                         if x)
+        if not d.get("ho_ten") or not d.get("chuc_vu"):
+            raise forms.ValidationError("Chọn tài khoản, hoặc ghi đủ họ tên và chức vụ.")
+        return d
 
 
 class TepForm(FormBootstrap, forms.Form):

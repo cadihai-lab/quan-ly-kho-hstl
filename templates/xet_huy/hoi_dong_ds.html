@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Hội đồng xét hủy{% endblock %}
+{% block content %}
+<h1 class="h4">Hội đồng xét hủy tài liệu</h1>
+<p class="small text-muted">Các đợt xét hủy mà bạn là thành viên Hội đồng. Mở từng đợt để xem danh mục đề nghị hủy và cho ý kiến (QĐ 424 Điều 17).</p>
+<div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon"><thead><tr><th>Đợt</th><th class="d-none d-md-table-cell">Vai trò của bạn</th><th>Ý kiến của bạn</th><th></th></tr></thead><tbody>
+{% for t in ds %}<tr><td>{{ t.dot.ten }}<div class="small text-muted">{% if t.dot.chi_nhanh %}{{ t.dot.chi_nhanh.ten }} · {% endif %}{{ t.dot.get_trang_thai_display }}</div></td><td class="d-none d-md-table-cell">{{ t.get_vai_tro_display }}</td>
+<td class="small">{% if t.gui_luc %}<span class="text-success">Đã gửi {{ t.gui_luc|date:"H:i d/m/Y" }}</span>{% else %}<span class="text-danger">Chưa gửi</span>{% endif %}</td>
+<td class="text-end"><a class="btn btn-sm btn-{% if t.dot.trang_thai == 'HOI_DONG' and not t.gui_luc %}success{% else %}outline-secondary{% endif %}" href="{% url 'hoi_dong_xet_huy_y_kien' t.dot_id t.pk %}">{% if t.dot.trang_thai == 'HOI_DONG' and not t.gui_luc %}Xem và cho ý kiến{% else %}Xem{% endif %}</a></td></tr>
+{% empty %}<tr><td colspan="4" class="text-muted">Bạn chưa được thêm vào Hội đồng xét hủy của đợt nào đang làm.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -18,6 +18,7 @@
   {% if dot.huy_ngay %}<dt class="col-sm-4">Đã hủy</dt><dd class="col-sm-8">{{ dot.huy_ngay|date:"d/m/Y" }} · {{ dot.huy_noi }} · {{ dot.huy_phuong_phap }}</dd>{% endif %}
 </dl>
 <div class="d-flex flex-wrap gap-2 mb-3">
+  {% if la_thanh_vien and dot.trang_thai == 'HOI_DONG' %}<a class="btn btn-sm btn-primary" href="{% url 'hoi_dong_xet_huy_y_kien' dot.pk la_thanh_vien.pk %}">Ý kiến của tôi (thành viên Hội đồng)</a>{% endif %}
   {% if lap and dot.trang_thai == 'LAP_DANH_MUC' %}<a class="btn btn-sm btn-primary" href="{% url 'dot_xet_huy_them_ho_so' dot.pk %}">Thêm hồ sơ</a><a class="btn btn-sm btn-outline-success" href="{% url 'dot_xet_huy_sua' dot.pk %}">Sửa thông tin, thuyết minh M17</a>{% endif %}
   <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_xet_huy_in' dot.pk 'm16' %}">In M16</a>
   <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_xet_huy_in' dot.pk 'm17' %}">In M17</a>
@@ -33,13 +34,27 @@
 
 {% if lap and dot.trang_thai == 'HOI_DONG' %}<div class="card mb-3"><div class="card-body"><h2 class="h6">Bước 2: Hội đồng xét hủy</h2>
 {% if loi_hoi_dong %}<ul class="small text-danger mb-2">{% for l in loi_hoi_dong %}<li>{{ l }}</li>{% endfor %}</ul>{% endif %}
-<h3 class="h6 small fw-bold">Thành viên (tối thiểu 5 người, QĐ 424 Điều 17)</h3>
-<ul class="small">{% for t in thanh_vien %}<li>{{ t.ho_ten }}, {{ t.chuc_vu }}: {{ t.get_vai_tro_display }} <form class="d-inline" method="post" action="{% url 'dot_xet_huy_thanh_vien_bo' dot.pk t.pk %}">{% csrf_token %}<button class="btn btn-link btn-sm p-0 text-danger">bỏ</button></form></li>{% empty %}<li class="text-muted">Chưa có.</li>{% endfor %}</ul>
-<form method="post" action="{% url 'dot_xet_huy_thanh_vien' dot.pk %}" class="row g-2 mb-3">{% csrf_token %}
-<div class="col-md-4"><input class="form-control form-control-sm" name="ho_ten" placeholder="Họ và tên" required aria-label="Họ và tên"></div>
-<div class="col-md-4"><input class="form-control form-control-sm" name="chuc_vu" placeholder="Chức vụ, đơn vị" required aria-label="Chức vụ"></div>
-<div class="col-8 col-md-3"><select class="form-select form-select-sm" name="vai_tro" aria-label="Vai trò"><option value="CHU_TICH">Chủ tịch Hội đồng</option><option value="UY_VIEN" selected>Ủy viên</option><option value="THU_KY">Thư ký Hội đồng</option></select></div>
-<div class="col-4 col-md-1"><button class="btn btn-sm btn-outline-success w-100">Thêm</button></div></form>
+<h3 class="h6 small fw-bold">Thành viên (tối thiểu 5 người, QĐ 424 Điều 17){% if thanh_vien %}: {{ so_da_gui }}/{{ thanh_vien|length }} đã cho ý kiến{% endif %}</h3>
+<div class="table-responsive"><table class="table table-sm align-middle small"><thead><tr><th>Họ tên, chức vụ</th><th>Vai trò</th><th>Tài khoản</th><th>Ý kiến</th><th></th></tr></thead><tbody>
+{% for t in thanh_vien %}<tr><td>{{ t.ho_ten }}<div class="text-muted">{{ t.chuc_vu }}</div></td><td>{{ t.get_vai_tro_display }}</td>
+<td>{% if t.nguoi_dung %}{{ t.nguoi_dung.username }}{% else %}<span class="text-muted">Chưa gắn</span>{% endif %}</td>
+<td>{% if t.gui_luc %}<span class="text-success">Đã có</span> {{ t.gui_luc|date:"H:i d/m/Y" }}{% if not t.nguoi_dung_id %}<div class="text-muted">ghi theo phiếu giấy</div>{% endif %}{% else %}<span class="text-danger">Chưa có</span>{% endif %}{% if not t.nguoi_dung_id %} <a class="d-block" href="{% url 'hoi_dong_xet_huy_y_kien' dot.pk t.pk %}">{% if t.gui_luc %}Sửa{% else %}Ghi theo phiếu giấy{% endif %}</a>{% endif %}</td>
+<td><form method="post" action="{% url 'dot_xet_huy_thanh_vien_bo' dot.pk t.pk %}"{% if t.gui_luc %} onsubmit="return confirm('Bỏ thành viên này? Ý kiến đã cho sẽ không được tính.')"{% endif %}>{% csrf_token %}<button class="btn btn-link btn-sm p-0 text-danger">bỏ</button></form></td></tr>
+{% empty %}<tr><td colspan="5" class="text-muted">Chưa có.</td></tr>{% endfor %}</tbody></table></div>
+{% for t in thanh_vien %}{% if not t.nguoi_dung_id and not t.gui_luc %}<form method="post" action="{% url 'dot_xet_huy_thanh_vien_gan' dot.pk t.pk %}" class="row g-2 mt-1 align-items-end">{% csrf_token %}
+<div class="col-8 col-md-6"><label class="form-label small mb-1" for="gan{{ t.pk }}">Gắn tài khoản cho {{ t.ho_ten }}</label><select class="form-select" name="nguoi_dung" id="gan{{ t.pk }}" data-tim required>{% for gt, ten in ds_tai_khoan %}<option value="{{ gt }}">{% if gt %}{{ ten }}{% else %}Chọn tài khoản{% endif %}</option>{% endfor %}</select></div>
+<div class="col-4 col-md-2"><button class="btn btn-outline-success w-100">Gắn</button></div></form>{% endif %}{% endfor %}
+<h3 class="h6 small fw-bold mt-3">Thêm thành viên</h3>
+<form method="post" action="{% url 'dot_xet_huy_thanh_vien' dot.pk %}" class="row g-2 mb-3 align-items-end">{% csrf_token %}{% with f=form_thanh_vien %}
+<div class="col-md-6"><label class="form-label small mb-1" for="{{ f.nguoi_dung.id_for_label }}">Tài khoản của thành viên</label>{{ f.nguoi_dung }}</div>
+<div class="col-md-6"><label class="form-label small mb-1" for="{{ f.ho_ten.id_for_label }}">Họ và tên</label>{{ f.ho_ten }}</div>
+<div class="col-md-6"><label class="form-label small mb-1" for="{{ f.chuc_vu.id_for_label }}">Chức vụ, đơn vị</label>{{ f.chuc_vu }}</div>
+<div class="col-8 col-md-4"><label class="form-label small mb-1" for="{{ f.vai_tro.id_for_label }}">Vai trò</label>{{ f.vai_tro }}</div>
+<div class="col-4 col-md-2"><button class="btn btn-outline-success w-100">Thêm</button></div>{% endwith %}</form>
+<h3 class="h6 small fw-bold">Tổng hợp ý kiến</h3>
+{% if can_tong_hop %}<p class="small text-danger mb-1">Có ý kiến chưa được tổng hợp vào biên bản.</p>{% elif dot.tong_hop_luc %}<p class="small text-success mb-1">Đã tổng hợp lúc {{ dot.tong_hop_luc|date:"H:i d/m/Y" }}.</p>{% endif %}
+<p class="small text-muted mb-2">Khi đủ ý kiến, hệ thống kết luận từng hồ sơ theo đa số và ghi đủ các ý kiến khác nhau vào biên bản M18 (QĐ 424 Điều 17 khoản 4). Ý kiến ngang nhau thì tạm để giữ lại, chờ Hội đồng kết luận.</p>
+<form method="post" action="{% url 'hoi_dong_xet_huy_tong_hop' dot.pk %}" class="mb-3"{% if dot.y_kien_hop %} onsubmit="return confirm('Tổng hợp lại sẽ ghi đè phần Ý kiến các thành viên và cột Ý kiến Hội đồng đang có. Tiếp tục?')"{% endif %}>{% csrf_token %}<button class="btn btn-sm btn-success"{% if not thanh_vien or so_da_gui < thanh_vien|length %} disabled{% endif %}>Tổng hợp ý kiến vào biên bản</button></form>
 <h3 class="h6 small fw-bold">Quyết định thành lập và cuộc họp (M18)</h3>
 <form method="post" action="{% url 'dot_xet_huy_hoi_dong' dot.pk %}" class="col-lg-8">{% csrf_token %}{% with form=form_hoi_dong %}{% for f in form %}<div class="mb-2"><label class="form-label small" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% if f.help_text %}<div class="form-text">{{ f.help_text }}</div>{% endif %}</div>{% endfor %}{% endwith %}
 <button class="btn btn-sm btn-outline-success">Lưu thông tin Hội đồng</button></form>

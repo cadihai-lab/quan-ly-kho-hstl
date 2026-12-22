@@ -60,7 +60,8 @@ CHU_DE = [
         "buoc": [
             "Xem danh sách hồ sơ đã hết thời hạn bảo quản (thời hạn theo QĐ 424 Điều 9 và Danh mục hồ sơ).",
             "Lập đợt xét hủy, đưa hồ sơ vào Danh mục tài liệu hết thời hạn (M16) và lập thuyết minh (M17).",
-            "Trình người có thẩm quyền, Hội đồng xem xét và cho ý kiến (QĐ 424 Điều 17).",
+            "Trình người có thẩm quyền; thêm thành viên Hội đồng và gắn tài khoản để từng người xem danh mục, cho ý "
+            "kiến; tổng hợp ý kiến theo đa số vào biên bản M18 (QĐ 424 Điều 17).",
             "Có quyết định hủy thì thực hiện hủy và ghi kết quả; hồ sơ về việc hủy được lưu tối thiểu 20 năm "
             "(QĐ 424 Điều 18 khoản 5).",
             "Hồ sơ vĩnh viễn không bao giờ được đưa vào xét hủy.",
