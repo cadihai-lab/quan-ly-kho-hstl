@@ -59,7 +59,11 @@ jobs:
           # PostgreSQL 17: bản mới nhất theo danh mục winget (có sẵn mã băm SHA256 để đối chiếu)
           $h = @{ Authorization = "Bearer $env:GH_TOKEN" }
           $pb = Invoke-RestMethod -Headers $h "https://api.github.com/repos/microsoft/winget-pkgs/contents/manifests/p/PostgreSQL/PostgreSQL/17"
-          $v = ($pb | Where-Object type -eq "dir" | ForEach-Object { try { [version]$_.name } catch { } } | Sort-Object -Descending)[0]
+          # Tên thư mục phiên bản có thể dạng 17.7-1: so sánh theo phần số trước dấu "-"
+          $ds = @($pb | Where-Object { $_.type -eq "dir" -and $_.name -match '^\d+(\.\d+)+(-\d+)?$' })
+          Write-Host "Các phiên bản: $($ds.name -join ', ')"
+          if (-not $ds) { throw "Không đọc được danh sách phiên bản PostgreSQL 17 trong winget-pkgs" }
+          $v = ($ds | Sort-Object { [version]($_.name -replace '-.*$', '') }, { $_.name } -Descending)[0].name
           $yaml = (Invoke-WebRequest "https://raw.githubusercontent.com/microsoft/winget-pkgs/master/manifests/p/PostgreSQL/PostgreSQL/17/$v/PostgreSQL.PostgreSQL.17.installer.yaml").Content
           $url = [regex]::Match($yaml, 'InstallerUrl:\s*(\S+)').Groups[1].Value
           $shaPg = [regex]::Match($yaml, 'InstallerSha256:\s*(\S+)').Groups[1].Value.ToLower()

@@ -9,7 +9,8 @@ Chi nhánh quyết định ngày 21/12/2026: không đưa hệ thống lên Inte
 > - Chạy nhiều tiến trình (`SO_TIEN_TRINH`), tiến trình con tự chạy lại và tự tắt theo tiến trình chính: thử trên Linux.
 > - Caddyfile mới: `caddy validate` đạt.
 > - Phục hồi bản xuất `pg_dump -n public` có lệnh `CREATE SCHEMA public`: thử trên PostgreSQL 16 (Linux).
-> - Gói cài không cần mạng: GitHub Actions đóng gói và cài thử trên máy Windows của GitHub (chưa có CSDL).
+> - Bộ cài và bộ cập nhật: GitHub Actions cài thử trọn vẹn trên máy Windows sạch (Python, PostgreSQL 17, Caddy, tác vụ,
+>   trang đăng nhập qua HTTPS), rồi cập nhật thử: dữ liệu còn nguyên, có bản sao lưu trước cập nhật.
 > - **Chưa thử** trên máy chủ Windows thật của chi nhánh, chưa thử Task Scheduler với nhiều tiến trình, chưa thử truy
 >   cập từ các chi nhánh loại II qua mạng nội bộ.
 
@@ -35,68 +36,55 @@ Kết quả thử tải (máy thử 4 nhân, máy tạo tải chạy chung máy 
 Trong `.env`: `SO_TIEN_TRINH` bằng số nhân CPU (tối đa 8), `SO_LUONG_LUONG=8`. Caddyfile liệt kê đủ các cổng
 `8000` đến `8000 + SO_TIEN_TRINH - 1`.
 
-## 2. Chuẩn bị trên một máy có Internet
+## 2. Bộ cài và bộ cập nhật
 
-Máy chủ không có Internet, nên mọi thứ tải về một máy có Internet rồi chép qua USB (hoặc ổ mạng nội bộ).
+Mỗi khi một thay đổi được gộp vào `main`, GitHub tự đóng gói, **cài thử trọn vẹn trên một máy Windows sạch**, cập
+nhật thử và kiểm tra dữ liệu còn nguyên, rồi mới đăng lên trang **Releases** của repo
+(https://github.com/cadihai-lab/quan-ly-kho-hstl/releases, phải đăng nhập GitHub). Mỗi bản có 2 tệp:
 
-1. **Bộ cài**, tải bằng trình duyệt:
-   - Python **3.12**, bản Windows installer **64-bit** (python.org > Downloads > Windows).
-   - PostgreSQL **17**, bản Windows x86-64 (enterprisedb.com > Download PostgreSQL). Dùng bản 17 cho khớp với
-     Supabase: bản xuất dữ liệu làm bằng `pg_dump` 17, PostgreSQL 16 có thể không đọc được.
-2. **Gói phần mềm**: trên GitHub, tab **Actions** > **Đóng gói cài đặt không cần mạng** > **Run workflow** (nhánh
-   `main`). Chạy xong (khoảng 5 phút), mở lần chạy đó, tải tệp `goi-kho-hstl-ngoai-tuyen-...` ở mục Artifacts, giải
-   nén. Trong đó có mã nguồn, thư viện Python, `caddy.exe` và kịch bản `cap_nhat_ngoai_tuyen.ps1`.
-3. **Dữ liệu**: làm ở mục 4 vào ngày chuyển.
+| Tệp | Dùng khi | Có gì |
+|---|---|---|
+| `KhoHSTL_CaiDat_<số>.zip` | Cài lần đầu trên máy chủ | Mã nguồn, thư viện, Caddy, bộ cài Python 3.12 và PostgreSQL 17 |
+| `KhoHSTL_CapNhat_<số>.zip` | Máy chủ đã cài, cần cập nhật | Mã nguồn, thư viện, Caddy (không có bộ cài) |
 
-## 3. Cài máy chủ nội bộ
+Cách dùng cả hai giống nhau: tải về máy có Internet, chép qua USB sang máy chủ, **giải nén**, bấm đúp
+**`CAI_DAT.bat`** (Windows hỏi quyền Administrator: chọn Yes). Kịch bản tự biết là cài mới hay cập nhật.
 
-Làm theo `docs/HUONG_DAN_VAN_HANH.md` mục 1.3, với các thay đổi sau:
+## 3. Cài lần đầu (bộ cài)
 
-- Bước 1: cài Python 3.12 và PostgreSQL 17 từ bộ cài đã chép sang (không dùng `winget`).
-- Bước 3 (đặt mã nguồn): thay `git clone` và `pip install` bằng:
-  ```powershell
-  powershell -ExecutionPolicy Bypass -File E:\goi-kho-hstl\cap_nhat_ngoai_tuyen.ps1 -DuAn C:\kho-hstl
-  ```
-  (`E:\goi-kho-hstl` là nơi giải nén gói.) Kịch bản chép mã nguồn, tạo `venv`, cài thư viện từ gói rồi dừng vì
-  chưa có `.env`. Tạo `C:\kho-hstl\.env` từ `.env.example` như hướng dẫn, thêm:
-  ```
-  SO_TIEN_TRINH=4
-  SO_LUONG_LUONG=8
-  DJANGO_ALLOWED_HOSTS=<tên máy chủ>,<IP máy chủ>
-  MEDIA_ROOT=C:\kho-hstl\media
-  ```
-  `MANG_NOI_BO` để mặc định (mọi dải địa chỉ riêng) hoặc ghi đúng các dải mạng của chi nhánh do CNTT cung cấp.
-- Bước 4 (tạo CSDL): **chỉ tạo tài khoản** `kho_hstl_app`, **không** tạo CSDL `kho_hstl` và **không** chạy
-  `migrate`, `tao_quan_tri`: CSDL sẽ được tạo từ dữ liệu chuyển về (mục 4), có sẵn mọi tài khoản người dùng.
-- Bước 6 (Caddy): dùng `caddy.exe` trong gói. Chép `deploy\windows\Caddyfile`, sửa dòng đầu thành tên máy chủ và IP,
-  ví dụ `khohstl, 10.1.2.3 {`. Giữ dòng `reverse_proxy` có đủ 4 cổng.
-- Bước 7 (tác vụ): tác vụ `KhoHSTL-UngDung` vẫn chạy `scripts\chay_ung_dung.py`; với `SO_TIEN_TRINH=4` nó tự chạy
-  4 tiến trình. Dừng tác vụ thì cả 4 tiến trình tắt theo.
-- Bước 8 (tường lửa): mở cổng **443** cho các dải mạng nội bộ cần truy cập.
-- Bước 10 (sao lưu): bắt buộc đặt `SAO_LUU_DICH_2` sang ổ khác hoặc NAS.
+Bấm đúp `CAI_DAT.bat` trong thư mục đã giải nén. Kịch bản tự làm:
 
-## 4. Chuyển dữ liệu (ngày chuyển)
+1. Cài Python 3.12 và PostgreSQL 17 nếu máy chưa có (mật khẩu `postgres` tạo ngẫu nhiên). Máy đã có PostgreSQL
+   thì hỏi mật khẩu `postgres`.
+2. Chép mã nguồn vào `C:\kho-hstl`, cài thư viện (không cần mạng).
+3. Tạo `C:\kho-hstl\.env` (khóa bí mật, mật khẩu CSDL ngẫu nhiên; tên máy và các IP của máy; `SO_TIEN_TRINH` bằng
+   số nhân CPU, tối đa 8). Chỉ Administrator đọc được tệp này.
+4. Dữ liệu:
+   - Có bản xuất dữ liệu (mục 4) đặt trong thư mục `du_lieu` cạnh `CAI_DAT.bat` (hoặc chạy
+     `CAI_DAT.ps1 -DuLieu <thư mục>`): nạp toàn bộ dữ liệu và tệp đính kèm, kiểm tra chuỗi nhật ký. Mọi tài khoản
+     người dùng giữ nguyên.
+   - Không có: tạo CSDL trống và tài khoản `quantri` với mật khẩu tạm (phải đổi ở lần đăng nhập đầu).
+5. Cấu hình Caddy tại `C:\caddy` (HTTPS, chia tải cho các tiến trình), tạo 3 tác vụ chạy bằng tài khoản SYSTEM:
+   `KhoHSTL-UngDung`, `KhoHSTL-Caddy` (tự chạy khi bật máy) và `KhoHSTL-SaoLuu` (17:30 hằng ngày).
+6. Mở cổng 443 trên tường lửa Windows, tắt chế độ ngủ khi cắm điện.
+7. Thử mở `https://localhost`, rồi ghi kết quả vào `C:\kho-hstl\KET_QUA_CAI_DAT.txt`: địa chỉ truy cập, tài khoản
+   quản trị (nếu có), nơi để chứng chỉ gốc cho máy trạm `C:\kho-hstl\CHUNG_CHI_GOC_cai_vao_may_tram.crt`.
+
+Sau khi cài: sửa `SAO_LUU_DICH_2` trong `.env` sang ổ khác hoặc ổ mạng (bản sao lưu thứ hai).
+Máy chủ nên đặt IP tĩnh trước khi cài: tên và IP lúc cài được ghi vào `.env` và Caddyfile.
+
+## 4. Chuyển dữ liệu từ Render/Supabase (ngày chuyển)
 
 1. Báo người dùng **ngừng nhập liệu** trên `kho-hstl.onrender.com` từ giờ đã định.
 2. Trên GitHub: **Settings > Secrets and variables > Actions**, thêm 3 secret (lấy đúng giá trị đang khai báo trong
    Render > kho-hstl > Environment): `SUPABASE_S3_ENDPOINT` (= `S3_ENDPOINT_URL`), `SUPABASE_S3_KEY_ID`
    (= `S3_ACCESS_KEY_ID`), `SUPABASE_S3_SECRET` (= `S3_SECRET_ACCESS_KEY`). `SUPABASE_DATABASE_URL` đã có.
 3. Tab **Actions** > **Xuất dữ liệu về mạng nội bộ** > **Run workflow**. Chạy xong, tải tệp
-   `xuat-ve-noi-bo-...`, giải nén: có `csdl.dump`, `media.tar.gz`, `SHA256SUMS`, `dem_dong.txt`. Chép qua USB sang
-   máy chủ, ví dụ `E:\xuat-ve-noi-bo`.
-4. Trên máy chủ, PowerShell tại `C:\kho-hstl` (cần pgpass của `postgres` như mục 1.3 bước 2):
-   ```powershell
-   .\scripts\phuc_hoi.ps1 -Nguon E:\xuat-ve-noi-bo -CsdlDich kho_hstl -MediaDich C:\kho-hstl
-   ```
-   Kịch bản kiểm tra mã băm, tạo CSDL `kho_hstl`, nạp dữ liệu, giải nén tệp vào `C:\kho-hstl\media`, rồi kiểm tra
-   chuỗi nhật ký. Phải thấy dòng báo nhật ký toàn vẹn.
-5. Chạy tiếp:
-   ```powershell
-   .\venv\Scripts\python manage.py migrate
-   .\venv\Scripts\python manage.py collectstatic --noinput
-   ```
-   rồi chạy tác vụ `KhoHSTL-UngDung` và Caddy. Đăng nhập thử bằng một tài khoản thật; so số hồ sơ trên Tổng quan
-   với Render (hoặc với `dem_dong.txt`, dòng `ho_so_hoso`).
+   `xuat-ve-noi-bo-...`, giải nén: có `csdl.dump`, `media.tar.gz`, `SHA256SUMS`, `dem_dong.txt`.
+4. Đặt 4 tệp đó vào thư mục `du_lieu` bên trong thư mục bộ cài đã giải nén, rồi cài như mục 3.
+   Máy chủ đã cài sẵn với CSDL trống mà muốn nạp lại dữ liệu: hỏi trước, vì phải đổi tên CSDL cũ.
+5. Đăng nhập thử bằng một tài khoản thật; so số hồ sơ trên Tổng quan với Render (hoặc với `dem_dong.txt`, dòng
+   `ho_so_hoso`).
 6. Trên Render: **kho-hstl > Settings > Suspend Web Service** để không ai nhập nhầm vào bản cũ. Làm lại được
    (Resume) nếu cần.
 
@@ -113,16 +101,14 @@ Làm theo `docs/HUONG_DAN_VAN_HANH.md` mục 1.3, với các thay đổi sau:
 
 ## 6. Cập nhật phần mềm về sau
 
-1. Trên máy có Internet: chạy lại **Đóng gói cài đặt không cần mạng**, tải gói, chép qua USB.
-2. Trên máy chủ (PowerShell quyền thường, cùng tài khoản đặt tác vụ):
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File E:\goi-kho-hstl\cap_nhat_ngoai_tuyen.ps1
-   ```
-   Kịch bản kiểm tra mã băm, **sao lưu trước**, dừng ứng dụng, chép mã nguồn mới (không đụng `.env`, `media`,
-   `sao_luu`), cài thư viện từ gói, `migrate`, `collectstatic`, rồi chạy lại ứng dụng. Phiên bản đang chạy ghi trong
-   `C:\kho-hstl\PHIEN_BAN.txt`.
-3. Nếu `deploy\windows\Caddyfile` có thay đổi trong phiên bản mới thì sửa Caddyfile trên máy chủ theo, rồi
-   `caddy reload --config <Caddyfile> --adapter caddyfile`.
+1. Khi cần điều chỉnh: yêu cầu trong dự án Claude; thay đổi được gộp vào `main` thì GitHub tự tạo bản mới ở
+   Releases (khoảng 15 phút).
+2. Tải `KhoHSTL_CapNhat_<số>.zip`, chép qua USB, giải nén, bấm đúp `CAI_DAT.bat`.
+3. Kịch bản kiểm tra mã băm, **sao lưu CSDL và tệp trước**, dừng ứng dụng, chép mã nguồn mới, cài thư viện,
+   `migrate`, `collectstatic`, chạy lại ứng dụng. Không đụng tới CSDL đang có, `.env`, `media`, `sao_luu`, Caddyfile.
+   Phiên bản đang chạy ghi trong `C:\kho-hstl\PHIEN_BAN.txt`.
+4. Cập nhật lỗi giữa chừng: dữ liệu vẫn còn, và có bản sao lưu vừa tạo trong `C:\kho-hstl\sao_luu`. Chạy lại bộ
+   cập nhật, hoặc chạy lại bản cập nhật trước đó.
 
 ## 7. Sau khi chuyển xong
 
