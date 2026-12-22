@@ -1,0 +1,84 @@
+# Xuất toàn bộ dữ liệu trên Render + Supabase để chuyển về máy chủ trong mạng nội bộ (không Internet).
+# Chạy tay: tab Actions > "Xuất dữ liệu về mạng nội bộ" > Run workflow. Xem docs/CHUYEN_VE_MANG_NOI_BO.md.
+#
+# Kết quả là một tệp tải về (artifact) gồm các tệp mà scripts/phuc_hoi.ps1 đọc được:
+#   csdl.dump      CSDL (pg_dump 17, chỉ schema public, không chủ sở hữu, không phân quyền)
+#   csdl.sql       cùng nội dung, dạng văn bản, cho máy có PostgreSQL 16 trở xuống
+#   media.tar.gz   tệp đính kèm, bản quét lấy từ Supabase Storage (thư mục media/ bên trong)
+#   SHA256SUMS     mã băm để kiểm tra khi chép qua USB
+# và dem_dong.txt (số dòng từng bảng) để đối chiếu sau khi phục hồi.
+#
+# Secret cần có (Settings > Secrets and variables > Actions), cùng giá trị đang khai báo trên Render:
+#   SUPABASE_DATABASE_URL   đã có (việc sao lưu hằng ngày dùng)
+#   SUPABASE_S3_ENDPOINT    https://<ref>.storage.supabase.co/storage/v1/s3   (S3_ENDPOINT_URL trên Render)
+#   SUPABASE_S3_KEY_ID      S3_ACCESS_KEY_ID trên Render
+#   SUPABASE_S3_SECRET      S3_SECRET_ACCESS_KEY trên Render
+# Thiếu 3 secret S3: việc này tự kiểm tra trong CSDL; chưa có tệp đính kèm nào thì bỏ qua phần tệp, có thì dừng và báo.
+name: Xuất dữ liệu về mạng nội bộ
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  xuat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Cài pg_dump 17
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -q && sudo apt-get install -y -q postgresql-client-17
+      - name: Xuất CSDL
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
+        run: |
+          test -n "$DATABASE_URL" || { echo "Chưa khai báo secret SUPABASE_DATABASE_URL"; exit 1; }
+          mkdir -p xuat
+          /usr/lib/postgresql/17/bin/pg_dump "$DATABASE_URL" -Fc -Z 6 --no-owner --no-acl -n public -f xuat/csdl.dump
+          /usr/lib/postgresql/17/bin/pg_restore -l xuat/csdl.dump > /dev/null
+          # Bản dạng văn bản cho máy có PostgreSQL cũ hơn 17 (pg_restore 16 không đọc được csdl.dump của bản 17)
+          /usr/lib/postgresql/17/bin/pg_dump "$DATABASE_URL" -Fp --no-owner --no-acl -n public -f xuat/csdl.sql
+          /usr/lib/postgresql/17/bin/psql "$DATABASE_URL" -Atc "
+            select string_agg(format('select %L as bang, count(*) as so_dong from public.%I', tablename, tablename), ' union all ' order by tablename)
+            from pg_tables where schemaname = 'public'" > /tmp/dem.sql
+          /usr/lib/postgresql/17/bin/psql "$DATABASE_URL" -At -F ' ' -f /tmp/dem.sql | sort > xuat/dem_dong.txt
+          echo "Số bảng: $(wc -l < xuat/dem_dong.txt)"
+      - name: Tải tệp đính kèm từ Supabase Storage
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SUPABASE_S3_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SUPABASE_S3_SECRET }}
+          AWS_DEFAULT_REGION: ap-southeast-1
+          S3_ENDPOINT: ${{ secrets.SUPABASE_S3_ENDPOINT }}
+        run: |
+          # Đếm số ô trong CSDL trỏ tới tệp đính kèm (đường dẫn bắt đầu bằng thư mục upload_to của các FileField)
+          /usr/lib/postgresql/17/bin/psql "$DATABASE_URL" -Atc "
+            select coalesce(string_agg(format('select count(*) from public.%I where %I ~ ''^(danh_muc|dieu_chuyen|khai_thac|nop_luu|nhap_kho|xet_huy)/''', table_name, column_name), ' union all '), 'select 0')
+            from information_schema.columns
+            where table_schema = 'public' and data_type in ('character varying', 'text')" > /tmp/dem_tep.sql
+          SO_TEP=$(/usr/lib/postgresql/17/bin/psql "$DATABASE_URL" -At -f /tmp/dem_tep.sql | awk '{s+=$1} END {print s+0}')
+          echo "Số tệp đính kèm CSDL đang trỏ tới: $SO_TEP"
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ] || [ -z "$S3_ENDPOINT" ]; then
+            if [ "$SO_TEP" = "0" ]; then
+              echo "Chưa có tệp đính kèm nào và chưa khai báo secret S3: bỏ qua phần tệp."; exit 0
+            fi
+            echo "Có $SO_TEP tệp đính kèm nhưng thiếu secret SUPABASE_S3_ENDPOINT / SUPABASE_S3_KEY_ID / SUPABASE_S3_SECRET"; exit 1
+          fi
+          mkdir -p media
+          aws s3 sync "s3://kho-hstl-tep" media --endpoint-url "$S3_ENDPOINT" --only-show-errors
+          echo "Số tệp tải về: $(find media -type f | wc -l)"
+          tar -czf xuat/media.tar.gz media
+      - name: Mã băm
+        run: |
+          cd xuat && sha256sum csdl.dump csdl.sql $(test -f media.tar.gz && echo media.tar.gz) > SHA256SUMS
+          cat SHA256SUMS && ls -la
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xuat-ve-noi-bo-${{ github.run_id }}
+          path: xuat/
+          retention-days: 30

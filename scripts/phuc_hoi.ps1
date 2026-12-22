@@ -14,10 +14,12 @@ Cách dùng (PowerShell):
 param(
     [Parameter(Mandatory = $true)][string]$Nguon,
     [Parameter(Mandatory = $true)][string]$CsdlDich,
-    [string]$MediaDich = ""
+    [string]$MediaDich = "",
+    [switch]$DungSql  # bắt buộc nạp từ csdl.sql (dùng khi thử)
 )
 $ErrorActionPreference = "Stop"
 $DuAn = Split-Path -Parent $PSScriptRoot
+$env:PYTHONUTF8 = "1"; $env:PYTHONIOENCODING = "utf-8"  # Python in tiếng Việt qua ống dẫn không lỗi
 
 function Doc-Env($tep) {
     if (Test-Path $tep) {
@@ -61,6 +63,20 @@ foreach ($dong in Get-Content (Join-Path $Nguon "SHA256SUMS")) {
 }
 $Dump = Join-Path $Nguon "csdl.dump"
 if (-not (Test-Path $Dump)) { throw "Không có csdl.dump" }
+# Bản xuất từ Supabase làm bằng pg_dump 17. PostgreSQL cũ hơn (ví dụ 16) không đọc được csdl.dump: khi đó dùng
+# csdl.sql (bản dạng văn bản đi kèm, do .github/workflows/xuat-du-lieu-ve-noi-bo.yml tạo) và nạp bằng psql.
+$ErrorActionPreference = "Continue"  # Windows PowerShell coi dòng báo lỗi của pg_restore là lỗi dừng nếu để "Stop"
+$DsDayDu = & (Exe "pg_restore") -l $Dump 2>$null
+$docDuoc = $LASTEXITCODE -eq 0
+$ErrorActionPreference = "Stop"
+if (-not $docDuoc) { $DungSql = $true }
+if ($DungSql) { $DsDayDu = @() }
+$Sql = Join-Path $Nguon "csdl.sql"
+if ($DungSql) {
+    if (-not (Test-Path $Sql)) { throw "pg_restore không đọc được csdl.dump (bản PostgreSQL mới hơn?) và không có csdl.sql" }
+    if ($docDuoc) { Write-Output "   Nạp từ csdl.sql (theo yêu cầu -DungSql)" }
+    else { Write-Output "   pg_restore máy này không đọc được csdl.dump (bản PostgreSQL mới hơn): dùng csdl.sql" }
+}
 
 Write-Output "2. Tạo CSDL mới $CsdlDich (chủ sở hữu $DbUser)"
 $env:PGPASSWORD = Lay "PG_ADMIN_PASSWORD" ""
@@ -71,8 +87,6 @@ Chay (Exe "createdb") @("-w", "-h", $DbHost, "-p", $DbPort, "-U", $Admin, "-O", 
 
 # Phần mở rộng (extension) trong bản sao lưu: tài khoản quản trị tạo trước, rồi loại khỏi danh sách phục hồi,
 # vì tài khoản ứng dụng không phải chủ của extension (lỗi "must be owner of extension" khi phục hồi).
-$DsDayDu = & (Exe "pg_restore") -l $Dump
-if ($LASTEXITCODE -ne 0) { throw "Không đọc được danh sách trong csdl.dump" }
 foreach ($dong in $DsDayDu) {
     if ($dong -match '^\d+; \d+ \d+ EXTENSION - (\S+)') {
         Write-Output "   Tạo extension $($Matches[1])"
@@ -81,15 +95,31 @@ foreach ($dong in $DsDayDu) {
     }
 }
 $DsPhucHoi = Join-Path $env:TEMP "kho_hstl_ds_phuc_hoi_$PID.txt"
-$DsDayDu | Where-Object { $_ -notmatch '^\d+; \d+ \d+ (EXTENSION|COMMENT - EXTENSION) ' } |
+# Bản sao lưu từ Supabase (.github/workflows/sao-luu-supabase.yml, pg_dump -n public) có lệnh CREATE SCHEMA public:
+# CSDL mới đã có sẵn schema public nên bỏ dòng đó (và lời chú thích của nó), nếu không sẽ lỗi "already exists".
+$DsDayDu | Where-Object { $_ -notmatch '^\d+; \d+ \d+ (EXTENSION|COMMENT - EXTENSION|SCHEMA - public|COMMENT - SCHEMA public) ' } |
     Set-Content -Encoding ascii $DsPhucHoi  # pg_restore -L chỉ dùng số thứ tự đầu dòng
 
 Write-Output "3. Phục hồi dữ liệu"
 $env:PGPASSWORD = Lay "DB_PASSWORD" ""
+if ($DungSql) {
+    # Bỏ các dòng mà PostgreSQL cũ không hiểu hoặc trùng với CSDL mới: SET transaction_timeout (có từ bản 17),
+    # \restrict / \unrestrict (psql mới), CREATE SCHEMA public và chú thích của nó (CSDL mới đã có schema public).
+    $SqlLoc = Join-Path $env:TEMP "kho_hstl_phuc_hoi_$PID.sql"
+    $dongSql = Get-Content -Encoding UTF8 $Sql | Where-Object {
+        $_ -notmatch '^SET transaction_timeout' -and $_ -notmatch '^\\(un)?restrict ' -and
+        $_ -notmatch '^CREATE SCHEMA public;' -and $_ -notmatch '^COMMENT ON SCHEMA public ' }
+    [IO.File]::WriteAllLines($SqlLoc, [string[]]$dongSql, (New-Object Text.UTF8Encoding($false)))  # không BOM
+    try {
+        Chay (Exe "psql") @("-w", "-h", $DbHost, "-p", $DbPort, "-U", $DbUser, "-d", $CsdlDich, "-q",
+                           "-v", "ON_ERROR_STOP=1", "--single-transaction", "-f", $SqlLoc)
+    } finally { Remove-Item -ErrorAction SilentlyContinue $SqlLoc, $DsPhucHoi }
+} else {
 try {
     Chay (Exe "pg_restore") @("-w", "-h", $DbHost, "-p", $DbPort, "-U", $DbUser, "-d", $CsdlDich, "--no-owner",
                              "--exit-on-error", "-L", $DsPhucHoi, $Dump)
 } finally { Remove-Item -ErrorAction SilentlyContinue $DsPhucHoi }
+}
 
 $TarMedia = Join-Path $Nguon "media.tar.gz"
 if ($MediaDich -and (Test-Path $TarMedia)) {

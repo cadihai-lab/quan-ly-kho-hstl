@@ -1,0 +1,226 @@
+# Đóng gói BỘ CÀI và BỘ CẬP NHẬT Kho HSTL cho máy chủ KHÔNG có Internet (mạng nội bộ chi nhánh).
+# Tự chạy mỗi khi có thay đổi được gộp vào main; cũng chạy tay được (tab Actions > Run workflow).
+# Kết quả nằm ở trang Releases của repo (đăng nhập GitHub mới tải được, repo riêng tư):
+#   KhoHSTL_CaiDat_<số>.zip    dùng lần đầu: có kèm bộ cài Python 3.12 và PostgreSQL 17
+#   KhoHSTL_CapNhat_<số>.zip   dùng các lần sau: chỉ mã nguồn + thư viện, nhỏ hơn nhiều
+# Cả hai đều: giải nén, bấm đúp CAI_DAT.bat. Kịch bản tự biết cài mới hay cập nhật (scripts/cai_dat_ngoai_tuyen.ps1).
+# Trước khi phát hành, gói được cài thử trọn vẹn trên máy Windows sạch của GitHub, rồi cập nhật thử và kiểm tra
+# dữ liệu còn nguyên. Thử không đạt thì không phát hành. Chạy trên nhánh khác main: chỉ lưu tệp trong tab Actions.
+name: Đóng gói cài đặt không cần mạng
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dong-goi-ngoai-tuyen
+  cancel-in-progress: false
+
+env:
+  CADDY_PHIEN_BAN: "2.10.2"
+  PYTHONUTF8: "1"
+  PYTHON_BO_CAI: "https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe"
+
+jobs:
+  dong-goi:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+      - name: Đóng gói
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory goi, goi\bo_cai | Out-Null
+          git archive --format=zip -o goi\nguon.zip HEAD
+          if ($LASTEXITCODE -ne 0) { throw "git archive lỗi" }
+          python -m pip wheel -r requirements.txt -w goi\wheels --disable-pip-version-check -q
+          if ($LASTEXITCODE -ne 0) { throw "pip wheel lỗi" }
+          Invoke-WebRequest -Uri "https://github.com/caddyserver/caddy/releases/download/v$env:CADDY_PHIEN_BAN/caddy_$($env:CADDY_PHIEN_BAN)_windows_amd64.zip" -OutFile caddy.zip
+          Expand-Archive caddy.zip -DestinationPath caddy_tam
+          Copy-Item caddy_tam\caddy.exe goi\
+          Copy-Item scripts\cai_dat_ngoai_tuyen.ps1 goi\CAI_DAT.ps1
+          Copy-Item scripts\CAI_DAT.bat goi\CAI_DAT.bat
+
+          # Python 3.12 (bản cuối có bộ cài Windows)
+          $py = "goi\bo_cai\" + ($env:PYTHON_BO_CAI -split '/')[-1]
+          Invoke-WebRequest -Uri $env:PYTHON_BO_CAI -OutFile $py
+          if ((Get-AuthenticodeSignature $py).Status -ne "Valid") { throw "Chữ ký số bộ cài Python không hợp lệ" }
+
+          # PostgreSQL 17: bản mới nhất theo danh mục winget (có sẵn mã băm SHA256 để đối chiếu)
+          $h = @{ Authorization = "Bearer $env:GH_TOKEN" }
+          $pb = Invoke-RestMethod -Headers $h "https://api.github.com/repos/microsoft/winget-pkgs/contents/manifests/p/PostgreSQL/PostgreSQL/17"
+          # Tên thư mục phiên bản có thể dạng 17.7-1: so sánh theo phần số trước dấu "-"
+          $ds = @($pb | Where-Object { $_.type -eq "dir" -and $_.name -match '^\d+(\.\d+)+(-\d+)?$' })
+          Write-Host "Các phiên bản: $($ds.name -join ', ')"
+          if (-not $ds) { throw "Không đọc được danh sách phiên bản PostgreSQL 17 trong winget-pkgs" }
+          $v = ($ds | Sort-Object { [version]($_.name -replace '-.*$', '') }, { $_.name } -Descending)[0].name
+          $yaml = (Invoke-WebRequest "https://raw.githubusercontent.com/microsoft/winget-pkgs/master/manifests/p/PostgreSQL/PostgreSQL/17/$v/PostgreSQL.PostgreSQL.17.installer.yaml").Content
+          $url = [regex]::Match($yaml, 'InstallerUrl:\s*(\S+)').Groups[1].Value
+          $shaPg = [regex]::Match($yaml, 'InstallerSha256:\s*(\S+)').Groups[1].Value.ToLower()
+          Write-Host "PostgreSQL $v : $url"
+          $pg = "goi\bo_cai\postgresql-$v-windows-x64.exe"
+          Invoke-WebRequest -Uri $url -OutFile $pg -UserAgent "Mozilla/5.0"
+          if ((Get-FileHash -Algorithm SHA256 $pg).Hash.ToLower() -ne $shaPg) { throw "Sai mã băm bộ cài PostgreSQL" }
+
+          $sha = git rev-parse --short HEAD
+          $ngay = (Get-Date).ToUniversalTime().AddHours(7).ToString("dd/MM/yyyy HH:mm")
+          Set-Content -Encoding utf8BOM goi\PHIEN_BAN.txt @("Bản số $env:GITHUB_RUN_NUMBER", "Mã nguồn: $env:GITHUB_REF_NAME @ $sha", "Đóng gói: $ngay (giờ Việt Nam)", "PostgreSQL $v, Python 3.12.10, Caddy $env:CADDY_PHIEN_BAN")
+          # Mã băm không gồm thư mục bo_cai (bộ cập nhật không có thư mục này; bộ cài đã kiểm chữ ký/mã băm ở trên)
+          Push-Location goi
+          $dong = Get-ChildItem -File -Recurse | Where-Object { $_.Name -ne "SHA256SUMS" -and $_.Directory.Name -ne "bo_cai" } |
+            Sort-Object FullName | ForEach-Object {
+              $ten = (Resolve-Path -Relative $_.FullName).Substring(2) -replace '\\', '/'
+              "$((Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLower())  $ten" }
+          [IO.File]::WriteAllLines("$PWD\SHA256SUMS", [string[]]$dong)
+          Pop-Location
+          Get-ChildItem -Recurse -File goi | Where-Object { $_.Directory.Name -ne "wheels" } | Select-Object FullName, Length | Format-Table -AutoSize
+
+      - name: Giả lập máy sạch (tắt PostgreSQL có sẵn của máy GitHub)
+        shell: powershell
+        run: |
+          Get-Service postgresql* -ErrorAction SilentlyContinue | Stop-Service -Force -ErrorAction SilentlyContinue
+          if (Test-Path "C:\Program Files\PostgreSQL") { Rename-Item "C:\Program Files\PostgreSQL" "PostgreSQL_cu_cua_may_GitHub" }
+
+      - name: Thử CÀI MỚI từ gói
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $env:PIP_NO_INDEX = "1"
+          # Chạy bằng Windows PowerShell 5.1 như trên máy chủ thật
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\goi\CAI_DAT.ps1 -KhongHoi
+          if ($LASTEXITCODE -ne 0) { throw "CAI_DAT.ps1 lỗi (mã $LASTEXITCODE)" }
+          Get-Content -Encoding UTF8 C:\kho-hstl\KET_QUA_CAI_DAT.txt
+          $ma = & curl.exe -sk -o NUL -w "%{http_code}" "https://localhost/tai-khoan/dang-nhap/"
+          if ($ma -ne "200") { throw "Trang đăng nhập trả mã $ma" }
+          if (-not (Test-Path C:\kho-hstl\CHUNG_CHI_GOC_cai_vao_may_tram.crt)) { throw "Không có chứng chỉ gốc" }
+          Get-ScheduledTask KhoHSTL-* | Format-Table TaskName, State
+
+      - name: Thông tin chẩn đoán (khi lỗi)
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-ScheduledTask KhoHSTL-* | ForEach-Object { $i = $_ | Get-ScheduledTaskInfo; "$($_.TaskName) $($_.State) lastResult=$($i.LastTaskResult) lastRun=$($i.LastRunTime)" }
+          netstat -ano | Select-String ":443 |:8000 |:8001 |:5432 "
+          Get-Process python*, caddy* -ErrorAction SilentlyContinue | Format-Table Id, ProcessName, Path
+          if (Test-Path C:\caddy\nhat_ky\caddy.log) { Get-Content -Tail 40 C:\caddy\nhat_ky\caddy.log }
+          Get-Content -Encoding UTF8 C:\caddy\Caddyfile
+          Stop-ScheduledTask KhoHSTL-Caddy -ErrorAction SilentlyContinue
+          $p = Start-Process -PassThru -NoNewWindow C:\caddy\caddy.exe -ArgumentList "run --config C:\caddy\Caddyfile --adapter caddyfile" -WorkingDirectory C:\caddy -RedirectStandardError C:\caddy\loi.txt -RedirectStandardOutput C:\caddy\ra.txt
+          Start-Sleep 10; if (-not $p.HasExited) { "Caddy chạy tay vẫn sống"; Stop-Process $p.Id } else { "Caddy chạy tay thoát mã $($p.ExitCode)" }
+          Get-Content C:\caddy\loi.txt -Tail 30
+          & curl.exe -vk "https://localhost/tai-khoan/dang-nhap/" 2>&1 | Select-Object -First 30
+          & curl.exe -sv "http://127.0.0.1:8000/tai-khoan/dang-nhap/" -H "X-Forwarded-Proto: https" -o NUL 2>&1 | Select-Object -First 15
+
+      - name: Thêm dữ liệu thử, rồi thử CẬP NHẬT và kiểm tra dữ liệu còn nguyên
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Push-Location C:\kho-hstl
+          $tao = "from apps.to_chuc.models import DonVi; from apps.ho_so.models import HoSo; dv=DonVi.objects.first(); [HoSo.objects.create(don_vi=dv, tieu_de=f'Ho so thu {i}') for i in range(25)]"
+          .\venv\Scripts\python.exe manage.py shell -c $tao
+          if ($LASTEXITCODE -ne 0) { throw "Không tạo được dữ liệu thử" }
+          $dem = "from apps.ho_so.models import HoSo; print(HoSo.objects.count())"
+          $truoc = "$(.\venv\Scripts\python.exe manage.py shell -c $dem | Select-Object -Last 1)".Trim()
+          Pop-Location
+          # Chạy bằng Windows PowerShell 5.1 như trên máy chủ thật
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\goi\CAI_DAT.ps1 -KhongHoi
+          if ($LASTEXITCODE -ne 0) { throw "CAI_DAT.ps1 lỗi (mã $LASTEXITCODE)" }
+          Push-Location C:\kho-hstl
+          $sau = "$(.\venv\Scripts\python.exe manage.py shell -c $dem | Select-Object -Last 1)".Trim()
+          .\venv\Scripts\python.exe manage.py kiem_tra_nhat_ky
+          if ($LASTEXITCODE -ne 0) { throw "Nhật ký không toàn vẹn sau cập nhật" }
+          Pop-Location
+          Write-Host "Số hồ sơ trước cập nhật: $truoc, sau cập nhật: $sau"
+          if ($truoc -ne $sau -or [int]$sau -lt 25) { throw "Dữ liệu thay đổi sau cập nhật" }
+          $bs = Get-ChildItem -Directory C:\kho-hstl\sao_luu -Filter "20*"
+          if (-not $bs) { throw "Cập nhật không tạo bản sao lưu" }
+          Write-Host "Bản sao lưu trước cập nhật: $($bs.Name -join ', ')"
+          $ma = & curl.exe -sk -o NUL -w "%{http_code}" "https://localhost/tai-khoan/dang-nhap/"
+          if ($ma -ne "200") { throw "Sau cập nhật trang đăng nhập trả mã $ma" }
+
+      - name: Thử CẬP NHẬT kèm nạp dữ liệu mới (như chuyển dữ liệu từ Render về máy đã cài), cả bản .dump và .sql
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $bin = "C:\Program Files\PostgreSQL\17\bin"
+          $envKv = @{}; Get-Content C:\kho-hstl\.env | Where-Object { $_ -match '^([A-Z_0-9]+)=(.*)$' } | ForEach-Object { $envKv[$Matches[1]] = $Matches[2] }
+          $env:PGPASSWORD = $envKv["DB_PASSWORD"]
+          New-Item -ItemType Directory C:\xuat_thu | Out-Null
+          & "$bin\pg_dump.exe" -w -h 127.0.0.1 -U kho_hstl_app -d kho_hstl -Fc --no-owner --no-acl -n public -f C:\xuat_thu\csdl.dump
+          & "$bin\pg_dump.exe" -w -h 127.0.0.1 -U kho_hstl_app -d kho_hstl -Fp --no-owner --no-acl -n public -f C:\xuat_thu\csdl.sql
+          Push-Location C:\xuat_thu
+          [IO.File]::WriteAllLines("C:\xuat_thu\SHA256SUMS", [string[]](Get-ChildItem -File | ForEach-Object { "$((Get-FileHash $_.FullName).Hash.ToLower())  $($_.Name)" }))
+          Pop-Location
+          Remove-Item Env:PGPASSWORD
+          $dem = "from apps.ho_so.models import HoSo; print(HoSo.objects.count())"
+          $goc = "$(C:\kho-hstl\venv\Scripts\python.exe C:\kho-hstl\manage.py shell -c $dem | Select-Object -Last 1)".Trim()
+
+          # Nạp bằng csdl.sql (đường dùng cho máy có PostgreSQL 16, như laptop)
+          Push-Location C:\kho-hstl
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\phuc_hoi.ps1 -Nguon C:\xuat_thu -CsdlDich kho_hstl_thu_sql -DungSql
+          if ($LASTEXITCODE -ne 0) { throw "phuc_hoi.ps1 -DungSql lỗi" }
+          $env:DB_NAME = "kho_hstl_thu_sql"
+          $soSql = "$(.\venv\Scripts\python.exe manage.py shell -c $dem | Select-Object -Last 1)".Trim()
+          Remove-Item Env:DB_NAME
+          Pop-Location
+          Write-Host "Gốc: $goc hồ sơ; nạp từ csdl.sql: $soSql"
+          if ($soSql -ne $goc) { throw "Số hồ sơ nạp từ csdl.sql khác bản gốc" }
+
+          # Cập nhật kèm -DuLieu: nạp vào CSDL mới, chuyển .env sang CSDL mới, giữ CSDL cũ
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\goi\CAI_DAT.ps1 -KhongHoi -DuLieu C:\xuat_thu
+          if ($LASTEXITCODE -ne 0) { throw "CAI_DAT.ps1 -DuLieu lỗi (mã $LASTEXITCODE)" }
+          $tenMoi = ((Get-Content C:\kho-hstl\.env | Where-Object { $_ -like "DB_NAME=*" }) -replace '^DB_NAME=', '')
+          Write-Host "CSDL đang dùng: $tenMoi"
+          if ($tenMoi -notlike "kho_hstl_2*") { throw "Không chuyển sang CSDL mới" }
+          $soMoi = "$(C:\kho-hstl\venv\Scripts\python.exe C:\kho-hstl\manage.py shell -c $dem | Select-Object -Last 1)".Trim()
+          if ($soMoi -ne $goc) { throw "Số hồ sơ sau khi nạp ($soMoi) khác bản gốc ($goc)" }
+          $ma = & curl.exe -sk -o NUL -w "%{http_code}" "https://localhost/tai-khoan/dang-nhap/"
+          if ($ma -ne "200") { throw "Sau khi nạp dữ liệu trang đăng nhập trả mã $ma" }
+          Write-Host "Nạp dữ liệu mới qua bộ cập nhật: ĐẠT ($soMoi hồ sơ)"
+
+      - name: Nén
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $n = $env:GITHUB_RUN_NUMBER
+          New-Item -ItemType Directory phat_hanh | Out-Null
+          Compress-Archive -Path goi\* -DestinationPath "phat_hanh\KhoHSTL_CaiDat_$n.zip"
+          Remove-Item -Recurse goi\bo_cai
+          Compress-Archive -Path goi\* -DestinationPath "phat_hanh\KhoHSTL_CapNhat_$n.zip"
+          Get-ChildItem phat_hanh | Format-Table Name, Length
+
+      - name: Phát hành (chỉ nhánh main)
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $n = $env:GITHUB_RUN_NUMBER
+          $sha = git rev-parse --short HEAD
+          $ghiChu = "Bộ cài và bộ cập nhật cho máy chủ không có Internet (mã nguồn $sha).`n`n" +
+            "- Lần đầu cài: tải KhoHSTL_CaiDat_$n.zip`n- Đã cài rồi: tải KhoHSTL_CapNhat_$n.zip (giữ nguyên dữ liệu, tự sao lưu trước)`n`n" +
+            "Giải nén, bấm đúp CAI_DAT.bat. Hướng dẫn: docs/CHUYEN_VE_MANG_NOI_BO.md"
+          gh release create "ban-$n" "phat_hanh\KhoHSTL_CaiDat_$n.zip" "phat_hanh\KhoHSTL_CapNhat_$n.zip" `
+            --title "Bản $n ($((Get-Date).ToUniversalTime().AddHours(7).ToString('dd/MM/yyyy')))" `
+            --notes $ghiChu --target $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw "Không tạo được bản phát hành" }
+
+      - name: Lưu tệp trong tab Actions (nhánh khác main)
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: goi-thu-${{ github.run_number }}
+          path: phat_hanh/
+          retention-days: 7
