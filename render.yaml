@@ -7,7 +7,8 @@ services:
     plan: free
     region: singapore
     branch: main
-    autoDeploy: true
+    # Đã ngừng dùng Render từ 22/12/2026 (chạy trong mạng nội bộ): gộp vào main không triển khai lên web nữa.
+    autoDeploy: false
     buildCommand: pip install -r requirements-render.txt && python manage.py collectstatic --noinput
     startCommand: python manage.py migrate --noinput && python scripts/chay_ung_dung.py
     healthCheckPath: /tai-khoan/dang-nhap/

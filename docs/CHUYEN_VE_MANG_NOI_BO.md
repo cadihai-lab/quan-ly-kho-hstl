@@ -129,7 +129,9 @@ Laptop chip ARM chạy được (Python x64 chạy giả lập) nhưng chậm h�
 
 ## 7. Sau khi chuyển xong
 
-- GitHub > Actions: **Disable workflow** cho "Giữ Render thức" và "Sao lưu CSDL Supabase" (không còn cần).
+- Workflow giữ Render thức đã bỏ và Render không còn tự triển khai (22/12/2026).
+- Giữ workflow "Sao lưu CSDL Supabase" cho đến khi dữ liệu web đã nạp và đối chiếu xong trên máy chủ nội bộ: nó sao lưu
+  dữ liệu web hằng ngày và giữ cho Supabase miễn phí không tạm dừng. Sau đó mới **Disable workflow** ở tab Actions.
 - Giữ Render (đã Suspend) và Supabase khoảng 1 tháng để phòng khi cần đối chiếu, sau đó xóa dịch vụ Render, xóa
   dự án Supabase, xóa các secret `SUPABASE_*` trên GitHub.
 - Máy chủ không có Internet nên không cài được bản vá Windows tự động: CNTT cập nhật theo cách của chi nhánh
