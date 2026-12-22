@@ -24,6 +24,10 @@ THU_MUC_DU_AN = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(THU_MUC_DU_AN))
 os.chdir(THU_MUC_DU_AN)
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+# Chạy bằng Task Scheduler trên Windows, đầu ra có thể dùng bảng mã cp1252: in tiếng Việt không được làm dừng ứng dụng.
+for _luong in (sys.stdout, sys.stderr):
+    if _luong is not None and hasattr(_luong, "reconfigure"):
+        _luong.reconfigure(encoding="utf-8", errors="replace")
 
 
 def _theo_doi_tien_trinh_chinh():

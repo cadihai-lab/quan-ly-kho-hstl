@@ -20,6 +20,8 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $Goi = $PSScriptRoot
+# Python in tiếng Việt ra màn hình/ống dẫn: dùng UTF-8, nếu không sẽ lỗi UnicodeEncodeError (bảng mã cp1252)
+$env:PYTHONUTF8 = "1"; $env:PYTHONIOENCODING = "utf-8"
 $TacVuApp = "KhoHSTL-UngDung"; $TacVuCaddy = "KhoHSTL-Caddy"; $TacVuSaoLuu = "KhoHSTL-SaoLuu"
 
 function Buoc($s) { Write-Host ""; Write-Host "== $s" -ForegroundColor Cyan }
