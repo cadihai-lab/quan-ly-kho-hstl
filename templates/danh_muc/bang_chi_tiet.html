@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load giao_dien %}
 {% block title %}{{ bang.so_quyet_dinh }}{% endblock %}
 {% block content %}
 <h1 class="h4">Danh mục theo QĐ {{ bang.so_quyet_dinh }}</h1>
@@ -14,6 +15,7 @@
   {% if co_quyen_sua %}
   <a class="btn btn-sm btn-outline-secondary" href="{% url 'danh_muc_sua' bang.pk %}">Sửa thông tin quyết định</a>
   <a class="btn btn-sm btn-outline-success" href="{% url 'danh_muc_nhap_tep' bang.pk %}">Nhập tệp</a>{% endif %}
+  {% nut_xoa bang %}
 </div>
 {% if co_quyen_ghi_nhan %}
 <div class="card border-warning mb-3"><div class="card-body">

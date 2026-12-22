@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load giao_dien %}
 {% block title %}Hồ sơ{% endblock %}
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
@@ -7,7 +8,7 @@
   {% if sua_thoi_han %}<a class="btn btn-sm btn-outline-success" href="{% url 'ho_so_sua_thoi_han' hs.pk %}">Sửa thời hạn</a>{% endif %}
   {% if hs.trang_thai == "NHAP" %}<a class="btn btn-sm btn-outline-primary" href="{% url 'ho_so_lap' hs.pk %}">Lập hồ sơ, in M01–M03</a>{% endif %}{% if hs.trang_thai != "NHAP" and hs.ma and hs.nguon != "DU_LIEU_CU" %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'ho_so_in_lap' hs.pk 'm01' %}">In bìa M01</a>{% endif %}
   {% if them_muc_luc and hs.trang_thai != "NHAP" %}<a class="btn btn-sm btn-outline-primary" href="{% url 'ho_so_muc_luc_excel' hs.pk %}">Nhập mục lục từ Excel</a>{% endif %}
-  {% if sua_duoc %}<a class="btn btn-sm btn-outline-success" href="{% url 'ho_so_sua' hs.pk %}">Sửa</a>{% endif %}</div>
+  {% if sua_duoc %}<a class="btn btn-sm btn-outline-success" href="{% url 'ho_so_sua' hs.pk %}">Sửa</a>{% endif %}{% nut_xoa hs %}</div>
 </div>
 {% if de_xuat %}{% if de_xuat.cho %}<div class="alert alert-warning small">
 <strong>Đang chờ lãnh đạo duyệt xóa hồ sơ này.</strong> {{ de_xuat.cho.nguoi_de_xuat.ho_ten|default:de_xuat.cho.nguoi_de_xuat.username }} đề xuất lúc {{ de_xuat.cho.thoi_diem_de_xuat|date:"d/m/Y H:i" }}. Lý do: {{ de_xuat.cho.ly_do }}

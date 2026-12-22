@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load giao_dien %}
 {% block title %}Phiếu {{ p.pk }}{% endblock %}
 {% block content %}
 <h1 class="h5">Phiếu yêu cầu sử dụng tài liệu số {{ p.pk }}</h1>
@@ -24,6 +25,7 @@
   {% if gn %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'phieu_in' p.pk 'm14' %}">In M14</a>{% if gn.ban_quet %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'tep_xem' p.pk 'm14' %}">M14 đã ký</a>{% endif %}{% endif %}
   {% if giao_nhan and p.trang_thai == 'DA_DUYET' %}<a class="btn btn-sm btn-primary" href="{% url 'phieu_giao' p.pk %}">Tra tìm và giao tài liệu</a>{% endif %}
   {% if giao_nhan and gn %}<a class="btn btn-sm btn-outline-danger" href="{% url 'bien_ban_them' p.pk %}">Lập biên bản hư hỏng/mất (M15)</a>{% endif %}
+  {% nut_xoa p %}
 </div>
 {% if la_nguoi_lap and p.trang_thai == 'NHAP' or la_nguoi_lap and p.trang_thai == 'TRA_LAI' or la_nguoi_lap and p.trang_thai == 'CHO_KIEM_TRA' %}
 <details class="mb-3"><summary class="small">Hủy phiếu</summary><form method="post" action="{% url 'phieu_huy' p.pk %}" class="mt-2 col-md-6">{% csrf_token %}<input class="form-control form-control-sm mb-2" name="ly_do" placeholder="Lý do (không bắt buộc)"><button class="btn btn-sm btn-outline-danger">Hủy phiếu</button></form></details>{% endif %}

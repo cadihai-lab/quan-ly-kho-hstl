@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load giao_dien %}
 {% block title %}{{ hop }}{% endblock %}
 {% block content %}
 <h1 class="h4">{{ hop }}</h1>
@@ -6,6 +7,7 @@
 <p class="mb-1">Đơn vị: {{ hop.don_vi.ten }} · Từ hồ sơ số {{ hop.tu_ho_so|default:"…" }} đến hồ sơ số {{ hop.den_ho_so|default:"…" }}</p>
 {% if hop.ghi_chu %}<p class="mb-1">{{ hop.ghi_chu }}</p>{% endif %}
 {% if not hop.con_su_dung %}<p><span class="badge bg-secondary">Ngừng sử dụng</span></p>{% endif %}
+<div class="my-2">{% nut_xoa hop %}</div>
 {% if co_quyen_hop %}
 <div class="d-flex flex-wrap gap-2 my-3">
   <a class="btn btn-sm btn-outline-secondary" href="{% url 'hop_sua' hop.pk %}">Sửa</a>

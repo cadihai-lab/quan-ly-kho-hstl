@@ -1,4 +1,5 @@
 {% extends "base.html" %}{% load static %}
+{% load giao_dien %}
 {% block title %}Đợt xét hủy {{ dot.pk }}{% endblock %}
 {% block content %}
 <h1 class="h5">{{ dot }}</h1>
@@ -26,6 +27,7 @@
   {% if dot.trang_thai == 'DA_HOP' or dot.qd_huy_so %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_xet_huy_in' dot.pk 'm19' %}">In M19{% if not dot.qd_huy_so %} (dự thảo){% endif %}</a>{% endif %}
   {% if dot.qd_huy_so %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_xet_huy_in' dot.pk 'm20' %}">In M20</a>{% endif %}
   {% if dot.ban_giao_ngay %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dot_xet_huy_in' dot.pk 'm21' %}">In M21</a>{% endif %}
+  {% nut_xoa dot %}
 </div>
 
 {% if lap and dot.trang_thai == 'LAP_DANH_MUC' %}<div class="card mb-3"><div class="card-body"><h2 class="h6">Bước 1: lập danh mục và thuyết minh</h2>

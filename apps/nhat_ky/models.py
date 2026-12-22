@@ -28,6 +28,7 @@ class NhatKyHeThong(models.Model):
         DAT_LAI_MAT_KHAU = "DAT_LAI_MAT_KHAU", "Đặt lại mật khẩu"
         TAO = "TAO", "Tạo mới"
         SUA = "SUA", "Sửa"
+        XOA = "XOA", "Xóa"
         XEM = "XEM", "Xem"
         TU_CHOI = "TU_CHOI", "Bị từ chối truy cập"
         KIEM_TRA_NHAT_KY = "KIEM_TRA_NHAT_KY", "Kiểm tra toàn vẹn nhật ký"
