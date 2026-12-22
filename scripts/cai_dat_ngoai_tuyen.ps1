@@ -190,6 +190,30 @@ if ($CaiMoi) {
     Remove-Item Env:PGPASSWORD
 }
 
+# ---------- Cập nhật + nạp dữ liệu mới (ví dụ chuyển dữ liệu từ Render về máy đã cài từ trước) ----------
+if (-not $CaiMoi) {
+    if (-not $DuLieu -and (Test-Path (Join-Path $Goi "du_lieu\csdl.dump"))) {
+        Write-Host ""
+        Write-Host "Gói có thư mục du_lieu (bản xuất dữ liệu)." -ForegroundColor Yellow
+        Write-Host "Nạp nó vào một CSDL MỚI và chuyển ứng dụng sang CSDL mới đó? CSDL đang dùng được GIỮ NGUYÊN (không xóa)."
+        if (-not $KhongHoi -and (Read-Host "Gõ NAP rồi Enter để nạp, Enter để bỏ qua") -eq "NAP") { $DuLieu = Join-Path $Goi "du_lieu" }
+    }
+    if ($DuLieu) {
+        $moi = "kho_hstl_" + (Get-Date -Format "yyyyMMdd_HHmm")
+        Buoc "Nạp dữ liệu từ $DuLieu vào CSDL mới $moi"
+        Chay "powershell.exe" @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", (Join-Path $DuAn "scripts\phuc_hoi.ps1"),
+                                "-Nguon", $DuLieu, "-CsdlDich", $moi, "-MediaDich", $DuAn)
+        $noiDung = Get-Content -Encoding UTF8 $TepEnv
+        $cu = (($noiDung | Where-Object { $_ -like "DB_NAME=*" }) -replace '^DB_NAME=', '')
+        if (-not $cu) { $cu = "kho_hstl" }
+        Copy-Item $TepEnv "$TepEnv.truoc_nap_$(Get-Date -Format 'yyyyMMdd_HHmm')"
+        if ($noiDung -match '^DB_NAME=') { $noiDung = $noiDung -replace '^DB_NAME=.*$', "DB_NAME=$moi" }
+        else { $noiDung += "DB_NAME=$moi" }
+        [IO.File]::WriteAllLines($TepEnv, [string[]]$noiDung, (New-Object Text.UTF8Encoding($false)))
+        Write-Host "Ứng dụng chuyển sang CSDL $moi. CSDL cũ $cu vẫn còn: muốn quay lại thì sửa DB_NAME=$cu trong .env." -ForegroundColor Green
+    }
+}
+
 Buoc "Cập nhật cấu trúc CSDL và giao diện"
 Push-Location $DuAn
 try {

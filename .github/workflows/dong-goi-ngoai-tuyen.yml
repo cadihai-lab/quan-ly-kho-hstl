@@ -92,11 +92,13 @@ jobs:
           if (Test-Path "C:\Program Files\PostgreSQL") { Rename-Item "C:\Program Files\PostgreSQL" "PostgreSQL_cu_cua_may_GitHub" }
 
       - name: Thử CÀI MỚI từ gói
-        shell: powershell
+        shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
           $env:PIP_NO_INDEX = "1"
-          & .\goi\CAI_DAT.ps1 -KhongHoi
+          # Chạy bằng Windows PowerShell 5.1 như trên máy chủ thật
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\goi\CAI_DAT.ps1 -KhongHoi
+          if ($LASTEXITCODE -ne 0) { throw "CAI_DAT.ps1 lỗi (mã $LASTEXITCODE)" }
           Get-Content -Encoding UTF8 C:\kho-hstl\KET_QUA_CAI_DAT.txt
           $ma = & curl.exe -sk -o NUL -w "%{http_code}" "https://localhost/tai-khoan/dang-nhap/"
           if ($ma -ne "200") { throw "Trang đăng nhập trả mã $ma" }
@@ -105,7 +107,7 @@ jobs:
 
       - name: Thông tin chẩn đoán (khi lỗi)
         if: failure()
-        shell: powershell
+        shell: pwsh
         run: |
           Get-ScheduledTask KhoHSTL-* | ForEach-Object { $i = $_ | Get-ScheduledTaskInfo; "$($_.TaskName) $($_.State) lastResult=$($i.LastTaskResult) lastRun=$($i.LastRunTime)" }
           netstat -ano | Select-String ":443 |:8000 |:8001 |:5432 "
@@ -120,7 +122,7 @@ jobs:
           & curl.exe -sv "http://127.0.0.1:8000/tai-khoan/dang-nhap/" -H "X-Forwarded-Proto: https" -o NUL 2>&1 | Select-Object -First 15
 
       - name: Thêm dữ liệu thử, rồi thử CẬP NHẬT và kiểm tra dữ liệu còn nguyên
-        shell: powershell
+        shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
           Push-Location C:\kho-hstl
@@ -130,7 +132,9 @@ jobs:
           $dem = "from apps.ho_so.models import HoSo; print(HoSo.objects.count())"
           $truoc = "$(.\venv\Scripts\python.exe manage.py shell -c $dem | Select-Object -Last 1)".Trim()
           Pop-Location
-          & .\goi\CAI_DAT.ps1 -KhongHoi
+          # Chạy bằng Windows PowerShell 5.1 như trên máy chủ thật
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\goi\CAI_DAT.ps1 -KhongHoi
+          if ($LASTEXITCODE -ne 0) { throw "CAI_DAT.ps1 lỗi (mã $LASTEXITCODE)" }
           Push-Location C:\kho-hstl
           $sau = "$(.\venv\Scripts\python.exe manage.py shell -c $dem | Select-Object -Last 1)".Trim()
           .\venv\Scripts\python.exe manage.py kiem_tra_nhat_ky
@@ -143,6 +147,46 @@ jobs:
           Write-Host "Bản sao lưu trước cập nhật: $($bs.Name -join ', ')"
           $ma = & curl.exe -sk -o NUL -w "%{http_code}" "https://localhost/tai-khoan/dang-nhap/"
           if ($ma -ne "200") { throw "Sau cập nhật trang đăng nhập trả mã $ma" }
+
+      - name: Thử CẬP NHẬT kèm nạp dữ liệu mới (như chuyển dữ liệu từ Render về máy đã cài), cả bản .dump và .sql
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $bin = "C:\Program Files\PostgreSQL\17\bin"
+          $envKv = @{}; Get-Content C:\kho-hstl\.env | Where-Object { $_ -match '^([A-Z_0-9]+)=(.*)$' } | ForEach-Object { $envKv[$Matches[1]] = $Matches[2] }
+          $env:PGPASSWORD = $envKv["DB_PASSWORD"]
+          New-Item -ItemType Directory C:\xuat_thu | Out-Null
+          & "$bin\pg_dump.exe" -w -h 127.0.0.1 -U kho_hstl_app -d kho_hstl -Fc --no-owner --no-acl -n public -f C:\xuat_thu\csdl.dump
+          & "$bin\pg_dump.exe" -w -h 127.0.0.1 -U kho_hstl_app -d kho_hstl -Fp --no-owner --no-acl -n public -f C:\xuat_thu\csdl.sql
+          Push-Location C:\xuat_thu
+          [IO.File]::WriteAllLines("C:\xuat_thu\SHA256SUMS", [string[]](Get-ChildItem -File | ForEach-Object { "$((Get-FileHash $_.FullName).Hash.ToLower())  $($_.Name)" }))
+          Pop-Location
+          Remove-Item Env:PGPASSWORD
+          $dem = "from apps.ho_so.models import HoSo; print(HoSo.objects.count())"
+          $goc = "$(C:\kho-hstl\venv\Scripts\python.exe C:\kho-hstl\manage.py shell -c $dem | Select-Object -Last 1)".Trim()
+
+          # Nạp bằng csdl.sql (đường dùng cho máy có PostgreSQL 16, như laptop)
+          Push-Location C:\kho-hstl
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\phuc_hoi.ps1 -Nguon C:\xuat_thu -CsdlDich kho_hstl_thu_sql -DungSql
+          if ($LASTEXITCODE -ne 0) { throw "phuc_hoi.ps1 -DungSql lỗi" }
+          $env:DB_NAME = "kho_hstl_thu_sql"
+          $soSql = "$(.\venv\Scripts\python.exe manage.py shell -c $dem | Select-Object -Last 1)".Trim()
+          Remove-Item Env:DB_NAME
+          Pop-Location
+          Write-Host "Gốc: $goc hồ sơ; nạp từ csdl.sql: $soSql"
+          if ($soSql -ne $goc) { throw "Số hồ sơ nạp từ csdl.sql khác bản gốc" }
+
+          # Cập nhật kèm -DuLieu: nạp vào CSDL mới, chuyển .env sang CSDL mới, giữ CSDL cũ
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\goi\CAI_DAT.ps1 -KhongHoi -DuLieu C:\xuat_thu
+          if ($LASTEXITCODE -ne 0) { throw "CAI_DAT.ps1 -DuLieu lỗi (mã $LASTEXITCODE)" }
+          $tenMoi = ((Get-Content C:\kho-hstl\.env | Where-Object { $_ -like "DB_NAME=*" }) -replace '^DB_NAME=', '')
+          Write-Host "CSDL đang dùng: $tenMoi"
+          if ($tenMoi -notlike "kho_hstl_2*") { throw "Không chuyển sang CSDL mới" }
+          $soMoi = "$(C:\kho-hstl\venv\Scripts\python.exe C:\kho-hstl\manage.py shell -c $dem | Select-Object -Last 1)".Trim()
+          if ($soMoi -ne $goc) { throw "Số hồ sơ sau khi nạp ($soMoi) khác bản gốc ($goc)" }
+          $ma = & curl.exe -sk -o NUL -w "%{http_code}" "https://localhost/tai-khoan/dang-nhap/"
+          if ($ma -ne "200") { throw "Sau khi nạp dữ liệu trang đăng nhập trả mã $ma" }
+          Write-Host "Nạp dữ liệu mới qua bộ cập nhật: ĐẠT ($soMoi hồ sơ)"
 
       - name: Nén
         shell: pwsh
