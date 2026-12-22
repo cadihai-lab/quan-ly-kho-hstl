@@ -218,6 +218,9 @@ if ($CaiMoi) {
 # rồi chạy: $ThuMucCaddy\caddy.exe reload --config $ThuMucCaddy\Caddyfile --adapter caddyfile
 {
 	storage file_system $ThuMucCaddy\du_lieu
+	log {
+		output file $ThuMucCaddy\nhat_ky\caddy.log
+	}
 }
 
 $($tenCaddy -join ', ') {

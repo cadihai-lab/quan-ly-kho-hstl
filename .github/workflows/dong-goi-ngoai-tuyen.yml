@@ -103,6 +103,18 @@ jobs:
           if (-not (Test-Path C:\kho-hstl\CHUNG_CHI_GOC_cai_vao_may_tram.crt)) { throw "Không có chứng chỉ gốc" }
           Get-ScheduledTask KhoHSTL-* | Format-Table TaskName, State
 
+      - name: Thông tin chẩn đoán (khi lỗi)
+        if: failure()
+        shell: powershell
+        run: |
+          Get-ScheduledTask KhoHSTL-* | ForEach-Object { $i = $_ | Get-ScheduledTaskInfo; "$($_.TaskName) $($_.State) lastResult=$($i.LastTaskResult) lastRun=$($i.LastRunTime)" }
+          netstat -ano | Select-String ":443 |:8000 |:8001 |:5432 "
+          Get-Process python*, caddy* -ErrorAction SilentlyContinue | Format-Table Id, ProcessName, Path
+          if (Test-Path C:\caddy\nhat_ky\caddy.log) { Get-Content -Tail 40 C:\caddy\nhat_ky\caddy.log }
+          Get-Content C:\caddy\Caddyfile
+          & curl.exe -vk "https://localhost/tai-khoan/dang-nhap/" 2>&1 | Select-Object -First 30
+          & curl.exe -sv "http://127.0.0.1:8000/tai-khoan/dang-nhap/" -H "X-Forwarded-Proto: https" -o NUL 2>&1 | Select-Object -First 15
+
       - name: Thêm dữ liệu thử, rồi thử CẬP NHẬT và kiểm tra dữ liệu còn nguyên
         shell: powershell
         run: |
