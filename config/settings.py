@@ -72,6 +72,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.nhat_ky.middleware.NguCanhYeuCauMiddleware",
     "apps.tai_khoan.middleware.BatBuocDoiMatKhauMiddleware",
+    "apps.tai_khoan.phuong_thuc.PhuongThucKhongHopLeMiddleware",
     "apps.thuc_hanh.middleware.ThucHanhMiddleware",  # phải ở cuối: chuyển sang kho thử rồi trả về kho thật
 ]
 
