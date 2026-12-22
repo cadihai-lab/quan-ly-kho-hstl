@@ -2,6 +2,36 @@
 // Mỗi <svg data-so-do="ID"> lấy dữ liệu từ <script id="ID" type="application/json"> (json_script của Django).
 (function () {
   var NS = "http://www.w3.org/2000/svg";
+  // Ký hiệu một kệ; dùng chung với trang vẽ sơ đồ (ve_so_do.js) để bản vẽ giống hệt sơ đồ khi xem.
+  function ve_ke(a, o, so_ho_so) {
+    function tao(ten, thuoc_tinh) {
+      var e = document.createElementNS(NS, ten);
+      for (var k in thuoc_tinh) e.setAttribute(k, thuoc_tinh[k]);
+      a.appendChild(e);
+      return e;
+    }
+    function chu(x, y, noi_dung, co, lop) {
+      tao("text", {x: x, y: y, "font-size": co, "text-anchor": "middle", "class": lop}).textContent = noi_dung;
+    }
+    tao("rect", {x: o.x, y: o.y, width: o.w, height: o.h});
+    // Ký hiệu kệ trên mặt bằng: khung kép (bề sâu ván), đường chéo, chân kệ ở bốn góc
+    var le = Math.max(2, Math.min(4, Math.min(o.w, o.h) / 8)), x2 = o.x + o.w, y2 = o.y + o.h;
+    tao("rect", {x: o.x + le, y: o.y + le, width: o.w - 2 * le, height: o.h - 2 * le, "class": "sd-ke-trong"});
+    tao("path", {d: "M" + (o.x + le) + " " + (o.y + le) + " L" + (x2 - le) + " " + (y2 - le) +
+                    " M" + (x2 - le) + " " + (o.y + le) + " L" + (o.x + le) + " " + (y2 - le), "class": "sd-ke-cheo"});
+    [[o.x, o.y], [x2 - le * 1.6, o.y], [o.x, y2 - le * 1.6], [x2 - le * 1.6, y2 - le * 1.6]].forEach(function (g) {
+      tao("rect", {x: g[0], y: g[1], width: le * 1.6, height: le * 1.6, "class": "sd-ke-chan"});
+    });
+    // Chữ vừa trong lòng kệ: hai dòng (mã kệ, số hồ sơ) không đè lên viền; kệ hẹp chỉ ghi con số.
+    var cx = o.x + o.w / 2, cy = o.y + o.h / 2, rong = o.w - 4 * le;
+    var co = Math.max(10, Math.min(19, o.w / 3.2, (o.h - 2 * le) / 1.9));
+    chu(cx, cy - co * 0.08, o.nhan || o.ma, co, "sd-nhan");
+    var phu = so_ho_so + " hồ sơ", co_phu = co * 0.78;
+    if (phu.length * co_phu * 0.56 > rong) phu = String(so_ho_so);
+    chu(cx, cy + co * 0.86, phu, Math.min(co_phu, rong / Math.max(1, phu.length * 0.56)), "sd-phu");
+  }
+  window.soDoVeKe = ve_ke;
+
   document.querySelectorAll("svg[data-so-do]").forEach(function (svg) {
     var nut = document.getElementById(svg.getAttribute("data-so-do"));
     if (nut) ve_so_do(svg, JSON.parse(nut.textContent));
@@ -14,11 +44,6 @@
     for (var k in thuoc_tinh) e.setAttribute(k, thuoc_tinh[k]);
     (cha || svg).appendChild(e);
     return e;
-  }
-  function chu(x, y, noi_dung, co, lop, cha) {
-    var t = tao("text", {x: x, y: y, "font-size": co, "text-anchor": "middle", "class": lop}, cha);
-    t.textContent = noi_dung;
-    return t;
   }
   // Chia sơ đồ theo tầng nhà: mỗi nhãn chữ đậm, cỡ lớn bắt đầu bằng "Tầng ..." mở một dải ngang của bản vẽ.
   // Kho chỉ có một tầng (không có nhãn như vậy) thì vẽ như cũ, không có nút chọn tầng.
@@ -75,22 +100,7 @@
     }
     var tieu_de = tao("title", {}, a);
     tieu_de.textContent = o.ma + ": " + s.tang + " tầng kệ, " + s.ho_so + " hồ sơ trong kho, " + s.hop + " hộp/cặp/bìa";
-    tao("rect", {x: o.x, y: o.y, width: o.w, height: o.h}, a);
-    // Ký hiệu kệ trên mặt bằng: khung kép (bề sâu ván), đường chéo, chân kệ ở bốn góc
-    var le = Math.max(2, Math.min(4, Math.min(o.w, o.h) / 8)), x2 = o.x + o.w, y2 = o.y + o.h;
-    tao("rect", {x: o.x + le, y: o.y + le, width: o.w - 2 * le, height: o.h - 2 * le, "class": "sd-ke-trong"}, a);
-    tao("path", {d: "M" + (o.x + le) + " " + (o.y + le) + " L" + (x2 - le) + " " + (y2 - le) +
-                    " M" + (x2 - le) + " " + (o.y + le) + " L" + (o.x + le) + " " + (y2 - le), "class": "sd-ke-cheo"}, a);
-    [[o.x, o.y], [x2 - le * 1.6, o.y], [o.x, y2 - le * 1.6], [x2 - le * 1.6, y2 - le * 1.6]].forEach(function (g) {
-      tao("rect", {x: g[0], y: g[1], width: le * 1.6, height: le * 1.6, "class": "sd-ke-chan"}, a);
-    });
-    // Chữ vừa trong lòng kệ: hai dòng (mã kệ, số hồ sơ) không đè lên viền; kệ hẹp chỉ ghi con số.
-    var cx = o.x + o.w / 2, cy = o.y + o.h / 2, rong = o.w - 4 * le;
-    var co = Math.max(10, Math.min(19, o.w / 3.2, (o.h - 2 * le) / 1.9));
-    chu(cx, cy - co * 0.08, o.nhan || o.ma, co, "sd-nhan", a);
-    var phu = s.ho_so + " hồ sơ", co_phu = co * 0.78;
-    if (phu.length * co_phu * 0.56 > rong) phu = String(s.ho_so);
-    chu(cx, cy + co * 0.86, phu, Math.min(co_phu, rong / Math.max(1, phu.length * 0.56)), "sd-phu", a);
+    ve_ke(a, o, s.ho_so);
   });
   if (o_chon) chon_o.apply(null, o_chon);
   if (ds_tang.length) dung_nut_tang();

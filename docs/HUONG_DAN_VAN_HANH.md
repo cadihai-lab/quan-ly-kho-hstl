@@ -133,7 +133,12 @@ Làm theo thứ tự sau, vì mỗi bước dùng dữ liệu của bước trư
 | 7. Nhập sổ quản lý hồ sơ cũ (Excel) | Cán bộ lưu trữ | Hồ sơ → Nhập dữ liệu cũ | Dòng không rõ được đánh dấu "cần rà soát", hệ thống không tự đoán |
 | 8. Sơ đồ mặt bằng kho (không bắt buộc) | Quản trị máy chủ | Lệnh `nap_so_do` | Xem dưới bảng |
 
-**Sơ đồ mặt bằng kho.** Sơ đồ là tệp JSON (cấu trúc ghi ở đầu phần sơ đồ trong `apps/kho/dich_vu.py`): khung vẽ,
+**Tự vẽ sơ đồ kho.** Người có quyền quản lý vị trí kho mở *Kho và sơ đồ*, bấm **Vẽ sơ đồ** (hoặc **Sửa sơ đồ**): kéo thả
+dãy, kệ, tường, cửa, cầu thang, chữ rồi bấm **Lưu sơ đồ**. Dãy, kệ vẽ mới được tạo luôn trong danh sách vị trí; vị trí đã
+tạo không xóa được, chỉ ngừng sử dụng. Bỏ kệ khỏi bản vẽ không ảnh hưởng hồ sơ. Bớt số tầng kệ chỉ được khi tầng đó đã
+trống. Bản vẽ dở được giữ tạm trên trình duyệt của máy đang dùng.
+
+**Nạp sơ đồ từ tệp.** Cách khác dành cho người quản trị: sơ đồ là tệp JSON (cấu trúc ghi ở đầu phần sơ đồ trong `apps/kho/dich_vu.py`): khung vẽ,
 nét tường và cửa, chữ, và các ô kệ gắn với mã vị trí đã có của kho. Ứng dụng kiểm tra tệp trước khi lưu (mã kệ
 phải thuộc đúng kho, nét vẽ chỉ gồm lệnh đường thẳng, cung). Nạp bằng:
 

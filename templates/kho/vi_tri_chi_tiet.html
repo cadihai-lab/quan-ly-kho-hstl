@@ -9,6 +9,7 @@
 {% if not vt.con_su_dung %}<br><span class="badge bg-secondary">Ngừng sử dụng</span>{% endif %}</p>
 <div class="d-flex flex-wrap gap-2 mb-3">
 {% if co_quyen_sua %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'vi_tri_sua' vt.pk %}">Sửa</a>
+{% if vt.loai == 'KHO' and vt.con_su_dung %}<a class="btn btn-sm btn-primary" href="{% url 've_so_do' vt.pk %}">{% if so_do %}Sửa sơ đồ{% else %}Vẽ sơ đồ{% endif %}</a>{% endif %}
 {% if vt.loai != 'NGAN' %}<a class="btn btn-sm btn-outline-success" href="{% url 'vi_tri_them' %}?cha={{ vt.pk }}">Thêm vị trí con</a>{% endif %}{% endif %}
 {% if co_quyen_hop and vt.con_su_dung %}<a class="btn btn-sm btn-success" href="{% url 'hop_them' %}?vi_tri={{ vt.pk }}">Thêm hộp/cặp/bìa vào đây</a>
 {% if so_ho_so %}<a class="btn btn-sm btn-outline-primary" target="_blank" href="{% url 'ho_so_nhan_qr' %}?vi_tri={{ vt.pk }}">In nhãn QR cho {{ so_ho_so }} hồ sơ ở đây</a>{% endif %}

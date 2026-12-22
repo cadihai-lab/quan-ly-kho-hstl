@@ -458,3 +458,89 @@ class SoDoHonRoTest(TestCase):
         self.assertGreater(x["HR-D11-K01"], x["HR-D11-K05"])
         self.assertEqual({o["ma"]: o["x"] for o in du_lieu["o"] if o["ma"] in mg8.X_DUNG}, mg8.X_DUNG)
         self.assertEqual(dich_vu.so_lieu_so_do(kho)["HR-D11-K05"]["tang"], 5)
+
+
+class VeSoDoTest(KhoTest):
+    """Trang tự vẽ sơ đồ: quyền, tạo dãy/kệ/tầng từ bản vẽ, đổi số tầng, chống ghi đè."""
+
+    def setUp(self):
+        super().setUp()
+        self.url = reverse("ve_so_do", args=[self.kho.pk])
+        self.client.force_login(self.ql_kho)
+
+    def goi(self, **kw):
+        self.kho.refresh_from_db()
+        d = {"phien_ban": self.kho.ngay_cap_nhat.isoformat(),
+             "so_do": {"khung": [0, 0, 500, 300], "net": [], "chu": [], "o_trong": [],
+                       "o": [{"ma": "K1-G1", "x": 50, "y": 50, "w": 40, "h": 100, "nhan": "G1"}]}}
+        d.update(kw)
+        return d
+
+    def gui(self, d):
+        return self.client.post(self.url, json.dumps(d), content_type="application/json")
+
+    def them(self):
+        d = self.goi(them_phong=[{"ma": "K1-L2", "ten": "Tầng nhà 2"}],
+                     them_day=[{"ma": "K1-D05", "ten": "Dãy kệ 05", "cha": "K1-L2"}],
+                     them_ke=[{"ma": f"K1-D05-K0{i}", "ten": f"Kệ 0{i} - D05", "cha": "K1-D05", "tang": 3} for i in (1, 2)])
+        d["so_do"]["o"] += [{"ma": f"K1-D05-K0{i}", "x": 100 * i, "y": 50, "w": 90, "h": 40, "nhan": f"K0{i}"} for i in (1, 2)]
+        return d
+
+    def test_quyen(self):
+        self.assertContains(self.client.get(self.url), 'id="vsd-ban"')
+        self.assertContains(self.client.get(reverse("kho_ds")), self.url)
+        for u in (self.nsd, self.ql_kho_kt):  # không có quyền; có quyền nhưng ngoài phạm vi
+            self.client.force_login(u)
+            self.assertEqual(self.client.get(self.url).status_code, 403)
+            self.assertEqual(self.gui(self.goi()).status_code, 403)
+            self.assertNotIn(self.url, self.client.get(reverse("kho_ds")).content.decode())
+        self.kho.refresh_from_db()
+        self.assertIsNone(self.kho.so_do)
+
+    def test_ve_them_day_tao_vi_tri(self):
+        r = self.gui(self.them())
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertEqual(r.json()["them"], {"day": 1, "ke": 2, "tang": 6})
+        t = ViTri.objects.get(ma="K1-D05-K02-T03")
+        self.assertEqual((t.ten, t.loai, t.kho_id), ("Tầng 03 - K02 - D05", "NGAN", self.kho.pk))
+        self.assertEqual([v.ma for v in t.ds_to_tien()], ["K1-D05-K02", "K1-D05", "K1-L2", "K1"])
+        self.kho.refresh_from_db()
+        self.assertEqual(len(self.kho.so_do["o"]), 3)
+        self.assertTrue(NhatKyHeThong.objects.filter(mo_ta__contains="Vẽ sơ đồ mặt bằng (thêm 1 dãy, 2 kệ, 6 tầng kệ)").exists())
+
+    def test_co_loi_thi_khong_luu_gi(self):
+        n = ViTri.objects.count()
+        for sua in ({"ma": "K2-D05-K01"}, {"tang": 0}, {"tang": 99}, {"tang": "3"}, {"cha": "K2"}, {"ma": "K1-D05-K02"}, {"ten": ""}):
+            d = self.them()
+            d["them_ke"][0].update(sua)
+            self.assertEqual(self.gui(d).status_code, 400, sua)
+        d = self.them()
+        d["so_do"]["net"] = [{"d": "M0 0\"/><script>"}]  # bản vẽ sai sau khi đã tạo vị trí: hoàn tác hết
+        self.assertEqual(self.gui(d).status_code, 400)
+        for sai in ("x", [], {"phien_ban": 1}, self.goi(so_do=None), self.goi(them_ke={"a": 1}), self.goi(doi_tang=[1])):
+            self.assertIn(self.gui(sai).status_code, (400, 409), sai)
+        self.assertEqual(ViTri.objects.count(), n)
+        self.kho.refresh_from_db()
+        self.assertIsNone(self.kho.so_do)
+
+    def test_ban_cu_khong_ghi_de(self):
+        cu = self.goi()
+        self.assertEqual(self.gui(self.goi()).status_code, 200)
+        r = self.gui(cu)
+        self.assertEqual((r.status_code, r.json()["cu"]), (409, True))
+
+    def test_doi_so_tang(self):
+        self.assertEqual(self.gui(self.them()).status_code, 200)
+        tang = lambda: list(ViTri.objects.filter(ma__startswith="K1-D05-K01-T", con_su_dung=True)  # noqa: E731
+                            .order_by("ma").values_list("ma", flat=True))
+        self.assertEqual(self.gui(self.goi(doi_tang={"K1-D05-K01": 5})).status_code, 200)
+        self.assertEqual(tang()[-1], "K1-D05-K01-T05")
+        self.hop("H9", ViTri.objects.get(ma="K1-D05-K01-T04"))
+        r = self.gui(self.goi(doi_tang={"K1-D05-K01": 3}))  # tầng 4 còn hộp: không bớt, tầng 5 cũng giữ nguyên
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("K1-D05-K01-T04", r.json()["loi"][0])
+        self.assertEqual(len(tang()), 5)
+        self.assertEqual(self.gui(self.goi(doi_tang={"K1-D05-K01": 4})).status_code, 200)
+        self.assertEqual(len(tang()), 4)
+        self.assertEqual(self.gui(self.goi(doi_tang={"K1-D05-K01": 5})).status_code, 200)  # dùng lại tầng 5 cũ
+        self.assertEqual(ViTri.objects.filter(ma__startswith="K1-D05-K01-T").count(), 5)

@@ -33,6 +33,7 @@
 <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
   <h2 class="h5 m-0"><a href="{% url 'vi_tri_chi_tiet' k.kho.pk %}">{{ k.kho.ten }}</a> <span class="text-muted small">({{ k.kho.ma }})</span>{% if not k.kho.con_su_dung %} <span class="badge bg-secondary">Ngừng</span>{% endif %}</h2>
   {% if k.kho.suc_chua_hop is not None %}<div class="small text-muted">Sức chứa {{ k.kho.suc_chua_hop }} hộp/cặp/bìa, đang dùng {{ k.so_hop }}</div>{% endif %}
+  {% if k.ve_duoc %}<a class="btn btn-sm btn-outline-primary ms-auto" href="{% url 've_so_do' k.kho.pk %}">{% if k.so_do %}Sửa sơ đồ{% else %}Vẽ sơ đồ{% endif %}</a>{% endif %}
 </div>
 {% if k.so_do %}
 <div class="row g-3 mb-2">
@@ -52,7 +53,7 @@
     </aside>
   </div>
 </div>
-{% else %}<p class="small text-muted mb-2">Chưa có sơ đồ mặt bằng cho kho này.</p>{% endif %}
+{% else %}<p class="small text-muted mb-2">Chưa có sơ đồ mặt bằng cho kho này.{% if k.ve_duoc %} Bấm “Vẽ sơ đồ” để tự vẽ phòng, dãy và kệ.{% endif %}</p>{% endif %}
 {% if k.so_vi_tri %}<details class="cay-kho" data-url="{% url 'kho_ds' %}?cay={{ k.kho.pk }}"><summary class="small">Danh sách dãy, kệ, tầng ({{ k.so_vi_tri }} vị trí)</summary>
 <div class="cay-kho-noi-dung mt-2"><p class="small text-muted mb-0">Đang tải… <a href="{% url 'kho_ds' %}?cay={{ k.kho.pk }}">Mở danh sách</a></p></div></details>{% endif %}
 </div></section>
