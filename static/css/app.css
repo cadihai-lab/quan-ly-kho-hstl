@@ -607,6 +607,14 @@ details[open] > .ds-loc-them::before { transform: rotate(45deg); }
 .vsd-the label.ngang { display: flex; gap: .4rem; align-items: center; color: inherit; font-size: .88rem; }
 .vsd-hai { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .5rem; }
 .vsd-nut { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .25rem; }
+.vsd-nhan-nho { font-size: .8rem; color: var(--chu-phu); margin-bottom: .25rem; }
+.vsd-o-tang { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 0 .4rem; max-height: 230px; overflow-y: auto; margin-bottom: .25rem; }
+.vsd-o-tang label { color: inherit; font-weight: 700; text-align: center; }
+.vsd-o-tang input { text-align: center; padding-left: .25rem; padding-right: .25rem; }
+.vsd-mat-dung { list-style: none; margin: .75rem 0 0; padding: 0; border: 3px solid #1F5E99; border-top-width: 4px; border-radius: 3px; background: #fff; }
+.vsd-mat-dung li { display: flex; justify-content: space-between; gap: .5rem; padding: .3rem .6rem; font-size: .85rem; border-bottom: 3px solid #1F5E99; }
+.vsd-mat-dung li:last-child { border-bottom: 0; }
+.vsd-mat-dung span { color: var(--chu-phu); }
 .vsd-ds { max-height: 260px; overflow-y: auto; }
 .vsd-ds .nhom { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin: .5rem 0 .25rem; font-weight: 700; }
 .vsd-ds .cac-ke { display: flex; flex-wrap: wrap; gap: .3rem; }

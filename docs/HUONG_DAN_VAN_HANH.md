@@ -135,7 +135,8 @@ Làm theo thứ tự sau, vì mỗi bước dùng dữ liệu của bước trư
 
 **Tự vẽ sơ đồ kho.** Người có quyền quản lý vị trí kho mở *Kho và sơ đồ*, bấm **Vẽ sơ đồ** (hoặc **Sửa sơ đồ**): kéo thả
 dãy, kệ, tường, cửa, cầu thang, chữ rồi bấm **Lưu sơ đồ**. Dãy, kệ vẽ mới được tạo luôn trong danh sách vị trí; vị trí đã
-tạo không xóa được, chỉ ngừng sử dụng. Bỏ kệ khỏi bản vẽ không ảnh hưởng hồ sơ. Bớt số tầng kệ chỉ được khi tầng đó đã
+tạo không xóa được, chỉ ngừng sử dụng. Kệ đánh số từ trái sang phải, từ ngoài (gần
+cửa) vào trong; tầng kệ đánh số từ trên xuống dưới; đặt kệ xong nhập ngay số tầng của từng kệ. Bỏ kệ khỏi bản vẽ không ảnh hưởng hồ sơ. Bớt số tầng kệ chỉ được khi tầng đó đã
 trống. Bản vẽ dở được giữ tạm trên trình duyệt của máy đang dùng.
 
 **Nạp sơ đồ từ tệp.** Cách khác dành cho người quản trị: sơ đồ là tệp JSON (cấu trúc ghi ở đầu phần sơ đồ trong `apps/kho/dich_vu.py`): khung vẽ,

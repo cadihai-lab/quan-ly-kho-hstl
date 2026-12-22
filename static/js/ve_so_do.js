@@ -330,6 +330,25 @@
     if (!KE[it.ma]) return it.tang;
     return S.doi_tang[it.ma] || KE[it.ma].tang;
   }
+  function dat_so_tang(it, v) {
+    if (!KE[it.ma]) it.tang = v;
+    else if (v === KE[it.ma].tang) delete S.doi_tang[it.ma];
+    else S.doi_tang[it.ma] = v;
+  }
+  // Mặt đứng của kệ: tầng 1 trên cùng, xuống dần; kệ đã có thì kèm số hồ sơ và đường dẫn tới từng tầng.
+  function mat_dung(it) {
+    var n = so_tang_ke(it), cu = KE[it.ma] ? KE[it.ma].ds_tang : [], ds = the("ol", "vsd-mat-dung", null, hop_tt);
+    ds.setAttribute("aria-label", "Các tầng kệ, từ trên xuống dưới");
+    for (var i = 0; i < n; i++) {
+      var li = the("li", "", null, ds), t = cu[i];
+      the("b", "", "Tầng " + (t ? (+(/-T(\d+)$/.exec(t.ma) || [0, i + 1])[1]) : i + 1), li);
+      if (t) {
+        var a = the("a", "", t.ho_so.toLocaleString("vi-VN") + " hồ sơ", li);
+        a.href = D.url_vi_tri.replace(/0\/?$/, t.pk + "/"); a.target = "_blank"; a.rel = "noopener";
+        a.title = "Mở " + t.ma + " ở thẻ mới";
+      } else the("span", "", "tạo khi lưu", li);
+    }
+  }
   function cha_cua(it) { return KE[it.ma] ? KE[it.ma].cha : it.cha; }
   function ten_day(ma) {
     var d = DAY[ma] || S.day[ma];
@@ -394,11 +413,7 @@
           (cu ? cu.ho_so.toLocaleString("vi-VN") + " hồ sơ đang ở kệ này" : "kệ mới, sẽ được tạo khi lưu"), hop_tt);
       hai = the("div", "vsd-hai", null, hop_tt);
       o_nhap(hai, "Chữ trên kệ", it.nhan, {maxlength: 20}, sua(function (v) { it.nhan = v; }));
-      o_nhap(hai, "Số tầng kệ", so_tang_ke(it), {type: "number", min: 1, max: D.toi_da_tang}, sua(function (v) {
-        if (!cu) it.tang = v;
-        else if (v === cu.tang) delete S.doi_tang[it.ma];
-        else S.doi_tang[it.ma] = v;
-      }));
+      o_nhap(hai, "Số tầng kệ", so_tang_ke(it), {type: "number", min: 1, max: D.toi_da_tang}, sua(function (v) { dat_so_tang(it, v); }));
     } else if (it.k === "chu") {
       the("h2", "", "Chữ ghi trên sơ đồ", hop_tt);
       var i = o_nhap(hop_tt, "Nội dung", it.noi_dung, {maxlength: 80}, function (v) { if (v) sua(function () { it.noi_dung = v; })(); else bo_chon(); });
@@ -428,12 +443,26 @@
     if (it.k === "net" && !la_doan(it)) nut(n, "Lật", sua(function () { lat(it); }));
     if (it.k === "ke" && cha_cua(it)) nut(n, "Chọn cả dãy", function () { chon = ca_day(it); ve_het(); });
     nut(n, it.k === "ke" && KE[it.ma] ? "Bỏ khỏi bản vẽ" : "Xóa", bo_chon, "btn-outline-danger");
+    if (it.k === "ke") mat_dung(it);
     if (it.k === "ke" && KE[it.ma]) the("p", "small text-muted mt-2 mb-0", "Bỏ khỏi bản vẽ không xóa kệ và không ảnh hưởng hồ sơ; kệ chuyển sang mục “Kệ chưa vẽ”.", hop_tt);
   }
   function tt_nhieu(ds) {
     var ke = ds.filter(function (i) { return i.k === "ke"; });
     the("h2", "", "Đang chọn " + ds.length + " hình" + (ke.length ? " (" + ke.length + " kệ)" : ""), hop_tt);
     if (ke.length) {
+      the("div", "vsd-nhan-nho", "Số tầng từng kệ (tầng 1 trên cùng)", hop_tt);
+      var o_tang = the("div", "vsd-o-tang", null, hop_tt), thu_tu = ke.slice().sort(function (a, b) { return a.ma < b.ma ? -1 : a.ma > b.ma ? 1 : 0; });
+      thu_tu.forEach(function (k, vt) {
+        var i = o_nhap(o_tang, k.nhan || k.ma, so_tang_ke(k), {type: "number", min: 1, max: D.toi_da_tang, "data-ke": k.ma, title: k.ma}, sua(function (v) { dat_so_tang(k, v); }));
+        i.addEventListener("focus", function () { i.select(); });
+        i.addEventListener("keydown", function (e) {  // Enter: ghi và sang ô của kệ kế tiếp
+          if (e.key !== "Enter") return;
+          e.preventDefault(); i.blur();
+          var o = hop_tt.querySelectorAll("[data-ke]")[(vt + 1) % thu_tu.length];
+          if (o) o.focus();
+        });
+      });
+      o_nhap(hop_tt, "Đặt cùng số tầng cho " + ke.length + " kệ", "", {type: "number", min: 1, max: D.toi_da_tang, placeholder: "ví dụ 6"}, sua(function (v) { ke.forEach(function (k) { dat_so_tang(k, v); }); }));
       var hai = the("div", "vsd-hai", null, hop_tt);
       var dat = function (canh) { return sua(function (v) { ke.forEach(function (i) { i[canh] = v; }); }); };
       o_nhap(hai, "Rộng mỗi kệ", Math.round(ke[0].w), {type: "number", min: 10, max: 2000}, dat("w"));
@@ -467,7 +496,7 @@
   }
 
   // ---------- Thêm dãy kệ ----------
-  var F = {day: "", so: 6, tang: 6, huong: "ngang", chieu: "xuoi", dai: 120, sau: 50, khe: 4};
+  var F = {day: "", so: 6, tang: 6, huong: "ngang", chieu: "tu", dai: 120, sau: 50, khe: 4};
   function hai_so(n) { return (n < 10 ? "0" : "") + n; }
   function ma_da_dung() {
     var s = {};
@@ -491,12 +520,13 @@
       o_nhap(hai, nhan, F[k], {type: "number", min: min, max: max}, function (v) { F[k] = v; ve_tt(); });
     };
     so("Số kệ", "so", 1, 40); so("Số tầng mỗi kệ", "tang", 1, D.toi_da_tang);
-    o_chon(hai, "Hướng dãy", [["ngang", "Nằm ngang"], ["doc", "Nằm dọc"]], F.huong, function (v) { F.huong = v; ve_tt(); });
-    o_chon(hai, "Kệ số 1 ở", F.huong === "ngang" ? [["xuoi", "Bên trái"], ["nguoc", "Bên phải"]] : [["xuoi", "Phía trên"], ["nguoc", "Phía dưới"]],
+    o_chon(hai, "Hướng dãy", [["ngang", "Nằm ngang"], ["doc", "Nằm dọc"]], F.huong, function (v) { F.huong = v; F.chieu = "tu"; ve_tt(); });
+    o_chon(hai, "Kệ số 1 ở", F.huong === "ngang" ? [["tu", "Bên trái"], ["nguoc", "Bên phải"]] : [["tu", "Phía ngoài (gần cửa)"], ["xuoi", "Phía trên"], ["nguoc", "Phía dưới"]],
            F.chieu, function (v) { F.chieu = v; });
     so("Chiều dài kệ", "dai", 20, 600); so("Bề sâu kệ", "sau", 20, 300);
     so("Khe giữa hai kệ", "khe", 0, 200);
     nut(the("div", "vsd-nut", null, hop_tt), "Đặt vào bản vẽ", dat_day, "btn-primary");
+    the("p", "small text-muted mt-2 mb-0", "Số thứ tự kệ: từ trái sang phải, từ ngoài (cửa) vào trong. Nên vẽ cửa trước và đặt dãy ngoài cùng trước. Số tầng từng kệ nhập được ngay sau khi đặt.", hop_tt);
   }
   // Xếp một hàng kệ bắt đầu từ (0, 0), kèm nhãn dãy; trả về các hình để bấm đặt xuống.
   function xep_hang(ds, huong, nguoc, dai, sau, khe, nhan) {
@@ -510,6 +540,25 @@
     });
     if (nhan) pt.push({k: "chu", id: dem_id++, x: 0, y: 16, noi_dung: nhan, co: 16, dam: true, giua: false});
     return pt;
+  }
+  // Dãy nằm dọc: kệ số 1 ở đầu gần cửa nhất. Cửa là nét có cung tròn; chưa vẽ cửa thì coi phía dưới bản vẽ là phía ngoài.
+  function so_1_o_duoi(x, y_tren, y_duoi) {
+    var gan = null;
+    T().pt.forEach(function (it) {
+      if (it.k !== "net" || !it.p.some(function (s) { return s[0] === "A"; })) return;
+      var b = bao(it), cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+      [y_tren, y_duoi].forEach(function (y, i) {
+        var d = Math.hypot(cx - x, cy - y);
+        if (!gan || d < gan.d) gan = {d: d, duoi: i === 1};
+      });
+    });
+    return gan ? gan.duoi : true;
+  }
+  function cam_hang(ds, nhan, day) {  // cầm một hàng kệ trên con trỏ, chờ bấm để đặt xuống
+    var doc = F.huong === "doc", lam = function (nguoc) { return xep_hang(ds, F.huong, nguoc, F.dai, F.sau, F.khe, nhan); };
+    var tu = doc && F.chieu === "tu";
+    sap_dat = {pt: lam(tu || F.chieu === "nguoc"), nguoc: tu, lam: tu ? lam : null, day: day, o: null};
+    ve_het();
   }
   function dat_day() {
     var ma_day = F.day, co = ma_da_dung(), moi = null, ds = [], so = 1, i;
@@ -527,8 +576,7 @@
       var k = "K" + hai_so(so + i);
       ds.push({ma: ma_day + "-" + k, nhan: k, ten: "Kệ " + hai_so(so + i) + " - " + duoi, tang: F.tang, cha: ma_day});
     }
-    sap_dat = {pt: xep_hang(ds, F.huong, F.chieu === "nguoc", F.dai, F.sau, F.khe, moi ? nhan_day(ma_day) : ""), day: moi, o: null};
-    ve_het();
+    cam_hang(ds, moi ? nhan_day(ma_day) : "", moi);
   }
 
   // ---------- Kệ có trong danh sách vị trí nhưng chưa vẽ ----------
@@ -545,8 +593,7 @@
     Object.keys(nhom).sort().forEach(function (ma) {
       var d = the("div", "nhom", null, ds), dat = function (cac_ke, nhan) {
         cc = "chon"; chon = [];
-        sap_dat = {pt: xep_hang(cac_ke.map(function (k) { return {ma: k.ma, nhan: (/-(K\d+)$/.exec(k.ma) || [0, k.ma.slice(-20)])[1]}; }), F.huong, F.chieu === "nguoc", F.dai, F.sau, F.khe, nhan), o: null};
-        ve_het();
+        cam_hang(cac_ke.map(function (k) { return {ma: k.ma, nhan: (/-(K\d+)$/.exec(k.ma) || [0, k.ma.slice(-20)])[1]}; }), nhan, null);
       };
       the("span", "", ma ? nhan_day(ma) : "Không thuộc dãy", d);
       if (nhom[ma].length > 1) nut(d, "Đặt cả dãy", function () {
@@ -637,6 +684,9 @@
     chon = sap_dat.pt.map(function (it) { return it.id; });
     sap_dat = null; cc = "chon"; giong = [];
     xong();
+    // Đặt kệ xong là nhập số tầng được ngay
+    var o1 = hop_tt.querySelector("[data-ke], input[type=number]");
+    if (o1) setTimeout(function () { o1.focus(); o1.select(); }, 0);
   }
   svg.addEventListener("pointerdown", function (e) {
     if (e.button) return;
@@ -677,6 +727,10 @@
     var h = hut({x: o.x + b.x, y: o.y + b.y, w: b.w, h: b.h}, []);
     giong = h.giong;
     sap_dat.o = {x: Math.max(0, o.x + h.dx), y: Math.max(0, o.y + h.dy)};
+    if (sap_dat.lam) {
+      var y0 = sap_dat.o.y + b.y, duoi = so_1_o_duoi(sap_dat.o.x + b.x + b.w / 2, y0, y0 + b.h);
+      if (duoi !== sap_dat.nguoc) { sap_dat.nguoc = duoi; sap_dat.pt = sap_dat.lam(duoi); }
+    }
   }
   svg.addEventListener("pointermove", function (e) {
     var p = diem(e);

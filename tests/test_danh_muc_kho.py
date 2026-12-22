@@ -506,6 +506,8 @@ class VeSoDoTest(KhoTest):
         self.assertEqual([v.ma for v in t.ds_to_tien()], ["K1-D05-K02", "K1-D05", "K1-L2", "K1"])
         self.kho.refresh_from_db()
         self.assertEqual(len(self.kho.so_do["o"]), 3)
+        ke = next(k for k in self.client.get(self.url).context["du_lieu"]["ke"] if k["ma"] == "K1-D05-K01")
+        self.assertEqual([t["ma"][-3:] for t in ke["ds_tang"]], ["T01", "T02", "T03"])  # từ trên xuống dưới
         self.assertTrue(NhatKyHeThong.objects.filter(mo_ta__contains="Vẽ sơ đồ mặt bằng (thêm 1 dãy, 2 kệ, 6 tầng kệ)").exists())
 
     def test_co_loi_thi_khong_luu_gi(self):

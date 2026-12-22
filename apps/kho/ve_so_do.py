@@ -65,9 +65,12 @@ def du_lieu_trang_ve(kho):
             cac_tang = tang.get(v.pk, [])
             ke.append({"ma": v.ma, "ten": v.ten, "cha": cha if v.loai == L.KE else "", "dung": v.con_su_dung,
                        "tang": sum(t.con_su_dung for t in cac_tang),
+                       # Tầng 1 trên cùng, đánh số từ trên xuống dưới
+                       "ds_tang": [{"pk": t.pk, "ma": t.ma, "ho_so": ho_so.get(t.pk, 0)} for t in cac_tang if t.con_su_dung],
                        "ho_so": ho_so.get(v.pk, 0) + sum(ho_so.get(t.pk, 0) for t in cac_tang)})
     return {"ma_kho": kho.ma, "ten_kho": kho.ten, "phien_ban": _phien_ban(kho), "so_do": kho.so_do,
             "ke": ke, "day": day, "phong": phong, "toi_da_tang": TOI_DA_TANG,
+            "url_vi_tri": reverse("vi_tri_chi_tiet", args=[0]),
             # Mã đang có (kể cả đã ngừng dùng) để không gợi ý trùng
             "ma_da_co": sorted(ma.values())}
 
@@ -113,7 +116,7 @@ def _tao_tang(kho, ke, so):
 
 
 def _doi_so_tang(kho, ke, so_tang, cac_tang):
-    """Thêm hoặc bớt tầng kệ. Bớt từ tầng cao nhất xuống, chỉ ngừng dùng tầng không còn hồ sơ, hộp."""
+    """Thêm hoặc bớt tầng kệ. Tầng 1 trên cùng nên bớt từ tầng dưới cùng (số lớn nhất) lên, chỉ ngừng dùng tầng không còn hồ sơ, hộp."""
     from apps.ho_so.models import HoSo
 
     dang_dung = [t for t in cac_tang if t.con_su_dung]
