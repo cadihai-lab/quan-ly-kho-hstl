@@ -203,7 +203,7 @@ def vi_tri_trong_pham_vi(nguoi_dung, ma_quyen):
 
 # ---------------- Sơ đồ mặt bằng kho ----------------
 # Sơ đồ là dữ liệu của chi nhánh (thay đổi khi sắp xếp lại kho), lưu ở trường ViTri.so_do của cấp Kho,
-# nạp từ tệp JSON bằng lệnh `manage.py nap_so_do`. Cấu trúc:
+# người quản lý kho tự vẽ ở trang "Vẽ sơ đồ" (ve_so_do.py) hoặc nạp từ tệp JSON bằng lệnh `manage.py nap_so_do`. Cấu trúc:
 #   {"khung": [x, y, rộng, cao],
 #    "net":  [{"d": "<đường SVG: chỉ lệnh M L H V A Z và số>", "day": <độ dày nét>, "mo": true|false}],
 #    "chu":  [{"x": .., "y": .., "noi_dung": "..", "co": <cỡ chữ>, "dam": true|false, "giua": true|false}],
@@ -269,7 +269,7 @@ def kiem_tra_so_do(kho, du_lieu):
 
 
 @transaction.atomic
-def luu_so_do(kho, du_lieu, nguoi_dung):
+def luu_so_do(kho, du_lieu, nguoi_dung, viec="Nạp sơ đồ mặt bằng", hanh_dong=NhatKyHeThong.HanhDong.NHAP_DU_LIEU):
     """Kiểm tra rồi lưu; việc sửa ViTri được ghi nhật ký tự động (theo_doi)."""
     kho = ViTri.objects.select_for_update().get(pk=kho.pk)
     loi = kiem_tra_so_do(kho, du_lieu)
@@ -279,8 +279,9 @@ def luu_so_do(kho, du_lieu, nguoi_dung):
         o["ma"] = o["ma"].strip().upper()
     kho.so_do = du_lieu
     kho.save(update_fields=["so_do", "ngay_cap_nhat"])
-    nhat_ky.ghi(NhatKyHeThong.HanhDong.NHAP_DU_LIEU, nguoi_dung=nguoi_dung, doi_tuong="kho.ViTri", doi_tuong_id=kho.pk,
-                mo_ta=f"Nạp sơ đồ mặt bằng kho {kho.ma}: {len(du_lieu.get('o', []))} ô kệ")
+    nhat_ky.ghi(hanh_dong, nguoi_dung=nguoi_dung, dia_chi_ip=lay_ip(yeu_cau_hien_tai()),
+                doi_tuong="kho.ViTri", doi_tuong_id=kho.pk,
+                mo_ta=f"{viec} kho {kho.ma}: {len(du_lieu.get('o', []))} ô kệ")
     return kho
 
 

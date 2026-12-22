@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Vẽ sơ đồ {{ kho.ten }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+  <h1 class="h4 m-0 me-auto">Vẽ sơ đồ {{ kho.ten }} <span class="text-muted small fw-normal">({{ kho.ma }})</span></h1>
+  <span class="small text-muted" id="vsd-trang-thai" role="status"></span>
+  <a class="btn btn-outline-secondary" href="{% url 'kho_ds' %}#kho-{{ kho.pk }}">Thoát</a>
+  <button type="button" class="btn btn-primary" id="vsd-luu">Lưu sơ đồ</button>
+</div>
+<div class="alert alert-warning py-2 d-none" id="vsd-nhap">Có bản vẽ dở chưa lưu trên máy này (<span></span>).
+  <button type="button" class="btn btn-sm btn-primary ms-1" data-nhap="lay">Vẽ tiếp bản đó</button>
+  <button type="button" class="btn btn-sm btn-outline-secondary" data-nhap="bo">Bỏ</button></div>
+<div class="vsd" id="vsd">
+  <div class="vsd-cong-cu" role="toolbar" aria-label="Công cụ vẽ">
+    <button type="button" data-cc="chon" title="Chọn, kéo để di chuyển (phím V)"><svg viewBox="0 0 24 24"><path d="M6 3l12 9-5.5 1L10 19z"/></svg>Chọn</button>
+    <button type="button" data-cc="day" title="Thêm một dãy kệ hoặc thêm kệ vào dãy có sẵn"><svg viewBox="0 0 24 24"><path d="M3 8h18v8H3zM9 8v8M15 8v8"/></svg>Dãy kệ</button>
+    <button type="button" data-cc="phong" title="Kéo chuột để vẽ phòng hình chữ nhật"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/></svg>Phòng</button>
+    <button type="button" data-cc="tuong" title="Kéo chuột để vẽ một đoạn tường (giữ Shift để vẽ xiên)"><svg viewBox="0 0 24 24"><path d="M4 19L20 5"/></svg>Tường</button>
+    <button type="button" data-cc="cua" title="Bấm vào chỗ đặt cửa"><svg viewBox="0 0 24 24"><path d="M5 20V6M5 6a14 14 0 0 1 14 14H5"/></svg>Cửa</button>
+    <button type="button" data-cc="thang" title="Kéo chuột để vẽ cầu thang"><svg viewBox="0 0 24 24"><path d="M4 20v-4h4v-4h4V8h4V4h4"/></svg>Cầu thang</button>
+    <button type="button" data-cc="trong" title="Kéo chuột để đánh dấu chỗ trống, chỗ sẽ kê kệ sau"><svg viewBox="0 0 24 24"><path stroke-dasharray="3 3" d="M4 5h16v14H4z"/></svg>Chỗ trống</button>
+    <button type="button" data-cc="chu" title="Bấm vào chỗ cần ghi chữ"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>Ghi chữ</button>
+    <i class="vsd-ngan"></i>
+    <button type="button" id="vsd-hoan" title="Hoàn tác (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Hoàn tác</button>
+    <button type="button" id="vsd-lam-lai" title="Làm lại (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg>Làm lại</button>
+    <i class="vsd-ngan"></i>
+    <button type="button" id="vsd-nho" title="Thu nhỏ" aria-label="Thu nhỏ"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>Nhỏ</button>
+    <button type="button" id="vsd-vua" title="Vừa khung">Vừa khung</button>
+    <button type="button" id="vsd-to" title="Phóng to" aria-label="Phóng to"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>To</button>
+  </div>
+  <div class="vsd-giua">
+    <div class="vsd-tang" id="vsd-tang" role="group" aria-label="Tầng nhà"></div>
+    <div class="vsd-khung so-do-khung" id="vsd-khung"><svg id="vsd-ban" tabindex="0" aria-label="Bản vẽ sơ đồ {{ kho.ten }}"></svg></div>
+    <p class="small text-muted mt-1 mb-0" id="vsd-goi-y"></p>
+  </div>
+  <aside class="vsd-ben">
+    <section class="vsd-the" id="vsd-tt"></section>
+    <section class="vsd-the" id="vsd-chua-ve"></section>
+  </aside>
+</div>
+<dialog class="vsd-hoi" id="vsd-hoi" aria-labelledby="vsd-hoi-ten"></dialog>
+{{ du_lieu|json_script:"vsd-du-lieu" }}
+<script src="{% static 'js/so_do.js' %}"></script>
+<script src="{% static 'js/ve_so_do.js' %}" data-nguoi="{{ user.pk }}" data-kho="{{ kho.pk }}"></script>
+{% endblock %}

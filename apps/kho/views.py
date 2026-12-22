@@ -72,6 +72,9 @@ def kho_ds(request):
             tim_loi = "Hồ sơ này chưa được xếp vào vị trí nào trong kho."
     vt_tim = tim_thay.vi_tri_thuc if tim_thay and not tim_loi else None
     ds_kho = []
+    ve_duoc = set(dich_vu.vi_tri_trong_pham_vi(request.user, QK.VI_TRI)
+                  .filter(loai=ViTri.Loai.KHO, con_su_dung=True).values_list("pk", flat=True)) \
+        if co_quyen(request.user, QK.VI_TRI) else set()
     # Bảng dãy, kệ, tầng của một kho (vài trăm dòng) chỉ dựng khi người dùng mở mục đó (?cay=<id kho>), không dựng
     # sẵn trong trang: trang nhẹ hơn nhiều, máy chủ Render free và điện thoại vẽ nhanh hơn.
     cay_kho = request.GET.get("cay", "")
@@ -104,7 +107,8 @@ def kho_ds(request):
             so_do = {"ve": g.so_do, "o": o, "url": reverse("vi_tri_chi_tiet", args=[0]),
                      "url_tra_cuu": reverse("ho_so_ds"), "url_nhan": reverse("vi_tri_nhan_qr", args=[0])}
         ds_kho.append({"kho": g, "so_hop": tong[g.pk], "so_ho_so": tong_hs[g.pk], "so_tang": tang[g.pk], "so_ke": ke[g.pk],
-                       "so_vi_tri": so_vi_tri, "so_do": so_do, "id_du_lieu": f"so-do-{g.pk}"})
+                       "so_vi_tri": so_vi_tri, "so_do": so_do, "id_du_lieu": f"so-do-{g.pk}",
+                       "ve_duoc": g.pk in ve_duoc})
     if cay_kho:
         raise Http404("Không có kho này trong phạm vi được xem.")
     ds_kho.sort(key=lambda k: (k["so_do"] is None, k["kho"].ma))  # kho đã có sơ đồ lên trước
