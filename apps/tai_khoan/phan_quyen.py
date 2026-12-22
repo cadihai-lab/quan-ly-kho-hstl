@@ -71,8 +71,10 @@ def _don_vi_con(dv):
     request = yeu_cau_hien_tai()
     bo_nho = request.__dict__.setdefault("_bo_nho_don_vi_con", {}) if request is not None else {}
     if dv.pk not in bo_nho:
-        # Mỗi chi nhánh là một khối riêng: phạm vi chi nhánh không gồm các chi nhánh cấp dưới.
-        bo_nho[dv.pk] = dv.ds_id_cua_chi_nhanh() if dv.loai == DonVi.Loai.CHI_NHANH else dv.ds_id_hau_due()
+        # Mỗi chi nhánh là một khối riêng: phạm vi chi nhánh không gồm các chi nhánh cấp dưới. Hội sở và chi nhánh chứa
+        # nó là cùng một khối (cùng Ban Giám đốc, cùng phông), nên giao phạm vi nào trong hai cũng như nhau.
+        cung_khoi = dv.loai in (DonVi.Loai.CHI_NHANH, DonVi.Loai.HOI_SO)
+        bo_nho[dv.pk] = dv.chi_nhanh().ds_id_cua_chi_nhanh() if cung_khoi else dv.ds_id_hau_due()
     return set(bo_nho[dv.pk])
 
 

@@ -97,7 +97,9 @@ def phieu_ds(request):
         tham_so.update(tu=ky[0].isoformat(), den=ky[1].isoformat())
         dv = (request.GET.get("don_vi") or "").strip()
         if dv.isdigit():
-            qs = qs.filter(ho_so__don_vi_id=int(dv)).distinct()
+            from apps.to_chuc.models import DonVi
+
+            qs = qs.filter(ho_so__don_vi_id__in=DonVi.ds_id_loc_theo_id(int(dv))).distinct()
             tham_so["don_vi"] = dv
     trang = Paginator(qs, 50).get_page(request.GET.get("trang"))
     return render(request, "khai_thac/phieu_ds.html", {

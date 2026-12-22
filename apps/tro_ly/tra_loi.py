@@ -366,7 +366,7 @@ def _het_han(user, ch):
     qs = (xh.ho_so_het_han(nam).filter(pk__in=ho_so_trong_pham_vi(user).values("pk"))
           .exclude(pk__in=xh.ho_so_dang_xet().values("pk")))
     if ch.don_vi is not None:
-        qs = qs.filter(don_vi=ch.don_vi)
+        qs = qs.filter(don_vi_id__in=ch.don_vi.ds_id_loc())
     n = qs.count()
     dang_xet = xh.ho_so_dang_xet().filter(pk__in=ho_so_trong_pham_vi(user).values("pk")).count()
     dong = [f"Tính đến năm {nam}, có **{_so(n)}** hồ sơ đã hết thời hạn bảo quản và chưa đưa vào đợt xét hủy"

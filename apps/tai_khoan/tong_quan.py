@@ -102,7 +102,7 @@ def bieu_do(user):
         return f"{ds}?{urlencode({'trang_thai': 'DANG_QUAN_LY', **loc})}"
 
     dv = list(qs.values("don_vi_id", "don_vi__ten").annotate(so=Count("id")).order_by("-so", "don_vi__ten")[:8])
-    theo_dv = [{"nhan": d["don_vi__ten"], "so": d["so"], "url": lk(don_vi=d["don_vi_id"]),
+    theo_dv = [{"nhan": d["don_vi__ten"], "so": d["so"], "url": lk(don_vi=d["don_vi_id"], chi_don_vi=1),
                 "goi_y": "Xem hồ sơ của đơn vị"}
                for d in dv]
     nam = list(qs.exclude(nam_ket_thuc__isnull=True).values("nam_ket_thuc").annotate(so=Count("id"))

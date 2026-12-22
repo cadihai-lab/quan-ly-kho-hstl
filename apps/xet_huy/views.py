@@ -129,7 +129,7 @@ def het_han(request):
     qs = qs.exclude(pk__in=dich_vu.ho_so_dang_xet().values("pk"))
     don_vi, phong = request.GET.get("don_vi", ""), request.GET.get("phong", "")
     if don_vi.isdigit():
-        qs = qs.filter(don_vi_id=int(don_vi))
+        qs = qs.filter(don_vi_id__in=DonVi.ds_id_loc_theo_id(int(don_vi)))
     if phong.isdigit():
         qs = qs.filter(phong_id=int(phong))
     qs = qs.select_related("don_vi", "phong", "hop", "vi_tri").order_by("don_vi__ma", "nam_ket_thuc", "id")
