@@ -88,6 +88,23 @@ Máy chủ nên đặt IP tĩnh trước khi cài: tên và IP lúc cài đượ
 6. Trên Render: **kho-hstl > Settings > Suspend Web Service** để không ai nhập nhầm vào bản cũ. Làm lại được
    (Resume) nếu cần.
 
+## 4b. Máy đã cài bản cũ (ví dụ laptop LONGNGUYEN): cập nhật và nạp dữ liệu mới nhất
+
+Máy đã có `C:\kho-hstl\.env` thì bộ cài chạy ở chế độ CẬP NHẬT và giữ nguyên CSDL đang có. Để lấy dữ liệu mới
+nhất từ Render về máy đó:
+
+1. Báo ngừng nhập liệu trên Render, chạy **Xuất dữ liệu về mạng nội bộ** (mục 4 bước 3), tải và giải nén.
+2. Tải `KhoHSTL_CapNhat_<số>.zip` ở Releases, giải nén. Tạo thư mục `du_lieu` bên trong, chép các tệp vừa xuất
+   (`csdl.dump`, `csdl.sql`, `SHA256SUMS`, có thể có `media.tar.gz`) vào đó.
+3. Bấm đúp `CAI_DAT.bat`. Khi kịch bản hỏi, gõ `NAP` rồi Enter.
+4. Kịch bản sao lưu CSDL đang dùng, cập nhật phần mềm, nạp dữ liệu vào **CSDL mới** tên `kho_hstl_<ngày giờ>`,
+   kiểm tra chuỗi nhật ký, rồi đổi `DB_NAME` trong `.env` sang CSDL mới (bản `.env` cũ lưu thành
+   `.env.truoc_nap_<ngày giờ>`). **CSDL cũ không bị xóa**: muốn quay lại thì sửa `DB_NAME` về tên cũ và chạy lại tác vụ
+   `KhoHSTL-UngDung`.
+5. Máy có PostgreSQL 16 (như laptop) không đọc được `csdl.dump` của bản 17: kịch bản tự dùng `csdl.sql`.
+
+Laptop chip ARM chạy được (Python x64 chạy giả lập) nhưng chậm hơn máy x64: phù hợp chạy thử, chưa đủ cho 500 người.
+
 ## 5. Máy trạm
 
 - Địa chỉ truy cập: `https://<tên máy chủ>` hoặc `https://<IP máy chủ>`.
