@@ -105,3 +105,27 @@ def to_dam(van_ban, cac_chu):
     from apps.ho_so.tim_kiem import to_dam as _to_dam
 
     return _to_dam(van_ban, cac_chu or [])
+
+
+@register.simple_tag(takes_context=True)
+def nut_xoa(context, doi_tuong, ve="", lop=""):
+    """Nút Xóa: hiện với bản nháp (người có quyền lập) hoặc với quản trị được xóa tất cả. Không được phép thì để trống.
+    ve: trang quay về sau khi xóa (mặc định là danh sách của loại dữ liệu đó)."""
+    from urllib.parse import urlencode
+
+    from django.urls import reverse
+    from django.utils.html import format_html
+
+    from apps.xoa_du_lieu import dich_vu
+
+    request = context.get("request")
+    ma = dich_vu.THEO_MODEL.get(type(doi_tuong))
+    if request is None or ma is None:
+        return ""
+    lx = dich_vu.LOAI[ma]
+    if (lx.bo_qua is not None and doi_tuong.trang_thai in ("HUY_NHAP", "DA_XOA")
+            or not dich_vu.duoc_xoa(request.user, lx, doi_tuong)):
+        return ""
+    ts = {"id": doi_tuong.pk, **({"ve": ve} if ve else {})}
+    return format_html('<a class="btn btn-sm btn-outline-danger {}" href="{}?{}">Xóa</a>', lop,
+                       reverse("xoa_xac_nhan", args=[ma]), urlencode(ts))

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load giao_dien %}
 {% block title %}{{ nd.username }}{% endblock %}
 {% block content %}
 <h1 class="h4">{{ nd.ho_ten }} <span class="text-muted">({{ nd.username }})</span></h1>
@@ -6,6 +7,7 @@
 <p>Trạng thái: {% if nd.is_active %}Hoạt động{% else %}<strong>Đã khóa</strong>{% endif %}{% if nd.dang_bi_tam_khoa %} · tạm khóa đến {{ nd.khoa_den|date:"H:i d/m/Y" }}{% endif %}</p>
 <div class="d-flex flex-wrap gap-2 mb-4">
   <a class="btn btn-outline-secondary btn-sm" href="{% url 'nguoi_dung_sua' nd.pk %}">Sửa thông tin</a>
+  {% nut_xoa nd %}
   <form method="post" action="{% url 'nguoi_dung_khoa' nd.pk %}">{% csrf_token %}
     <button class="btn btn-sm {% if nd.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">{% if nd.is_active %}Khóa tài khoản{% else %}Mở khóa tài khoản{% endif %}</button>
   </form>

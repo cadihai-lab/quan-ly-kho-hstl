@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load giao_dien %}
 {% block title %}Điều chuyển {{ dot.pk }}{% endblock %}
 {% block content %}
 <h1 class="h5">{{ dot }}</h1>
@@ -15,6 +16,7 @@
 <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'dieu_chuyen_bien_ban' dot.pk %}">In biên bản bàn giao</a>
 {% if dot.ban_quet %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'dieu_chuyen_tep_xem' dot.pk %}">Biên bản đã ký</a>{% endif %}
 {% if lap and dot.trang_thai == 'NHAP' %}<form method="post" action="{% url 'dieu_chuyen_gui' dot.pk %}">{% csrf_token %}<button class="btn btn-sm btn-primary">Gửi Lãnh đạo lưu trữ xác nhận</button></form>{% endif %}
+{% nut_xoa dot %}
 </div>
 {% if xac_nhan and dot.trang_thai == 'CHO_XAC_NHAN' %}<div class="card mb-3"><div class="card-body"><h2 class="h6">Xác nhận điều chuyển (Lãnh đạo lưu trữ)</h2>
 <form method="post" action="{% url 'dieu_chuyen_xac_nhan' dot.pk %}">{% csrf_token %}<input class="form-control form-control-sm mb-2" name="ly_do" placeholder="Lý do (bắt buộc khi trả lại)" aria-label="Lý do">

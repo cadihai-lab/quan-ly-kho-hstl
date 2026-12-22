@@ -322,6 +322,22 @@ Ví dụ cron: `30 22 * * * /srv/kho-hstl/scripts/sao_luu.sh`. Hiện bản sao 
 (CSDL nhỏ ở giai đoạn đầu); sao lưu gia tăng cho tệp số hóa sẽ làm ở giai đoạn số hóa. Mỗi quý nên chạy
 thử `phuc_hoi.sh` vào CSDL tạm và lưu biên bản.
 
+## Xóa bản nháp và xóa dữ liệu
+
+Người dùng yêu cầu 22/12/2026, thay cho nguyên tắc "không xóa" ghi ở các mục trên. Mã nguồn: `apps/xoa_du_lieu`.
+
+- **Bản nháp** (chưa trình, chưa ai phê duyệt): người có quyền lập có nút **Xóa** ở danh sách và trang chi tiết. Gồm danh
+  mục hồ sơ nháp, hồ sơ đang lập, đợt nộp lưu chưa gửi, đợt nhập kho đang lập, phiếu yêu cầu đang lập hoặc bị trả lại,
+  đợt kiểm kê đang kiểm, đợt điều chuyển đang lập, đợt xét hủy đang lập danh mục, dòng sổ M09 chưa duyệt, dòng sổ M11 chờ
+  bên nhận xác nhận.
+- **Đã phê duyệt**: khóa. Chỉ quyền `he_thong.xoa_tat_ca` (vai trò Quản trị hệ thống) xóa được, trong phạm vi đơn vị của
+  phân công, phải ghi lý do. Trang **Quản trị hệ thống > Xóa dữ liệu** liệt kê mọi loại, chọn được nhiều dòng.
+- Trang xác nhận nêu rõ dữ liệu nào mất theo. Hồ sơ và đợt nộp lưu được đánh dấu đã xóa; các loại khác xóa hẳn, nội dung đã
+  xóa nằm trong dòng nhật ký "Xóa". Tệp PDF đã tải lên vẫn còn trong thư mục media.
+- Đơn vị, người dùng, vị trí, hộp, phông chỉ xóa được khi không còn dữ liệu gắn với chúng. Phiếu đang có hồ sơ ở ngoài kho
+  phải ghi nhận trả trước. Nhật ký hệ thống không ai xóa được.
+- Trigger chặn xóa ở CSDL vẫn hoạt động; chỉ chức năng này mở khóa, trong đúng giao dịch xóa.
+
 ## Kiểm thử
 
 ```bash

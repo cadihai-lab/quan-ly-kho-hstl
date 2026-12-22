@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Xóa {{ lx.ten|lower }}{% endblock %}
+{% block content %}
+<h1 class="h4">Xóa {{ lx.ten|lower }}</h1>
+{% for l in loi %}<div class="alert alert-danger">{{ l }}</div>{% endfor %}
+<form method="post" class="col-lg-9">{% csrf_token %}<input type="hidden" name="ve" value="{{ ve }}">
+{% for d in dong %}<input type="hidden" name="id" value="{{ d.o.pk }}">
+<div class="card mb-2"><div class="card-body py-2">
+  <div class="fw-semibold">{{ d.ten }}</div>
+  <div class="small mb-1">{% if d.tt %}<span class="badge {% if d.nhap %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ d.tt }}</span>{% endif %}</div>
+  {% if d.chan %}<div class="text-danger small">Chưa xóa được. {{ d.chan }}</div>
+  {% elif d.he_qua %}<ul class="small mb-0 ps-3">{% for h in d.he_qua %}<li>{{ h }}</li>{% endfor %}</ul>{% endif %}
+</div></div>{% endfor %}
+{% if not bi_chan %}
+{% if can_ly_do %}<label class="form-label mt-2" for="ly-do">Lý do xóa (bắt buộc vì không còn là bản nháp)</label>
+<textarea class="form-control mb-2" id="ly-do" name="ly_do" rows="2" maxlength="500" required>{{ ly_do }}</textarea>{% endif %}
+<p class="small text-muted">{% if lx.giu_du_lieu %}Dữ liệu được đánh dấu đã xóa, không còn hiện trong danh sách.{% else %}Dữ liệu bị xóa hẳn, không có nút khôi phục.{% endif %} Nhật ký hệ thống ghi lại người xóa, thời gian và nội dung đã xóa.</p>
+<button class="btn btn-danger">Xóa{% if dong|length > 1 %} {{ dong|length }} mục{% endif %}</button>{% endif %}
+<a class="btn btn-outline-secondary" href="{{ ve }}">{% if bi_chan %}Quay lại{% else %}Không xóa{% endif %}</a>
+</form>
+{% endblock %}

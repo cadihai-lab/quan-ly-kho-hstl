@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     "apps.bao_cao",
     "apps.tro_ly",
     "apps.thuc_hanh",
+    "apps.xoa_du_lieu",
 ]
 
 MIDDLEWARE = [

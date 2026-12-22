@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load giao_dien %}
 {% block title %}Lập hồ sơ{% endblock %}
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
@@ -21,10 +22,10 @@
 </form>
 <p class="small text-muted mb-1">{{ trang.paginator.count }} hồ sơ</p>
 <div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon">
-<thead><tr><th>Ngày mở</th><th>Tiêu đề</th><th>Đơn vị</th><th>Người mở</th><th>Thời hạn</th><th>Tình trạng</th></tr></thead><tbody>
+<thead><tr><th>Ngày mở</th><th>Tiêu đề</th><th>Đơn vị</th><th>Người mở</th><th>Thời hạn</th><th>Tình trạng</th><th></th></tr></thead><tbody>
 {% for h in ds %}<tr><td>{{ h.ngay_mo|date:"d/m/Y" }}</td><td><a href="{% url 'ho_so_lap' h.pk %}">{{ h.tieu_de|truncatechars:120 }}</a></td><td>{{ h.don_vi.ten }}</td><td class="small">{% if h.nguoi_tao %}{{ h.nguoi_tao.ho_ten }}{% else %}{{ h.lap_khong_dang_nhap.ho_ten }} <span class="badge text-bg-light">không đăng nhập</span>{% endif %}</td><td>{{ h.thoi_han_hien_thi }}</td>
-<td>{% if h.chung_tu_ket_thuc %}<span class="badge text-bg-success">Đã kết thúc, chờ nộp lưu</span>{% else %}<span class="badge text-bg-secondary">Đang lập</span>{% endif %}</td></tr>
-{% empty %}<tr><td colspan="6" class="text-muted">Chưa có hồ sơ đang lập.</td></tr>{% endfor %}
+<td>{% if h.chung_tu_ket_thuc %}<span class="badge text-bg-success">Đã kết thúc, chờ nộp lưu</span>{% else %}<span class="badge text-bg-secondary">Đang lập</span>{% endif %}</td><td>{% nut_xoa h request.get_full_path %}</td></tr>
+{% empty %}<tr><td colspan="7" class="text-muted">Chưa có hồ sơ đang lập.</td></tr>{% endfor %}
 </tbody></table></div>
 {% include "_phan_trang.html" %}
 {% endblock %}

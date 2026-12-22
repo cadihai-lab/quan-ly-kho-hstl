@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Xóa dữ liệu{% endblock %}
+{% block content %}
+<h1 class="h4">Xóa dữ liệu</h1>
+<p class="small text-muted">Dành cho quản trị: xóa được cả dữ liệu đã phê duyệt trong phạm vi được giao. Nhật ký hệ thống thì không ai xóa được.</p>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-12 col-md-4"><select class="form-select" name="loai" aria-label="Loại dữ liệu" onchange="this.form.q.value='';this.form.submit()">
+    {% for k, t in ds_loai %}<option value="{{ k }}"{% if k == loai %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+  <div class="col-8 col-md-5"><input class="form-control" name="q" value="{{ q }}" placeholder="Tìm trong {{ lx.ten|lower }}" aria-label="Từ khóa"></div>
+  <div class="col-4 col-md-2"><button class="btn btn-secondary w-100">Tìm</button></div>
+</form>
+<form method="get" action="{% url 'xoa_xac_nhan' loai %}"><input type="hidden" name="ve" value="{{ request.get_full_path }}">
+<div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon align-middle"><thead><tr>
+<th style="width:2rem"><input class="form-check-input" type="checkbox" aria-label="Chọn cả trang" onclick="this.closest('table').querySelectorAll('[name=id]').forEach(o=>o.checked=this.checked)"></th>
+<th>{{ lx.ten }}</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+{% for d in dong %}<tr><td><input class="form-check-input" type="checkbox" name="id" value="{{ d.o.pk }}" aria-label="Chọn {{ d.ten|truncatechars:60 }}"></td>
+<td>{{ d.ten|truncatechars:160 }}</td>
+<td>{% if d.tt %}<span class="badge {% if d.nhap %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ d.tt }}</span>{% endif %}</td>
+<td class="text-end"><a class="btn btn-sm btn-outline-danger" href="{% url 'xoa_xac_nhan' loai %}?id={{ d.o.pk }}&ve={{ request.get_full_path|urlencode:'' }}">Xóa</a></td></tr>
+{% empty %}<tr><td colspan="4" class="text-muted">Không có dữ liệu.</td></tr>{% endfor %}</tbody></table></div>
+{% if dong %}<button class="btn btn-danger btn-sm mt-3">Xóa các dòng đã chọn</button>{% endif %}</form>
+{% include "_phan_trang.html" %}
+{% endblock %}

@@ -31,11 +31,12 @@
   <li class="nhom">Báo cáo</li>
   <li><a class="muc" href="{% url 'bao_cao_thong_ke' %}"><svg class="bt"><use href="#bt-thong-ke"/></svg><span>Thống kê</span></a></li>
   {% endif %}
-  {% if 'he_thong.quan_ly_don_vi' in quyen or 'he_thong.quan_ly_nguoi_dung' in quyen or 'he_thong.quan_ly_vai_tro' in quyen or 'he_thong.xem_nhat_ky' in quyen %}
+  {% if 'he_thong.quan_ly_don_vi' in quyen or 'he_thong.quan_ly_nguoi_dung' in quyen or 'he_thong.quan_ly_vai_tro' in quyen or 'he_thong.xem_nhat_ky' in quyen or 'he_thong.xoa_tat_ca' in quyen %}
   <li class="nhom">Quản trị hệ thống</li>
   {% if 'he_thong.quan_ly_don_vi' in quyen %}<li><a class="muc" href="{% url 'don_vi_ds' %}"><svg class="bt"><use href="#bt-don-vi"/></svg><span>Đơn vị</span></a></li>{% endif %}
   {% if 'he_thong.quan_ly_nguoi_dung' in quyen %}<li><a class="muc" href="{% url 'nguoi_dung_ds' %}"><svg class="bt"><use href="#bt-nguoi-dung"/></svg><span>Người dùng</span></a></li>{% endif %}
   {% if 'he_thong.quan_ly_vai_tro' in quyen %}<li><a class="muc" href="{% url 'vai_tro_ds' %}"><svg class="bt"><use href="#bt-vai-tro"/></svg><span>Vai trò</span></a></li>{% endif %}
   {% if 'he_thong.xem_nhat_ky' in quyen %}<li><a class="muc" href="{% url 'nhat_ky_ds' %}"><svg class="bt"><use href="#bt-nhat-ky"/></svg><span>Nhật ký</span></a></li>{% endif %}
+  {% if 'he_thong.xoa_tat_ca' in quyen %}<li><a class="muc" href="{% url 'xoa_quan_tri' %}"><svg class="bt"><use href="#bt-xet-huy"/></svg><span>Xóa dữ liệu</span></a></li>{% endif %}
   {% endif %}
 </ul>
