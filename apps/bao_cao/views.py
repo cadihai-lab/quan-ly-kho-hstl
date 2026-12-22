@@ -47,7 +47,9 @@ def _so_lieu(request):
     if not form.is_valid():
         return form, None
     tu, den, dv = form.cleaned_data["tu"], form.cleaned_data["den"], form.cleaned_data["don_vi"]
-    dvs = {dv.pk} if dv else pham_vi  # tập đơn vị được tính; None là toàn chi nhánh
+    dvs = pham_vi  # tập đơn vị được tính; None là toàn chi nhánh
+    if dv:  # chọn chi nhánh hoặc Hội sở: cộng mọi đơn vị bên dưới, chỉ trong phạm vi được phân quyền
+        dvs = dv.ds_id_loc() if pham_vi is None else dv.ds_id_loc() & set(pham_vi)
     theo_dv, tong_dv = dich_vu.theo_don_vi(dvs)
     theo_nam, tong_nam = dich_vu.theo_nam(dvs)
     return form, {"tu": tu, "den": den, "don_vi": dv, "thoi_diem": timezone.localtime(),
@@ -106,7 +108,7 @@ def _bieu_do(sl):
             return f"{reverse(ten)}?{urlencode({**loc, **dv})}"
         return f"{ds}?{urlencode({'trang_thai': 'DANG_QUAN_LY', **dv, **loc})}"
 
-    theo_dv = sorted(({"nhan": d["ten"] or d["ma"], "so": d["tong"], "url": lk(don_vi=d["don_vi_id"]),
+    theo_dv = sorted(({"nhan": d["ten"] or d["ma"], "so": d["tong"], "url": lk(don_vi=d["don_vi_id"], chi_don_vi=1),
                        "goi_y": "Xem hồ sơ của đơn vị"} for d in sl["theo_dv"]), key=lambda d: -d["so"])
     theo_nam = [{"nhan": d["nam_ket_thuc"], "so": d["tong"],
                  "url": lk(nam_tu=d["nam_ket_thuc"], nam_den=d["nam_ket_thuc"])}

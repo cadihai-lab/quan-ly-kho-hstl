@@ -16,6 +16,7 @@ from apps.tai_khoan.bieu_do import khoang_ngay
 from apps.tai_khoan.models import NguoiDung
 from apps.tai_khoan.phan_quyen import (_pham_vi_cua, co_quyen, don_vi_trong_pham_vi, phan_cong_hieu_luc, tu_choi,
                                        yeu_cau_quyen)
+from apps.to_chuc.models import DonVi
 
 from . import de_xuat_thoi_han, dich_vu, thoi_han, tim_kiem
 from .doc_so import doc_so
@@ -100,7 +101,7 @@ DANG_QUAN_LY = "DANG_QUAN_LY"
 
 def loc_ho_so(qs, g, pham_vi_don_vi):
     """Áp bộ lọc tra cứu từ tham số GET. Trả về (queryset, dict giá trị đã nhận)."""
-    v = {k: (g.get(k) or "").strip() for k in ("q", "trang_thai", "ra_soat", "don_vi", "nam_tu", "nam_den",
+    v = {k: (g.get(k) or "").strip() for k in ("q", "trang_thai", "ra_soat", "don_vi", "chi_don_vi", "nam_tu", "nam_den",
                                               "thoi_han", "loai", "hop", "phong", "hinh_thuc", "nguon",
                                               "nhap_tu", "nhap_den", "huy_tu", "huy_den")}
     v["q"] = v["q"][:300]
@@ -112,7 +113,9 @@ def loc_ho_so(qs, g, pham_vi_don_vi):
     if v["ra_soat"]:
         qs = qs.exclude(can_ra_soat="")
     if v["don_vi"].isdigit() and (pham_vi_don_vi is None or int(v["don_vi"]) in pham_vi_don_vi):
-        qs = qs.filter(don_vi_id=int(v["don_vi"]))
+        dv = int(v["don_vi"])
+        # chi_don_vi=1: riêng đơn vị đó (liên kết từ biểu đồ đếm theo từng đơn vị), không gồm đơn vị bên dưới.
+        qs = qs.filter(don_vi_id__in={dv} if v["chi_don_vi"] else DonVi.ds_id_loc_theo_id(dv))
     if v["nam_tu"].isdigit():
         qs = qs.filter(nam_ket_thuc__gte=int(v["nam_tu"]))
     if v["nam_den"].isdigit():
@@ -150,8 +153,6 @@ def loc_ho_so(qs, g, pham_vi_don_vi):
 @_yeu_cau_xem
 def ho_so_ds(request):
     from urllib.parse import urlencode
-
-    from apps.to_chuc.models import DonVi
 
     pv = _pham_vi_xem(request.user)
     qs = ho_so_trong_pham_vi(request.user).select_related("don_vi", "phong", "hop__vi_tri", "vi_tri", "loai_ho_so")
@@ -390,7 +391,7 @@ def dot_nop_luu_ds(request):
         ds = ds.filter(thoi_diem_tiep_nhan__date__range=ky)
     dv = _loc_don_vi(request)
     if dv is not None:
-        ds = ds.filter(don_vi_id=dv)
+        ds = ds.filter(don_vi_id__in=DonVi.ds_id_loc_theo_id(dv))
     ds = list(ds)
     for d in ds:  # nút Xóa chỉ cho đợt đang lập, trống, và người có quyền lập của đơn vị đó
         d.xoa_duoc = (d.trang_thai == DotNopLuu.TrangThai.NHAP and d.so_ho_so == 0
@@ -698,7 +699,7 @@ def nhap_kho_ds(request):
         ds = ds.filter(thoi_diem_nhap_kho__date__range=ky)
     dv = _loc_don_vi(request)
     if dv is not None:
-        ds = ds.filter(ho_so__don_vi_id=dv).distinct()
+        ds = ds.filter(ho_so__don_vi_id__in=DonVi.ds_id_loc_theo_id(dv)).distinct()
     return render(request, "ho_so/nhap_kho_ds.html", {"ds": ds, "ky": ky, "loc_dv": dv})
 
 
@@ -897,7 +898,6 @@ def du_lieu_cu(request):
     import uuid
 
     from apps.danh_muc.models import BangDanhMuc, LoaiHoSo
-    from apps.to_chuc.models import DonVi
 
     from .so_cu import doc_so_cu
 

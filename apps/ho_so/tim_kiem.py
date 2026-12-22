@@ -228,7 +228,7 @@ def _cum_day_du(cac_tu):
 
 def dieu_kien_loc(t):
     if t.loai == "DON_VI":
-        return Q(don_vi=t.doi_tuong)
+        return Q(don_vi_id__in=t.doi_tuong.ds_id_loc())
     if t.loai == "HOP":
         return Q(hop=t.doi_tuong)
     ids = t.doi_tuong.ds_id_hau_due() | {t.doi_tuong.pk}

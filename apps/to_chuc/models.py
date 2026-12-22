@@ -13,12 +13,17 @@ def ten_in_mau(ten):
 class DonVi(models.Model):
     """Đơn vị, bộ phận trong chi nhánh (phòng, phòng giao dịch, tổ...).
 
+    Cơ cấu (chi nhánh yêu cầu 22/12/2026): Agribank CN Khánh Hòa là đơn vị chung, dưới có Hội sở và các chi nhánh
+    loại II. Hội sở gồm Ban Giám đốc (cũng là Ban Giám đốc Agribank CN Khánh Hòa) và các phòng nghiệp vụ. Hội sở không
+    phải một chi nhánh riêng: phông, mẫu biểu, phân quyền của Hội sở vẫn đứng tên Agribank CN Khánh Hòa.
+
     Không xóa đơn vị: khi đơn vị giải thể hoặc sáp nhập, đặt con_hieu_luc = False
     để giữ nguyên liên kết với hồ sơ đã nộp (QĐ 424 Đ35: không phân tán phông).
     """
 
     class Loai(models.TextChoices):
         CHI_NHANH = "CHI_NHANH", "Chi nhánh"
+        HOI_SO = "HOI_SO", "Hội sở"
         PHONG = "PHONG", "Phòng"
         PHONG_GIAO_DICH = "PGD", "Phòng giao dịch"
         TO = "TO", "Tổ"
@@ -68,12 +73,27 @@ class DonVi(models.Model):
     def __str__(self):
         return f"{self.ma} - {self.ten}"
 
+    @classmethod
+    def ds_id_loc_theo_id(cls, pk):
+        """Như ds_id_loc, nhận id lấy từ tham số trên đường dẫn; id không có thật thì không khớp hồ sơ nào."""
+        dv = cls.objects.filter(pk=pk).first()
+        return dv.ds_id_loc() if dv else set()
+
     def clean(self):
         super().clean()
         self.ma = (self.ma or "").strip().upper()
         if self.pk and self.don_vi_cha_id:
             if self.don_vi_cha_id == self.pk or self.don_vi_cha_id in self.ds_id_hau_due():
                 raise ValidationError({"don_vi_cha": "Không được chọn chính đơn vị này hoặc đơn vị cấp dưới làm cấp trên."})
+        cha = self.don_vi_cha if self.don_vi_cha_id else None
+        if self.loai == self.Loai.HOI_SO:
+            if cha is None or cha.loai != self.Loai.CHI_NHANH:
+                raise ValidationError({"don_vi_cha": "Hội sở phải trực thuộc một chi nhánh."})
+            if DonVi.objects.filter(loai=self.Loai.HOI_SO, don_vi_cha=cha).exclude(pk=self.pk).exists():
+                raise ValidationError({"loai": f"{cha.ten} đã có Hội sở."})
+        if self.loai == self.Loai.CHI_NHANH and cha is not None and cha.loai != self.Loai.CHI_NHANH:
+            raise ValidationError({"don_vi_cha": "Chi nhánh phải trực thuộc chi nhánh cấp trên, không thuộc Hội sở "
+                                                 "hay phòng."})
 
     def ds_id_hau_due(self):
         """Trả về tập id của mọi đơn vị cấp dưới (không gồm chính nó)."""
@@ -85,6 +105,21 @@ class DonVi(models.Model):
             ket_qua.update(con)
             dang_xet = con
         return ket_qua
+
+    @property
+    def ten_loai(self):
+        """Loại hiển thị ở danh sách đơn vị: chi nhánh trực thuộc chi nhánh khác là chi nhánh loại II."""
+        if self.loai == self.Loai.CHI_NHANH and self.don_vi_cha_id:
+            return "Chi nhánh loại II"
+        return self.get_loai_display()
+
+    def ds_id_loc(self):
+        """Id đơn vị khi lọc, thống kê theo đơn vị này: chọn chi nhánh hoặc Hội sở là lấy mọi đơn vị bên dưới (chọn
+        Agribank CN Khánh Hòa là toàn bộ Hội sở và các chi nhánh loại II); chọn phòng thì chỉ phòng đó. Đây chỉ là
+        bộ lọc: nơi gọi phải tự giới hạn theo phạm vi phân quyền."""
+        if self.loai in (self.Loai.CHI_NHANH, self.Loai.HOI_SO):
+            return self.ds_id_hau_due() | {self.pk}
+        return {self.pk}
 
     def chi_nhanh(self):
         """Chi nhánh chứa đơn vị này (chính nó nếu là chi nhánh); không có thì lấy đơn vị cấp cao nhất."""

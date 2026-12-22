@@ -20,6 +20,7 @@ from apps.nhat_ky import dich_vu as nhat_ky
 from apps.nhat_ky.middleware import lay_ip
 from apps.nhat_ky.models import NhatKyHeThong
 from apps.tai_khoan.phan_quyen import co_quyen, don_vi_trong_pham_vi, tu_choi, yeu_cau_quyen
+from apps.to_chuc.models import DonVi
 
 from . import dich_vu
 from .doc_so import doc_so
@@ -69,7 +70,9 @@ def ten_don_vi_tren_bia(don_vi):
     """M01 ghi chú (1): tên đơn vị hình thành hồ sơ, ghi đầy đủ, kèm tên đơn vị chủ quản cấp trên (nếu có)."""
     ds, dv = [], don_vi
     while dv is not None and len(ds) < 10:
-        ds.append(dv.ten)
+        # Hội sở không có tên riêng trên bìa: phòng của Hội sở ghi thẳng dưới Agribank CN Khánh Hòa như trước.
+        if dv.loai != dv.Loai.HOI_SO or dv is don_vi:
+            ds.append(dv.ten)
         dv = dv.don_vi_cha
     return list(reversed(ds))
 
@@ -94,7 +97,7 @@ def ho_so_dang_lap(request):
     if dv is None:  # lần đầu mở trang: đơn vị của người xem
         dv = str(request.user.don_vi_id) if any(d.pk == request.user.don_vi_id for d in ds_don_vi) else ""
     if dv.isdigit():
-        qs = qs.filter(don_vi_id=int(dv))
+        qs = qs.filter(don_vi_id__in=DonVi.ds_id_loc_theo_id(int(dv)))
     tt = request.GET.get("tinh_trang", "")
     if tt == "dang_lap":
         qs = qs.filter(chung_tu_ket_thuc__isnull=True)
