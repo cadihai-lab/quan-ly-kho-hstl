@@ -19,6 +19,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $DuAn = Split-Path -Parent $PSScriptRoot
+$env:PYTHONUTF8 = "1"; $env:PYTHONIOENCODING = "utf-8"  # Python in tiếng Việt qua ống dẫn không lỗi
 
 function Doc-Env($tep) {
     if (Test-Path $tep) {
