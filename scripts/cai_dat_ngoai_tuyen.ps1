@@ -218,6 +218,8 @@ if ($CaiMoi) {
 # rồi chạy: $ThuMucCaddy\caddy.exe reload --config $ThuMucCaddy\Caddyfile --adapter caddyfile
 {
 	storage file_system $ThuMucCaddy\du_lieu
+	# Chỉ dùng cổng 443 (cổng 80 có thể đang được IIS hoặc phần mềm khác dùng)
+	auto_https disable_redirects
 	log {
 		output file $ThuMucCaddy\nhat_ky\caddy.log
 	}

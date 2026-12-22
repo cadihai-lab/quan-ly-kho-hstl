@@ -76,6 +76,8 @@ def main():
               clear_untrusted_proxy_headers=False, ident="kho-hstl")
         return
 
+    import config.settings  # noqa: F401  nạp .env vào os.environ (SO_TIEN_TRINH, CONG... đặt trong .env)
+
     cong = int(os.environ.get("CONG", "8000"))
     so = int(os.environ.get("SO_TIEN_TRINH", "1"))
     if so > 1:

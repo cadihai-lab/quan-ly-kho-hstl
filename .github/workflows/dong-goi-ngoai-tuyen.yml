@@ -111,7 +111,11 @@ jobs:
           netstat -ano | Select-String ":443 |:8000 |:8001 |:5432 "
           Get-Process python*, caddy* -ErrorAction SilentlyContinue | Format-Table Id, ProcessName, Path
           if (Test-Path C:\caddy\nhat_ky\caddy.log) { Get-Content -Tail 40 C:\caddy\nhat_ky\caddy.log }
-          Get-Content C:\caddy\Caddyfile
+          Get-Content -Encoding UTF8 C:\caddy\Caddyfile
+          Stop-ScheduledTask KhoHSTL-Caddy -ErrorAction SilentlyContinue
+          $p = Start-Process -PassThru -NoNewWindow C:\caddy\caddy.exe -ArgumentList "run --config C:\caddy\Caddyfile --adapter caddyfile" -WorkingDirectory C:\caddy -RedirectStandardError C:\caddy\loi.txt -RedirectStandardOutput C:\caddy\ra.txt
+          Start-Sleep 10; if (-not $p.HasExited) { "Caddy chạy tay vẫn sống"; Stop-Process $p.Id } else { "Caddy chạy tay thoát mã $($p.ExitCode)" }
+          Get-Content C:\caddy\loi.txt -Tail 30
           & curl.exe -vk "https://localhost/tai-khoan/dang-nhap/" 2>&1 | Select-Object -First 30
           & curl.exe -sv "http://127.0.0.1:8000/tai-khoan/dang-nhap/" -H "X-Forwarded-Proto: https" -o NUL 2>&1 | Select-Object -First 15
 
