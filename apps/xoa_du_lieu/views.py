@@ -35,7 +35,7 @@ def quan_tri(request):
             dk |= Q(pk=int(q))
         qs = qs.filter(dk)
     trang = Paginator(qs.order_by("-pk"), 50).get_page(request.GET.get("trang"))
-    dong = [{"o": o, "ten": dich_vu.ten_hien_thi(o), "tt": dich_vu.trang_thai_chu(o), "nhap": lx.nhap(o)}
+    dong = [{"o": o, "ten": dich_vu.ten_hien_thi(o), "tt": dich_vu.trang_thai_chu(o), "nhap": lx.chua_duyet(o)}
             for o in trang]
     return render(request, "xoa_du_lieu/quan_tri.html", {
         "ds_loai": [(k, v.ten) for k, v in LOAI.items()], "loai": ma, "lx": lx, "trang": trang, "dong": dong, "q": q,
@@ -71,7 +71,7 @@ def xac_nhan(request, loai):
         else:
             messages.success(request, f"Đã xóa {n} mục: {lx.ten.lower()}.")
             return redirect(ve)
-    dong = [{"o": o, "ten": dich_vu.ten_hien_thi(o), "tt": dich_vu.trang_thai_chu(o), "nhap": lx.nhap(o),
+    dong = [{"o": o, "ten": dich_vu.ten_hien_thi(o), "tt": dich_vu.trang_thai_chu(o), "nhap": lx.chua_duyet(o),
              "he_qua": lx.he_qua(o), "chan": lx.chan(o)} for o in ds]
     return render(request, "xoa_du_lieu/xac_nhan.html", {
         "lx": lx, "loai": loai, "dong": dong, "ve": ve, "loi": loi, "can_ly_do": any(not d["nhap"] for d in dong),

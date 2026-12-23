@@ -44,14 +44,15 @@ def _yeu_cau(kiem_tra, ly_do):
     return boc
 
 
-xem = _yeu_cau(lambda u: co_quyen(u, QD.LAP) or co_quyen(u, QD.XAC_NHAN), "Thiếu quyền điều chuyển hồ sơ")
+XOA_TAT_CA = "he_thong.xoa_tat_ca"  # quản trị xem để xóa, không lập, không xác nhận
+xem = _yeu_cau(lambda u: any(co_quyen(u, m) for m in (QD.LAP, QD.XAC_NHAN, XOA_TAT_CA)), "Thiếu quyền điều chuyển hồ sơ")
 lap = _yeu_cau(lambda u: co_quyen(u, QD.LAP), "Thiếu quyền lập đợt điều chuyển")
 xac_nhan_q = _yeu_cau(lambda u: co_quyen(u, QD.XAC_NHAN), "Thiếu quyền xác nhận điều chuyển")
 
 
 def dot_trong_pham_vi(user):
     """Đợt điều chuyển có đơn vị (hoặc hộp) nguồn nằm trong phạm vi người dùng; mỗi chi nhánh chỉ thấy đợt của mình."""
-    pv = pham_vi_hop_nhat(user, (QD.LAP, QD.XAC_NHAN))
+    pv = pham_vi_hop_nhat(user, (QD.LAP, QD.XAC_NHAN, XOA_TAT_CA))
     qs = DotDieuChuyen.objects.all()
     if pv is None:
         return qs

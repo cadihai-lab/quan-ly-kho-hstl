@@ -673,7 +673,8 @@ def _nguoi_nhap_kho():
 
 
 def _xem_nhap_kho(user):
-    return co_quyen(user, QH.TIEP_NHAN) or co_quyen(user, QH.NHAP_KHO)
+    # Quản trị xem để xóa, không lập, không xác nhận nhập kho.
+    return any(co_quyen(user, m) for m in (QH.TIEP_NHAN, QH.NHAP_KHO, "he_thong.xoa_tat_ca"))
 
 
 def _yeu_cau_nhap_kho(view):

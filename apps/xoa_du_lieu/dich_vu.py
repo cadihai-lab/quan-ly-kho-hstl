@@ -1,6 +1,7 @@
 """Xóa bản nháp và xóa dữ liệu của quản trị (người dùng yêu cầu 22/12/2026).
 
 - Bản nháp (chưa trình, chưa ai phê duyệt): người có quyền lập loại dữ liệu đó xóa được.
+- Đợt đã dừng, đã hủy, phiếu không được duyệt: xóa như bản nháp (người dùng yêu cầu 23/12/2026).
 - Đã được phê duyệt, ban hành, xác nhận: khóa với mọi người, trừ người có quyền "he_thong.xoa_tat_ca" (mặc định là vai
   trò Quản trị hệ thống), trong phạm vi đơn vị được giao. Phải ghi lý do.
 - Hồ sơ và đợt nộp lưu: đánh dấu đã xóa, không còn trong danh sách, dữ liệu vẫn giữ (như đề xuất xóa hồ sơ trước đây).
@@ -356,12 +357,17 @@ class LoaiXoa:
     he_qua: Callable = lambda o: []
     chan: Callable = lambda o: None
     nhap: Callable = lambda o: False  # còn là bản nháp, chưa ai phê duyệt
-    quyen_nhap: Callable = lambda u, o: False  # người dùng thường xóa được bản nháp này
+    dung: Callable = lambda o: False  # đã dừng, đã hủy hoặc không được duyệt: xóa như bản nháp
+    quyen_nhap: Callable = lambda u, o: False  # người dùng thường xóa được bản nháp (hoặc việc đã dừng) này
     tim: tuple = ()
     lien_quan: tuple = ()
     bo_qua: Q = None  # đã xóa rồi, không liệt kê
     giu_du_lieu: bool = False  # chỉ đánh dấu đã xóa
     nhom: str = "Nghiệp vụ"
+
+    def chua_duyet(self, o):
+        """Chưa được phê duyệt và không còn ai đang xử lý: người lập tự xóa được, không phải ghi lý do."""
+        return self.nhap(o) or self.dung(o)
 
 
 _KHONG = Q(pk__in=[])  # không thuộc riêng đơn vị nào: chỉ quản trị toàn chi nhánh
@@ -391,22 +397,22 @@ LOAI = {
         tim=("nguoi_ban_giao__ho_ten__icontains", "ghi_chu__icontains")),
     "phieu": LoaiXoa(
         "Phiếu yêu cầu, mượn trả", PhieuYeuCau, "phieu_ds", _p_xoa, lambda pv: Q(don_vi_id__in=pv), _p_he_qua, _p_chan,
-        nhap=lambda p: p.sua_duoc, quyen_nhap=_p_quyen, tim=("ho_ten__icontains", "noi_dung__icontains"),
+        nhap=lambda p: p.sua_duoc, dung=lambda p: p.trang_thai in (TP.TU_CHOI, TP.DA_HUY), quyen_nhap=_p_quyen, tim=("ho_ten__icontains", "noi_dung__icontains"),
         lien_quan=("don_vi",)),
     "kiem-ke": LoaiXoa(
         "Đợt kiểm kê", DotKiemKe, "kiem_ke_ds", _kk_xoa, lambda pv: _kho_trong("pham_vi", pv), _kk_he_qua,
-        nhap=lambda d: d.trang_thai == TK.DANG_KIEM,
+        nhap=lambda d: d.trang_thai == TK.DANG_KIEM, dung=lambda d: d.trang_thai == TK.DUNG,
         quyen_nhap=lambda u, d: co_quyen(u, "kiem_ke.thuc_hien") and _trong_pv_view("apps.kiem_ke.views", u, d),
         tim=("ten__icontains",)),
     "dieu-chuyen": LoaiXoa(
         "Đợt điều chuyển", DotDieuChuyen, "dieu_chuyen_ds", _dc_xoa,
         lambda pv: Q(tu_don_vi_id__in=pv) | Q(tu_don_vi__isnull=True, tu_hop__don_vi_id__in=pv), _dc_he_qua,
-        nhap=lambda d: d.trang_thai == TD.NHAP,
+        nhap=lambda d: d.trang_thai == TD.NHAP, dung=lambda d: d.trang_thai == TD.HUY,
         quyen_nhap=lambda u, d: co_quyen(u, "dieu_chuyen.lap") and _trong_pv_view("apps.dieu_chuyen.views", u, d),
         tim=("can_cu__icontains",), lien_quan=("tu_don_vi", "den_don_vi", "tu_hop", "den_hop")),
     "xet-huy": LoaiXoa(
         "Đợt xét hủy", DotXetHuy, "dot_xet_huy_ds", _xh_xoa, lambda pv: Q(chi_nhanh_id__in=pv), _xh_he_qua,
-        nhap=lambda d: d.trang_thai == TX.LAP_DANH_MUC,
+        nhap=lambda d: d.trang_thai == TX.LAP_DANH_MUC, dung=lambda d: d.trang_thai == TX.DUNG,
         quyen_nhap=lambda u, d: co_quyen(u, "xet_huy.lap") and _trong_pv_view("apps.xet_huy.views", u, d),
         tim=("ten__icontains",)),
     "so-ra-vao": LoaiXoa(
@@ -470,7 +476,7 @@ def duoc_xoa(user, lx, o):
     """Người dùng có được xóa đối tượng này không: quản trị trong phạm vi, hoặc người lập khi còn là bản nháp."""
     if not getattr(user, "is_authenticated", False):
         return False
-    return (lx.nhap(o) and lx.quyen_nhap(user, o)) or la_quan_tri(user, lx, o)
+    return (lx.chua_duyet(o) and lx.quyen_nhap(user, o)) or la_quan_tri(user, lx, o)
 
 
 def trang_thai_chu(o):
@@ -516,7 +522,7 @@ def xoa(ma_loai, ids, nguoi_dung, ly_do=""):
         if not duoc_xoa(nguoi_dung, lx, o):
             raise ValidationError(f"{ten}: đã được phê duyệt hoặc ngoài phạm vi của bạn, chỉ quản trị xóa được.")
         nhap = lx.nhap(o)
-        if not nhap and not ly_do:
+        if not lx.chua_duyet(o) and not ly_do:
             raise ValidationError("Ghi lý do xóa.")
         if (loi := lx.chan(o)) is not None:
             raise ValidationError(f"{ten}: {loi}")
