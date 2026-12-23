@@ -1,7 +1,8 @@
 # Xuất toàn bộ dữ liệu trên Render + Supabase để chuyển về máy chủ trong mạng nội bộ (không Internet).
 # Chạy tay: tab Actions > "Xuất dữ liệu về mạng nội bộ" > Run workflow. Xem docs/CHUYEN_VE_MANG_NOI_BO.md.
 #
-# Kết quả là một tệp tải về (artifact) gồm các tệp mà scripts/phuc_hoi.ps1 đọc được:
+# Kết quả là một tệp tải về (artifact): bộ cập nhật mới nhất ở Releases, kèm sẵn thư mục du_lieu. Giải nén, bấm đúp
+# CAI_DAT.bat, gõ NAP. Trong du_lieu có các tệp mà scripts/phuc_hoi.ps1 đọc được:
 #   csdl.dump      CSDL (pg_dump 17, chỉ schema public, không chủ sở hữu, không phân quyền)
 #   csdl.sql       cùng nội dung, dạng văn bản, cho máy có PostgreSQL 16 trở xuống
 #   media.tar.gz   tệp đính kèm, bản quét lấy từ Supabase Storage (thư mục media/ bên trong)
@@ -13,7 +14,8 @@
 #   SUPABASE_S3_ENDPOINT    https://<ref>.storage.supabase.co/storage/v1/s3   (S3_ENDPOINT_URL trên Render)
 #   SUPABASE_S3_KEY_ID      S3_ACCESS_KEY_ID trên Render
 #   SUPABASE_S3_SECRET      S3_SECRET_ACCESS_KEY trên Render
-# Thiếu 3 secret S3: việc này tự kiểm tra trong CSDL; chưa có tệp đính kèm nào thì bỏ qua phần tệp, có thì dừng và báo.
+# Thiếu 3 secret S3: việc này tự kiểm tra trong CSDL; vẫn xuất CSDL, và nếu có
+# tệp đính kèm thì cảnh báo, ghi danh sách tệp còn thiếu vào TEP_DINH_KEM_CHUA_CHUYEN.txt (chuyển bổ sung sau).
 name: Xuất dữ liệu về mạng nội bộ
 
 on:
@@ -27,6 +29,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
+      - uses: actions/checkout@v4
       - name: Cài pg_dump 17
         run: |
           sudo install -d /usr/share/postgresql-common/pgdg
@@ -48,6 +51,19 @@ jobs:
             from pg_tables where schemaname = 'public'" > /tmp/dem.sql
           /usr/lib/postgresql/17/bin/psql "$DATABASE_URL" -At -F ' ' -f /tmp/dem.sql | sort > xuat/dem_dong.txt
           echo "Số bảng: $(wc -l < xuat/dem_dong.txt)"
+          cat xuat/dem_dong.txt
+      - name: Nạp thử vào PostgreSQL 16 (như máy chủ LONGNGUYEN) và đối chiếu số dòng
+        run: |
+          # Cùng cách lọc dòng với scripts/phuc_hoi.ps1, nạp bằng tài khoản không phải quản trị
+          sudo systemctl start postgresql
+          CONG=$(pg_lsclusters -h | awk '$1 == 16 {print $2" "$3}' | head -1 | cut -d' ' -f2)
+          sudo -u postgres psql -p "$CONG" -qc "CREATE ROLE kho_hstl_app LOGIN PASSWORD 'thu'" -c "CREATE DATABASE thu OWNER kho_hstl_app"
+          grep -vE '^SET transaction_timeout|^\\(un)?restrict |^CREATE SCHEMA public;|^COMMENT ON SCHEMA public ' xuat/csdl.sql > /tmp/loc.sql
+          export PGPASSWORD=thu
+          P="/usr/lib/postgresql/16/bin/psql -h 127.0.0.1 -p $CONG -U kho_hstl_app -d thu"
+          $P -q -v ON_ERROR_STOP=1 --single-transaction -f /tmp/loc.sql > /dev/null
+          $P -At -F ' ' -f /tmp/dem.sql | sort > /tmp/dem_thu.txt
+          diff xuat/dem_dong.txt /tmp/dem_thu.txt && echo "Nạp thử vào PostgreSQL 16: ĐẠT, số dòng mọi bảng khớp."
       - name: Tải tệp đính kèm từ Supabase Storage
         env:
           DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
@@ -67,7 +83,14 @@ jobs:
             if [ "$SO_TEP" = "0" ]; then
               echo "Chưa có tệp đính kèm nào và chưa khai báo secret S3: bỏ qua phần tệp."; exit 0
             fi
-            echo "Có $SO_TEP tệp đính kèm nhưng thiếu secret SUPABASE_S3_ENDPOINT / SUPABASE_S3_KEY_ID / SUPABASE_S3_SECRET"; exit 1
+            echo "::warning::Có $SO_TEP tệp đính kèm CHƯA chuyển vì thiếu secret SUPABASE_S3_ENDPOINT / SUPABASE_S3_KEY_ID / SUPABASE_S3_SECRET"
+            /usr/lib/postgresql/17/bin/psql "$DATABASE_URL" -Atc "
+              select string_agg(format('select %L, %I from public.%I where %I ~ ''^(danh_muc|dieu_chuyen|khai_thac|nop_luu|nhap_kho|xet_huy)/''', table_name || '.' || column_name, column_name, table_name, column_name), ' union all ')
+              from information_schema.columns
+              where table_schema = 'public' and data_type in ('character varying', 'text')" > /tmp/ds_tep.sql
+            /usr/lib/postgresql/17/bin/psql "$DATABASE_URL" -At -F ' ' -f /tmp/ds_tep.sql > xuat/TEP_DINH_KEM_CHUA_CHUYEN.txt
+            cut -d' ' -f1 xuat/TEP_DINH_KEM_CHUA_CHUYEN.txt | sort | uniq -c
+            exit 0
           fi
           mkdir -p media
           aws s3 sync "s3://kho-hstl-tep" media --endpoint-url "$S3_ENDPOINT" --only-show-errors
@@ -77,8 +100,21 @@ jobs:
         run: |
           cd xuat && sha256sum csdl.dump csdl.sql $(test -f media.tar.gz && echo media.tar.gz) > SHA256SUMS
           cat SHA256SUMS && ls -la
+      - name: Ghép với bộ cập nhật mới nhất
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern 'KhoHSTL_CapNhat_*.zip' --dir tai
+          mkdir goi && unzip -q tai/KhoHSTL_CapNhat_*.zip -d goi
+          cp scripts/cai_dat_ngoai_tuyen.ps1 goi/CAI_DAT.ps1
+          mv xuat goi/du_lieu
+          cd goi
+          # Tính lại mã băm của CAI_DAT.ps1; các dòng khác giữ nguyên rồi kiểm tra cả gói
+          { tr -d '\r' < SHA256SUMS | grep -v ' CAI_DAT.ps1$'; sha256sum CAI_DAT.ps1; } > /tmp/s && mv /tmp/s SHA256SUMS
+          sha256sum -c --quiet SHA256SUMS && (cd du_lieu && sha256sum -c SHA256SUMS)
+          cat PHIEN_BAN.txt; ls -la . du_lieu
       - uses: actions/upload-artifact@v4
         with:
-          name: xuat-ve-noi-bo-${{ github.run_id }}
-          path: xuat/
+          name: KhoHSTL_NapDuLieuWeb_${{ github.run_number }}
+          path: goi/
           retention-days: 30

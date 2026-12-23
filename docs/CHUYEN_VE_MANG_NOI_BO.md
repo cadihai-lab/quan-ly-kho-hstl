@@ -80,8 +80,8 @@ Máy chủ nên đặt IP tĩnh trước khi cài: tên và IP lúc cài đượ
    Render > kho-hstl > Environment): `SUPABASE_S3_ENDPOINT` (= `S3_ENDPOINT_URL`), `SUPABASE_S3_KEY_ID`
    (= `S3_ACCESS_KEY_ID`), `SUPABASE_S3_SECRET` (= `S3_SECRET_ACCESS_KEY`). `SUPABASE_DATABASE_URL` đã có.
 3. Tab **Actions** > **Xuất dữ liệu về mạng nội bộ** > **Run workflow**. Chạy xong, tải tệp
-   `xuat-ve-noi-bo-...`, giải nén: có `csdl.dump`, `media.tar.gz`, `SHA256SUMS`, `dem_dong.txt`.
-4. Đặt 4 tệp đó vào thư mục `du_lieu` bên trong thư mục bộ cài đã giải nén, rồi cài như mục 3.
+   `KhoHSTL_NapDuLieuWeb_...`, giải nén: trong thư mục `du_lieu` có `csdl.dump`, `media.tar.gz`, `SHA256SUMS`, `dem_dong.txt`.
+4. Chép thư mục `du_lieu` đó vào bên trong thư mục bộ cài đã giải nén, rồi cài như mục 3.
    Máy chủ đã cài sẵn với CSDL trống mà muốn nạp lại dữ liệu: hỏi trước, vì phải đổi tên CSDL cũ.
 5. Đăng nhập thử bằng một tài khoản thật; so số hồ sơ trên Tổng quan với Render (hoặc với `dem_dong.txt`, dòng
    `ho_so_hoso`).
@@ -93,10 +93,12 @@ Máy chủ nên đặt IP tĩnh trước khi cài: tên và IP lúc cài đượ
 Máy đã có `C:\kho-hstl\.env` thì bộ cài chạy ở chế độ CẬP NHẬT và giữ nguyên CSDL đang có. Để lấy dữ liệu mới
 nhất từ Render về máy đó:
 
-1. Báo ngừng nhập liệu trên Render, chạy **Xuất dữ liệu về mạng nội bộ** (mục 4 bước 3), tải và giải nén.
-2. Tải `KhoHSTL_CapNhat_<số>.zip` ở Releases, giải nén. Tạo thư mục `du_lieu` bên trong, chép các tệp vừa xuất
-   (`csdl.dump`, `csdl.sql`, `SHA256SUMS`, có thể có `media.tar.gz`) vào đó.
-3. Bấm đúp `CAI_DAT.bat`. Khi kịch bản hỏi, gõ `NAP` rồi Enter.
+1. Báo ngừng nhập liệu trên Render, chạy **Xuất dữ liệu về mạng nội bộ** (mục 4 bước 3), tải
+   `KhoHSTL_NapDuLieuWeb_<số>.zip` ở cuối trang lần chạy, giải nén. Gói gồm bộ cập nhật mới nhất và sẵn thư mục `du_lieu`.
+2. Nếu có `du_lieu\TEP_DINH_KEM_CHUA_CHUYEN.txt`: các tệp đính kèm trong đó chưa có trong gói (thiếu secret S3,
+   mục 4 bước 2). Dữ liệu vẫn nạp được, tệp chuyển bổ sung sau.
+3. Bấm đúp `CAI_DAT.bat`. Khi kịch bản hỏi, gõ `NAP` rồi Enter. Nếu hỏi mật khẩu `postgres` thì nhập (khi gõ không
+   hiện chữ). Nạp lỗi thì ứng dụng vẫn chạy với CSDL cũ.
 4. Kịch bản sao lưu CSDL đang dùng, cập nhật phần mềm, nạp dữ liệu vào **CSDL mới** tên `kho_hstl_<ngày giờ>`,
    kiểm tra chuỗi nhật ký, rồi đổi `DB_NAME` trong `.env` sang CSDL mới (bản `.env` cũ lưu thành
    `.env.truoc_nap_<ngày giờ>`). **CSDL cũ không bị xóa**: muốn quay lại thì sửa `DB_NAME` về tên cũ và chạy lại tác vụ
