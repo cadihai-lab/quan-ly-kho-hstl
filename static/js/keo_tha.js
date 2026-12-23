@@ -17,6 +17,7 @@
     if (inp.accept) ten.textContent = "Nhận: " + inp.accept.split(",").join(" ");
     function chon() {
       if (!inp.files || !inp.files.length) return;
+      if (window.kiemTraKichThuocTep && !window.kiemTraKichThuocTep(inp)) return;
       vung.classList.add("da-chon");
       ten.textContent = "Đã chọn: " + inp.files[0].name;
       if (inp.hasAttribute("data-tu-gui") && inp.form) {
