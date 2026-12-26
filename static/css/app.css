@@ -450,6 +450,7 @@ a.bd-cot-muc { text-decoration: none; cursor: pointer; } a.bd-cot-muc:hover .bd-
 .bang-ds-hs .o-so, .bang-ds-hs .o-nam, .bang-ds-hs .o-th { white-space: nowrap; }
 .bang-ds-hs .o-dv { min-width: 9rem; max-width: 14rem; }
 .bang-ds-hs .o-tt { min-width: 11rem; }
+.bang-ds-hs .o-xoa { position: relative; z-index: 2; text-align: right; }
 .ds-tieu-de { color: #1E2329; font-weight: 600; text-decoration: none; display: -webkit-box; -webkit-line-clamp: 2;
   -webkit-box-orient: vertical; overflow: hidden; }
 .ds-tieu-de:hover, tr:hover .ds-tieu-de { color: var(--mau-chinh); text-decoration: underline; }
@@ -522,6 +523,7 @@ tr.vb-chon > td { background: #FFF6CC !important; }
   .bang-ds-hs .o-so { grid-area: so; font-size: .82rem; color: var(--chu-phu); align-self: center; }
   .bang-ds-hs .o-so .text-muted { visibility: hidden; }  /* chưa đánh hồ sơ số: không hiện dấu gạch lẻ trên thẻ */
   .bang-ds-hs .o-tt { grid-area: tt; min-width: 0; text-align: right; }
+  .bang-ds-hs .o-xoa { grid-column: 1 / -1; }
   .bang-ds-hs .o-tieu { grid-area: tieu; min-width: 0; }
   .ds-tieu-de { -webkit-line-clamp: 3; }
   .ds-loc { padding: .6rem; }

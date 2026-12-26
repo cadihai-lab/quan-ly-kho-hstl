@@ -330,8 +330,12 @@ Người dùng yêu cầu 22/12/2026, thay cho nguyên tắc "không xóa" ghi �
   mục hồ sơ nháp, hồ sơ đang lập, đợt nộp lưu chưa gửi, đợt nhập kho đang lập, phiếu yêu cầu đang lập hoặc bị trả lại,
   đợt kiểm kê đang kiểm, đợt điều chuyển đang lập, đợt xét hủy đang lập danh mục, dòng sổ M09 chưa duyệt, dòng sổ M11 chờ
   bên nhận xác nhận.
+- **Đã dừng, đã hủy, không được duyệt** (đợt xét hủy, kiểm kê đã dừng; đợt điều chuyển đã hủy; phiếu không duyệt hoặc
+  người lập đã hủy): xóa như bản nháp, không phải ghi lý do.
 - **Đã phê duyệt**: khóa. Chỉ quyền `he_thong.xoa_tat_ca` (vai trò Quản trị hệ thống) xóa được, trong phạm vi đơn vị của
   phân công, phải ghi lý do. Trang **Quản trị hệ thống > Xóa dữ liệu** liệt kê mọi loại, chọn được nhiều dòng.
+- Quản trị hệ thống xem được mọi trang nghiệp vụ (chỉ xem) để có nút Xóa ngay tại từng danh sách và trang chi tiết
+  (`tai_khoan/migrations/0015`). Không lập, không duyệt. Bỏ bớt quyền xem ở trang Vai trò.
 - Trang xác nhận nêu rõ dữ liệu nào mất theo. Hồ sơ và đợt nộp lưu được đánh dấu đã xóa; các loại khác xóa hẳn, nội dung đã
   xóa nằm trong dòng nhật ký "Xóa". Tệp PDF đã tải lên vẫn còn trong thư mục media.
 - Đơn vị, người dùng, vị trí, hộp, phông chỉ xóa được khi không còn dữ liệu gắn với chúng. Phiếu đang có hồ sơ ở ngoài kho

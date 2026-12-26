@@ -178,6 +178,21 @@ class NghiepVuTest(XoaCoSo):
         self.gui(self.qt, "xet-huy", d, "Quyết định sai")
         self.assertEqual(HoSo.objects.get(pk=self.hs[0].pk).trang_thai, "TRONG_KHO")
 
+    def test_da_dung_thi_nguoi_lap_xoa_duoc(self):
+        xh = self.dot()
+        DotXetHuy.objects.filter(pk=xh.pk).update(trang_thai="DUNG", ly_do_dung="Lập nhầm")
+        kiem = DotKiemKe.objects.create(ten="KK", pham_vi=ViTri.objects.filter(loai="KHO").first(),
+                                        nguoi_lap=self.luu_tru, trang_thai="DUNG", ly_do_dung="Lập nhầm")
+        for loai, o, u, ds in (("xet-huy", xh, self.luu_tru, "dot_xet_huy_ds"),
+                               ("kiem-ke", kiem, self.ql_kho, "kiem_ke_ds")):
+            self.client.force_login(u)
+            self.assertContains(self.client.get(reverse(ds)), self.url(loai, o))
+            self.assertNotContains(self.client.get(self.url(loai, o)), "Lý do xóa")
+            self.assertEqual(self.gui(self.nsd, loai, o).status_code, 403)
+            self.assertRedirects(self.gui(u, loai, o), reverse(ds))
+            self.assertFalse(type(o).objects.filter(pk=o.pk).exists())
+        self.assertFalse(NhatKyHeThong.objects.filter(hanh_dong="XOA", mo_ta__contains="bản nháp").exists())
+
     def test_so_ra_vao(self):
         kho = ViTri.objects.filter(loai="KHO").first()
 
@@ -231,6 +246,33 @@ class QuanTriTest(XoaCoSo):
         self.assertFalse(HoSo.objects.filter(pk__in=[h.pk for h in self.hs]).exclude(trang_thai="HUY_NHAP").exists())
         r = self.client.post(reverse("xoa_xac_nhan", args=["phong"]), {"id": [], "ve": "https://xau.example/"})
         self.assertRedirects(r, reverse("phong_ds"), fetch_redirect_response=False)
+
+    def test_quan_tri_co_nut_xoa_o_moi_trang(self):
+        xh = self.dot()
+        DotXetHuy.objects.filter(pk=xh.pk).update(trang_thai="DUNG")
+        dc_dot = DotDieuChuyen.objects.create(tu_don_vi=self.th, den_don_vi=self.kt, nguoi_lap=self.luu_tru,
+                                              trang_thai="CHO_XAC_NHAN")
+        nk = DotNhapKho.objects.create(nguoi_ban_giao=self.luu_tru, nguoi_nhan=self.ql_kho)
+        self.client.force_login(self.qt)
+        hop = Hop.objects.first()
+        for ds, ct, loai, o in (("dot_xet_huy_ds", "dot_xet_huy_chi_tiet", "xet-huy", xh),
+                                ("dieu_chuyen_ds", "dieu_chuyen_chi_tiet", "dieu-chuyen", dc_dot),
+                                ("nhap_kho_ds", "nhap_kho_chi_tiet", "nhap-kho", nk),
+                                ("danh_muc_ds", "danh_muc_chi_tiet", "danh-muc", BangDanhMuc.objects.first()),
+                                ("ho_so_ds", "ho_so_chi_tiet", "ho-so", self.hs[0]),
+                                ("hop_ds", "hop_chi_tiet", "hop", hop),
+                                ("nguoi_dung_ds", "nguoi_dung_chi_tiet", "nguoi-dung", self.nsd)):
+            for trang in (reverse(ds), reverse(ct, args=[o.pk])):
+                self.assertContains(self.client.get(trang), self.url(loai, o), msg_prefix=trang)
+        menu = self.client.get(reverse("trang_chu"))
+        for ds in ("dot_xet_huy_ds", "dieu_chuyen_ds", "nhap_kho_ds", "kiem_ke_ds", "danh_muc_ds", "kho_ds"):
+            self.assertContains(menu, f'href="{reverse(ds)}"')
+        # Chỉ xem: không lập, không xác nhận
+        for ten, args in (("dieu_chuyen_xac_nhan", [dc_dot.pk]), ("dieu_chuyen_gui", [dc_dot.pk])):
+            self.assertEqual(self.client.post(reverse(ten, args=args), {"ket_qua": "dong_y"}).status_code, 403)
+        self.assertEqual(self.client.get(reverse("nhap_kho_them")).status_code, 403)
+        self.client.force_login(self.luu_tru)
+        self.assertNotContains(self.client.get(reverse("ho_so_ds")), self.url("ho-so", self.hs[0]))
 
     def test_quan_tri_phan_cap_chi_xoa_trong_pham_vi(self):
         qt_kt = self.tao("quantrikt", "QUAN_TRI_HE_THONG", self.kt)

@@ -7,7 +7,7 @@
   <li><a class="muc" href="{% url 'ho_so_ds' %}"><svg class="bt"><use href="#bt-ho-so"/></svg><span>Tra cứu hồ sơ</span></a></li>
   {% if 'ho_so.lap_nop_luu' in quyen %}<li><a class="muc" href="{% url 'ho_so_dang_lap' %}" data-cung-nhom="{% url 'ho_so_mo' %}"><svg class="bt"><use href="#bt-them"/></svg><span>Lập hồ sơ</span></a></li>{% endif %}
   <li><a class="muc" href="{% url 'dot_nop_luu_ds' %}"><svg class="bt"><use href="#bt-nop-luu"/></svg><span>Nộp lưu</span></a></li>{% endif %}
-  {% if 'ho_so.tiep_nhan' in quyen or 'kho.nhap_kho' in quyen %}<li><a class="muc" href="{% url 'nhap_kho_ds' %}"><svg class="bt"><use href="#bt-nhap-kho"/></svg><span>Nhập kho</span></a></li>{% endif %}
+  {% if 'ho_so.tiep_nhan' in quyen or 'kho.nhap_kho' in quyen or 'he_thong.xoa_tat_ca' in quyen %}<li><a class="muc" href="{% url 'nhap_kho_ds' %}"><svg class="bt"><use href="#bt-nhap-kho"/></svg><span>Nhập kho</span></a></li>{% endif %}
   {% if 'danh_muc.xem' in quyen %}<li><a class="muc" href="{% url 'danh_muc_ds' %}"><svg class="bt"><use href="#bt-danh-muc"/></svg><span>Danh mục hồ sơ</span></a></li>{% endif %}
   {% endif %}
   {% if 'kho.xem' in quyen %}
@@ -21,10 +21,10 @@
   <li class="nhom">Khai thác</li>
   <li><a class="muc" href="{% url 'phieu_ds' %}"><svg class="bt"><use href="#bt-khai-thac"/></svg><span>Phiếu yêu cầu, mượn trả</span></a></li>
   {% endif %}
-  {% if 'kiem_ke.thuc_hien' in quyen or 'kiem_ke.xem' in quyen or 'dieu_chuyen.lap' in quyen or 'dieu_chuyen.xac_nhan' in quyen or 'xet_huy.lap' in quyen or 'xet_huy.thuc_hien' in quyen or 'xet_huy.xem' in quyen or trong_hoi_dong_xet_huy %}
+  {% if 'kiem_ke.thuc_hien' in quyen or 'kiem_ke.xem' in quyen or 'dieu_chuyen.lap' in quyen or 'dieu_chuyen.xac_nhan' in quyen or 'he_thong.xoa_tat_ca' in quyen or 'xet_huy.lap' in quyen or 'xet_huy.thuc_hien' in quyen or 'xet_huy.xem' in quyen or trong_hoi_dong_xet_huy %}
   <li class="nhom">Nghiệp vụ kho</li>
   {% if 'kiem_ke.thuc_hien' in quyen or 'kiem_ke.xem' in quyen %}<li><a class="muc" href="{% url 'kiem_ke_ds' %}"><svg class="bt"><use href="#bt-kiem-ke"/></svg><span>Kiểm kê</span></a></li>{% endif %}
-  {% if 'dieu_chuyen.lap' in quyen or 'dieu_chuyen.xac_nhan' in quyen %}<li><a class="muc" href="{% url 'dieu_chuyen_ds' %}"><svg class="bt"><use href="#bt-dieu-chuyen"/></svg><span>Điều chuyển</span></a></li>{% endif %}
+  {% if 'dieu_chuyen.lap' in quyen or 'dieu_chuyen.xac_nhan' in quyen or 'he_thong.xoa_tat_ca' in quyen %}<li><a class="muc" href="{% url 'dieu_chuyen_ds' %}"><svg class="bt"><use href="#bt-dieu-chuyen"/></svg><span>Điều chuyển</span></a></li>{% endif %}
   {% if 'xet_huy.lap' in quyen or 'xet_huy.thuc_hien' in quyen or 'xet_huy.xem' in quyen %}<li><a class="muc" href="{% url 'dot_xet_huy_ds' %}"><svg class="bt"><use href="#bt-xet-huy"/></svg><span>Xét hủy</span></a></li>{% endif %}
   {% if trong_hoi_dong_xet_huy %}<li><a class="muc" href="{% url 'hoi_dong_xet_huy_ds' %}"><svg class="bt"><use href="#bt-xet-huy"/></svg><span>Hội đồng xét hủy</span></a></li>{% endif %}
   {% endif %}

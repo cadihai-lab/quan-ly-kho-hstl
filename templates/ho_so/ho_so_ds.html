@@ -53,7 +53,7 @@
 </div>
 {% if trang.paginator.count %}
 <div class="table-responsive bang-ds-hs-khung"><table class="table table-hover bg-white bang-ds-hs">
-<thead><tr>{% if sua_thoi_han %}<th class="o-chon"><input class="form-check-input" type="checkbox" id="chon-ca-trang" aria-label="Chọn cả trang"></th>{% endif %}<th>Hồ sơ số</th><th>Tiêu đề, mã hồ sơ</th><th>Đơn vị</th><th>Năm kết thúc</th><th>Thời hạn</th><th>Trạng thái, nơi đặt</th></tr></thead><tbody>
+<thead><tr>{% if sua_thoi_han %}<th class="o-chon"><input class="form-check-input" type="checkbox" id="chon-ca-trang" aria-label="Chọn cả trang"></th>{% endif %}<th>Hồ sơ số</th><th>Tiêu đề, mã hồ sơ</th><th>Đơn vị</th><th>Năm kết thúc</th><th>Thời hạn</th><th>Trạng thái, nơi đặt</th>{% if 'he_thong.xoa_tat_ca' in quyen %}<th></th>{% endif %}</tr></thead><tbody>
 {% for h in trang %}<tr>{% if sua_thoi_han %}<td class="o-chon"><input class="form-check-input" type="checkbox" name="id" value="{{ h.pk }}" form="form-lo" aria-labelledby="hs-{{ h.pk }}"></td>{% endif %}
 <td class="o-so">{% if h.ho_so_so %}{{ h.phong.so }}/{{ h.ho_so_so }}{% else %}<span class="text-muted" title="Chưa đánh hồ sơ số">–</span>{% endif %}</td>
 <td class="o-tieu">
@@ -66,7 +66,7 @@
 <td class="o-dv">{{ h.don_vi.ten }}</td>
 <td class="o-nam">{{ h.nam_ket_thuc|default:"–" }}</td>
 <td class="o-th">{% if h.thoi_han_hien_thi %}{{ h.thoi_han_hien_thi }}{% else %}<span class="text-muted">Chưa có</span>{% endif %}</td>
-<td class="o-tt"><span class="nhan-tt {{ h.trang_thai|lop_trang_thai }}" title="{{ h.get_trang_thai_display }}">{{ h.trang_thai|nhan_ngan_ho_so }}</span>{% if h.noi_dat %}<div class="ds-noi-dat d-none d-md-block">{% include "ho_so/_noi_dat.html" %}</div>{% endif %}</td></tr>
+<td class="o-tt"><span class="nhan-tt {{ h.trang_thai|lop_trang_thai }}" title="{{ h.get_trang_thai_display }}">{{ h.trang_thai|nhan_ngan_ho_so }}</span>{% if h.noi_dat %}<div class="ds-noi-dat d-none d-md-block">{% include "ho_so/_noi_dat.html" %}</div>{% endif %}</td>{% if 'he_thong.xoa_tat_ca' in quyen %}<td class="o-xoa">{% nut_xoa h request.get_full_path %}</td>{% endif %}</tr>
 {% endfor %}
 </tbody></table></div>
 {% else %}

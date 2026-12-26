@@ -339,6 +339,8 @@ HUONG_DAN = [
              "noi": "Xem và chỉnh quyền của từng vai trò. Kiểm soát, phê duyệt, duyệt xóa hồ sơ là các quyền riêng."},
             {"tieu_de": "Nhật ký hệ thống", "trang": "nhat_ky_ds", "menu": "nhat_ky_ds",
              "noi": "Xem và kiểm tra toàn vẹn nhật ký. Người dùng thường không sửa được nhật ký."},
+            {"tieu_de": "Xóa dữ liệu", "trang": "xoa_quan_tri", "menu": "xoa_quan_tri",
+             "noi": "Nút Xóa có ở mọi danh sách và trang chi tiết. Trang này xóa nhiều dòng một lần. Dữ liệu đã phê duyệt phải ghi lý do."},
         ],
     },
 ]

@@ -12,7 +12,7 @@
   {% elif d.he_qua %}<ul class="small mb-0 ps-3">{% for h in d.he_qua %}<li>{{ h }}</li>{% endfor %}</ul>{% endif %}
 </div></div>{% endfor %}
 {% if not bi_chan %}
-{% if can_ly_do %}<label class="form-label mt-2" for="ly-do">Lý do xóa (bắt buộc vì không còn là bản nháp)</label>
+{% if can_ly_do %}<label class="form-label mt-2" for="ly-do">Lý do xóa (bắt buộc vì đã được phê duyệt hoặc đang xử lý)</label>
 <textarea class="form-control mb-2" id="ly-do" name="ly_do" rows="2" maxlength="500" required>{{ ly_do }}</textarea>{% endif %}
 <p class="small text-muted">{% if lx.giu_du_lieu %}Dữ liệu được đánh dấu đã xóa, không còn hiện trong danh sách.{% else %}Dữ liệu bị xóa hẳn, không có nút khôi phục.{% endif %} Nhật ký hệ thống ghi lại người xóa, thời gian và nội dung đã xóa.</p>
 <button class="btn btn-danger">Xóa{% if dong|length > 1 %} {{ dong|length }} mục{% endif %}</button>{% endif %}
