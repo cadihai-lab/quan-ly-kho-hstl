@@ -244,15 +244,15 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = TEP_TAI_LEN_TOI_DA_MB * 1024 * 1024
 # Trang xác nhận nhập kho có một ô nơi đặt cho mỗi hồ sơ; mặc định Django chỉ nhận 1000 ô nên đợt lớn bị lỗi 400.
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 20000
 
-# Tra cứu hồ sơ và lập phiếu yêu cầu không cần tài khoản (chi nhánh xác nhận 04/12/2026): chỉ mở cho máy trong
-# mạng nội bộ. MANG_NOI_BO: các dải địa chỉ, cách nhau dấu phẩy. Waitress lấy IP thật của máy khách từ Caddy.
+# Lập phiếu yêu cầu, lập hồ sơ không cần tài khoản: chỉ mở cho máy trong mạng nội bộ. Tra cứu hồ sơ phải đăng nhập
+# (chi nhánh yêu cầu 29/12/2026). MANG_NOI_BO: các dải địa chỉ, cách nhau dấu phẩy. Waitress lấy IP thật của máy khách từ Caddy.
 MANG_NOI_BO = [m.strip() for m in env(
     "MANG_NOI_BO", "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,127.0.0.0/8,::1/128").split(",") if m.strip()]
 # Số phiếu tối đa một máy được lập không đăng nhập trong 60 phút.
 PHIEU_KHONG_DANG_NHAP_MOI_GIO = int(env("PHIEU_KHONG_DANG_NHAP_MOI_GIO", "3"))
 # Số hồ sơ tối đa một máy được mở không đăng nhập trong 60 phút (phòng lập hồ sơ, M01–M03).
 LAP_HO_SO_KHONG_DANG_NHAP_MOI_GIO = int(env("LAP_HO_SO_KHONG_DANG_NHAP_MOI_GIO", "20"))
-# Số kết quả tối đa mỗi lần tra cứu không đăng nhập.
+# Số kết quả tối đa mỗi lần tra cứu toàn chi nhánh.
 TRA_CUU_CONG_KHAI_TOI_DA = int(env("TRA_CUU_CONG_KHAI_TOI_DA", "100"))
 
 # Trợ lý lưu trữ: thư mục mô hình nhận giọng nói tiếng Việt Vosk (chạy offline trên máy chủ).

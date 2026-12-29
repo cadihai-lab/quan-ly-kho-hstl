@@ -295,15 +295,12 @@ HUONG_DAN = [
     {
         "ma": "khai_thac",
         "ten": "Người cần tra cứu, mượn tài liệu",
-        "mo_ta": "Tra cứu hồ sơ và lập phiếu yêu cầu khai thác (không cần tài khoản trong mạng nội bộ).",
+        "mo_ta": "Lập phiếu yêu cầu khai thác (không cần tài khoản trong mạng nội bộ). Tra cứu hồ sơ phải đăng nhập.",
         "vai_tro": ["NGUOI_SU_DUNG"],
         "dang_nhap": False,
         "buoc": [
-            {"tieu_de": "Tra cứu hồ sơ", "trang": "tra_cuu_cong_khai", "chon": "form, input", "chu": None,
-             "noi": "Gõ tiêu đề, mã hoặc năm của hồ sơ. Người chưa đăng nhập chỉ xem mã, tiêu đề, năm, đơn vị và thời hạn."},
-            {"tieu_de": "Mở form lập phiếu", "trang": "tra_cuu_cong_khai", "chon": "a", "chu": "lập phiếu",
-             "noi": "Bấm chữ \"lập phiếu\" ở dòng hướng dẫn phía trên để tự ghi tài liệu cần dùng. Hoặc chọn hồ sơ trong "
-                    "danh sách rồi bấm \"Lập phiếu yêu cầu\"."},
+            {"tieu_de": "Mở form lập phiếu", "trang": "lap_phieu_cong_khai", "chon": "form", "chu": None,
+             "noi": "Tự ghi tài liệu cần dùng vào phiếu. Muốn tra cứu hồ sơ trước thì phải đăng nhập bằng tài khoản được cấp."},
             _o("lap_phieu_cong_khai", None, "ho_ten", "Ô: Họ và tên người sử dụng tài liệu", "Gõ họ và tên của bạn."),
             _o("lap_phieu_cong_khai", None, "chuc_vu", "Ô: Chức vụ", "Gõ chức vụ của bạn. Ô này bắt buộc."),
             _o("lap_phieu_cong_khai", None, "don_vi", "Ô: Đơn vị", "Chọn đơn vị công tác của bạn trong danh sách."),
@@ -321,7 +318,7 @@ HUONG_DAN = [
                ["Ô \"Số, ngày Văn bản/Tờ trình\" ngay phía trên: ghi số và ngày văn bản đề nghị."]),
             _nut("lap_phieu_cong_khai", None, "Bấm Gửi phiếu",
                  "Bấm \"Gửi phiếu\". Lưu trữ kiểm tra, lãnh đạo duyệt. Ô báo đỏ thì sửa rồi gửi lại.", "Gửi phiếu"),
-            {"tieu_de": "Theo dõi và trả tài liệu", "trang": "tra_cuu_cong_khai", "chon": "body", "chu": None,
+            {"tieu_de": "Theo dõi và trả tài liệu", "trang": "lap_phieu_cong_khai", "chon": "body", "chu": None,
              "noi": "Sau khi được duyệt, đến nhận tại lưu trữ. Trả đúng hạn và nhờ người quản lý kho nhận lại."},
         ],
     },

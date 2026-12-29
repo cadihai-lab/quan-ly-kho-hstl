@@ -73,7 +73,7 @@ def quay_lai(request):
         return {}
     cha, nhan = _trang_cha(ten)
     user = getattr(request, "user", None)
-    if cha == "trang_chu" and not (user and user.is_authenticated):
+    if cha in ("trang_chu", "tra_cuu_cong_khai") and not (user and user.is_authenticated):
         return {}
     try:
         url = reverse(cha)

@@ -183,24 +183,16 @@ def _lap_ho_so_cong_khai():
 
 THUC_HANH["cong_khai_lap_ho_so"] = _lap_ho_so_cong_khai()
 THUC_HANH["cong_khai_phieu"] = {
-    "ten": "Tra cứu và lập phiếu yêu cầu khai thác",
+    "ten": "Lập phiếu yêu cầu khai thác",
     "buoc": [
-        {"man": "Tra cứu hồ sơ", "tieu_de": "Tìm hồ sơ cần dùng",
-         "noi": "Gõ từ khóa (ít nhất 2 ký tự), có thể thêm năm kết thúc, rồi bấm \"Tìm\". Người chưa đăng nhập chỉ thấy mã, tiêu đề, năm, đơn vị, thời hạn.",
-         "truong": [{"ten": "q", "nhan": "Từ khóa", "kieu": "chu", "mau": "Tiêu đề hoặc mã hồ sơ"}],
-         "nut": [{"nhan": "Tìm", "dung": True}]},
-        {"man": "Tra cứu hồ sơ › Kết quả", "tieu_de": "Chọn hồ sơ rồi lập phiếu",
-         "noi": "Đánh dấu hồ sơ cần dùng, rồi bấm \"Lập phiếu yêu cầu cho hồ sơ đã chọn\".",
-         "bang": {"cot": ["Mã", "Tiêu đề", "Năm"], "dong": [["(mã giả)", "Hồ sơ mẫu A", "2024"], ["(mã giả)", "Hồ sơ mẫu B", "2025"]]},
-         "truong": [{"ten": "chon_hs", "nhan": "Hồ sơ cần dùng", "kieu": "chon", "tuy_chon": ["Hồ sơ mẫu A", "Hồ sơ mẫu B"]}],
-         "nut": [{"nhan": "Lập phiếu yêu cầu cho hồ sơ đã chọn", "dung": True}]},
         {"man": "Lập phiếu yêu cầu sử dụng tài liệu", "tieu_de": "Tự khai thông tin rồi gửi phiếu",
-         "noi": "Tự ghi họ tên, đơn vị, số điện thoại. Phiếu gửi người quản lý kho kiểm tra, Lãnh đạo lưu trữ duyệt. Khi nhận tài liệu, người quản lý kho đối chiếu người dùng và bạn ký biên bản giao nhận.",
+         "noi": "Tự ghi họ tên, đơn vị, số điện thoại và tài liệu cần dùng. Phiếu gửi người quản lý kho kiểm tra, Lãnh đạo lưu trữ duyệt. Khi nhận tài liệu, người quản lý kho đối chiếu người dùng và bạn ký biên bản giao nhận.",
          "truong": [{"ten": "ho_ten", "nhan": "Họ tên", "kieu": "chu", "mau": "Họ tên của bạn"},
                     {"ten": "don_vi", "nhan": "Đơn vị, phòng", "kieu": "chu", "mau": "Phòng bạn đang công tác"},
                     {"ten": "sdt", "nhan": "Số điện thoại", "kieu": "so", "mau": "Chỉ gõ chữ số"},
+                    {"ten": "noi_dung", "nhan": "Hồ sơ, tài liệu yêu cầu", "kieu": "chu", "mau": "Tên, năm của tài liệu cần dùng"},
                     {"ten": "muc_dich", "nhan": "Mục đích sử dụng", "kieu": "chu", "mau": "Ví dụ: đối chiếu số liệu"}],
-         "nut": [{"nhan": "Quay lại tra cứu", "sai": "Quay lại sẽ bỏ phiếu đang ghi. Điền đủ rồi bấm \"Gửi phiếu\"."},
+         "nut": [{"nhan": "Về trang chung", "sai": "Quay lại sẽ bỏ phiếu đang ghi. Điền đủ rồi bấm \"Gửi phiếu\"."},
                  {"nhan": "Gửi phiếu", "dung": True}]},
     ],
 }

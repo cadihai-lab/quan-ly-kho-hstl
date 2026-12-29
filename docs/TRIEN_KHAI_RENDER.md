@@ -24,7 +24,7 @@
   - Không có sao lưu tự động.
 - **Nhận giọng nói của trợ lý:** tắt, vì không có mô hình Vosk trên máy 512 MB. Nút micro tự ẩn, các phần khác của
   trợ lý vẫn chạy.
-- **Trang không cần tài khoản (`/`, `/tra-cuu/`, `/lap-ho-so/`):** mở cho mọi địa chỉ (`MANG_NOI_BO=0.0.0.0/0,::/0`), chi nhánh quyết định 07/12/2026. Ai có đường dẫn cũng tra cứu (chỉ mã, tiêu đề, năm, đơn vị, thời hạn) và gửi phiếu được. Muốn thu hẹp lại chỉ mạng chi nhánh thì làm theo mục 6.
+- **Trang không cần tài khoản (`/`, `/tra-cuu/lap-phieu/`, `/lap-ho-so/`):** mở cho mọi địa chỉ (`MANG_NOI_BO=0.0.0.0/0,::/0`), chi nhánh quyết định 07/12/2026. Ai có đường dẫn cũng gửi phiếu được; tra cứu hồ sơ phải đăng nhập (29/12/2026). Muốn thu hẹp lại chỉ mạng chi nhánh thì làm theo mục 6.
 
 ## 1. Supabase
 

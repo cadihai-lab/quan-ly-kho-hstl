@@ -113,7 +113,7 @@ Gunicorn không chạy trên Windows, vì vậy dùng Waitress thay thế. Ứng
 Nhật ký hệ thống ghi đúng địa chỉ IP của người dùng: Waitress chỉ tin tiêu đề `X-Forwarded-For` do Caddy
 gửi từ chính máy chủ.
 
-Trang tra cứu và lập phiếu không cần đăng nhập (`/tra-cuu/`) chỉ mở cho địa chỉ trong `MANG_NOI_BO` (tệp `.env`,
+Trang lập phiếu không cần đăng nhập (`/tra-cuu/lap-phieu/`) chỉ mở cho địa chỉ trong `MANG_NOI_BO` (tệp `.env`,
 mặc định mọi dải địa chỉ riêng). Nếu mở cổng cho điện thoại từ ngoài vào qua bộ định tuyến, kiểm tra trong nhật ký
 rằng truy cập từ ngoài hiện địa chỉ công cộng (không phải địa chỉ của bộ định tuyến); nếu không, thu hẹp
 `MANG_NOI_BO` về đúng dải mạng nội bộ, ví dụ `MANG_NOI_BO=192.168.1.0/24`, rồi khởi động lại ứng dụng.

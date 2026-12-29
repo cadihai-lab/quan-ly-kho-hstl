@@ -116,7 +116,7 @@ Laptop chip ARM chạy được (Python x64 chạy giả lập) nhưng chậm h�
   (thay `tls internal` bằng `tls <tệp .crt> <tệp .key>`).
 - Chi nhánh loại II ở địa điểm khác chỉ truy cập được nếu mạng nội bộ nối tới máy chủ (CNTT kiểm tra định tuyến
   và tường lửa cổng 443).
-- Người không có tài khoản vẫn tra cứu và lập phiếu tại `/tra-cuu/` từ địa chỉ trong `MANG_NOI_BO`.
+- Người không có tài khoản lập phiếu tại `/tra-cuu/lap-phieu/` từ địa chỉ trong `MANG_NOI_BO`; tra cứu hồ sơ phải đăng nhập.
 
 ## 6. Cập nhật phần mềm về sau
 

@@ -3,10 +3,8 @@
 {% block content %}
 {% include "khai_thac/_dau_cong_khai.html" %}
 <h1 class="h4">Hồ sơ lưu trữ: những việc không cần tài khoản</h1>
-<p class="small text-muted">Chỉ dùng trong mạng nội bộ chi nhánh. Người có tài khoản đăng nhập để làm các việc theo phân quyền.</p>
+<p class="small text-muted">Chỉ dùng trong mạng nội bộ chi nhánh. Tra cứu hồ sơ và các việc theo phân quyền phải đăng nhập bằng tài khoản được cấp.</p>
 <div class="row g-3 mb-3">
-  <div class="col-sm-6 col-lg-4"><a class="the-viec card h-100 text-decoration-none" href="{% url 'tra_cuu_cong_khai' %}"><div class="card-body">
-    <div class="h6 mb-1">Tra cứu hồ sơ</div><div class="small text-muted">Tìm theo tiêu đề, mã, năm. Chọn hồ sơ cần dùng để lập phiếu.</div></div></a></div>
   <div class="col-sm-6 col-lg-4"><a class="the-viec card h-100 text-decoration-none" href="{% url 'lap_phieu_cong_khai' %}"><div class="card-body">
     <div class="h6 mb-1">Lập phiếu yêu cầu khai thác</div><div class="small text-muted">Đề nghị xem, mượn tài liệu. Lưu trữ kiểm tra, lãnh đạo duyệt, giao nhận ký biên bản.</div></div></a></div>
   <div class="col-sm-6 col-lg-4"><a class="the-viec card h-100 text-decoration-none" href="{% url 'mo_cong_khai' %}"><div class="card-body">
@@ -15,7 +13,7 @@
 <section class="mb-3" id="tap-thu">
   <div class="th-dai" role="note"><strong>TẬP LÀM THỬ NGAY TẠI ĐÂY.</strong> Màn hình giả, bạn gõ và bấm thật nhưng hệ thống không lưu gì, tải lại trang là mất hết.</div>
   <div class="d-flex gap-2 flex-wrap mb-2" role="group" aria-label="Chọn việc muốn tập">
-    <button type="button" class="btn btn-outline-primary" data-th-chon="cong_khai_phieu">Tập: tra cứu và lập phiếu yêu cầu</button>
+    <button type="button" class="btn btn-outline-primary" data-th-chon="cong_khai_phieu">Tập: lập phiếu yêu cầu</button>
     <button type="button" class="btn btn-outline-primary" data-th-chon="cong_khai_lap_ho_so">Tập: lập hồ sơ (M01–M03)</button>
   </div>
   <div id="th-hop" hidden>{% include "_thuc_hanh_khung.html" %}</div>

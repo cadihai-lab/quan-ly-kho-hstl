@@ -3,7 +3,7 @@
 {% block content %}
 {% include "khai_thac/_dau_cong_khai.html" %}
 <h1 class="h5">Tra cứu hồ sơ lưu trữ</h1>
-<p class="small text-muted">Không cần tài khoản, chỉ dùng trong mạng nội bộ chi nhánh. Chọn hồ sơ cần dùng rồi bấm "Lập phiếu yêu cầu", hoặc <a href="{% url 'lap_phieu_cong_khai' %}">lập phiếu</a> và tự ghi tài liệu cần dùng.</p>
+<p class="small text-muted">Tìm trong hồ sơ của toàn chi nhánh, chỉ dùng trong mạng nội bộ. Chọn hồ sơ cần dùng rồi bấm "Lập phiếu yêu cầu", hoặc <a href="{% url 'lap_phieu_cong_khai' %}">lập phiếu</a> và tự ghi tài liệu cần dùng.</p>
 <form method="get" class="row g-2 mb-3">
   <div class="col-12 col-md-7"><input class="form-control" name="q" value="{{ q }}" placeholder="Từ khóa: tiêu đề, mã hồ sơ… (ít nhất 2 ký tự)" aria-label="Từ khóa" autofocus></div>
   <div class="col-6 col-md-2"><input class="form-control" name="nam" value="{{ nam }}" inputmode="numeric" placeholder="Năm kết thúc" aria-label="Năm kết thúc"></div>
