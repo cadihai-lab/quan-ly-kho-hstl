@@ -1,0 +1,5 @@
+{% extends "khung.html" %}{% block nut_tren %}{% endblock %}
+{% block than %}<form method="post" class="the hep">{% csrf_token %}<h1>Quản lý đợt kiểm kê</h1>
+{% if loi %}<p class="tb error" role="alert">{{ loi }}</p>{% endif %}
+<label for="mk">Mật khẩu quản lý</label><input id="mk" type="password" name="mat_khau" autocomplete="current-password" required autofocus>
+<button class="nut chinh">Đăng nhập</button><p class="phu">Người đi kiểm kê không cần mật khẩu này: <a href="/">vào trang kiểm kê</a> bằng mã đợt.</p></form>{% endblock %}

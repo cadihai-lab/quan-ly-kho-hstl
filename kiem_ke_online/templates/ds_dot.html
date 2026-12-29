@@ -1,0 +1,9 @@
+{% extends "khung.html" %}
+{% block than %}<form method="post" enctype="multipart/form-data" class="the">{% csrf_token %}<h1>Mở đợt kiểm kê mới</h1>
+<p class="phu">Lấy tệp dữ liệu trên máy chủ kho (bấm đúp LAY_DU_LIEU_KHO.bat), rồi chọn tệp của kho cần kiểm ở đây.</p>
+<label for="ten">Tên đợt</label><input id="ten" name="ten" maxlength="255" placeholder="Ví dụ: Kiểm kê kho Vĩnh Hiệp cuối năm 2026" required>
+<label for="tep">Tệp dữ liệu kho (.json)</label><input id="tep" type="file" name="tep" accept=".json,application/json" required>
+<button class="nut chinh">Tải lên và mở đợt</button></form>
+<section class="the"><h2>Các đợt trên Internet</h2>
+{% for d in ds %}<a class="dong-dot" href="{% url 'dot' d.pk %}"><b>{{ d.ten }}</b><span class="phu">Mã {{ d.ma }} · tải lên {{ d.tao_luc|date:"d/m/Y H:i" }} · {% if d.dang_mo %}đang mở{% else %}đã đóng{% endif %}</span></a>
+{% empty %}<p class="phu">Chưa có đợt nào.</p>{% endfor %}</section>{% endblock %}

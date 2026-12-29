@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Ứng dụng web riêng để nhiều điện thoại quét QR kiểm kê, trao đổi tệp với phần mềm kho.
+**Goal:** Ứng dụng web riêng để nhiều điện thoại quét QR kiểm kê, dữ liệu lấy từ phần mềm kho bằng tệp.
 
-**Architecture:** Phần mềm kho xuất tệp JSON của đợt và nạp tệp kết quả. `kiem_ke_online/` là một dự án Django nhỏ lưu gói JSON
+**Architecture:** Một kịch bản chỉ đọc lấy dữ liệu kho ra tệp JSON; phần mềm kho không bị sửa. `kiem_ke_online/` là một dự án Django nhỏ lưu gói JSON
 và nhật ký thao tác (SuKien) có số thứ tự trong đợt; trạng thái luôn tính lại từ chuỗi thao tác, bằng cùng một quy tắc ở Python và JS.
 
 **Tech Stack:** Django 5.2.8, PostgreSQL, WhiteNoise, Waitress, segno, JS thuần, IndexedDB, service worker, jsQR có sẵn.
@@ -14,26 +14,23 @@ và nhật ký thao tác (SuKien) có số thứ tự trong đợt; trạng thá
 ## Global Constraints
 - Giao diện tiếng Việt, màu #AE1C3F / #FFDD00; không tải gì từ Internet ngoài chính trang đó.
 - Dữ liệu thử tự đặt, không dùng dữ liệu khách hàng.
-- Tệp đợt: `{"dinh_dang":"kho-hstl/dot-kiem-ke","phien_ban":1,"dot":{id,ten,loai,pham_vi,ngay_tao},"hop":[{id,ma,vi_tri,de_roi,ho_so:[{id,ma,tieu_de,so,don_vi,thoi_gian,thoi_han,so_to,dang_muon}]}]}`
-- Tệp kết quả: `{"dinh_dang":"kho-hstl/ket-qua-kiem-ke","phien_ban":1,"dot":{id,ngay_tao},"hop":[{id,xong,khong_tim_thay,sai_vi_tri,tinh_trang,nguoi,luc,ho_so:[{id,kq,ghi_chu}],thua:[{ma,mo_ta,ghi_chu}]}]}`
+- Tệp dữ liệu: `{"dinh_dang":"kiem-ke/du-lieu-kho","phien_ban":1,"kho":{ma,ten,lay_luc},"hop":[{id,ma,vi_tri,de_roi,ho_so:[{id,ma,tieu_de,so,don_vi,thoi_gian,thoi_han,so_to,dang_muon}]}]}`
+- Kết quả: Excel, trang "Tổng hợp", "Chênh lệch", "Chi tiết", "Hộp, tầng kệ".
 - Thao tác: `{id: uuid, luc: ms, loai: "HS"|"HOP"|"THUA"|"XOA_THUA", khoa, d}`; HS khoa=id dòng, d={kq,ghi_chu}; HOP khoa=id hộp,
   d={xong,khong_tim_thay,sai_vi_tri,tinh_trang}; THUA khoa=uuid, d={hop,ma,mo_ta,ghi_chu}; XOA_THUA khoa=uuid của THUA, d={}.
 - Quy tắc gộp: cùng (loai nhóm, khoa) lấy (luc, id) lớn nhất; THUA và XOA_THUA cùng nhóm.
 
 ## Review Focus
-1. Tệp kết quả của đợt khác, hoặc của CSDL khác trùng số đợt: phải từ chối. (Task 1)
+1. Tiêu đề bắt đầu bằng "=" trong Excel kết quả: hiện là chữ, không thành công thức. (Task 2)
 2. Gửi lại cùng thao tác khi mất phản hồi: không nhân đôi. (Task 2)
 3. Hai máy ghi cùng lúc: máy khác không bỏ sót thao tác nào khi hỏi "có gì mới từ số N". (Task 2)
 4. Tiêu đề hồ sơ chứa ký tự HTML: hiện nguyên văn, không chạy. (Task 3)
 5. Đóng đợt khi điện thoại còn thao tác chưa gửi: báo rõ số thao tác chưa gửi, không lặng lẽ xóa. (Task 3)
 
-### Task 1: Phần mềm kho xuất và nạp tệp
-**Files:** Create `apps/kiem_ke/dien_thoai.py`, `apps/kiem_ke/migrations/0004_nguoi_kiem_dien_thoai.py`, `tests/test_kiem_ke_dien_thoai.py`;
-Modify `apps/kiem_ke/{models,views,urls}.py`, `templates/kiem_ke/dot_chi_tiet.html`.
-**Produces:** `xuat_goi(dot) -> dict`; `nap_ket_qua(dot, nguoi_dung, du_lieu: dict) -> dict` (khóa `da_nap`, `chua_xong`, `bo_qua`: danh sách mã; `thua`: số);
-`HopKiemKe.nguoi_kiem_dien_thoai`; URL `kiem_ke_xuat_dien_thoai` (POST), `kiem_ke_nap_dien_thoai` (POST, trường `tep`).
-- [ ] Viết kiểm thử: gói đủ hộp, tầng để rời, tiêu đề; không có ghi chú hồ sơ; nạp ghi Có/Thiếu/Hư hỏng/Thừa, tên và giờ; hộp chưa xong bị bỏ qua;
-  nạp hai lần không trùng thừa; hộp đã kiểm trên máy tính không bị ghi đè; sai đợt, sai `ngay_tao`, sai định dạng, id lạ đều báo lỗi và không ghi gì; đợt đã kết thúc từ chối; người thiếu quyền 403; xuất có nhật ký.
+### Task 1: Lấy dữ liệu kho (chỉ đọc)
+**Files:** Create `kiem_ke_online/lay_du_lieu_kho.py`, `kiem_ke_online/LAY_DU_LIEU_KHO.bat`, `tests/test_lay_du_lieu_kiem_ke.py`.
+**Produces:** `du_lieu_kho(kho) -> dict`; dòng lệnh `lay_du_lieu_kho.py <thư mục phần mềm kho> <thư mục lưu>`.
+- [ ] Kiểm thử: đủ hộp, tầng để rời, tiêu đề; không có ghi chú; bỏ kho khác, hồ sơ chưa vào kho; chạy cả dòng lệnh ở phiên chỉ đọc.
 - [ ] Chạy thấy trượt, viết code, chạy đạt, commit.
 
 ### Task 2: Máy chủ trang kiểm kê
@@ -49,5 +46,10 @@ Modify `apps/kiem_ke/{models,views,urls}.py`, `templates/kiem_ke/dot_chi_tiet.ht
 - [ ] Viết code, chạy đạt, chụp hình, commit.
 
 ### Task 4: Cả vòng, tài liệu, rà soát
-- [ ] Vòng đầy đủ: gói từ phần mềm kho, điện thoại kiểm, kết quả nạp lại đúng số.
+- [ ] Vòng đầy đủ: tệp lấy từ phần mềm kho, điện thoại kiểm, Excel đúng số.
 - [ ] `docs/KIEM_KE_DIEN_THOAI.md` (cài đặt, cách dùng), chạy cả hai bộ kiểm thử, rà soát độc lập, mở PR.
+
+## Điều chỉnh khi làm
+- Thao tác sai hình dạng: máy chủ từ chối riêng thao tác đó và trả mã trong `tu_choi`, vẫn nhận các thao tác khác. Nếu từ chối
+  cả lô (400) thì hàng đợi trên điện thoại sẽ kẹt mãi.
+- `dong-bo` trả thêm `gio` (giờ máy chủ, ms) để điện thoại tự bù lệch giờ, và `con` khi còn thao tác chưa gửi hết.

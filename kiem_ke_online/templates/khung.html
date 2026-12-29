@@ -1,0 +1,13 @@
+{% load static %}<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#AE1C3F">{% block dau %}{% endblock %}
+<title>{% block ten %}Quản lý đợt kiểm kê{% endblock %}</title>
+<link rel="icon" type="image/png" href="{% static 'img/favicon-64.png' %}">
+<link rel="stylesheet" href="{% static 'kk/kk.css' %}">
+</head>
+<body class="ql">
+<header class="tren"><a href="{% url 'ds_dot' %}">Kiểm kê hồ sơ</a>{% block nut_tren %}<form method="post" action="{% url 'dang_xuat' %}">{% csrf_token %}<button class="nut-mo">Đăng xuất</button></form>{% endblock %}</header>
+<main>{% for m in messages %}<p class="tb {{ m.tags }}" role="status">{{ m }}</p>{% endfor %}{% block than %}{% endblock %}</main>
+</body></html>

@@ -1,0 +1,13 @@
+{% extends "khung.html" %}{% block dau %}{% if dot.dang_mo %}<meta http-equiv="refresh" content="30">{% endif %}{% endblock %}
+{% block ten %}{{ dot.ten }}{% endblock %}
+{% block than %}<h1>{{ dot.ten }}</h1><p class="phu">{{ dot.goi.kho.ten }}, dữ liệu lấy {{ lay_luc|date:"d/m/Y H:i" }} · {% if dot.dang_mo %}đang mở, tự cập nhật mỗi 30 giây{% else %}đã đóng{% endif %}</p>
+<div class="hai-cot"><section class="the giua">{% if dot.dang_mo %}<h2>Quét để vào đợt</h2><div class="qr">{{ qr }}</div><p>Hoặc mở <b>{{ request.get_host }}</b> và gõ mã đợt</p><p class="ma-dot">{{ dot.ma }}</p>
+<p class="phu">Ai có mã này đều xem được danh sách hồ sơ của đợt. Chỉ đưa cho người đi kiểm kê.</p>{% else %}<h2>Đợt đã đóng</h2><form method="post" action="{% url 'mo' dot.pk %}">{% csrf_token %}<button class="nut">Mở lại đợt</button></form>{% endif %}</section>
+<section class="the"><h2>Tiến độ</h2>
+<dl class="so"><div><dt>Hộp/tầng xong</dt><dd>{{ xong }}/{{ ds|length }}</dd></div><div><dt>Hồ sơ có</dt><dd>{{ co }}/{{ tong_hs }}</dd></div><div><dt>Thiếu</dt><dd>{{ thieu }}</dd></div><div><dt>Hư hỏng</dt><dd>{{ hu_hong }}</dd></div><div><dt>Thừa</dt><dd>{{ thua }}</dd></div></dl>
+<form method="post" action="{% url 'tai_ket_qua' dot.pk %}">{% csrf_token %}<button class="nut chinh">Tải kết quả Excel</button></form>
+{% if chua_tai %}<p class="phu">Có kết quả mới chưa tải về.</p>{% endif %}
+{% if dot.dang_mo %}<form method="post" action="{% url 'dong' dot.pk %}">{% csrf_token %}<button class="nut">Đóng đợt</button></form><p class="phu">Đóng khi mọi điện thoại đã báo "Đã gửi hết".</p>
+{% else %}<form method="post" action="{% url 'xoa' dot.pk %}">{% csrf_token %}{% if chua_tai %}<label for="ma">Chưa tải kết quả mới nhất. Gõ mã đợt nếu vẫn muốn xóa</label><input id="ma" name="ma" autocomplete="off">{% endif %}<button class="nut nguy">Xóa đợt khỏi Internet</button></form>{% endif %}</section></div>
+<section class="the"><h2>Từng hộp, tầng kệ</h2><table><thead><tr><th>Hộp/tầng</th><th>Đã kiểm</th><th>Người kiểm</th></tr></thead><tbody>
+{% for h in ds %}<tr{% if h.xong %} class="xong"{% endif %}><td><b>{{ h.ma }}</b><div class="phu">{{ h.vi_tri }}</div></td><td>{% if h.khong_tim_thay %}Không tìm thấy{% else %}{{ h.da }}/{{ h.tong }}{% endif %}{% if h.xong %} · xong{% endif %}</td><td>{{ h.nguoi }}</td></tr>{% endfor %}</tbody></table></section>{% endblock %}
