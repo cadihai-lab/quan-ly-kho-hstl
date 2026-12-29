@@ -35,16 +35,17 @@ Hồ sơ đã nộp lưu nhưng chưa có vị trí trong phần mềm kho khôn
 
 ## Đưa lên Internet (làm một lần)
 
-1. **Supabase:** tạo dự án MỚI tên `kiem-ke` (vùng Singapore), không dùng chung dự án `kho-hstl` đang giữ dữ liệu bản web
-   cũ. Lưu mật khẩu CSDL. Tắt **Data API** trong Project Settings. Bấm **Connect**, chép chuỗi **Session pooler**, thay
-   mật khẩu vào. Mật khẩu chỉ nên gồm chữ và số.
-2. **Render:** New > Blueprint, chọn kho `quan-ly-kho-hstl`, ghi **Blueprint Path** là `kiem_ke_online/render.yaml`. Điền:
-   - `KK_DATABASE_URL`: chuỗi ở bước 1.
-   - `KK_MAT_KHAU_QUAN_LY`: mật khẩu tự đặt, ít nhất 12 ký tự, không dùng lại mật khẩu khác.
-3. Bấm Apply, đợi chạy xong rồi mở địa chỉ Render cấp. Dùng một tệp nhỏ thử trước với một điện thoại.
+1. Trên Render: New > Blueprint, chọn kho `quan-ly-kho-hstl`, ghi **Blueprint Path** là `kiem_ke_online/render.yaml`, bấm
+   Apply. Render tự tạo trang web và CSDL, tự nối hai bên, tự sinh mật khẩu; không phải nhập gì.
+2. Mật khẩu trang quản lý: mở dịch vụ `kiem-ke-ho-so` > **Environment** > `KK_MAT_KHAU_QUAN_LY`, bấm hình con mắt để xem.
+   Muốn dễ gõ hơn thì sửa thành mật khẩu tự đặt, ít nhất 12 ký tự.
+3. Dùng một tệp nhỏ thử trước với một điện thoại.
 
-Gói miễn phí: 15 phút không ai dùng thì máy ngủ, lần mở sau chờ khoảng 1 phút. Supabase tạm dừng dự án sau 7 ngày
-không dùng; vào trang Supabase bấm Restore trước đợt kiểm kê sau.
+Gói miễn phí:
+- 15 phút không ai dùng thì máy ngủ, lần mở sau chờ khoảng 1 phút.
+- **CSDL hết hạn sau 30 ngày kể từ ngày tạo, không có sao lưu.** Kiểm xong trong thời gian đó và tải Excel về. Đợt kiểm kê
+  sau thì tạo lại CSDL. Muốn dùng lâu dài thì nâng CSDL lên gói trả phí, hoặc tạo dự án Supabase riêng (tắt Data API) rồi
+  thay `KK_DATABASE_URL` bằng chuỗi Session pooler.
 
 ## Khi có sự cố
 

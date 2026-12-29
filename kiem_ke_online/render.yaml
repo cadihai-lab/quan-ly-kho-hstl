@@ -17,9 +17,18 @@ services:
         value: 3.12.8
       - key: KK_SECRET_KEY
         generateValue: true
-      # Mật khẩu vào trang quản lý đợt, ít nhất 12 ký tự.
+      # Mật khẩu vào trang quản lý đợt: Render tự sinh, xem ở tab Environment; muốn đổi thì ít nhất 12 ký tự.
       - key: KK_MAT_KHAU_QUAN_LY
-        sync: false
-      # Chuỗi Session pooler của dự án Supabase RIÊNG cho kiểm kê.
+        generateValue: true
       - key: KK_DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: kiem-ke-csdl
+          property: connectionString
+
+databases:
+  # CSDL miễn phí của Render bị hết hạn sau 30 ngày. Đủ cho một đợt kiểm kê; xem mục "Đưa lên Internet" trong hướng dẫn.
+  - name: kiem-ke-csdl
+    plan: free
+    region: singapore
+    postgresMajorVersion: "17"
+    ipAllowList: []  # chỉ ứng dụng trong Render nối được, không mở ra Internet
