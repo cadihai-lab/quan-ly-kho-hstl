@@ -1,7 +1,9 @@
 """API cho điện thoại. Không dùng cookie: thẻ gửi trong tiêu đề X-The nên không cần CSRF."""
+import hashlib
 import json
 import time
 import uuid
+from functools import lru_cache
 
 from django.conf import settings
 from django.http import HttpResponse, JsonResponse
@@ -96,11 +98,18 @@ def trang(request):
     return render(request, "may.html")
 
 
+@lru_cache(maxsize=1)
+def _sw():
+    kk = settings.BASE_DIR / "static" / "kk"
+    tep = [*sorted(kk.iterdir()), settings.BASE_DIR / "templates" / "may.html"]
+    ban = hashlib.sha256(b"".join(p.read_bytes() for p in tep)).hexdigest()[:12]
+    return (kk / "sw.js").read_text(encoding="utf-8").replace('vo-__BAN__"', f'vo-{ban}"')
+
+
 @require_GET
 def sw(request):
     # Phải nằm ở gốc trang để service worker quản được cả "/".
-    return HttpResponse((settings.BASE_DIR / "static" / "kk" / "sw.js").read_bytes(),
-                        content_type="text/javascript; charset=utf-8")
+    return HttpResponse(_sw(), content_type="text/javascript; charset=utf-8")
 
 
 @require_GET

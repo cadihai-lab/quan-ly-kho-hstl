@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#AE1C3F"><title>Kiểm kê hồ sơ</title>
 <link rel="manifest" href="{% static 'kk/manifest.webmanifest' %}">
-<link rel="icon" type="image/png" href="{% static 'img/favicon-64.png' %}"><link rel="apple-touch-icon" href="{% static 'img/icon-180.png' %}">
+<link rel="icon" type="image/png" href="{% static 'kk/icon-192.png' %}"><link rel="apple-touch-icon" href="{% static 'kk/icon-180.png' %}"><meta name="apple-mobile-web-app-title" content="Kiểm kê">
 <link rel="stylesheet" href="{% static 'kk/kk.css' %}">
 </head>
 <body class="may" data-jsqr="{% static 'jsqr/jsQR.js' %}">
@@ -12,7 +12,10 @@
 
 <main id="vao" class="man" hidden>
   <h1>Kiểm kê hồ sơ</h1>
+  <section id="cai" class="the" hidden><p id="cai-cach"></p><button id="nut-cai" class="nut" hidden>Cài ứng dụng</button></section>
   <p id="vao-tb" class="tb" role="alert" hidden></p>
+  <button id="quet-vao" class="nut" type="button">Quét mã QR vào đợt</button>
+  <section id="cam-vao" class="khung-cam" hidden><video playsinline muted></video><div class="ngam" aria-hidden="true"></div></section>
   <form>
     <label for="vao-ma">Mã đợt</label>
     <input id="vao-ma" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" required>
@@ -32,7 +35,7 @@
 <div id="lam" hidden>
   <header class="tren"><button id="nut-ve" class="nut-mo" hidden>‹ Danh sách</button><span id="ten-dot"></span><button id="gui" class="nut-mo" aria-live="polite"></button></header>
   <p id="khong-luu" class="tb loi" hidden>Không lưu được trên máy này. Đừng tắt trang khi chưa gửi hết.</p>
-  <section id="cam" hidden><video playsinline muted></video><div class="ngam" aria-hidden="true"></div><button id="den" class="nut-mo" hidden>Bật đèn</button></section>
+  <section id="cam" class="khung-cam" hidden><video playsinline muted></video><div class="ngam" aria-hidden="true"></div><button id="den" class="nut-mo" hidden>Bật đèn</button></section>
   <p id="bao" role="status" aria-live="polite"></p>
   <main id="ds" class="man">
     <div class="tien-do"><b id="td-so"></b><progress id="td" max="1" value="0"></progress></div>
