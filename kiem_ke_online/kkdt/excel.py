@@ -32,7 +32,7 @@ def _trang(wb, ten, dau, dong, rong):
 
     def o(v, dam=False):
         if isinstance(v, str):
-            v = ILLEGAL_CHARACTERS_RE.sub("", v)
+            v = ILLEGAL_CHARACTERS_RE.sub("", v).replace("\ufffe", "").replace("\uffff", "")
         c = WriteOnlyCell(ws, v if v != "" else None)
         if isinstance(v, str) and v:
             c.data_type = "s"  # chữ bắt đầu bằng "=" vẫn là chữ, không thành công thức
@@ -59,8 +59,8 @@ def _chenh_lech(kq):
         if h["xong"] and h["khong_tim_thay"]:
             yield ("Không tìm thấy hộp/tầng", *dau, "", "", "", "", h["tinh_trang"], h["nguoi"], _gio(h["luc"]))
         if h["sai_vi_tri"]:
-            yield ("Hộp, hồ sơ nằm chỗ khác", *dau, "", "", "", "", f"Thực tế ở: {h['sai_vi_tri']}", h["nguoi"],
-                   _gio(h["luc"]))
+            yield ("Hộp, hồ sơ nằm chỗ khác", *dau, "", "", "", "", f"Thực tế ở: {h['sai_vi_tri']}",
+                   h["ai_sai_vi_tri"]["nguoi"], _gio(h["ai_sai_vi_tri"]["luc"]))
         for x in h["ho_so"]:
             if x["kq"] in ("THIEU", "HU_HONG"):
                 s = x["hs"]

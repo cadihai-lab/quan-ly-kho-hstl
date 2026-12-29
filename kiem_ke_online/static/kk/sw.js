@@ -7,10 +7,12 @@ self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin || !VO.includes(u.pathname)) return;
   // Lấy bản mới trên mạng; quá 4 giây hoặc mất mạng thì dùng bản trên máy.
+  const may = () => caches.match(u.pathname);
   const mang = fetch(e.request).then((r) => {
+    // Máy chủ đang thức dậy thì nơi đặt trang có thể trả trang chờ của họ: không nhận làm trang kiểm kê.
+    if (u.pathname === "/" && !r.headers.has("Content-Security-Policy")) return may().then((m) => m || r);
     if (r.ok) { const b = r.clone(); e.waitUntil(caches.open(TEN).then((c) => c.put(u.pathname, b))); }
     return r;
   });
-  const may = () => caches.match(u.pathname);
   e.respondWith(Promise.race([mang, new Promise((_, loi) => setTimeout(loi, 4000))]).catch(() => may().then((r) => r || mang)));
 });

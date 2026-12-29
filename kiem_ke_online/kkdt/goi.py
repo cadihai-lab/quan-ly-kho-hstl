@@ -1,6 +1,8 @@
 """Đọc tệp dữ liệu kho, nhận thao tác từ điện thoại, tính kết quả.
 
-Kết quả luôn tính lại từ chuỗi thao tác: cùng một đối tượng thì thao tác có (giờ, mã) lớn nhất thắng.
+Kết quả luôn tính lại từ chuỗi thao tác: cùng một đối tượng thì thao tác có (giờ, mã) lớn nhất thắng. Thao tác trên hộp
+(HOP) chỉ mang các mục vừa đổi và mỗi mục tính riêng, để hai máy ghi hai mục khác nhau không đè nhau. Ghi một hồ sơ là
+Có hoặc Hư hỏng sau khi hộp bị ghi "không tìm thấy" thì coi như hộp đã tìm lại được.
 static/kk/gop.js dùng đúng quy tắc này trên điện thoại; sửa một bên thì phải sửa bên kia.
 """
 import secrets
@@ -11,12 +13,14 @@ from functools import lru_cache
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Max
 from django.utils.dateparse import parse_datetime
 
 from .models import Dot, SuKien
 
 BANG_CHU = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # bỏ I, L, O, 0, 1 cho khỏi đọc nhầm
 KET_QUA_HO_SO = ("CO", "THIEU", "HU_HONG", "")  # "" là bỏ chọn
+MUC_HOP = {"xong": False, "khong_tim_thay": False, "sai_vi_tri": "", "tinh_trang": ""}  # và giá trị khi chưa ghi
 
 
 class TepSai(ValueError):
@@ -93,9 +97,9 @@ def _hop_le(e, ids_hop, ids_hs):
                 and (d["kq"] != "HU_HONG" or d["ghi_chu"].strip())):
             return {"kq": d["kq"], "ghi_chu": d["ghi_chu"].strip()}
     elif loai == "HOP":
-        if (_so(khoa) in ids_hop and isinstance(d.get("xong"), bool) and isinstance(d.get("khong_tim_thay"), bool)
-                and _la(d.get("sai_vi_tri"), str, 255) and _la(d.get("tinh_trang"), str, 500)):
-            return {k: d[k] for k in ("xong", "khong_tim_thay", "sai_vi_tri", "tinh_trang")}
+        if (_so(khoa) in ids_hop and d and d.keys() <= MUC_HOP.keys()
+                and all(_la(v, type(MUC_HOP[k]), 255 if k == "sai_vi_tri" else 500) for k, v in d.items())):
+            return d
     elif loai in ("THUA", "XOA_THUA"):
         try:
             if str(uuid.UUID(khoa)) != khoa:
@@ -129,12 +133,16 @@ def ghi_su_kien(dot_id, nguoi, ds):
         with transaction.atomic():
             dot = Dot.objects.select_for_update().defer("goi").get(pk=dot_id)
             da_co = {str(m) for m in SuKien.objects.filter(dot_id=dot_id, ma__in=list(moi)).values_list("ma", flat=True)}
+            moi = {ma: x for ma, x in moi.items() if ma not in da_co}
+            # Đồng hồ điện thoại chạy nhanh: kéo giờ về hiện tại nhưng vẫn giữ thứ tự trước sau của các thao tác.
+            nhanh = sorted((e["luc"], ma) for ma, (e, _) in moi.items() if e["luc"] > bay_gio)
+            goc = max(bay_gio, (SuKien.objects.filter(dot_id=dot_id).aggregate(x=Max("luc"))["x"] or 0) + 1) if nhanh else 0
+            luc = {ma: goc + i for i, (_, ma) in enumerate(nhanh)}
             them = []
             for ma, (e, d) in moi.items():
-                if ma not in da_co:
-                    dot.seq += 1
-                    them.append(SuKien(dot_id=dot_id, seq=dot.seq, ma=ma, loai=e["loai"], khoa=e["khoa"], d=d,
-                                       nguoi=nguoi, luc=min(e["luc"], bay_gio)))
+                dot.seq += 1
+                them.append(SuKien(dot_id=dot_id, seq=dot.seq, ma=ma, loai=e["loai"], khoa=e["khoa"], d=d,
+                                   nguoi=nguoi, luc=luc.get(ma, e["luc"])))
             SuKien.objects.bulk_create(them)
             dot.save(update_fields=["seq"])
     return tu_choi
@@ -149,17 +157,23 @@ def su_kien_moi(dot_id, tu):
 
 
 def gop(ds):
-    """Thao tác thắng của từng đối tượng: {(nhóm, khóa): thao tác}."""
+    """Thao tác thắng của từng đối tượng: {(nhóm, khóa): thao tác}; mục của hộp thì nhóm là "HOP.<mục>"."""
     kq = {}
     for e in ds:
-        k = ("THUA" if e["loai"] == "XOA_THUA" else e["loai"], e["khoa"])
-        if k not in kq or (e["luc"], e["id"]) > (kq[k]["luc"], kq[k]["id"]):
-            kq[k] = e
+        nhom = [f"HOP.{m}" for m in e["d"]] if e["loai"] == "HOP" else ["THUA" if e["loai"] == "XOA_THUA" else e["loai"]]
+        for n in nhom:
+            k = (n, e["khoa"])
+            if k not in kq or (e["luc"], e["id"]) > (kq[k]["luc"], kq[k]["id"]):
+                kq[k] = e
     return kq
 
 
 def _luc(e):
     return datetime.fromtimestamp(e["luc"] / 1000, timezone.utc)
+
+
+def _ai(e):
+    return {"nguoi": e["nguoi"], "luc": _luc(e)} if e else {"nguoi": "", "luc": None}
 
 
 def ket_qua(dot, den=None):
@@ -171,21 +185,23 @@ def ket_qua(dot, den=None):
     thua = {}
     for e in sorted(kq.values(), key=lambda x: (x["luc"], x["id"])):
         if e["loai"] == "THUA":
-            thua.setdefault(e["d"]["hop"], []).append({**e["d"], "nguoi": e["nguoi"], "luc": _luc(e)})
+            thua.setdefault(e["d"]["hop"], []).append({**e["d"], **_ai(e)})
     cac_hop = []
     for h in dot.goi["hop"]:
-        e = kq.get(("HOP", str(h["id"])))
-        d = e["d"] if e else {"xong": False, "khong_tim_thay": False, "sai_vi_tri": "", "tinh_trang": ""}
-        khong_thay = d["xong"] and d["khong_tim_thay"]
+        muc = {m: kq.get((f"HOP.{m}", str(h["id"]))) for m in MUC_HOP}
+        d = {m: e["d"][m] if e else MUC_HOP[m] for m, e in muc.items()}
+        cua_hs = {x["id"]: kq.get(("HS", str(x["id"]))) for x in h["ho_so"]}
+        mat = muc["khong_tim_thay"]
+        if d["khong_tim_thay"] and any(e and e["d"]["kq"] in ("CO", "HU_HONG") and e["luc"] > mat["luc"]
+                                       for e in cua_hs.values()):
+            d["khong_tim_thay"] = False
         ho_so = []
         for x in h["ho_so"]:
-            s = kq.get(("HS", str(x["id"])))
-            if khong_thay:
-                ho_so.append({"hs": x, "kq": "THIEU", "ghi_chu": "Không tìm thấy cả hộp/tầng", "nguoi": e["nguoi"],
-                              "luc": _luc(e)})
+            s = cua_hs[x["id"]]
+            if d["khong_tim_thay"]:
+                ho_so.append({"hs": x, "kq": "THIEU", "ghi_chu": "Không tìm thấy cả hộp/tầng", **_ai(mat)})
             else:
-                ho_so.append({"hs": x, "kq": s["d"]["kq"] if s else "", "ghi_chu": s["d"]["ghi_chu"] if s else "",
-                              "nguoi": s["nguoi"] if s else "", "luc": _luc(s) if s else None})
+                ho_so.append({"hs": x, "kq": s["d"]["kq"] if s else "", "ghi_chu": s["d"]["ghi_chu"] if s else "", **_ai(s)})
         cac_hop.append({**d, "hop": h, "xong": d["xong"] and all(x["kq"] for x in ho_so), "ho_so": ho_so,
-                        "nguoi": e["nguoi"] if e else "", "luc": _luc(e) if e else None, "thua": thua.get(h["id"], [])})
+                        **_ai(muc["xong"]), "ai_sai_vi_tri": _ai(muc["sai_vi_tri"]), "thua": thua.get(h["id"], [])})
     return cac_hop

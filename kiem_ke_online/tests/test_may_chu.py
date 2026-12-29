@@ -139,6 +139,13 @@ class DongBoTest(CoSo):
         self.dong_bo(hs(11, "CO", luc=int(time.time() * 1000) + 3_600_000))
         self.assertLessEqual(SuKien.objects.get().luc, int(time.time() * 1000) + 1000)
 
+    def test_dong_ho_nhanh_van_giu_thu_tu_thao_tac(self):
+        """Bấm Có rồi sửa thành Thiếu trên máy chạy nhanh: kéo giờ về không được làm hai thao tác ngang nhau."""
+        sau = int(time.time() * 1000) + 3_600_000
+        for i in range(30):  # mã ngẫu nhiên: nếu phân định bằng mã thì thế nào cũng có lần sai
+            self.dong_bo(hs(11, "CO", luc=sau + 2 * i), hs(11, "THIEU", luc=sau + 2 * i + 1))
+            self.assertEqual(goi.ket_qua(self.dot)[0]["ho_so"][0]["kq"], "THIEU")
+
     def test_tra_theo_trang_khi_nhieu(self):
         with self.settings(SU_KIEN_MOI_TRANG=2):
             r = self.dong_bo(*[thua(1) for _ in range(3)]).json()
@@ -167,6 +174,24 @@ class KetQuaTest(CoSo):
         self.dong_bo(hs(11, "CO"), hop(1, khong_tim_thay=True))
         h = self.kq()[0]
         self.assertEqual((h["xong"], [x["kq"] for x in h["ho_so"]]), (True, ["THIEU", "THIEU"]))
+
+    def test_hop_tim_lai_duoc_thi_ket_qua_ho_so_quet_sau_co_hieu_luc(self):
+        self.dong_bo(hs(11, "HU_HONG", ghi_chu="Ẩm", luc=1000), hop(1, khong_tim_thay=True, luc=2000), hs(12, "CO", luc=3000))
+        h = self.kq()[0]
+        self.assertEqual((h["khong_tim_thay"], h["xong"], [x["kq"] for x in h["ho_so"]]), (False, True, ["HU_HONG", "CO"]))
+
+    def test_ho_so_ghi_thieu_sau_do_khong_lam_hop_tim_lai_duoc(self):
+        self.dong_bo(hop(1, khong_tim_thay=True, luc=2000), hs(12, "THIEU", luc=3000))
+        self.assertTrue(self.kq()[0]["khong_tim_thay"])
+
+    def test_hai_may_ghi_hai_muc_khac_nhau_cua_hop_thi_giu_ca_hai(self):
+        self.dong_bo(sk("HOP", 1, {"sai_vi_tri": "Kệ 9"}, 1000), sk("HOP", 1, {"xong": True}, 2000), hs(11, "CO"), hs(12, "CO"))
+        h = self.kq()[0]
+        self.assertEqual((h["sai_vi_tri"], h["xong"]), ("Kệ 9", True))
+
+    def test_thao_tac_hop_rong_hoac_sai_muc_bi_tu_choi(self):
+        xau = [sk("HOP", 1, {}), sk("HOP", 1, {"la": 1}), sk("HOP", 1, {"xong": "co"})]
+        self.assertEqual(len(self.dong_bo(*xau).json()["tu_choi"]), 3)
 
     def test_bo_ho_so_thua(self):
         a, b = thua(2, ma="X-1", luc=1000), thua(2, luc=1000)
@@ -204,7 +229,7 @@ class ExcelTest(CoSo):
 
     def test_noi_dung_giong_cong_thuc_va_ky_tu_dieu_khien_van_la_chu(self):
         g = copy.deepcopy(GOI)
-        g["hop"][0]["ho_so"][0]["tieu_de"] = "=1+1\x0b"
+        g["hop"][0]["ho_so"][0]["tieu_de"] = "=1+1\x0b\uffff"
         self.dot = goi.tao_dot(g, "=2+2")
         ws = load_workbook(io.BytesIO(excel.tao(self.dot)))["Chi tiết"]
         o = [c for r in ws.iter_rows() for c in r if str(c.value).startswith("=1+1")]

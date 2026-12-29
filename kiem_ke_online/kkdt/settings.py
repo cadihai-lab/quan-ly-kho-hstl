@@ -69,4 +69,5 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static", ("jsqr", GOC_REPO / "static" / "vendor" / "jsqr"),
                     ("img", GOC_REPO / "static" / "img")]
 WHITENOISE_USE_FINDERS = DEBUG
+WHITENOISE_MIMETYPES = {".webmanifest": "application/manifest+json"}
 WHITENOISE_MAX_AGE = 0  # tên tệp không kèm mã băm; service worker giữ bản dùng khi mất sóng

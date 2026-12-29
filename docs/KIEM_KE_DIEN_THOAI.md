@@ -43,6 +43,8 @@ không dùng; vào trang Supabase bấm Restore trước đợt kiểm kê sau.
 - **Đóng đợt khi còn máy chưa gửi:** bấm **Mở lại đợt**, trên máy đó bấm **Thử gửi lại**.
 - **Không mở được camera:** cho phép Camera trong cài đặt trang của trình duyệt; hoặc gõ mã.
 - **Hai người cùng kiểm một hồ sơ:** kết quả ghi sau được giữ.
+- **Hộp đã ghi "không tìm thấy" nhưng sau đó tìm được:** cứ mở hộp và quét hồ sơ như thường, ghi chú cũ tự hủy.
+- **Hiện "Đang kiểm ở thẻ khác":** trang đang mở ở hai thẻ trình duyệt. Dùng thẻ mới, hoặc bấm **Dùng thẻ này**.
 - **Quên hoặc lộ mật khẩu quản lý:** đổi `KK_MAT_KHAU_QUAN_LY` trên Render; mọi phiên cũ hết hiệu lực.
 
 ## Chạy và kiểm thử trên máy phát triển
@@ -53,5 +55,6 @@ export KK_DEBUG=1 KK_DATABASE_URL=postgresql://user:mat_khau@127.0.0.1:5432/kiem
 python manage.py test                       # máy chủ
 python manage.py migrate && python manage.py runserver 8099 --noreload
 node tests/thu_dien_thoai.js http://127.0.0.1:8099   # hai điện thoại giả lập (cần Playwright)
+node tests/thu_tinh_huong.js http://127.0.0.1:8099   # hai thẻ, đồng hồ lệch, đóng đợt lúc đang hỏi...
 cd .. && python manage.py test tests.test_lay_du_lieu_kiem_ke   # lấy dữ liệu kho
 ```

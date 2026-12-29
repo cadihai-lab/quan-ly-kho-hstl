@@ -38,7 +38,9 @@ hộp/tầng: mã, vị trí. Không gồm: tệp quét, mục lục văn bản,
 
 ## Hai người cùng sửa
 Kết quả là chuỗi thao tác, mỗi thao tác có mã riêng nên gửi lại không bị nhân đôi. Cùng một hồ sơ thì thao tác có giờ
-sau thắng. Giờ điện thoại chạy nhanh bị kéo về giờ máy chủ.
+sau thắng. Đồng hồ điện thoại lệch được chỉnh theo máy chủ; sửa lại một kết quả đang thấy thì luôn có hiệu lực.
+Thông tin của hộp ghi theo từng mục, hai người ghi hai mục khác nhau thì giữ cả hai. Hộp đã ghi "không tìm thấy" mà sau
+đó có hồ sơ được ghi Có hoặc Hư hỏng thì coi như đã tìm được. Mỗi điện thoại chỉ một thẻ trình duyệt làm việc.
 
 ## Bảo mật
 HTTPS; mã đợt 10 ký tự ngẫu nhiên; mật khẩu quản lý tối thiểu 12 ký tự đặt trong biến môi trường; chặn thử sai liên

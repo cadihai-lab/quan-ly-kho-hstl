@@ -79,7 +79,9 @@ def xuat(thu_muc):
         if not d["hop"]:
             continue
         ten = "".join(c if c.isalnum() or c in "-_" else "_" for c in kho.ma)
-        tep = thu_muc / f"kiem-ke-{ten}-{timezone.localtime():%Y%m%d-%H%M}.json"
+        if any(p.name.startswith(f"kiem-ke-{ten}-") for p, _, _ in kq):  # mã "A/1" và "A_1" ra cùng tên tệp
+            ten = f"{ten}_{kho.pk}"
+        tep = thu_muc / f"kiem-ke-{ten}-{timezone.localtime():%Y%m%d-%H%M%S}.json"
         tep.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
         kq.append((tep, len(d["hop"]), sum(len(h["ho_so"]) for h in d["hop"])))
     return kq

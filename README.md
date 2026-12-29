@@ -44,6 +44,7 @@ templates/ static/ giao diện
 scripts/           sao_luu.sh, phuc_hoi.sh (Linux); sao_luu.ps1, phuc_hoi.ps1 (Windows); chay_ung_dung.py (Waitress)
 deploy/windows/    Caddyfile (cổng HTTPS trên Windows)
 docs/              hướng dẫn cài đặt, vận hành, sao lưu, phục hồi
+kiem_ke_online/    chương trình RIÊNG kiểm kê bằng điện thoại, xem docs/KIEM_KE_DIEN_THOAI.md
 tests/             kiểm thử tự động
 ```
 

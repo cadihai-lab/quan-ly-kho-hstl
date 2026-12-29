@@ -58,6 +58,14 @@ class LayDuLieuTest(KhaiThacCoSo):
             self.assertEqual([(p.name.startswith("kiem-ke-K1-"), hop, hs) for p, hop, hs in kq], [(True, 1, 2)])
             self.assertEqual(json.loads(kq[0][0].read_text(encoding="utf-8"))["kho"]["ma"], "K1")
 
+    def test_hai_kho_ma_gan_giong_khong_de_tep_cua_nhau(self):
+        for ma in ("A/1", "A_1"):
+            k = ViTri.objects.create(ma=ma, ten=ma, loai="KHO")
+            kho.tao_hop(Hop(ma=f"H {ma}", vi_tri=ViTri.objects.create(ma=f"{ma}-N", ten="N", loai="NGAN", vi_tri_cha=k),
+                            don_vi=self.th), self.ql_kho)
+        with tempfile.TemporaryDirectory() as t:
+            self.assertEqual([len(ld.xuat(Path(t))), len(list(Path(t).iterdir()))], [3, 3])
+
     def test_chi_doc_khong_ghi_duoc(self):
         with self.assertRaises(DatabaseError), transaction.atomic():
             ld.chi_doc()
