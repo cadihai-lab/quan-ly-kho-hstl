@@ -39,6 +39,7 @@ apps/xet_huy/      hồ sơ hết thời hạn, đợt xét hủy (M16–M21), h
 apps/kiem_ke/      đợt kiểm kê kho, kết quả từng hộp, biên bản
 apps/dieu_chuyen/  điều chuyển hồ sơ (sang đơn vị, hộp ở kho khác, ra ngoài chi nhánh)
 apps/bao_cao/      thống kê chung, xuất Excel (chỉ đọc)
+apps/sao_luu/      quản trị sao lưu toàn hệ thống hoặc từng chi nhánh, tải bản sao về máy
 du_lieu/           danh_muc_qd1876.csv (chép từ bản quét QĐ 1876, cần đối chiếu)
 templates/ static/ giao diện
 scripts/           sao_luu.sh, phuc_hoi.sh (Linux); sao_luu.ps1, phuc_hoi.ps1 (Windows); chay_ung_dung.py (Waitress)

@@ -213,6 +213,15 @@ Hiện mỗi lần sao lưu đều là bản đầy đủ, nên đáp ứng cả
 
 ### 5.1. Sao lưu
 
+**Trên phần mềm** (Quản trị hệ thống → Sao lưu dữ liệu, quyền "Sao lưu dữ liệu, tải bản sao về máy"):
+- *Toàn hệ thống*: chạy đúng kịch bản bên dưới, phục hồi theo mục 5.2 (giải nén tệp tải về, `-Nguon` là thư mục
+  `<ngày-giờ>` bên trong). Chỉ quản trị không giới hạn đơn vị.
+- *Từng chi nhánh*: Excel, JSON, tệp đính kèm của riêng chi nhánh đó, lưu ở `SAO_LUU_DIR/chi_nhanh/`. Chỉ để xem, đối
+  chiếu, **không nạp ngược được**. Không tự xóa theo `SAO_LUU_GIU_NGAY`.
+- Tải về phải nhập lại mật khẩu; tệp tải về không mã hóa, phải cất giữ kín. Mọi lần sao lưu, tải về có trong nhật ký.
+
+**Bằng kịch bản** (tác vụ hằng ngày dùng cách này):
+
 ```bash
 SAO_LUU_DIR=/srv/sao_luu SAO_LUU_DICH_2=/mnt/o_thu_hai SAO_LUU_GIU_NGAY=400 scripts/sao_luu.sh
 ```

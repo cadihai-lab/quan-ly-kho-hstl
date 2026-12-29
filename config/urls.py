@@ -30,6 +30,7 @@ urlpatterns = [
     path("bao-cao/", include("apps.bao_cao.urls")),
     path("nhat-ky/", include("apps.nhat_ky.urls")),
     path("xoa/", include("apps.xoa_du_lieu.urls")),
+    path("sao-luu/", include("apps.sao_luu.urls")),
     path("tro-ly/", include("apps.tro_ly.urls")),
 ]
 # Không bật Django admin: mọi thao tác dữ liệu phải đi qua màn hình có kiểm tra quyền và ghi nhật ký.

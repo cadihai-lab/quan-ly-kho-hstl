@@ -12,6 +12,7 @@ TRANG_GOC = {
     "trang_chu", "dang_nhap", "ho_so_ds", "ho_so_dang_lap", "dot_nop_luu_ds", "nhap_kho_ds", "danh_muc_ds",
     "kho_ds", "hop_ds", "so_ra_vao", "so_chia_khoa", "phieu_ds", "kiem_ke_ds", "dieu_chuyen_ds",
     "dot_xet_huy_ds", "hoi_dong_xet_huy_ds", "bao_cao_thong_ke", "don_vi_ds", "nguoi_dung_ds", "vai_tro_ds", "nhat_ky_ds",
+    "sao_luu",
     "tra_cuu_cong_khai", "mo_cong_khai",
 }
 
@@ -50,6 +51,7 @@ TRANG_CHA = [
     ("phan_cong_", "nguoi_dung_ds", "Người dùng"),
     ("vai_tro_", "vai_tro_ds", "Vai trò"),
     ("nhat_ky_", "nhat_ky_ds", "Nhật ký"),
+    ("sao_luu_", "sao_luu", "Sao lưu dữ liệu"),
     ("lap_phieu_cong_khai", "tra_cuu_cong_khai", "Tra cứu hồ sơ"),
     ("mau_ho_so_cong_khai", "mo_cong_khai", "Lập hồ sơ"),
     ("lap_cong_khai", "mo_cong_khai", "Lập hồ sơ"),

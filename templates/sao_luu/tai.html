@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Tải bản sao lưu{% endblock %}
+{% block content %}
+<h1 class="h4">Tải bản sao lưu về máy</h1>
+<div class="card col-lg-7"><div class="card-body">
+  <div class="fw-semibold">{{ b.ten }}</div>
+  <div class="small text-muted mb-3">Sao lưu lúc {{ b.luc|date:"H:i d/m/Y" }}, {{ b.dung_luong|filesizeformat }}</div>
+  <div class="alert alert-warning small">Tệp chứa dữ liệu hồ sơ, tên khách hàng và <strong>không mã hóa</strong>: ai có tệp đều đọc được. Chép vào USB hoặc ổ cứng cất trong tủ khóa, rồi xóa tệp trong thư mục Tải xuống. Lần tải này được ghi vào nhật ký.</div>
+  {% if loi %}<div class="alert alert-danger" role="alert">{{ loi }}</div>{% endif %}
+  <form method="post">{% csrf_token %}
+    <label class="form-label" for="mat-khau">Nhập lại mật khẩu của bạn</label>
+    <input class="form-control mb-3" type="password" id="mat-khau" name="mat_khau" autocomplete="current-password" required autofocus>
+    <button class="btn btn-primary">Tải về</button>
+    <a class="btn btn-outline-secondary" href="{% url 'sao_luu' %}">Quay lại danh sách</a>
+  </form>
+</div></div>
+{% endblock %}

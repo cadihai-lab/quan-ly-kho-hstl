@@ -20,8 +20,11 @@ set -euo pipefail
 
 THU_MUC_DU_AN="$(cd "$(dirname "$0")/.." && pwd)"
 if [[ -f "$THU_MUC_DU_AN/.env" ]]; then
+  # Biến đã đặt sẵn (cron, ứng dụng gọi) được ưu tiên hơn .env, giống bản Windows
+  DA_DAT="$(export -p)"
   set -a; # shellcheck disable=SC1091
   source <(grep -E '^[A-Z_][A-Z0-9_]*=' "$THU_MUC_DU_AN/.env"); set +a
+  eval "$DA_DAT"
 fi
 
 : "${DB_NAME:=kho_hstl}" "${DB_USER:=kho_hstl_app}" "${DB_HOST:=127.0.0.1}" "${DB_PORT:=5432}"
