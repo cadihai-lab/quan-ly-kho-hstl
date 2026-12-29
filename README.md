@@ -184,7 +184,7 @@ khoản) mà không cần phiếu; xem phòng khác cần quyền theo phân cô
 **Không có tài khoản**: chỉ **lập phiếu** tại `/tra-cuu/lap-phieu/` (liên kết ở trang đăng nhập), tự ghi tài liệu cần
 dùng, **chỉ từ máy trong mạng nội bộ** (`MANG_NOI_BO`, mặc định các dải địa chỉ riêng 10/8, 172.16/12, 192.168/16 và
 127/8). **Không tra cứu được hồ sơ** (chi nhánh yêu cầu 29/12/2026, thay quyết định 04/12/2026): `/tra-cuu/` phải đăng
-nhập, tìm trong toàn chi nhánh, tối đa `TRA_CUU_CONG_KHAI_TOI_DA` (100) kết quả, chỉ hiện mã, tiêu đề, đơn vị, năm, thời
+nhập (và cũng chỉ mở trong mạng nội bộ), tìm trong toàn chi nhánh, tối đa `TRA_CUU_CONG_KHAI_TOI_DA` (100) kết quả, chỉ hiện mã, tiêu đề, đơn vị, năm, thời
 hạn (không hiện nơi đặt, ghi chú, nội dung sổ cũ). Phiếu tự khai họ tên, chức vụ, đơn vị, số điện
 thoại, không tải tệp; vào thẳng bước người quản lý kho kiểm tra, mang nhãn "không đăng nhập"; kiểm tra không đạt thì
 phiếu kết thúc (không trả lại vì không ai sửa được). Mỗi máy tối đa `PHIEU_KHONG_DANG_NHAP_MOI_GIO` (3) phiếu/giờ;

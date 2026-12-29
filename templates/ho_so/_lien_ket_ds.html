@@ -1,4 +1,5 @@
 {# Liên kết sang các trang liên quan của trang Tra cứu hồ sơ. Tham số: lop = lớp CSS (nút hoặc mục menu). #}
+<a class="{{ lop }}" href="{% url 'tra_cuu_cong_khai' %}">Tra cứu toàn chi nhánh</a>
 <a class="{{ lop }}" href="{% url 'dot_nop_luu_ds' %}">Đợt nộp lưu</a>
 {% if 'ho_so.tiep_nhan' in quyen or 'kho.nhap_kho' in quyen %}<a class="{{ lop }}" href="{% url 'nhap_kho_ds' %}">Nhập kho</a>{% endif %}
 {% if 'ho_so.tiep_nhan' in quyen %}<a class="{{ lop }}" href="{% url 'phong_ds' %}">Phông</a>{% endif %}

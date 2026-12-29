@@ -294,13 +294,13 @@ HUONG_DAN = [
     },
     {
         "ma": "khai_thac",
-        "ten": "Người cần tra cứu, mượn tài liệu",
+        "ten": "Người cần mượn, khai thác tài liệu",
         "mo_ta": "Lập phiếu yêu cầu khai thác (không cần tài khoản trong mạng nội bộ). Tra cứu hồ sơ phải đăng nhập.",
         "vai_tro": ["NGUOI_SU_DUNG"],
         "dang_nhap": False,
         "buoc": [
-            {"tieu_de": "Mở form lập phiếu", "trang": "lap_phieu_cong_khai", "chon": "form", "chu": None,
-             "noi": "Tự ghi tài liệu cần dùng vào phiếu. Muốn tra cứu hồ sơ trước thì phải đăng nhập bằng tài khoản được cấp."},
+            {"tieu_de": "Mở form lập phiếu", "trang": "lap_phieu_cong_khai", "chon": "main form", "chu": None,
+             "noi": "Tự ghi tài liệu cần dùng vào phiếu. Người có tài khoản đăng nhập thì tra cứu hồ sơ trước được: Tra cứu hồ sơ, mục Tra cứu toàn chi nhánh."},
             _o("lap_phieu_cong_khai", None, "ho_ten", "Ô: Họ và tên người sử dụng tài liệu", "Gõ họ và tên của bạn."),
             _o("lap_phieu_cong_khai", None, "chuc_vu", "Ô: Chức vụ", "Gõ chức vụ của bạn. Ô này bắt buộc."),
             _o("lap_phieu_cong_khai", None, "don_vi", "Ô: Đơn vị", "Chọn đơn vị công tác của bạn trong danh sách."),

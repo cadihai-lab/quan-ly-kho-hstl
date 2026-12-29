@@ -71,6 +71,10 @@ class TraCuuCongKhaiTest(KhaiThacCoSo):
         r = self.client.get(reverse("tra_cuu_cong_khai"), {"q": "ho so thu"}, **NOI_BO)
         self.assertEqual(len(r.context["ket_qua"]), 1)
 
+    def test_dang_nhap_co_loi_vao_tra_cuu_toan_chi_nhanh(self):
+        self.client.force_login(self.nguoi_dung)
+        self.assertContains(self.client.get(reverse("ho_so_ds")), f'href="{reverse("tra_cuu_cong_khai")}"')
+
     def test_dang_nhap_lap_phieu_tu_ho_so_da_chon(self):
         self.client.force_login(self.ql_kho)
         r = self.client.get(reverse("lap_phieu_cong_khai"), {"hs": [self.hs[0].pk]}, **NOI_BO)

@@ -124,7 +124,7 @@ class PhanTich:
 
 
 def phan_tich(q, hieu_ma=True):
-    """Tách chuỗi tìm thành từ khóa. hieu_ma=False: không tra mã phòng / vị trí / hộp (trang không đăng nhập)."""
+    """Tách chuỗi tìm thành từ khóa. hieu_ma=False: không tra mã phòng / vị trí / hộp (trang /tra-cuu/)."""
     from apps.kho.models import Hop, ViTri
     from apps.to_chuc.models import DonVi
 
