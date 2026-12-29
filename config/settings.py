@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     "apps.tro_ly",
     "apps.thuc_hanh",
     "apps.xoa_du_lieu",
+    "apps.sao_luu",
 ]
 
 MIDDLEWARE = [
@@ -152,6 +153,9 @@ STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = Path(env("STATIC_ROOT", str(BASE_DIR / "staticfiles")))
 MEDIA_ROOT = Path(env("MEDIA_ROOT", str(BASE_DIR / "media")))
+# Bản sao lưu: cùng tên biến với scripts/sao_luu.ps1, sao_luu.sh. SAO_LUU_DICH_2 là nơi thứ hai (ổ khác, ổ mạng).
+SAO_LUU_DIR = Path(env("SAO_LUU_DIR") or BASE_DIR / "sao_luu")
+SAO_LUU_DICH_2 = env("SAO_LUU_DICH_2") or None
 
 # Chạy trên Google Cloud (Cloud Run + Firebase Hosting), xem docs/TRIEN_KHAI_FIREBASE.md.
 # GS_BUCKET_NAME: tệp đính kèm (bản quét) lưu vào Cloud Storage thay cho thư mục MEDIA_ROOT, vì ổ đĩa của Cloud Run

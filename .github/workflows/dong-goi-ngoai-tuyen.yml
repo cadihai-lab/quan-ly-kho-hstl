@@ -149,6 +149,18 @@ jobs:
           $ma = & curl.exe -sk -o NUL -w "%{http_code}" "https://localhost/tai-khoan/dang-nhap/"
           if ($ma -ne "200") { throw "Sau cập nhật trang đăng nhập trả mã $ma" }
 
+      - name: Thử trang Sao lưu dữ liệu (toàn hệ thống, từng chi nhánh, tải về)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Push-Location C:\kho-hstl
+          $tao = "from apps.tai_khoan.models import NguoiDung, PhanCong, VaiTro; from apps.to_chuc.models import DonVi; u=NguoiDung(username='thusaoluu', ho_ten='Thu', don_vi=DonVi.objects.first(), bat_buoc_doi_mat_khau=False); u.set_password('ThuSaoLuu@2026'); u.save(); PhanCong.objects.create(nguoi_dung=u, vai_tro=VaiTro.objects.get(ma='QUAN_TRI_HE_THONG'))"
+          .\venv\Scripts\python.exe manage.py shell -c $tao
+          if ($LASTEXITCODE -ne 0) { throw "Không tạo được tài khoản thử" }
+          Pop-Location
+          python .github\scripts\thu_sao_luu.py
+          if ($LASTEXITCODE -ne 0) { Get-Content -Tail 20 -Encoding UTF8 C:\kho-hstl\sao_luu\sao_luu.log; throw "Trang Sao lưu dữ liệu không đạt" }
+
       - name: Thử CẬP NHẬT kèm nạp dữ liệu mới (như chuyển dữ liệu từ Render về máy đã cài), cả bản .dump và .sql
         shell: pwsh
         run: |

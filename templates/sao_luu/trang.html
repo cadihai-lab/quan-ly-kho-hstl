@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Sao lưu dữ liệu{% endblock %}
+{% block content %}
+<h1 class="h4">Sao lưu dữ liệu</h1>
+{% if tt.dang_chay %}<div class="alert alert-info" role="status" id="dang-sao-luu"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Đang sao lưu. Trang tự cập nhật khi xong, bạn có thể làm việc khác.</div>
+<script>setTimeout(function () { location.replace(location.pathname); }, 4000);</script>{% endif %}
+{% if loi %}<div class="alert alert-danger" role="alert">Lần sao lưu gần nhất thất bại ({{ tt.luc }}). {{ loi }}</div>{% endif %}
+<div class="row g-3 mb-4">
+  {% if toan_bo %}<div class="col-lg-6"><form method="post" class="card h-100"><div class="card-body d-flex flex-column">{% csrf_token %}<input type="hidden" name="loai" value="toan-bo">
+    <h2 class="h6">Toàn hệ thống</h2>
+    <p class="small text-muted">Mọi chi nhánh, tài khoản, nhật ký và tệp đính kèm. Dùng bản này để phục hồi khi máy chủ hỏng.</p>
+    <div class="mt-auto"><button class="btn btn-primary"{% if tt.dang_chay %} disabled{% endif %}>Sao lưu toàn hệ thống</button></div>
+  </div></form></div>{% endif %}
+  {% if ds_chi_nhanh %}<div class="col-lg-6"><form method="post" class="card h-100"><div class="card-body d-flex flex-column">{% csrf_token %}<input type="hidden" name="loai" value="chi-nhanh">
+    <h2 class="h6">Từng chi nhánh</h2>
+    <p class="small text-muted">Dữ liệu riêng của một chi nhánh: tệp Excel và tệp đính kèm, để lưu giữ, đối chiếu. Không nạp ngược vào hệ thống được.</p>
+    <div class="mt-auto"><label class="form-label small" for="chi-nhanh">Chi nhánh</label>
+    <select class="form-select mb-2" id="chi-nhanh" name="chi_nhanh" required>{% if ds_chi_nhanh|length > 1 %}<option value="">Chọn chi nhánh</option>{% endif %}
+      {% for d in ds_chi_nhanh %}<option value="{{ d.pk }}">{{ d.ten }}{% if not d.don_vi_cha_id %} (Hội sở){% endif %}</option>{% endfor %}</select>
+    <button class="btn btn-primary"{% if tt.dang_chay %} disabled{% endif %}>Sao lưu chi nhánh này</button></div>
+  </div></form></div>{% endif %}
+</div>
+{% if not toan_bo and not ds_chi_nhanh %}<div class="alert alert-info">Bạn chưa được giao trọn một chi nhánh nào nên chưa sao lưu được.</div>{% endif %}
+{% if toan_bo and thieu_noi_2 %}<div class="alert alert-warning small">Bản sao đang chỉ nằm trên máy chủ. Máy chủ hỏng ổ cứng thì mất cả bản sao: hãy tải về và cất vào USB, hoặc nhờ người cài đặt khai báo nơi lưu thứ hai.</div>{% endif %}
+{% if toan_bo and tep_tren_may_ao %}<div class="alert alert-warning small">Tệp đính kèm đang lưu ở kho tệp trên Internet nên không nằm trong bản toàn hệ thống.</div>{% endif %}
+<h2 class="h6">Các bản đã sao lưu</h2>
+<div class="table-responsive"><table class="table table-sm table-hover bg-white bang-gon align-middle"><thead><tr><th>Thời điểm</th><th>Nội dung</th><th>Dung lượng</th><th></th></tr></thead><tbody>
+{% for b in ds %}<tr><td class="text-nowrap">{{ b.luc|date:"H:i d/m/Y" }}</td>
+<td>{{ b.ten }}{% if b.tep_thieu %}<div class="small text-danger">Thiếu {{ b.tep_thieu|length }} tệp đính kèm (không còn trên máy chủ)</div>{% endif %}</td>
+<td class="text-nowrap">{{ b.dung_luong|filesizeformat }}</td>
+<td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'sao_luu_tai' b.ma %}">Tải về</a></td></tr>
+{% empty %}<tr><td colspan="4" class="text-muted">Chưa có bản sao lưu nào.</td></tr>{% endfor %}</tbody></table></div>
+{% if con_trong is not None %}<p class="small text-muted mt-2">Ổ đĩa máy chủ còn trống {{ con_trong|filesizeformat }}.</p>{% endif %}
+{% endblock %}

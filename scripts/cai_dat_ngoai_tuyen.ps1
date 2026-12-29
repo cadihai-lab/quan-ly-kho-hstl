@@ -148,7 +148,9 @@ $Tam = Join-Path $env:TEMP "kho_hstl_nguon_$PID"
 Expand-Archive -Path (Join-Path $Goi "nguon.zip") -DestinationPath $Tam -Force
 New-Item -ItemType Directory -Force -Path $DuAn | Out-Null
 # /E: không dùng /MIR để không bao giờ xóa gì trong thư mục dự án.
-& robocopy.exe $Tam $DuAn /E /NFL /NDL /NJH /NJS /NP /XF ".env" /XD "venv" "media" "sao_luu" "staticfiles" ".git"
+# /XD phải là đường dẫn đầy đủ: chỉ ghi tên thì robocopy bỏ cả thư mục con trùng tên (apps\sao_luu, templates\sao_luu).
+$BoQua = "venv", "media", "sao_luu", "staticfiles", ".git" | ForEach-Object { Join-Path $Tam $_ }
+& robocopy.exe $Tam $DuAn /E /NFL /NDL /NJH /NJS /NP /XF ".env" /XD $BoQua
 if ($LASTEXITCODE -ge 8) { throw "robocopy lỗi (mã $LASTEXITCODE)" }
 Remove-Item -Recurse -Force $Tam
 Copy-Item (Join-Path $Goi "PHIEN_BAN.txt") (Join-Path $DuAn "PHIEN_BAN.txt") -Force

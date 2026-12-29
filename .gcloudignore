@@ -4,7 +4,7 @@ venv/
 .venv/
 media/
 staticfiles/
-sao_luu/
+/sao_luu/
 giong/
 deploy/google/public/
 deploy/google/.firebase/
