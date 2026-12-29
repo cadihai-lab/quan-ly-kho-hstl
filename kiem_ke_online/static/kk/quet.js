@@ -58,7 +58,7 @@
         }, function (e) {
           throw new Error(e && e.name === "NotAllowedError" ? "Máy chưa cho trang này dùng camera. Mở cài đặt trang trên trình duyệt, cho phép Camera rồi bấm Quét lại."
             : "Không mở được camera. Đóng ứng dụng khác đang dùng camera rồi thử lại, hoặc gõ mã.");
-        });
+        }).catch(function (e) { if (nay === luot) throw e; }); // lượt đã tắt thì lỗi của nó không còn ý nghĩa
     },
     tat: function (video) {
       luot++;

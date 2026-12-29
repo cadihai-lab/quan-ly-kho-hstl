@@ -2,10 +2,12 @@
 import copy
 import io
 import json
+import re
 import threading
 import time
 import uuid
 
+from django.contrib.staticfiles import finders
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
@@ -328,6 +330,13 @@ class TrangTest(TestCase):
         r = self.client.get("/sw.js")
         self.assertIn("javascript", r["Content-Type"])
         self.assertEqual(self.client.get("/khoe/").status_code, 200)
+
+
+    def test_ban_dung_khi_mat_song_co_ma_ban_va_moi_tep_deu_co_that(self):
+        sw = self.client.get("/sw.js").content.decode()
+        self.assertRegex(sw, r'"kiem-ke-vo-[0-9a-f]{12}"')
+        for u in re.findall(r'"/static/([^"]+)"', sw):
+            self.assertIsNotNone(finders.find(u), u)
 
 
 class BaoVeBangTest(TestCase):

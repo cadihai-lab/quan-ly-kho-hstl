@@ -176,7 +176,7 @@
 
   // ---------- Vào đợt
   function moVao(tb) {
-    tatCamVao();
+    tatCamVao(); $("cai").classList.toggle("an", !!S.cho.size); // còn kết quả chưa gửi trong trình duyệt thì đừng mời chuyển sang ứng dụng
     $("lam").hidden = true; $("vao").hidden = false;
     $("vao-tb").hidden = !tb; $("vao-tb").textContent = tb || "";
     if (S.phien) { $("vao-ma").value = S.phien.ma; $("vao-ten").value = S.phien.ten; }
@@ -202,16 +202,17 @@
     var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), moi = null;
     if (navigator.standalone || matchMedia("(display-mode: standalone)").matches || !(ios || /Android/.test(ua))) return;
     $("cai").hidden = false;
-    $("cai-cach").textContent = ios ? "Cài lên iPhone: bấm nút Chia sẻ của Safari, chọn Thêm vào MH chính, rồi mở bằng biểu tượng Kiểm kê và quét mã vào đợt."
+    var tay = ios ? "Cài lên iPhone: bấm nút Chia sẻ của Safari, chọn Thêm vào MH chính, rồi mở bằng biểu tượng Kiểm kê và quét mã vào đợt."
       : "Cài lên điện thoại: mở trang này bằng Chrome, bấm nút ba chấm, chọn Cài ứng dụng hoặc Thêm vào màn hình chính.";
+    $("cai-cach").textContent = tay;
     window.addEventListener("beforeinstallprompt", function (e) {
       e.preventDefault(); moi = e; $("nut-cai").hidden = false; $("cai-cach").textContent = "Cài lên điện thoại để mở bằng biểu tượng riêng, không cần gõ địa chỉ.";
     });
-    $("nut-cai").addEventListener("click", function () { if (moi) { moi.prompt(); moi = null; $("nut-cai").hidden = true; } });
+    $("nut-cai").addEventListener("click", function () { if (moi) { moi.prompt(); moi = null; $("nut-cai").hidden = true; $("cai-cach").textContent = tay; } });
     window.addEventListener("appinstalled", function () { $("nut-cai").hidden = true; $("cai-cach").textContent = "Đã cài. Lần sau mở bằng biểu tượng Kiểm kê."; });
   })();
   $("vao").querySelector("form").addEventListener("submit", function (ev) {
-    ev.preventDefault();
+    ev.preventDefault(); tatCamVao();
     var nut = this.querySelector("button"), ma = $("vao-ma").value.replace(/\s/g, "").toUpperCase(), ten = $("vao-ten").value.trim(), cu = S.phien;
     var viec = Promise.resolve();
     if (cu && cu.ma !== ma && S.cho.size) viec = hoi("Bỏ kết quả của đợt cũ?", [el("p", {}, "Máy còn " + S.cho.size + " thao tác của đợt " + cu.ma + " chưa gửi.")], [["Bỏ và vào đợt mới", 1, "nguy"], ["Quay lại", null]]).then(function (r) { if (!r) throw null; });
@@ -413,6 +414,7 @@
   // ---------- Bắt đầu
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
   var maMoi = (/^#ma=([A-Za-z0-9]{1,20})$/.exec(location.hash) || [])[1];
+  window.addEventListener("hashchange", function () { if (/^#ma=/.test(location.hash)) location.reload(); }); // quét QR khi ứng dụng đang mở
   if (location.hash) history.replaceState(null, "", location.pathname);
   theNay = uuid(); try { localStorage.setItem("kk-the", theNay); } catch (e) {}
   KK.kho.doc().catch(function () { luuDuoc = false; return {}; }).then(function (d) {
