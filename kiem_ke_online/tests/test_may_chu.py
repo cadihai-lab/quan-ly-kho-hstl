@@ -305,6 +305,17 @@ class TrangTest(TestCase):
         self.assertEqual(self.client.get("/khoe/").status_code, 200)
 
 
+class BaoVeBangTest(TestCase):
+    def test_nguoi_ngoai_chu_bang_khong_doc_duoc_dong_nao(self):
+        """Như khóa công khai của Supabase: có quyền SELECT trên bảng nhưng RLS chặn hết dòng."""
+        tao_dot()
+        with connection.cursor() as c:
+            c.execute("CREATE ROLE kk_thu_anon; GRANT SELECT ON kkdt_dot, kkdt_sukien TO kk_thu_anon; SET ROLE kk_thu_anon")
+            c.execute("SELECT count(*) FROM kkdt_dot")
+            self.assertEqual(c.fetchone()[0], 0)
+            c.execute("RESET ROLE")
+
+
 class CungLucTest(TransactionTestCase):
     def test_nhieu_may_ghi_cung_luc_khong_sot_thao_tac(self):
         """Máy hỏi liên tục "có gì mới từ N" trong lúc 6 máy khác ghi phải nhận đủ, không sót số nào."""

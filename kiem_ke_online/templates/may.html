@@ -1,1 +1,47 @@
-{% load static %}<!doctype html><title>x</title>
+{% load static %}<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#AE1C3F"><title>Kiểm kê hồ sơ</title>
+<link rel="manifest" href="{% static 'kk/manifest.webmanifest' %}">
+<link rel="icon" type="image/png" href="{% static 'img/favicon-64.png' %}"><link rel="apple-touch-icon" href="{% static 'img/icon-180.png' %}">
+<link rel="stylesheet" href="{% static 'kk/kk.css' %}">
+</head>
+<body class="may" data-jsqr="{% static 'jsqr/jsQR.js' %}">
+<noscript>Trang này cần JavaScript để quét mã.</noscript>
+
+<main id="vao" class="man" hidden>
+  <h1>Kiểm kê hồ sơ</h1>
+  <p id="vao-tb" class="tb" role="alert" hidden></p>
+  <form>
+    <label for="vao-ma">Mã đợt</label>
+    <input id="vao-ma" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" required>
+    <label for="vao-ten">Họ tên người kiểm</label>
+    <input id="vao-ten" autocomplete="name" maxlength="100" required>
+    <button class="nut chinh">Vào đợt kiểm kê</button>
+  </form>
+  <p class="phu">Người quản lý đợt đưa mã này. Dữ liệu được tải về máy nên vẫn kiểm được khi mất sóng.</p>
+</main>
+
+<div id="lam" hidden>
+  <header class="tren"><button id="nut-ve" class="nut-mo" hidden>‹ Danh sách</button><span id="ten-dot"></span><button id="gui" class="nut-mo" aria-live="polite"></button></header>
+  <section id="cam" hidden><video playsinline muted></video><div class="ngam" aria-hidden="true"></div><button id="den" class="nut-mo" hidden>Bật đèn</button></section>
+  <p id="bao" role="status" aria-live="polite"></p>
+  <main id="ds" class="man">
+    <div class="tien-do"><b id="td-so"></b><progress id="td" max="1" value="0"></progress></div>
+    <input id="tim" type="search" data-go-ma placeholder="Tìm hoặc gõ mã" aria-label="Tìm hộp, tầng kệ, hồ sơ" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="loc" role="group" aria-label="Lọc danh sách"><button data-loc="chua" aria-pressed="true">Chưa xong</button><button data-loc="het" aria-pressed="false">Tất cả</button></div>
+    <div id="ds-hop"></div>
+    <button id="thoat" class="nut">Rời đợt này</button>
+  </main>
+  <main id="hop" class="man" hidden>
+    <h1 id="hop-ma"></h1><p id="hop-vt" class="phu"></p>
+    <input id="go" type="text" data-go-ma placeholder="Gõ mã hồ sơ" aria-label="Gõ mã hồ sơ" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p id="hop-dem"></p><div id="ds-ho-so"></div><div id="ds-thua"></div>
+  </main>
+  <nav class="duoi"><button id="nut-khac" class="nut" hidden>Ghi khác</button><button id="nut-xong" class="nut" hidden>Xong hộp</button><button data-quet class="nut chinh">Quét mã</button></nav>
+</div>
+<dialog id="hoi"><form method="dialog"></form></dialog>
+<script src="{% static 'kk/gop.js' %}"></script><script src="{% static 'kk/kho_may.js' %}"></script>
+<script src="{% static 'kk/quet.js' %}"></script><script src="{% static 'kk/ung_dung.js' %}"></script>
+</body></html>

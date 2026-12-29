@@ -1,0 +1,25 @@
+# Render Blueprint cho chương trình kiểm kê trên điện thoại (docs/KIEM_KE_DIEN_THOAI.md).
+# Tệp này KHÔNG nằm ở gốc repo: khi tạo Blueprint phải ghi Blueprint Path = kiem_ke_online/render.yaml.
+services:
+  - type: web
+    name: kiem-ke-ho-so
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    # Không tự lên bản mới giữa lúc đang kiểm kê; cần thì bấm Manual Deploy.
+    autoDeploy: false
+    buildCommand: pip install -r kiem_ke_online/requirements.txt && python kiem_ke_online/manage.py collectstatic --noinput
+    startCommand: cd kiem_ke_online && python manage.py migrate --noinput && python chay.py
+    healthCheckPath: /khoe/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: KK_SECRET_KEY
+        generateValue: true
+      # Mật khẩu vào trang quản lý đợt, ít nhất 12 ký tự.
+      - key: KK_MAT_KHAU_QUAN_LY
+        sync: false
+      # Chuỗi Session pooler của dự án Supabase RIÊNG cho kiểm kê.
+      - key: KK_DATABASE_URL
+        sync: false
