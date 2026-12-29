@@ -116,8 +116,7 @@ class TimKiemTest(KhaiThacCoSo):
         self.assertIn("khe uoc", vb.tim_kiem)
         self.assertEqual(self.ma_ket_qua(self.tim("viet anh")), [])
 
-    def test_cong_khai_chi_tim_ma_va_tieu_de(self):
-        self.client.logout()
+    def test_tra_cuu_toan_chi_nhanh_chi_tim_ma_va_tieu_de(self):
         url = reverse("tra_cuu_cong_khai")
         ma = lambda r: [h.ma for h in r.context["ket_qua"]]  # noqa: E731
         self.assertEqual(ma(self.client.get(url, {"q": "tin dung 2012"}, **NOI_BO)), ["KTNQ-HSTD-2012-0001"])

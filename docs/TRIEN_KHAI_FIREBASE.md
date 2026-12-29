@@ -20,7 +20,7 @@ Những thay đổi so với máy chủ ở chi nhánh:
 - Tất cả cấu hình đều bật bằng biến môi trường, nên máy chủ Windows hiện tại vẫn chạy như cũ.
 - **Cookie:** Firebase Hosting chỉ chuyển tiếp cookie tên `__session`. Vì vậy cấu hình đặt
   `SESSION_COOKIE_NAME=__session` và `CSRF_USE_SESSIONS=1`.
-- **Tra cứu không đăng nhập** (`/tra-cuu/`): mặc định **tắt** trên Cloud (`MANG_NOI_BO` để trống). Muốn mở cho chi
+- **Lập phiếu không đăng nhập** (`/tra-cuu/lap-phieu/`): mặc định **tắt** trên Cloud (`MANG_NOI_BO` để trống). Muốn mở cho chi
   nhánh thì làm mục 5.
 - **Giới hạn của Firebase Hosting:** mỗi yêu cầu chạy tối đa 60 giây, tệp tải lên vẫn giới hạn 20 MB.
 
@@ -82,7 +82,7 @@ git pull
 .\deploy\google\trien_khai.ps1 -DuAn <project-id> -Buoc CapNhat
 ```
 
-## 5. Mở tra cứu không đăng nhập cho chi nhánh (tùy chọn)
+## 5. Mở lập phiếu không đăng nhập cho chi nhánh (tùy chọn)
 
 Chỉ làm khi chi nhánh có **IP công cộng cố định**. Xem IP bằng cách mở `https://ifconfig.me` trên một máy ở chi nhánh.
 
@@ -95,7 +95,7 @@ Chỉ làm khi chi nhánh có **IP công cộng cố định**. Xem IP bằng c�
    ```powershell
    .\deploy\google\trien_khai.ps1 -DuAn <project-id> -Buoc CapNhat -MangNoiBo <IP>/32 -SoProxyTinCay <số>
    ```
-3. Kiểm tra: ở chi nhánh mở được `/tra-cuu/`, dùng 4G thì bị yêu cầu đăng nhập.
+3. Kiểm tra: ở chi nhánh mở được `/tra-cuu/lap-phieu/`, dùng 4G thì bị yêu cầu đăng nhập.
 
 ## 6. Sao lưu, chi phí
 

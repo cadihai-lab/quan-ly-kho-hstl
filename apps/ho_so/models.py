@@ -231,7 +231,7 @@ class HoSo(models.Model):
     so_cu_nguon = models.CharField("Nguồn (tệp, trang tính, dòng)", max_length=300, blank=True)
     # Chuỗi không dấu, chữ thường để tìm "bao cao" ra "Báo cáo". Tự tính khi lưu.
     tim_kiem = models.TextField(editable=False, default="")
-    # Mã và tiêu đề bỏ dấu, cho trang tra cứu không đăng nhập (không tìm trong ghi chú).
+    # Mã và tiêu đề bỏ dấu, cho trang tra cứu toàn chi nhánh /tra-cuu/ (không tìm trong ghi chú).
     tim_kiem_cong_khai = models.TextField(editable=False, default="")
     # Khoảng ngày suy ra từ thời gian bắt đầu - kết thúc (ngày, tháng hoặc năm), để tìm hồ sơ theo một ngày.
     ngay_bat_dau_tim = models.DateField(editable=False, null=True)

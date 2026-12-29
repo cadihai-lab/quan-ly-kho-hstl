@@ -14,7 +14,7 @@ chính xác nhất. Quy tắc:
   bộ lọc (hiện thành nhãn trên trang để bỏ đi được), không so như chữ.
 - Kết quả xếp theo điểm: đúng mã hồ sơ > nguyên cụm trong mã/tiêu đề > đủ từ trong mã/tiêu đề > đủ từ trong hồ sơ
   (kể cả ghi chú, khoảng thời gian) > có dòng mục lục chứa nguyên cụm > chỉ khớp nhờ mục lục văn bản; cùng điểm thì năm kết thúc mới hơn trước.
-- Trang tra cứu không đăng nhập chỉ tìm trên mã và tiêu đề (apps.khai_thac.cong_khai).
+- Trang tra cứu toàn chi nhánh (/tra-cuu/) chỉ tìm trên mã và tiêu đề (apps.khai_thac.cong_khai).
 
 Chỉ dùng biểu thức chính quy có sẵn của PostgreSQL trên cột đã bỏ dấu, không cần tiện ích mở rộng.
 """
@@ -124,7 +124,7 @@ class PhanTich:
 
 
 def phan_tich(q, hieu_ma=True):
-    """Tách chuỗi tìm thành từ khóa. hieu_ma=False: không tra mã phòng / vị trí / hộp (trang không đăng nhập)."""
+    """Tách chuỗi tìm thành từ khóa. hieu_ma=False: không tra mã phòng / vị trí / hộp (trang /tra-cuu/)."""
     from apps.kho.models import Hop, ViTri
     from apps.to_chuc.models import DonVi
 

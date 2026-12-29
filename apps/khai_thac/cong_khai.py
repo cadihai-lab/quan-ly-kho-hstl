@@ -1,6 +1,8 @@
-"""Tra cứu hồ sơ và lập phiếu yêu cầu không cần tài khoản (chi nhánh xác nhận 04/12/2026).
+"""Tra cứu hồ sơ toàn chi nhánh (phải đăng nhập) và lập phiếu yêu cầu (không cần tài khoản).
 
-- Chỉ máy trong mạng nội bộ (settings.MANG_NOI_BO) mới vào được; ngoài mạng phải đăng nhập.
+- Chi nhánh cho tra cứu không cần tài khoản từ 04/12/2026, bỏ từ 29/12/2026: người chưa đăng nhập không xem được
+  thông tin hồ sơ nào, chỉ lập phiếu và tự ghi tài liệu cần dùng.
+- Chỉ máy trong mạng nội bộ (settings.MANG_NOI_BO) mới vào được.
 - Tra cứu chỉ hiện mã, tiêu đề, năm, đơn vị, thời hạn: không hiện nơi đặt, ghi chú, nội dung sổ cũ.
 - Phiếu tự khai danh tính, vào thẳng bước người quản lý kho kiểm tra; giới hạn số phiếu mỗi máy mỗi giờ.
 """
@@ -8,6 +10,7 @@ import ipaddress
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.shortcuts import redirect, render
 
@@ -48,8 +51,8 @@ def _chi_noi_bo(view):
 def _tim(q, nam):
     from apps.ho_so.tim_kiem import mau_dau_tu, phan_tich
 
-    # Chỉ tìm trên mã và tiêu đề (đúng các trường được hiện), không tìm trong ghi chú hay mục lục văn bản, để người
-    # không đăng nhập không dò được thông tin khách hàng ghi ở đó (11/12/2026).
+    # Chỉ tìm trên mã và tiêu đề (đúng các trường được hiện), không tìm trong ghi chú hay mục lục văn bản, để không
+    # dò được thông tin khách hàng ghi ở hồ sơ ngoài phạm vi của người xem (11/12/2026).
     qs = HoSo.objects.filter(trang_thai__in=HIEN_THI)
     for t in phan_tich(q, hieu_ma=False).tu:  # khớp theo đầu từ, như trang Tra cứu hồ sơ
         qs = qs.filter(tim_kiem_cong_khai__regex=mau_dau_tu(t.chu))
@@ -59,6 +62,7 @@ def _tim(q, nam):
         "ma", "tieu_de", "nam_ket_thuc", "thoi_han_hien_thi", "tap_so", "tong_so_tap", "don_vi__ten").order_by("-nam_ket_thuc", "ma", "id")
 
 
+@login_required
 @_chi_noi_bo
 def tra_cuu(request):
     q, nam = (request.GET.get("q") or "").strip()[:200], (request.GET.get("nam") or "").strip()[:4]
@@ -76,7 +80,7 @@ def tra_cuu(request):
 def lap_phieu(request):
     ids = [int(i) for i in request.GET.getlist("hs") if i.isdigit()][:TOI_DA_CHON]
     ban_dau = {}
-    if ids:
+    if ids and request.user.is_authenticated:  # chưa đăng nhập thì không điền sẵn, tránh dò tiêu đề theo số hồ sơ
         ds = HoSo.objects.filter(pk__in=ids, trang_thai__in=HIEN_THI).order_by("ma", "id")
         ban_dau["noi_dung"] = "\n".join(f"{h.ma or ''} - {h.tieu_de}".strip(" -") for h in ds)
         ban_dau["so_luong"] = len(ds) or None
@@ -94,5 +98,5 @@ def lap_phieu(request):
             messages.success(request, f"Đã gửi Phiếu yêu cầu số {p.pk}. Cán bộ lưu trữ sẽ kiểm tra và liên hệ qua số "
                                       f"{p.so_dien_thoai}. Khi nhận tài liệu, anh/chị mang theo giấy tờ để đối chiếu "
                                       "và ký biên bản giao nhận.")
-            return redirect("tra_cuu_cong_khai")
+            return redirect("tra_cuu_cong_khai" if request.user.is_authenticated else "trang_chu")
     return render(request, "khai_thac/cong_khai_phieu.html", {"form": form})

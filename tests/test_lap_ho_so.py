@@ -232,7 +232,6 @@ class NoiQuyTrinhTest(CoSo):
 
     def test_trang_chung_khong_dang_nhap(self):
         r = self.client.get(reverse("trang_chu"))
-        self.assertContains(r, "Tra cứu hồ sơ")
         self.assertContains(r, reverse("lap_phieu_cong_khai"))
         self.assertContains(r, reverse("mo_cong_khai"))
         self.assertContains(self.client.get(reverse("mo_cong_khai")), "Chỉ in, không lưu")
