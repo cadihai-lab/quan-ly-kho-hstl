@@ -56,7 +56,8 @@ class DangNhapForm(FormBootstrap, AuthenticationForm):
         except forms.ValidationError:
             self._ghi_nhan_sai(ten, user)
             raise
-        if user is not None and (user.so_lan_dang_nhap_sai or user.khoa_den):
+        # Bỏ trống mật khẩu thì chưa xác thực gì: không được xóa số lần đã nhập sai
+        if self.get_user() is not None and (user.so_lan_dang_nhap_sai or user.khoa_den):
             NguoiDung.objects.filter(pk=user.pk).update(so_lan_dang_nhap_sai=0, khoa_den=None)
         return ket_qua
 

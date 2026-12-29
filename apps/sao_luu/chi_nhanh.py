@@ -4,6 +4,7 @@ Thêm bảng mới vào hệ thống thì khai báo ở BANG hoặc KHONG_SAO (t
 """
 import json
 import shutil
+import uuid
 from datetime import datetime
 
 import openpyxl
@@ -142,7 +143,7 @@ def _xuat(don_vi, thu_muc):
         for f in truong:
             if isinstance(f, models.FileField):
                 ten_tep |= {getattr(o, f.name).name for o in ds if getattr(o, f.name)}
-        _trang_tinh(wb, ten, truong, ds, nho)
+        _trang_tinh(wb, ten, truong, ds, nho, pv.dv)
     wb.save(thu_muc / "du_lieu.xlsx")
     with (thu_muc / "du_lieu.json").open("w", encoding="utf-8") as f:
         json.dump(json_, f, cls=DjangoJSONEncoder, ensure_ascii=False)
@@ -165,7 +166,14 @@ def _chep_tep(ds, dich):
     return thieu
 
 
-def _trang_tinh(wb, ten, truong, ds, nho):
+def _ten_doi_tuong(o, dv):
+    """Hồ sơ của chi nhánh khác (cất nhờ trong kho, chuyển đến) chỉ ghi mã số, không ghi tiêu đề."""
+    if isinstance(o, HoSo) and o.don_vi_id not in dv:
+        return f"Hồ sơ #{o.pk} của chi nhánh khác"
+    return str(o)
+
+
+def _trang_tinh(wb, ten, truong, ds, nho, dv):
     ws = wb.create_sheet(ten.translate(str.maketrans("", "", "[]:*?/\\"))[:31])
     ws.append([_o(ws, str(f.verbose_name)) for f in truong])
     for f in truong:  # đọc một lần mọi đối tượng được trỏ tới, không truy vấn từng dòng
@@ -173,7 +181,7 @@ def _trang_tinh(wb, ten, truong, ds, nho):
             bang = nho.setdefault(f.related_model, {})
             can = {getattr(o, f.attname) for o in ds} - {None} - bang.keys()
             for lo in _chia(sorted(can), 5000):
-                bang.update({o.pk: str(o) for o in f.related_model._base_manager.filter(pk__in=lo)})
+                bang.update({o.pk: _ten_doi_tuong(o, dv) for o in f.related_model._base_manager.filter(pk__in=lo)})
     for o in ds:
         ws.append([_o(ws, _gia_tri(o, f, nho)) for f in truong])
 
@@ -198,7 +206,7 @@ def _gia_tri(o, f, nho):
         return json.dumps(v, ensure_ascii=False, cls=DjangoJSONEncoder)
     if isinstance(f, models.FileField):
         return v.name
-    return v
+    return str(v) if isinstance(v, uuid.UUID) else v
 
 
 def _o(ws, v):

@@ -87,15 +87,20 @@ def _doc_ban_sao(d, chi_nhanh):
     try:
         if not (d / MA_BAM).is_file():  # bản dở dang
             return None
-        b = BanSao(d.name, d, datetime.strptime(d.name[:15], "%Y%m%d-%H%M%S"),
-                   sum(p.stat().st_size for p in d.rglob("*") if p.is_file()))
-        if chi_nhanh:
+        b = BanSao(d.name, d, datetime.strptime(d.name[:15], "%Y%m%d-%H%M%S"), 0)
+        if not chi_nhanh:
+            b.dung_luong = _dung_luong(d)
+        else:
             tt = json.loads((d / "thong_tin.json").read_text(encoding="utf-8"))
             b.chi_nhanh_id, b.ten, b.ma_don_vi = tt["don_vi_id"], tt["ten"], tt["ma"]
-            b.tep_thieu = tt["tep_thieu"]
+            b.tep_thieu, b.dung_luong = tt["tep_thieu"], tt["dung_luong"]
         return b
     except (OSError, ValueError, KeyError):  # vừa bị dọn, hoặc hỏng
         return None
+
+
+def _dung_luong(d):
+    return sum(p.stat().st_size for p in d.rglob("*") if p.is_file())
 
 
 def ds_ban_sao(user):
@@ -259,7 +264,8 @@ def _toan_bo():
     # stdin phải tách riêng: tiến trình con của ứng dụng đang chờ đọc stdin (chay_ung_dung.py), trên Windows chương
     # trình dùng chung ống đó sẽ bị treo.
     kq = subprocess.run(_lenh(), env=env, cwd=settings.BASE_DIR, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                        stderr=subprocess.STDOUT, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                        stderr=subprocess.STDOUT, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                        timeout=6 * 3600)
     ra = kq.stdout.decode("utf-8", "replace")
     if kq.returncode:
         _log.error("Kịch bản sao lưu trả mã %s: %s", kq.returncode, ra[-2000:])
@@ -274,9 +280,13 @@ def _mot_chi_nhanh(cn):
     from .chi_nhanh import xuat
 
     d = goc() / CHI_NHANH / f"{datetime.now():%Y%m%d-%H%M%S}-CN{cn.pk}"
-    d.mkdir(parents=True)
+    d.parent.mkdir(exist_ok=True)
+    for cu in d.parent.iterdir():  # phần dở dang của lần trước (máy tắt ngang): không để dữ liệu sót lại trên đĩa
+        if MAU_MA_CN.fullmatch(cu.name) and not (cu / MA_BAM).exists():
+            shutil.rmtree(cu, ignore_errors=True)
+    d.mkdir(mode=0o700)
     try:
-        kq = xuat(cn, d)
+        kq = {**xuat(cn, d), "dung_luong": _dung_luong(d)}
         (d / "thong_tin.json").write_text(json.dumps(
             {"don_vi_id": cn.pk, "ma": cn.ma, "ten": cn.ten, **kq}, ensure_ascii=False, indent=1), encoding="utf-8")
         _ghi_ma_bam(d)

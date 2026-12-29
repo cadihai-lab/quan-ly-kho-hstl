@@ -8,6 +8,8 @@ import sys
 import tempfile
 import time
 import zipfile
+from datetime import date
+from datetime import time as dtime
 from pathlib import Path
 from unittest import mock, skipIf
 
@@ -19,8 +21,11 @@ from django.core.files.base import ContentFile
 from django.db import connection
 from django.test import override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.ho_so.models import DotNopLuu, HoSo
+from apps.kho.models import SoBanGiaoChiaKhoa, SoRaVaoKho, ViTri
+from apps.kiem_ke.models import DongKiemKe, DotKiemKe, HopKiemKe
 from apps.nhat_ky.models import NhatKyHeThong
 from apps.sao_luu import chi_nhanh, dich_vu
 from apps.to_chuc.models import DonVi
@@ -125,6 +130,16 @@ class TaiVeTest(SaoLuuCoSo):
         r = self.tai(self.qt, d.name)
         self.assertContains(r, "tạm khóa")
 
+    def test_bo_trong_mat_khau_khong_xoa_so_lan_sai(self):
+        d = self.ban_toan_bo()
+        for mk in ("sai", "sai", ""):
+            self.tai(self.qt, d.name, mk)
+        self.qt.refresh_from_db()
+        self.assertEqual(self.qt.so_lan_dang_nhap_sai, 2)
+        self.tai(self.qt, d.name)
+        self.qt.refresh_from_db()
+        self.assertEqual(self.qt.so_lan_dang_nhap_sai, 0)
+
     def test_ma_la_hoac_do_dang_thi_404(self):
         d = self.ban_toan_bo()
         (d / "SHA256SUMS").unlink()
@@ -202,6 +217,37 @@ class ChiNhanhTest(SaoLuuCoSo):
         for dong in (d / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
             bam, ten = dong.split("  ", 1)
             self.assertEqual(hashlib.sha256((d / ten).read_bytes()).hexdigest(), bam)
+
+    def test_so_kho_va_kiem_ke_co_ho_so_chi_nhanh_khac(self):
+        self.dot_co_ho_so(1, don_vi=self.nt_kt, nguoi=self.lap_th)
+        khac = HoSo.objects.get(don_vi=self.nt_kt)
+        HoSo.objects.filter(pk=khac.pk).update(tieu_de="Tiêu đề Nha Trang")
+        kho = ViTri.objects.create(ma="KCR", ten="Kho Cam Ranh", loai="KHO", don_vi_quan_ly=self.cr)
+        SoRaVaoKho.objects.create(kho=kho, ngay=date(2026, 12, 1), gio_vao=dtime(8), ho_ten="A", muc_dich="Xem",
+                                  nguoi_ghi=self.luu_tru)
+        SoBanGiaoChiaKhoa.objects.create(kho=kho, thoi_gian=timezone.now(), loai="HANG_NGAY", ly_do="Giao ca",
+                                         nguoi_quan_ly_kho="B", nguoi_ghi=self.luu_tru)
+        dot = DotKiemKe.objects.create(ten="KK", pham_vi=kho, nguoi_lap=self.luu_tru)
+        DongKiemKe.objects.create(hop_kiem_ke=HopKiemKe.objects.create(dot=dot, vi_tri=kho), ho_so=khac)
+        ma = dich_vu.chay(self.qt.pk, None, self.cr.pk)
+        self.assertEqual(dich_vu.trang_thai()["loi"], "")
+        d = self.goc / "sao_luu" / dich_vu.CHI_NHANH / ma
+        wb = openpyxl.load_workbook(d / "du_lieu.xlsx")
+        self.assertEqual({t: wb[t].max_row for t in ("Sổ đăng ký ra vào kho (M09)", "Sổ bàn giao chìa khóa (M11)",
+                                                     "Kết quả kiểm kê hồ sơ")},
+                         {"Sổ đăng ký ra vào kho (M09)": 2, "Sổ bàn giao chìa khóa (M11)": 2,
+                          "Kết quả kiểm kê hồ sơ": 2})
+        chu = {str(c) for ws in wb for r in ws.values for c in r}
+        self.assertIn(f"Hồ sơ #{khac.pk} của chi nhánh khác", chu)
+        self.assertFalse([c for c in chu if "Tiêu đề Nha Trang" in c])
+        self.assertNotIn("Tiêu đề Nha Trang", (d / "du_lieu.json").read_text(encoding="utf-8"))
+
+    def test_don_phan_do_dang_lan_truoc(self):
+        do = self.goc / "sao_luu" / dich_vu.CHI_NHANH / "20261201-080000-CN1"
+        do.mkdir(parents=True)
+        (do / "du_lieu.json").write_text("{}")
+        ma = dich_vu.chay(self.qt.pk, None, self.cr.pk)
+        self.assertEqual([p.name for p in do.parent.iterdir()], [ma])
 
     def test_khong_co_mat_khau_va_ma_bi_mat(self):
         ma = dich_vu.chay(self.qt.pk, None, self.cn.pk)
