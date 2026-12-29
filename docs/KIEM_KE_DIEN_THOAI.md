@@ -1,0 +1,60 @@
+# Chương trình kiểm kê hồ sơ trên điện thoại
+
+Chương trình riêng, mã nguồn ở `kiem_ke_online/`. Không nằm trong phần mềm Quản lý kho HSTL và không sửa gì phần mềm đó;
+chỉ dùng dữ liệu kho hiện tại, lấy ra bằng một tệp.
+
+> **Trạng thái kiểm thử (29/12/2026):** đã chạy trên máy phát triển: kiểm thử máy chủ (PostgreSQL 16), cả vòng trên
+> Chromium giả lập hai điện thoại (camera giả đọc mã QR, mất mạng, đóng đợt), gói thử 7.392 hồ sơ. **Chưa chạy** trên
+> Render, Supabase, trên điện thoại thật, với nhãn QR in thật và với dữ liệu kho thật.
+
+> **Dữ liệu ra Internet:** tệp có tiêu đề hồ sơ, có thể gồm tên khách hàng. Anh Long quyết định đưa đủ dữ liệu lên
+> ngày 29/12/2026. Kiểm xong thì tải kết quả, đóng rồi xóa đợt, và xóa tệp `.json` trên máy tính.
+
+## Mỗi lần kiểm kê
+
+1. **Lấy dữ liệu:** trên máy chủ kho, bấm đúp `LAY_DU_LIEU_KHO.bat` (để cùng thư mục với `lay_du_lieu_kho.py`). Mỗi kho ra
+   một tệp trong thư mục `DU_LIEU_KIEM_KE`. Phần mềm kho cài ở chỗ khác `C:\kho-hstl` thì sửa dòng `set "KHO=..."`.
+2. **Mở đợt:** trên máy tính có Internet, mở trang kiểm kê, thêm `/quan-ly/`, nhập mật khẩu quản lý, đặt tên đợt, chọn tệp.
+3. **Vào đợt:** người kiểm quét mã QR trên màn hình bằng camera điện thoại (hoặc gõ mã đợt), ghi họ tên. Vào đợt ở nơi
+   có mạng; sau đó vào kho mất sóng vẫn kiểm được.
+4. **Kiểm:** bấm **Quét mã**. Quét nhãn hộp/tầng kệ để chọn chỗ, rồi quét từng hồ sơ. Khung camera viền xanh là đã ghi
+   Có; viền cam là cần xem lại. Hồ sơ chưa có nhãn thì bấm Có, Hư hỏng, Thiếu trong danh sách. Hết hộp thì bấm **Xong**.
+5. **Kết thúc:** đợi mọi điện thoại hiện "Đã gửi hết", bấm **Tải kết quả Excel**, **Đóng đợt**, rồi **Xóa đợt khỏi Internet**.
+
+Dữ liệu là ảnh chụp lúc lấy tệp. Hồ sơ nhập kho, chuyển chỗ sau đó không có trong đợt.
+Hồ sơ đã nộp lưu nhưng chưa có vị trí trong phần mềm kho không có trong tệp; gặp thì ghi thừa.
+
+## Đưa lên Internet (làm một lần)
+
+1. **Supabase:** tạo dự án MỚI tên `kiem-ke` (vùng Singapore), không dùng chung dự án `kho-hstl` đang giữ dữ liệu bản web
+   cũ. Lưu mật khẩu CSDL. Tắt **Data API** trong Project Settings. Bấm **Connect**, chép chuỗi **Session pooler**, thay
+   mật khẩu vào. Mật khẩu chỉ nên gồm chữ và số.
+2. **Render:** New > Blueprint, chọn kho `quan-ly-kho-hstl`, ghi **Blueprint Path** là `kiem_ke_online/render.yaml`. Điền:
+   - `KK_DATABASE_URL`: chuỗi ở bước 1.
+   - `KK_MAT_KHAU_QUAN_LY`: mật khẩu tự đặt, ít nhất 12 ký tự, không dùng lại mật khẩu khác.
+3. Bấm Apply, đợi chạy xong rồi mở địa chỉ Render cấp. Dùng một tệp nhỏ thử trước với một điện thoại.
+
+Gói miễn phí: 15 phút không ai dùng thì máy ngủ, lần mở sau chờ khoảng 1 phút. Supabase tạm dừng dự án sau 7 ngày
+không dùng; vào trang Supabase bấm Restore trước đợt kiểm kê sau.
+
+## Khi có sự cố
+
+- **Điện thoại báo "chưa gửi":** đừng bấm Rời đợt, đừng xóa dữ liệu trình duyệt. Ra chỗ có mạng, để trang mở.
+- **Đóng đợt khi còn máy chưa gửi:** bấm **Mở lại đợt**, trên máy đó bấm **Thử gửi lại**.
+- **Không mở được camera:** cho phép Camera trong cài đặt trang của trình duyệt; hoặc gõ mã.
+- **Hai người cùng kiểm một hồ sơ:** kết quả ghi sau được giữ.
+- **Hộp đã ghi "không tìm thấy" nhưng sau đó tìm được:** cứ mở hộp và quét hồ sơ như thường, ghi chú cũ tự hủy.
+- **Hiện "Đang kiểm ở thẻ khác":** trang đang mở ở hai thẻ trình duyệt. Dùng thẻ mới, hoặc bấm **Dùng thẻ này**.
+- **Quên hoặc lộ mật khẩu quản lý:** đổi `KK_MAT_KHAU_QUAN_LY` trên Render; mọi phiên cũ hết hiệu lực.
+
+## Chạy và kiểm thử trên máy phát triển
+
+```bash
+cd kiem_ke_online
+export KK_DEBUG=1 KK_DATABASE_URL=postgresql://user:mat_khau@127.0.0.1:5432/kiem_ke
+python manage.py test                       # máy chủ
+python manage.py migrate && python manage.py runserver 8099 --noreload
+node tests/thu_dien_thoai.js http://127.0.0.1:8099   # hai điện thoại giả lập (cần Playwright)
+node tests/thu_tinh_huong.js http://127.0.0.1:8099   # hai thẻ, đồng hồ lệch, đóng đợt lúc đang hỏi...
+cd .. && python manage.py test tests.test_lay_du_lieu_kiem_ke   # lấy dữ liệu kho
+```
