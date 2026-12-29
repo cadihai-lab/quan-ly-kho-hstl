@@ -24,14 +24,16 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 
 /* Điện thoại */
 .may .man { max-width: 640px; margin: 0 auto; padding: 1rem; }
-#vao { padding-top: 12vh; } #vao .nut { width: 100%; margin: 1.25rem 0; } #vao-ma { font-size: 1.4rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+#vao { padding-top: max(6vh, calc(1rem + env(safe-area-inset-top))); } #vao .nut { width: 100%; } #vao .chinh { margin: 1.25rem 0; } #vao-ma { font-size: 1.4rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 #lam { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 #lam > .tren { position: sticky; top: 0; z-index: 3; }
 #ten-dot { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #gui { flex: none; font-size: .9rem; white-space: nowrap; } #gui[data-tt=cho] { background: var(--vang); color: var(--muc); font-weight: 700; border-radius: 6px; min-height: 36px; padding: .25rem .6rem; }
 /* Khung ngắm đổi màu theo kết quả: nhìn liếc là biết, không cần đọc chữ. */
 #cam { position: sticky; top: 55px; z-index: 2; height: 34vh; background: #000; border: 8px solid #000; } #cam[data-kq=tot] { border-color: #17A56B; } #cam[data-kq=canh], #cam[data-kq=loi] { border-color: #FF9A1F; }
-#cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.khung-cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
+#cam-vao { position: relative; height: 40vh; background: #000; }
+#cai { padding: .9rem 1rem; } #cai p { margin: 0; } #cai .nut { margin: .75rem 0 0; } #quet-vao { margin: .5rem 0 0; }
 .ngam { position: absolute; inset: 0; margin: auto; height: 70%; aspect-ratio: 1; border: 3px solid #fff; border-radius: 10px; opacity: .85; }
 #den { position: absolute; right: .25rem; bottom: .25rem; background: #fff; border-radius: 6px; color: var(--muc); }
 #bao { margin: 0; padding: .6rem 1rem; background: #fff; border-bottom: 1px solid var(--vien); font-weight: 600; overflow-wrap: anywhere; } #bao:empty { display: none; }

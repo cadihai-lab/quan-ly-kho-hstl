@@ -10,12 +10,21 @@ chỉ dùng dữ liệu kho hiện tại, lấy ra bằng một tệp.
 > **Dữ liệu ra Internet:** tệp có tiêu đề hồ sơ, có thể gồm tên khách hàng. Anh Long quyết định đưa đủ dữ liệu lên
 > ngày 29/12/2026. Kiểm xong thì tải kết quả, đóng rồi xóa đợt, và xóa tệp `.json` trên máy tính.
 
+## Cài lên điện thoại (mỗi máy một lần)
+
+- **iPhone:** mở địa chỉ trang kiểm kê bằng Safari, bấm nút Chia sẻ, chọn **Thêm vào MH chính**.
+- **Android:** mở bằng Chrome, bấm **Cài ứng dụng** (hoặc nút ba chấm > Cài ứng dụng).
+
+Từ đó mở bằng biểu tượng **Kiểm kê**, bấm **Quét mã QR vào đợt**. Trên iPhone, ứng dụng đã cài và trang trong Safari giữ
+dữ liệu riêng nhau: cài trước rồi hãy vào đợt trong ứng dụng, đừng kiểm nửa chừng trong Safari rồi chuyển sang.
+Không cài cũng dùng được: mở thẳng trên trình duyệt.
+
 ## Mỗi lần kiểm kê
 
 1. **Lấy dữ liệu:** trên máy chủ kho, bấm đúp `LAY_DU_LIEU_KHO.bat` (để cùng thư mục với `lay_du_lieu_kho.py`). Mỗi kho ra
    một tệp trong thư mục `DU_LIEU_KIEM_KE`. Phần mềm kho cài ở chỗ khác `C:\kho-hstl` thì sửa dòng `set "KHO=..."`.
 2. **Mở đợt:** trên máy tính có Internet, mở trang kiểm kê, thêm `/quan-ly/`, nhập mật khẩu quản lý, đặt tên đợt, chọn tệp.
-3. **Vào đợt:** người kiểm quét mã QR trên màn hình bằng camera điện thoại (hoặc gõ mã đợt), ghi họ tên. Vào đợt ở nơi
+3. **Vào đợt:** người kiểm mở ứng dụng, bấm **Quét mã QR vào đợt** và quét mã trên màn hình (hoặc gõ mã đợt), ghi họ tên. Vào đợt ở nơi
    có mạng; sau đó vào kho mất sóng vẫn kiểm được.
 4. **Kiểm:** bấm **Quét mã**. Quét nhãn hộp/tầng kệ để chọn chỗ, rồi quét từng hồ sơ. Khung camera viền xanh là đã ghi
    Có; viền cam là cần xem lại. Hồ sơ chưa có nhãn thì bấm Có, Hư hỏng, Thiếu trong danh sách. Hết hộp thì bấm **Xong**.

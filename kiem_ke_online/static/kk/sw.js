@@ -1,6 +1,6 @@
 // Giữ trang và mã chạy trên máy để mở được khi mất sóng. Dữ liệu hồ sơ không nằm ở đây (xem kho_may.js).
 const TEN = "kiem-ke-vo", VO = ["/", "/static/kk/kk.css", "/static/kk/gop.js", "/static/kk/kho_may.js", "/static/kk/quet.js",
-  "/static/kk/ung_dung.js", "/static/jsqr/jsQR.js", "/static/img/favicon-64.png", "/static/img/icon-180.png", "/static/kk/manifest.webmanifest"];
+  "/static/kk/ung_dung.js", "/static/jsqr/jsQR.js", "/static/kk/icon-180.png", "/static/kk/icon-192.png", "/static/kk/manifest.webmanifest"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(TEN).then((c) => c.addAll(VO.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", (e) => {

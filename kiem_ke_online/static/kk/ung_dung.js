@@ -176,11 +176,40 @@
 
   // ---------- Vào đợt
   function moVao(tb) {
+    tatCamVao();
     $("lam").hidden = true; $("vao").hidden = false;
     $("vao-tb").hidden = !tb; $("vao-tb").textContent = tb || "";
     if (S.phien) { $("vao-ma").value = S.phien.ma; $("vao-ten").value = S.phien.ten; }
   }
-  function moLam() { $("vao").hidden = true; $("lam").hidden = false; $("ten-dot").textContent = S.goi.dot.ten; $("vao-tb").hidden = true; ve(); henDongBo(0); }
+  function moLam() { tatCamVao(); $("vao").hidden = true; $("lam").hidden = false; $("ten-dot").textContent = S.goi.dot.ten; $("vao-tb").hidden = true; ve(); henDongBo(0); }
+  // Mở từ biểu tượng trên màn hình chính thì chưa có mã đợt: quét ngay tại đây, không cần ứng dụng camera của máy.
+  var camVao = $("cam-vao").querySelector("video");
+  function tatCamVao() { if ($("cam-vao").hidden) return; KK.quet.tat(camVao); $("cam-vao").hidden = true; $("quet-vao").textContent = "Quét mã QR vào đợt"; }
+  function baoVao(tb) { $("vao-tb").textContent = tb; $("vao-tb").hidden = !tb; }
+  $("quet-vao").addEventListener("click", function () {
+    if (!$("cam-vao").hidden) return tatCamVao();
+    baoVao(""); $("cam-vao").hidden = false; this.textContent = "Tắt camera";
+    KK.quet.mo(camVao, document.body.dataset.jsqr, function (chu) {
+      var ma = (/#ma=([A-Za-z0-9]{1,20})$/.exec(chu) || /^([A-Za-z0-9]{10})$/.exec(chu) || [])[1];
+      KK.quet.bao(!!ma);
+      if (!ma) return baoVao("Mã vừa quét không phải mã vào đợt. Quét mã QR trên màn hình của người quản lý đợt.");
+      baoVao(""); tatCamVao(); $("vao-ma").value = ma.toUpperCase(); if (!$("vao-ten").value) $("vao-ten").focus();
+    }).catch(function (e) { tatCamVao(); baoVao(e.message); });
+  });
+
+  // Cài như ứng dụng. Android có nút cài của trình duyệt; iPhone chỉ cài được bằng tay từ nút Chia sẻ.
+  (function () {
+    var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), moi = null;
+    if (navigator.standalone || matchMedia("(display-mode: standalone)").matches || !(ios || /Android/.test(ua))) return;
+    $("cai").hidden = false;
+    $("cai-cach").textContent = ios ? "Cài lên iPhone: bấm nút Chia sẻ của Safari, chọn Thêm vào MH chính, rồi mở bằng biểu tượng Kiểm kê và quét mã vào đợt."
+      : "Cài lên điện thoại: mở trang này bằng Chrome, bấm nút ba chấm, chọn Cài ứng dụng hoặc Thêm vào màn hình chính.";
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault(); moi = e; $("nut-cai").hidden = false; $("cai-cach").textContent = "Cài lên điện thoại để mở bằng biểu tượng riêng, không cần gõ địa chỉ.";
+    });
+    $("nut-cai").addEventListener("click", function () { if (moi) { moi.prompt(); moi = null; $("nut-cai").hidden = true; } });
+    window.addEventListener("appinstalled", function () { $("nut-cai").hidden = true; $("cai-cach").textContent = "Đã cài. Lần sau mở bằng biểu tượng Kiểm kê."; });
+  })();
   $("vao").querySelector("form").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var nut = this.querySelector("button"), ma = $("vao-ma").value.replace(/\s/g, "").toUpperCase(), ten = $("vao-ten").value.trim(), cu = S.phien;
@@ -378,7 +407,7 @@
     var bat = $("den").textContent === "Bật đèn";
     KK.quet.den(bat).then(function () { $("den").textContent = bat ? "Tắt đèn" : "Bật đèn"; }).catch(function () { $("den").hidden = true; });
   });
-  document.addEventListener("visibilitychange", function () { if (document.hidden) { if (!$("cam").hidden) tatCamera(); } else if (laTheChinh()) henDongBo(0); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) { if (!$("cam").hidden) tatCamera(); tatCamVao(); } else if (laTheChinh()) henDongBo(0); });
   window.addEventListener("online", function () { henDongBo(0); });
 
   // ---------- Bắt đầu

@@ -66,7 +66,7 @@ for _ in range(10): f.write(b"FRAME\\n"+bytes(y)+bytes([128])*(W*H//2))
     await p.goto(GOC + "/" + (bangQr ? "#ma=" + ma : ""));
     if (!bangQr) await p.fill("#vao-ma", ma.toLowerCase());
     await p.fill("#vao-ten", ten); if (bangQr) await hinh(p, "1_vao_dot");
-    await p.click("#vao button"); await p.waitForSelector(".hop-dong");
+    await p.click("#vao .chinh"); await p.waitForSelector(".hop-dong");
   };
   const a = await mo({ ...devices["Pixel 7"], permissions: ["camera"] }), c = await mo(devices["iPhone 13"]);
   await vao(a, "Nguyễn Văn An", true); await vao(c, "Trần Thị Bình", false);

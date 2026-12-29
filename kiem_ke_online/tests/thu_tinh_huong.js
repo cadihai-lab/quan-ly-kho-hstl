@@ -1,7 +1,7 @@
 // Các tình huống dễ mất hoặc sai kết quả: mở hai thẻ, đồng hồ lệch, hộp tìm lại được, đóng đợt lúc đang hỏi, hai hồ sơ
 // cùng mã. Chạy như thu_dien_thoai.js:   node tests/thu_tinh_huong.js http://127.0.0.1:8099
 const { chromium, devices } = require("playwright");
-const assert = require("assert");
+const assert = require("assert"), fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process");
 const GOC = process.argv[2] || "http://127.0.0.1:8099";
 const ho = (id, ma, tieu_de) => ({ id, ma, tieu_de, so: null, don_vi: "Phòng A", thoi_gian: "2012", thoi_han: "", so_to: null, dang_muon: false });
 const DU_LIEU = { dinh_dang: "kiem-ke/du-lieu-kho", phien_ban: 1, kho: { ma: "K", ten: "Kho thử", lay_luc: "2026-12-29T16:00:00+07:00" }, hop: [
@@ -23,7 +23,7 @@ const gui = (p) => p.locator("#gui").innerText();
     await ql.setInputFiles("#tep", { name: "a.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(DU_LIEU)) });
     await ql.click("button.chinh"); return { ma: (await ql.innerText(".ma-dot")).trim(), url: ql.url() };
   };
-  const vao = async (c, ma, ten) => { const p = await c.newPage(); await p.goto(GOC + "/#ma=" + ma); await p.waitForSelector("#vao:not([hidden])"); await p.fill("#vao-ten", ten); await p.click("#vao button"); await p.waitForSelector(".hop-dong"); await cho(() => gui(p), "Đã gửi hết"); return p; };
+  const vao = async (c, ma, ten) => { const p = await c.newPage(); await p.goto(GOC + "/#ma=" + ma); await p.waitForSelector("#vao:not([hidden])"); await p.fill("#vao-ten", ten); await p.click("#vao .chinh"); await p.waitForSelector(".hop-dong"); await cho(() => gui(p), "Đã gửi hết"); return p; };
   const bang = async (d) => { await ql.goto(d.url); return ql.innerText("table"); };
 
   { // Thẻ cũ còn ở đợt 1, thẻ mới vào đợt 2: đóng đợt 1 không được đụng tới đợt 2
@@ -66,6 +66,34 @@ const gui = (p) => p.locator("#gui").innerText();
     assert.ok(n <= 3, n + " lượt gọi"); assert.match(await p.innerText("dialog[open]"), /Đợt đã đóng/);
     await ql.click("text=Mở lại đợt"); await p.click("dialog[open] .chinh"); await cho(() => gui(p), "Đã gửi hết"); assert.equal(await p.locator("dialog[open]").count(), 0);
     console.log("  đạt: đóng đợt lúc đang hỏi"); await c.close();
+  }
+  { // Cài như ứng dụng trên Android và iPhone
+    const c = await nguCanh(devices["Pixel 7"]), p = await c.newPage(); await p.goto(GOC); await p.evaluate(() => navigator.serviceWorker.ready);
+    const s = await c.newCDPSession(p), e = await s.send("Page.getInstallabilityErrors"); // ngữ cảnh ẩn danh của bộ thử luôn có lỗi in-incognito
+    assert.deepStrictEqual(e.installabilityErrors.map((x) => x.errorId).filter((x) => x !== "in-incognito"), []);
+    await p.evaluate(() => { const e = new Event("beforeinstallprompt", { cancelable: true }); e.prompt = () => { window.__cai = 1; return Promise.resolve(); }; window.dispatchEvent(e); });
+    await p.click("#nut-cai"); assert.equal(await p.evaluate(() => window.__cai), 1); await c.close();
+    const i = await nguCanh(devices["iPhone 13"]), q = await i.newPage(); await q.goto(GOC); assert.match(await q.innerText("#cai"), /Thêm vào MH chính/);
+    const m = await i.newPage(); await m.addInitScript(() => { navigator.standalone = true; }); await m.goto(GOC); await m.waitForSelector("#vao:not([hidden])"); assert.equal(await m.locator("#cai").isVisible(), false);
+    console.log("  đạt: cài như ứng dụng"); await i.close();
+  }
+  { // Mở từ biểu tượng thì không có mã sẵn: quét mã QR của đợt ngay trong ứng dụng
+    const d = await moDot("Sáu"), tam = fs.mkdtempSync(path.join(os.tmpdir(), "kk-")), tep = path.join(tam, "qr.y4m");
+    execFileSync(process.env.PYTHON || "python3", ["-c", `
+import segno,sys
+q=[list(r) for r in segno.make_qr(sys.argv[2],error="m").matrix]; n=len(q); W,H,k=640,480,8
+y=bytearray([235])*(W*H); x0,y0=(W-n*k)//2,(H-n*k)//2
+for i in range(n*k):
+    for j in range(n*k):
+        if q[i//k][j//k]: y[(y0+i)*W+x0+j]=16
+f=open(sys.argv[1],"wb"); f.write(b"YUV4MPEG2 W640 H480 F10:1 Ip A1:1 C420jpeg\\n")
+for _ in range(10): f.write(b"FRAME\\n"+bytes(y)+bytes([128])*(W*H//2))
+`, tep, GOC + "/#ma=" + d.ma]);
+    const b2 = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${tep}`] });
+    const c = await b2.newContext({ ...devices["Pixel 7"], permissions: ["camera"] }), p = await c.newPage(); c.setDefaultTimeout(8000);
+    await p.goto(GOC); await p.click("#quet-vao"); await cho(() => p.inputValue("#vao-ma"), d.ma); assert.equal(await p.locator("#cam-vao").isVisible(), false);
+    await p.fill("#vao-ten", "Giang"); await p.click("#vao .chinh"); await p.waitForSelector(".hop-dong"); console.log("  đạt: quét mã vào đợt trong ứng dụng");
+    await b2.close(); fs.rmSync(tam, { recursive: true });
   }
   assert.deepStrictEqual(loi, []); await b.close(); console.log("Đạt.");
 })().catch((e) => { console.error("TRƯỢT:", e.stack || e); process.exit(1); });
