@@ -102,8 +102,6 @@ class NghiepVuTest(SuaDoiCoSo):
 
     def test_hai_ban_cung_goc_chi_mot_ban_ghi_nhan_duoc(self):
         a, b = self.ban_sua("2/QĐ"), self.ban_sua("3/QĐ")
-        with self.assertRaises(ValidationError):  # người lập không tự ghi nhận
-            dm.ghi_nhan_ban_hanh(a, self.quan_tri)
         dm.ghi_nhan_ban_hanh(a, self.lanh_dao)
         with self.assertRaises(ValidationError):
             dm.ghi_nhan_ban_hanh(b, self.lanh_dao)
@@ -115,6 +113,21 @@ class NghiepVuTest(SuaDoiCoSo):
         sua_doi.luu_dong(self.dong_moi(b, "103", b.nhom.first()), self.quan_tri)
         with self.assertRaises(ValidationError):
             dm.ghi_nhan_ban_hanh(b, self.lanh_dao)
+
+    def test_chi_quan_tri_duoc_tu_ghi_nhan_va_nhat_ky_ghi_ro(self):
+        """Người dùng chọn 30/12/2026: quản trị tự xác nhận; người khác vẫn theo nguyên tắc hai người."""
+        a = self.ban_sua()
+        dm.ghi_nhan_ban_hanh(a, self.quan_tri)
+        a.refresh_from_db()
+        self.assertEqual((a.trang_thai, a.nguoi_ghi_nhan), ("HIEU_LUC", self.quan_tri))
+        nk = NhatKyHeThong.objects.filter(hanh_dong="GHI_NHAN_BAN_HANH").first()
+        self.assertIn("tự ghi nhận", nk.mo_ta)
+        self.assertTrue(nk.du_lieu_sau["tu_ghi_nhan"])
+
+    def test_nguoi_khac_ghi_nhan_thi_nhat_ky_khong_ghi_tu_ghi_nhan(self):
+        dm.ghi_nhan_ban_hanh(self.ban_sua(), self.lanh_dao)
+        nk = NhatKyHeThong.objects.filter(hanh_dong="GHI_NHAN_BAN_HANH").first()
+        self.assertNotIn("tự ghi nhận", nk.mo_ta)
 
     def test_ghi_nhan_dung_ban_da_xem(self):
         b = self.ban_sua()
@@ -178,7 +191,7 @@ class TrangTest(SuaDoiCoSo):
         r = self.client.get(reverse("danh_muc_chi_tiet", args=[b.pk]))
         self.assertContains(r, "Thay đổi so với QĐ 1/QĐ-CU")
         self.assertEqual([x.ma for x in r.context["so_sanh"]["bo"]], ["201"])
-        self.client.force_login(self.lanh_dao)
+        self.assertContains(r, "bạn đang tự xác nhận")
         self.client.post(reverse("danh_muc_ghi_nhan", args=[b.pk]),
                          {"da_doi_chieu": "1", "dau_van": r.context["dau_van"]})
         b.refresh_from_db()

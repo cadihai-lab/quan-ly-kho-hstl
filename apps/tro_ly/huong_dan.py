@@ -91,7 +91,8 @@ CHU_DE = [
         "buoc": [
             "Mở danh mục đang hiệu lực, bấm \"Lập bản sửa đổi, bổ sung\" và nhập thông tin văn bản mới.",
             "Thêm, sửa hoặc bỏ những dòng văn bản thay đổi; các dòng khác đã được chép sẵn.",
-            "Người khác đối chiếu với bản giấy rồi bấm \"Ghi nhận ban hành\".",
+            "Đối chiếu với bản giấy rồi bấm \"Ghi nhận ban hành\". Quản trị hệ thống được tự ghi nhận; cán bộ lưu trữ nhập "
+            "thì phải do người khác ghi nhận.",
         ],
         "nut": [("Danh mục hồ sơ", "danh_muc_ds", ("danh_muc.quan_ly",))],
     },
