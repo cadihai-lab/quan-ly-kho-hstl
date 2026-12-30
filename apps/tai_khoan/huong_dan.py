@@ -335,7 +335,7 @@ HUONG_DAN = [
             {"tieu_de": "Vai trò và quyền", "trang": "vai_tro_ds", "menu": "vai_tro_ds",
              "noi": "Xem và chỉnh quyền của từng vai trò. Kiểm soát, phê duyệt, duyệt xóa hồ sơ là các quyền riêng."},
             {"tieu_de": "Danh mục hồ sơ", "trang": "danh_muc_ds", "menu": "danh_muc_ds",
-             "noi": "Có văn bản sửa đổi: mở danh mục đang hiệu lực, bấm \"Lập bản sửa đổi, bổ sung\", sửa các dòng thay đổi rồi nhờ lãnh đạo lưu trữ ghi nhận."},
+             "noi": "Có văn bản sửa đổi: mở danh mục đang hiệu lực, bấm \"Lập bản sửa đổi, bổ sung\", sửa các dòng thay đổi đối chiếu bản giấy rồi bấm \"Ghi nhận ban hành\"."},
             {"tieu_de": "Nhật ký hệ thống", "trang": "nhat_ky_ds", "menu": "nhat_ky_ds",
              "noi": "Xem và kiểm tra toàn vẹn nhật ký. Người dùng thường không sửa được nhật ký."},
             {"tieu_de": "Xóa dữ liệu", "trang": "xoa_quan_tri", "menu": "xoa_quan_tri",

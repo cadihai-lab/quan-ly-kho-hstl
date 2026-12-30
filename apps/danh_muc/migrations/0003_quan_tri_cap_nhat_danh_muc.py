@@ -1,16 +1,20 @@
-"""Quản trị hệ thống nhập, sửa được bản nháp danh mục (người dùng yêu cầu 30/12/2026). Ghi nhận ban hành vẫn do người khác.
+"""Quản trị hệ thống lập bản sửa đổi danh mục và tự ghi nhận ban hành được (người dùng chọn 30/12/2026). Các vai trò khác
+vẫn theo nguyên tắc người nhập không tự ghi nhận.
 Đặt ở danh_muc để không trùng số với migration của tai_khoan đang chờ gộp. Bỏ bớt được ở trang Vai trò."""
 from django.db import migrations, models
 
 
 def them(apps, schema_editor):
-    q = apps.get_model("tai_khoan", "Quyen").objects.filter(ma="danh_muc.quan_ly").first()
+    Quyen = apps.get_model("tai_khoan", "Quyen")
+    Quyen.objects.update_or_create(ma="danh_muc.tu_ghi_nhan", defaults={
+        "ten": "Tự ghi nhận ban hành danh mục do chính mình nhập", "nhom": "Danh mục"})
     vt = apps.get_model("tai_khoan", "VaiTro").objects.filter(ma="QUAN_TRI_HE_THONG").first()
-    if q and vt:
-        vt.quyen.add(q)
+    if vt:
+        vt.quyen.add(*Quyen.objects.filter(ma__in=["danh_muc.quan_ly", "danh_muc.ghi_nhan_ban_hanh",
+                                                   "danh_muc.tu_ghi_nhan"]))
         vt.mo_ta = vt.mo_ta.replace("Xem được các trang nghiệp vụ, không lập, không duyệt.",
                                     "Xem được các trang nghiệp vụ, không lập, không duyệt; "
-                                    "nhập được bản sửa đổi danh mục hồ sơ.")
+                                    "lập và tự ghi nhận được bản sửa đổi danh mục hồ sơ.")
         vt.save(update_fields=["mo_ta"])
 
 

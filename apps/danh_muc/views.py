@@ -20,6 +20,7 @@ class QDM:
     XEM = "danh_muc.xem"
     QUAN_LY = "danh_muc.quan_ly"
     GHI_NHAN = "danh_muc.ghi_nhan_ban_hanh"
+    TU_GHI_NHAN = "danh_muc.tu_ghi_nhan"  # được ghi nhận cả bản do chính mình nhập
 
 
 @yeu_cau_quyen(QDM.XEM)
@@ -42,6 +43,8 @@ def bang_chi_tiet(request, pk):
         "bang": bang, "ds": qs, "tu_khoa": tu_khoa, "loc": loc, "loai_thoi_han": LoaiHoSo.LoaiThoiHan.choices,
         "co_quyen_sua": co_quyen(request.user, QDM.QUAN_LY) and bang.sua_duoc,
         "co_quyen_sua_doi": co_quyen(request.user, QDM.QUAN_LY) and bang.trang_thai == bang.TrangThai.HIEU_LUC,
+        "tu_ghi_nhan": dich_vu.la_nguoi_nhap(bang, request.user),
+        "duoc_tu_ghi_nhan": co_quyen(request.user, QDM.TU_GHI_NHAN),
         "dau_van": dich_vu.dau_van(bang) if bang.sua_duoc else "",
         "so_sanh": sua_doi.so_sanh(bang), "chua_den_ngay": bang.hieu_luc_tu > timezone.localdate(),
         "co_quyen_ghi_nhan": co_quyen(request.user, QDM.GHI_NHAN) and bang.sua_duoc,

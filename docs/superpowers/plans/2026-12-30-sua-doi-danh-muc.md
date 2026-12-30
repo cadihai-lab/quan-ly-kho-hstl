@@ -8,7 +8,7 @@
 **Spec:** docs/superpowers/specs/2026-12-30-sua-doi-danh-muc-design.md
 
 ## Global Constraints
-- Danh mục đã ban hành không đổi được; giữ trigger. Người nhập không tự ghi nhận ban hành.
+- Danh mục đã ban hành không đổi được; giữ trigger. Người nhập không tự ghi nhận ban hành, trừ Quản trị hệ thống (quyết định 30/12/2026).
 - Migration đặt ở `danh_muc/0003` (PR #101 đã dùng `tai_khoan/0016`).
 
 ## Review Focus

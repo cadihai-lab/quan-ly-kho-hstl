@@ -157,7 +157,8 @@ nạp lại; việc nạp được ghi nhật ký.
 1. Quản trị hệ thống hoặc cán bộ lưu trữ mở **Danh mục hồ sơ**, vào danh mục đang hiệu lực, bấm **Lập bản sửa đổi, bổ sung**, nhập
    số, ngày, người ký, ngày hiệu lực của văn bản mới và đính kèm bản quét. Phần mềm chép sẵn mọi dòng của danh mục cũ.
 2. Bấm **Thêm dòng**, **Sửa** hoặc **Bỏ** ở những dòng văn bản mới thay đổi. Bảng **Thay đổi so với QĐ ...** liệt kê đủ để soát.
-3. Người khác có quyền ghi nhận (lãnh đạo lưu trữ) đối chiếu với bản giấy rồi bấm **Ghi nhận ban hành**. Bản mới thay bản cũ.
+3. Đối chiếu với bản giấy rồi bấm **Ghi nhận ban hành**. Bản mới thay bản cũ. Quản trị hệ thống được tự ghi nhận bản mình nhập (nhật
+   ký ghi rõ); cán bộ lưu trữ nhập thì phải do người khác ghi nhận.
 
 Hồ sơ đã nộp lưu giữ nguyên thời hạn cũ. Muốn áp thời hạn mới cho hồ sơ cũ thì dùng chức năng sửa thời hạn, có ghi căn cứ.
 

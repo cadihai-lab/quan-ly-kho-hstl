@@ -14,6 +14,7 @@ from django.utils import timezone
 from apps.nhat_ky import dich_vu as nhat_ky
 from apps.nhat_ky.middleware import lay_ip, yeu_cau_hien_tai
 from apps.nhat_ky.models import NhatKyHeThong
+from apps.tai_khoan.phan_quyen import co_quyen
 
 from .models import BangDanhMuc, LoaiHoSo, NhomHoSo
 
@@ -177,6 +178,10 @@ def nhap_vao_bang(bang, ds_dong, nguoi_dung, ten_tep=""):
     return len(ds_dong)
 
 
+def la_nguoi_nhap(bang, nguoi_dung):
+    return nguoi_dung.pk in {bang.nguoi_tao_id, bang.nguoi_nhap_cuoi_id, *bang.nguoi_da_sua}
+
+
 @transaction.atomic
 def ghi_nhan_ban_hanh(bang, nguoi_dung, dau_van_da_xem=None):
     bang = BangDanhMuc.objects.select_for_update().get(pk=bang.pk)
@@ -186,7 +191,8 @@ def ghi_nhan_ban_hanh(bang, nguoi_dung, dau_van_da_xem=None):
         raise ValidationError("Danh mục chưa có dòng nào.")
     if dau_van_da_xem is not None and dau_van_da_xem != dau_van(bang):
         raise ValidationError("Bản nháp vừa được sửa sau khi bạn mở trang. Hãy xem lại nội dung mới rồi ghi nhận.")
-    if nguoi_dung.pk in {bang.nguoi_tao_id, bang.nguoi_nhap_cuoi_id, *bang.nguoi_da_sua}:
+    tu_ghi_nhan = la_nguoi_nhap(bang, nguoi_dung)
+    if tu_ghi_nhan and not co_quyen(nguoi_dung, "danh_muc.tu_ghi_nhan"):
         raise ValidationError("Người nhập liệu không được tự ghi nhận ban hành. Cần người khác đối chiếu.")
     dang_hieu_luc = list(BangDanhMuc.objects.select_for_update().filter(trang_thai=BangDanhMuc.TrangThai.HIEU_LUC))
     if dang_hieu_luc and bang.thay_the_id not in {b.pk for b in dang_hieu_luc}:
@@ -199,8 +205,9 @@ def ghi_nhan_ban_hanh(bang, nguoi_dung, dau_van_da_xem=None):
     request = yeu_cau_hien_tai()
     nhat_ky.ghi(NhatKyHeThong.HanhDong.GHI_NHAN_BAN_HANH, nguoi_dung=nguoi_dung, dia_chi_ip=lay_ip(request),
                 doi_tuong="danh_muc.BangDanhMuc", doi_tuong_id=bang.pk,
-                mo_ta=f"Ghi nhận ban hành {bang}" + (f", thay thế QĐ {bang.thay_the.so_quyet_dinh}" if bang.thay_the_id else ""),
-                du_lieu_sau={"so_dong": bang.loai_ho_so.count(), "thay_the": bang.thay_the_id})
+                mo_ta=f"Ghi nhận ban hành {bang}" + (f", thay thế QĐ {bang.thay_the.so_quyet_dinh}" if bang.thay_the_id else "")
+                + (" (người nhập tự ghi nhận, không có người thứ hai đối chiếu)" if tu_ghi_nhan else ""),
+                du_lieu_sau={"so_dong": bang.loai_ho_so.count(), "thay_the": bang.thay_the_id, "tu_ghi_nhan": tu_ghi_nhan})
 
 
 def loai_ho_so_hieu_luc():
