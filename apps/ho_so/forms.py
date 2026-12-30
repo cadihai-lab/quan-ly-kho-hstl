@@ -47,6 +47,11 @@ class HoSoForm(FormBootstrap, forms.ModelForm):
             del self.fields["ma"]
         self.fields["loai_ho_so"].queryset = LoaiHoSo.objects.filter(
             bang__trang_thai=BangDanhMuc.TrangThai.HIEU_LUC).order_by("stt")
+        cu = self.instance.loai_ho_so if self.instance.loai_ho_so_id else None
+        if cu is not None and sua_loai and cu.bang.trang_thai != BangDanhMuc.TrangThai.HIEU_LUC:
+            # Danh mục đã có bản sửa đổi: chọn sẵn mục cùng số ký hiệu để người lập không phải tìm lại.
+            moi = self.fields["loai_ho_so"].queryset.filter(ma=cu.ma).first()
+            self.initial["loai_ho_so"] = moi.pk if moi else None
         if not sua_loai:
             del self.fields["loai_ho_so"]
 

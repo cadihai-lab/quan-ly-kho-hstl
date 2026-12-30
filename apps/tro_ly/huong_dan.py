@@ -84,6 +84,18 @@ CHU_DE = [
         "nut": [("Danh mục hồ sơ", "danh_muc_ds", None)],
     },
     {
+        "ma": "sua_danh_muc",
+        "tu_khoa": ["sua doi danh muc", "bo sung danh muc", "sua danh muc", "cap nhat danh muc", "van ban sua doi"],
+        "ten": "Cập nhật danh mục khi có văn bản sửa đổi, bổ sung",
+        "can_cu": "Quyết định sửa đổi, bổ sung danh mục của Giám đốc chi nhánh",
+        "buoc": [
+            "Mở danh mục đang hiệu lực, bấm \"Lập bản sửa đổi, bổ sung\" và nhập thông tin văn bản mới.",
+            "Thêm, sửa hoặc bỏ những dòng văn bản thay đổi; các dòng khác đã được chép sẵn.",
+            "Người khác đối chiếu với bản giấy rồi bấm \"Ghi nhận ban hành\".",
+        ],
+        "nut": [("Danh mục hồ sơ", "danh_muc_ds", ("danh_muc.quan_ly",))],
+    },
+    {
         "ma": "kiem_ke",
         "tu_khoa": ["kiem ke", "kiem tra kho", "doi chieu kho"],
         "ten": "Kiểm kê kho",

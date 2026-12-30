@@ -152,6 +152,15 @@ Lần đầu chạy với `--kiem-tra` (chỉ kiểm tra, không lưu). Sau khi 
 đồ: bấm vào kệ để mở, mỗi kệ ghi số hộp đang đặt, kệ chứa vị trí đang xem tô đỏ. Sắp xếp lại kho thì sửa tệp và
 nạp lại; việc nạp được ghi nhật ký.
 
+### Có văn bản sửa đổi, bổ sung danh mục
+
+1. Quản trị hệ thống hoặc cán bộ lưu trữ mở **Danh mục hồ sơ**, vào danh mục đang hiệu lực, bấm **Lập bản sửa đổi, bổ sung**, nhập
+   số, ngày, người ký, ngày hiệu lực của văn bản mới và đính kèm bản quét. Phần mềm chép sẵn mọi dòng của danh mục cũ.
+2. Bấm **Thêm dòng**, **Sửa** hoặc **Bỏ** ở những dòng văn bản mới thay đổi. Bảng **Thay đổi so với QĐ ...** liệt kê đủ để soát.
+3. Người khác có quyền ghi nhận (lãnh đạo lưu trữ) đối chiếu với bản giấy rồi bấm **Ghi nhận ban hành**. Bản mới thay bản cũ.
+
+Hồ sơ đã nộp lưu giữ nguyên thời hạn cũ. Muốn áp thời hạn mới cho hồ sơ cũ thì dùng chức năng sửa thời hạn, có ghi căn cứ.
+
 ## 3. Vận hành hằng ngày theo vai trò
 
 Đăng nhập tại trang chủ. Theo cấu hình mặc định (sửa được trong `.env`): sai mật khẩu 5 lần thì tài khoản bị khóa tạm 15 phút; không thao

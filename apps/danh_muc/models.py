@@ -53,7 +53,7 @@ class BangDanhMuc(models.Model):
         if self.pk:
             cu = BangDanhMuc.objects.filter(pk=self.pk).values("trang_thai").first()
             if cu and cu["trang_thai"] != self.TrangThai.NHAP:
-                raise ValidationError("Danh mục đã ban hành, không sửa được. Hãy lập phiên bản mới.")
+                raise ValidationError("Danh mục đã ban hành, không sửa được. Hãy lập bản sửa đổi, bổ sung.")
         super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
@@ -138,4 +138,4 @@ class LoaiHoSo(models.Model):
         super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
-        raise ValidationError("Không xóa từng dòng. Với bản nháp, hãy nhập lại tệp để thay toàn bộ.")
+        raise ValidationError("Bỏ dòng của bản nháp bằng nút Bỏ trên trang danh mục (có ghi nhật ký).")

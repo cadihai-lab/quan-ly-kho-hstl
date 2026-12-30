@@ -5,12 +5,13 @@ from django.core.exceptions import ValidationError
 from django.db.models import Count, Q
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.tai_khoan.phan_quyen import co_quyen, yeu_cau_quyen
 
-from . import dich_vu
-from .forms import BangDanhMucForm, LoaiHoSoForm, NhapTepForm
+from . import dich_vu, sua_doi
+from .forms import BangDanhMucForm, LoaiHoSoForm, NhapTepForm, SuaDoiForm
 from .models import BangDanhMuc, LoaiHoSo
 
 
@@ -39,6 +40,8 @@ def bang_chi_tiet(request, pk):
     return render(request, "danh_muc/bang_chi_tiet.html", {
         "bang": bang, "ds": qs, "tu_khoa": tu_khoa, "loc": loc, "loai_thoi_han": LoaiHoSo.LoaiThoiHan.choices,
         "co_quyen_sua": co_quyen(request.user, QDM.QUAN_LY) and bang.sua_duoc,
+        "co_quyen_sua_doi": co_quyen(request.user, QDM.QUAN_LY) and bang.trang_thai == bang.TrangThai.HIEU_LUC,
+        "so_sanh": sua_doi.so_sanh(bang), "chua_den_ngay": bang.hieu_luc_tu > timezone.localdate(),
         "co_quyen_ghi_nhan": co_quyen(request.user, QDM.GHI_NHAN) and bang.sua_duoc,
         "thong_ke": bang.loai_ho_so.values("loai_thoi_han").annotate(n=Count("id")).order_by("-loai_thoi_han"),
     })
@@ -101,18 +104,69 @@ def tep_mau(request):
 
 
 @yeu_cau_quyen(QDM.QUAN_LY)
-def loai_sua(request, pk):
-    loai = get_object_or_404(LoaiHoSo.objects.select_related("bang"), pk=pk)
+def bang_sua_doi(request, pk):
+    """Có văn bản sửa đổi, bổ sung: chép danh mục đang hiệu lực sang bản nháp rồi sửa tay từng dòng."""
+    goc = get_object_or_404(BangDanhMuc, pk=pk)
+    if goc.trang_thai != goc.TrangThai.HIEU_LUC:
+        messages.error(request, "Chỉ lập bản sửa đổi từ danh mục đang hiệu lực.")
+        return redirect("danh_muc_chi_tiet", pk=pk)
+    form = SuaDoiForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            bang = sua_doi.lap_ban_sua_doi(goc, form.save(commit=False), request.user)
+        except ValidationError as e:
+            messages.error(request, " ".join(e.messages))
+            return redirect("danh_muc_chi_tiet", pk=pk)
+        messages.success(request, f"Đã chép {bang.loai_ho_so.count()} dòng sang bản nháp. Hãy thêm, sửa hoặc bỏ những "
+                                  "dòng văn bản mới thay đổi.")
+        return redirect("danh_muc_chi_tiet", pk=bang.pk)
+    return render(request, "danh_muc/bang_form.html", {
+        "form": form, "goc": goc, "tieu_de": f"Lập bản sửa đổi, bổ sung QĐ {goc.so_quyet_dinh}"})
+
+
+def _form_dong(request, loai, tieu_de):
+    """Form thêm hoặc sửa một dòng của bản nháp."""
     if not loai.bang.sua_duoc:
-        messages.error(request, "Danh mục đã ban hành, không sửa được.")
+        messages.error(request, "Danh mục đã ban hành, không sửa được. Hãy lập bản sửa đổi, bổ sung.")
         return redirect("danh_muc_chi_tiet", pk=loai.bang_id)
+    la_moi = loai.pk is None
     form = LoaiHoSoForm(request.POST or None, instance=loai)
     if request.method == "POST" and form.is_valid():
-        form.save()
-        type(loai.bang).objects.filter(pk=loai.bang_id).update(nguoi_nhap_cuoi=request.user)
-        messages.success(request, f"Đã sửa dòng {loai.ma}.")
-        return redirect("danh_muc_chi_tiet", pk=loai.bang_id)
-    return render(request, "danh_muc/loai_form.html", {"form": form, "loai": loai})
+        try:
+            loai = sua_doi.luu_dong(form.save(commit=False), request.user, form.cleaned_data["nhom_moi"])
+        except ValidationError as e:
+            form.add_error(None, e.messages)
+        else:
+            messages.success(request, f"Đã {'thêm' if la_moi else 'sửa'} dòng {loai.ma}.")
+            if "them_tiep" in request.POST:
+                return redirect("danh_muc_loai_them", pk=loai.bang_id)
+            return redirect("danh_muc_chi_tiet", pk=loai.bang_id)
+    return render(request, "danh_muc/loai_form.html", {"form": form, "bang": loai.bang, "la_moi": la_moi,
+                                                       "tieu_de": tieu_de})
+
+
+@yeu_cau_quyen(QDM.QUAN_LY)
+def loai_them(request, pk):
+    return _form_dong(request, LoaiHoSo(bang=get_object_or_404(BangDanhMuc, pk=pk)), "Thêm dòng")
+
+
+@yeu_cau_quyen(QDM.QUAN_LY)
+def loai_sua(request, pk):
+    loai = get_object_or_404(LoaiHoSo.objects.select_related("bang"), pk=pk)
+    return _form_dong(request, loai, f"Sửa dòng {loai.ma}")
+
+
+@require_POST
+@yeu_cau_quyen(QDM.QUAN_LY)
+def loai_bo(request, pk):
+    loai = get_object_or_404(LoaiHoSo.objects.select_related("bang", "nhom"), pk=pk)
+    try:
+        sua_doi.bo_dong(loai, request.user)
+    except ValidationError as e:
+        messages.error(request, " ".join(e.messages))
+    else:
+        messages.success(request, f"Đã bỏ dòng {loai.ma} khỏi bản nháp.")
+    return redirect("danh_muc_chi_tiet", pk=loai.bang_id)
 
 
 @require_POST

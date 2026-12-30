@@ -62,12 +62,60 @@ class NhapTepForm(FormBootstrap, forms.Form):
         return tep
 
 
+class SuaDoiForm(BangDanhMucForm):
+    """Thông tin văn bản sửa đổi, bổ sung; danh mục bị thay thế là danh mục đang sửa nên không hỏi."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        del self.fields["thay_the"]
+
+
 class LoaiHoSoForm(FormBootstrap, forms.ModelForm):
+    """Một dòng danh mục, thời hạn gõ một ô đúng như văn bản (cùng cách đọc với nhập tệp)."""
+
+    nhom_moi = forms.CharField(label="Hoặc nhóm mới", required=False, max_length=300,
+                               help_text="Chỉ gõ khi văn bản thêm nhóm chưa có; khi đó bỏ qua ô Nhóm ở trên.")
+    stt = forms.IntegerField(label="STT", required=False, min_value=1, max_value=9999,
+                             help_text="Bỏ trống: xếp cuối nhóm. Trùng STT có sẵn: chèn vào đó, các dòng sau dồn xuống.")
+    ghi_khac = forms.BooleanField(label="Văn bản ghi thời hạn khác, không phải \"Vĩnh viễn\" hoặc \"N năm\"",
+                                  required=False)
+
     class Meta:
         model = LoaiHoSo
-        fields = ["nhom", "stt", "ma", "ten", "loai_thoi_han", "so_nam", "thoi_han_nguyen_van", "ghi_chu"]
+        fields = ["nhom", "nhom_moi", "ma", "ten", "thoi_han_nguyen_van", "ghi_khac", "stt", "ghi_chu"]
+        labels = {"nhom": "Nhóm", "thoi_han_nguyen_van": "Thời hạn bảo quản"}
+        help_texts = {"thoi_han_nguyen_van": "Chép đúng văn bản: \"Vĩnh viễn\" hoặc \"10 năm\"."}
         widgets = {"ten": forms.Textarea(attrs={"rows": 3})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.order_fields(self.Meta.fields)
         self.fields["nhom"].queryset = self.instance.bang.nhom.all()
+        self.fields["nhom"].required = False
+        self.fields["ghi_khac"].initial = self.instance.loai_thoi_han == LoaiHoSo.LoaiThoiHan.KHAC
+
+    def clean_ma(self):
+        ma = " ".join(self.cleaned_data["ma"].split())
+        if self.instance.bang.loai_ho_so.exclude(pk=self.instance.pk).filter(ma=ma).exists():
+            raise forms.ValidationError(f"Số và ký hiệu {ma} đã có trong danh mục.")
+        return ma
+
+    def clean(self):
+        from .dich_vu import phan_tich_thoi_han
+
+        cd = super().clean()
+        if not cd.get("nhom") and not cd.get("nhom_moi") and "nhom" not in self.errors:
+            self.add_error("nhom", "Chọn nhóm hoặc gõ tên nhóm mới.")
+        # Đổi nhóm mà không gõ lại STT: xếp cuối nhóm mới, không để dòng nằm lẫn trong nhóm cũ.
+        if self.instance.pk and "stt" not in self.changed_data and {"nhom", "nhom_moi"} & set(self.changed_data):
+            cd["stt"] = None
+        K = LoaiHoSo.LoaiThoiHan
+        loai, so_nam = phan_tich_thoi_han(cd.get("thoi_han_nguyen_van"))
+        lo, hi = settings.THOI_HAN_NAM_TOI_THIEU, settings.THOI_HAN_NAM_TOI_DA
+        if loai == K.SO_NAM and not lo <= so_nam <= hi:
+            self.add_error("thoi_han_nguyen_van", f"Thời hạn phải từ {lo} đến {hi} năm (QĐ 424 Điều 9).")
+            loai, so_nam = K.KHAC, None
+        elif loai == K.KHAC and cd.get("thoi_han_nguyen_van") and not cd.get("ghi_khac"):
+            self.add_error("thoi_han_nguyen_van", "Ghi \"Vĩnh viễn\" hoặc \"N năm\". Nếu văn bản ghi khác, đánh dấu ô bên dưới.")
+        self.instance.loai_thoi_han, self.instance.so_nam = loai, so_nam
+        return cd
