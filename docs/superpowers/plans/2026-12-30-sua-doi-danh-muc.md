@@ -3,7 +3,7 @@
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:executing-plans.
 
 **Goal:** Quản trị lập bản sửa đổi danh mục bằng tay, chỉ gõ các dòng thay đổi.
-**Architecture:** Nghiệp vụ mới ở `apps/danh_muc/sua_doi.py`; view, form, mẫu trang theo nếp sẵn có. Không đổi cấu trúc bảng.
+**Architecture:** Nghiệp vụ mới ở `apps/danh_muc/sua_doi.py`; view, form, mẫu trang theo nếp sẵn có. Thêm một cột `nguoi_da_sua`.
 **Tech Stack:** Django 5.2, PostgreSQL.
 **Spec:** docs/superpowers/specs/2026-12-30-sua-doi-danh-muc-design.md
 

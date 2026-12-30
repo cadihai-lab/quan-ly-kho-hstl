@@ -30,7 +30,7 @@
 {% if co_quyen_ghi_nhan %}
 <div class="card border-warning mb-3"><div class="card-body">
   {% if chua_den_ngay %}<p class="text-danger mb-2">Quyết định hiệu lực từ {{ bang.hieu_luc_tu|date:"d/m/Y" }}. Bấm ghi nhận là danh mục mới được dùng ngay, nên hãy chờ đến ngày đó.</p>{% endif %}
-  <form method="post" action="{% url 'danh_muc_ghi_nhan' bang.pk %}">{% csrf_token %}
+  <form method="post" action="{% url 'danh_muc_ghi_nhan' bang.pk %}">{% csrf_token %}<input type="hidden" name="dau_van" value="{{ dau_van }}">
     <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="da_doi_chieu" value="1" id="dc" required>
       <label class="form-check-label" for="dc">Tôi đã đối chiếu từng dòng với quyết định bản giấy đã được Giám đốc ký ban hành.</label></div>
     <button class="btn btn-warning btn-sm">Ghi nhận ban hành (khóa danh mục)</button>
@@ -46,7 +46,7 @@
 <div class="table-responsive"><table class="table table-sm bg-white bang-gon">
 <thead><tr><th>STT</th><th>Số, ký hiệu</th><th class="ten-dai">Tên loại hồ sơ, tài liệu</th><th class="d-none d-md-table-cell">Thời hạn bảo quản</th><th class="d-none d-md-table-cell">Ghi chú</th>{% if co_quyen_sua %}<th></th>{% endif %}</tr></thead><tbody>
 {% regroup ds by nhom as theo_nhom %}
-{% for n in theo_nhom %}<tr class="table-light"><td colspan="{% if co_quyen_sua %}6{% else %}5{% endif %}"><strong>{{ n.grouper.ten }}</strong></td></tr>
+{% for n in theo_nhom %}<tr class="table-light"><td colspan="{% if co_quyen_sua %}6{% else %}5{% endif %}"><strong>{{ n.grouper.ten }}</strong>{% if co_quyen_sua %} <a class="small ms-2" href="{% url 'danh_muc_nhom_sua' n.grouper.pk %}">Đổi tên nhóm</a>{% endif %}</td></tr>
 {% for r in n.list %}<tr><td>{{ r.stt }}</td><td>{{ r.ma }}</td><td>{{ r.ten }}
 <div class="d-md-none mt-1"><strong>Thời hạn: {{ r.thoi_han_hien_thi }}</strong>{% if r.ghi_chu %} · {{ r.ghi_chu }}{% endif %}</div></td>
 <td class="thoi-han d-none d-md-table-cell">{{ r.thoi_han_hien_thi }}{% if r.loai_thoi_han == 'KHAC' %} <span class="badge bg-info text-dark">xem xét riêng</span>{% endif %}</td><td class="d-none d-md-table-cell">{{ r.ghi_chu }}</td>

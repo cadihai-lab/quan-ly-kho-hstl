@@ -1,6 +1,8 @@
 """Nhập danh mục từ tệp CSV/Excel và ghi nhận ban hành."""
 import csv
+import hashlib
 import io
+import json
 import re
 import unicodedata
 
@@ -130,6 +132,22 @@ def kiem_tra_dong(ds):
     return sach, loi
 
 
+def ghi_nguoi_sua(bang, nguoi_dung):
+    """Nhớ người vừa nhập, sửa bản nháp (gọi khi đang khóa dòng của `bang`)."""
+    ds = BangDanhMuc.objects.values_list("nguoi_da_sua", flat=True).get(pk=bang.pk)
+    BangDanhMuc.objects.filter(pk=bang.pk).update(nguoi_nhap_cuoi=nguoi_dung,
+                                                  nguoi_da_sua=sorted({*ds, nguoi_dung.pk}))
+
+
+def dau_van(bang):
+    """Mã băm toàn bộ nội dung bản nháp: người ghi nhận chỉ được ghi nhận đúng bản họ đã xem."""
+    noi_dung = [[str(v) for v in BangDanhMuc.objects.filter(pk=bang.pk).values_list(
+        "so_quyet_dinh", "ngay_quyet_dinh", "nguoi_ky", "hieu_luc_tu", "trich_yeu", "thay_the", "tep_quyet_dinh").get()]]
+    noi_dung += [list(r) for r in LoaiHoSo.objects.filter(bang=bang).order_by("stt").values_list(
+        "stt", "ma", "nhom__ten", "ten", "loai_thoi_han", "so_nam", "thoi_han_nguyen_van", "ghi_chu")]
+    return hashlib.sha256(json.dumps(noi_dung, ensure_ascii=False).encode()).hexdigest()
+
+
 @transaction.atomic
 def nhap_vao_bang(bang, ds_dong, nguoi_dung, ten_tep=""):
     """Thay toàn bộ nội dung bản nháp bằng các dòng đã kiểm tra. Ghi một dòng nhật ký tóm tắt."""
@@ -150,7 +168,7 @@ def nhap_vao_bang(bang, ds_dong, nguoi_dung, ten_tep=""):
                  ghi_chu=d["ghi_chu"])
         for d in ds_dong
     ])
-    BangDanhMuc.objects.filter(pk=bang.pk).update(nguoi_nhap_cuoi=nguoi_dung)
+    ghi_nguoi_sua(bang, nguoi_dung)
     request = yeu_cau_hien_tai()
     nhat_ky.ghi(NhatKyHeThong.HanhDong.NHAP_DU_LIEU, nguoi_dung=nguoi_dung, dia_chi_ip=lay_ip(request),
                 doi_tuong="danh_muc.BangDanhMuc", doi_tuong_id=bang.pk,
@@ -160,13 +178,15 @@ def nhap_vao_bang(bang, ds_dong, nguoi_dung, ten_tep=""):
 
 
 @transaction.atomic
-def ghi_nhan_ban_hanh(bang, nguoi_dung):
+def ghi_nhan_ban_hanh(bang, nguoi_dung, dau_van_da_xem=None):
     bang = BangDanhMuc.objects.select_for_update().get(pk=bang.pk)
     if bang.trang_thai != BangDanhMuc.TrangThai.NHAP:
         raise ValidationError("Danh mục này không ở trạng thái nháp.")
     if not bang.loai_ho_so.exists():
         raise ValidationError("Danh mục chưa có dòng nào.")
-    if nguoi_dung.pk in {bang.nguoi_tao_id, bang.nguoi_nhap_cuoi_id}:
+    if dau_van_da_xem is not None and dau_van_da_xem != dau_van(bang):
+        raise ValidationError("Bản nháp vừa được sửa sau khi bạn mở trang. Hãy xem lại nội dung mới rồi ghi nhận.")
+    if nguoi_dung.pk in {bang.nguoi_tao_id, bang.nguoi_nhap_cuoi_id, *bang.nguoi_da_sua}:
         raise ValidationError("Người nhập liệu không được tự ghi nhận ban hành. Cần người khác đối chiếu.")
     dang_hieu_luc = list(BangDanhMuc.objects.select_for_update().filter(trang_thai=BangDanhMuc.TrangThai.HIEU_LUC))
     if dang_hieu_luc and bang.thay_the_id not in {b.pk for b in dang_hieu_luc}:

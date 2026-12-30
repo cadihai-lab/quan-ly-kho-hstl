@@ -11,6 +11,7 @@ from apps.nhat_ky import dich_vu as nhat_ky
 from apps.nhat_ky.middleware import lay_ip, yeu_cau_hien_tai
 from apps.nhat_ky.models import NhatKyHeThong
 
+from .dich_vu import ghi_nguoi_sua
 from .models import BangDanhMuc, LoaiHoSo, NhomHoSo
 
 # Cột so sánh giữa hai bản. Không so STT: chèn một dòng làm mọi dòng sau đổi STT.
@@ -37,16 +38,13 @@ def lap_ban_sua_doi(goc, bang, nguoi_dung):
     if goc.trang_thai != BangDanhMuc.TrangThai.HIEU_LUC:
         raise ValidationError("Chỉ lập bản sửa đổi từ danh mục đang hiệu lực.")
     bang.thay_the, bang.nguoi_tao, bang.nguoi_nhap_cuoi = goc, nguoi_dung, nguoi_dung
-    bang.save()
+    bang.nguoi_da_sua = [nguoi_dung.pk]
+    bang.save()  # nhật ký "Tạo mới" do theo_doi ghi, có cả danh mục bị thay thế
     nhom = {n.pk: NhomHoSo.objects.create(bang=bang, ten=n.ten, thu_tu=n.thu_tu) for n in goc.nhom.all()}
-    dong = LoaiHoSo.objects.bulk_create([
+    LoaiHoSo.objects.bulk_create([
         LoaiHoSo(bang=bang, nhom=nhom[r.nhom_id], stt=r.stt, ma=r.ma, ten=r.ten, loai_thoi_han=r.loai_thoi_han,
                  so_nam=r.so_nam, thoi_han_nguyen_van=r.thoi_han_nguyen_van, ghi_chu=r.ghi_chu)
         for r in goc.loai_ho_so.all()])
-    nhat_ky.ghi(NhatKyHeThong.HanhDong.TAO, nguoi_dung=nguoi_dung, dia_chi_ip=lay_ip(yeu_cau_hien_tai()),
-                doi_tuong="danh_muc.BangDanhMuc", doi_tuong_id=bang.pk,
-                mo_ta=f"Lập bản sửa đổi {bang}: chép {len(dong)} dòng từ QĐ {goc.so_quyet_dinh}",
-                du_lieu_sau={"so_dong": len(dong), "chep_tu": goc.pk})
     return bang
 
 
@@ -61,32 +59,59 @@ def luu_dong(loai, nguoi_dung, ten_nhom_moi=""):
     if ten:
         loai.nhom = bang.nhom.filter(ten__iexact=ten).first() or NhomHoSo.objects.create(
             bang=bang, ten=ten, thu_tu=(bang.nhom.aggregate(m=Max("thu_tu"))["m"] or 0) + 1)
-    if loai.stt is None:
-        cuoi = (khac.filter(nhom=loai.nhom).aggregate(m=Max("stt"))["m"] or khac.aggregate(m=Max("stt"))["m"] or 0)
-        loai.stt = cuoi + 1
-    chen = khac.filter(stt=loai.stt).exists()
-    if chen:
-        khac.filter(stt__gte=loai.stt).update(stt=F("stt") + CACH_XA)
+    lon_nhat = khac.aggregate(m=Max("stt"))["m"] or 0
+    cuoi_nhom = khac.filter(nhom=loai.nhom).aggregate(m=Max("stt"))["m"] or lon_nhat
+    cu = LoaiHoSo.objects.filter(pk=loai.pk).values_list("stt", flat=True).first()
+    if cu is None:  # dòng mới
+        loai.stt = min(loai.stt or cuoi_nhom + 1, lon_nhat + 1)
+        dich = khac.filter(stt__gte=loai.stt) if khac.filter(stt=loai.stt).exists() else khac.none()
+        buoc = 1
+    else:  # chuyển chỗ: chỉ dồn những dòng nằm giữa chỗ cũ và chỗ mới
+        if loai.stt is None:
+            loai.stt = cuoi_nhom if cuoi_nhom > cu else cuoi_nhom + 1
+        loai.stt = min(loai.stt, max(lon_nhat, cu))
+        len_tren = loai.stt < cu
+        dich = khac.filter(stt__gte=loai.stt, stt__lt=cu) if len_tren else khac.filter(stt__gt=cu, stt__lte=loai.stt)
+        buoc = 1 if len_tren else -1
+    dich.update(stt=F("stt") + CACH_XA)
     loai.full_clean()
     loai.save()
-    if chen:
-        khac.filter(stt__gte=CACH_XA).update(stt=F("stt") - CACH_XA + 1)
+    khac.filter(stt__gte=CACH_XA).update(stt=F("stt") - CACH_XA + buoc)
     _bo_nhom_rong(bang)
-    BangDanhMuc.objects.filter(pk=bang.pk).update(nguoi_nhap_cuoi=nguoi_dung)
+    ghi_nguoi_sua(bang, nguoi_dung)
     return loai
 
 
 @transaction.atomic
 def bo_dong(loai, nguoi_dung):
     bang = _khoa_ban_nhap(loai.bang_id)
+    loai = LoaiHoSo.objects.select_related("nhom").get(pk=loai.pk)  # STT có thể vừa đổi
     truoc = {"stt": loai.stt, "ma": loai.ma, "nhom": loai.nhom.ten, "ten": loai.ten,
              "thoi_han": loai.thoi_han_nguyen_van, "ghi_chu": loai.ghi_chu}
     LoaiHoSo.objects.filter(pk=loai.pk).delete()
+    con_lai = LoaiHoSo.objects.filter(bang=bang)
+    con_lai.filter(stt__gt=loai.stt).update(stt=F("stt") + CACH_XA)
+    con_lai.filter(stt__gte=CACH_XA).update(stt=F("stt") - CACH_XA - 1)
     _bo_nhom_rong(bang)
-    BangDanhMuc.objects.filter(pk=bang.pk).update(nguoi_nhap_cuoi=nguoi_dung)
+    ghi_nguoi_sua(bang, nguoi_dung)
     nhat_ky.ghi(NhatKyHeThong.HanhDong.XOA, nguoi_dung=nguoi_dung, dia_chi_ip=lay_ip(yeu_cau_hien_tai()),
                 doi_tuong="danh_muc.LoaiHoSo", doi_tuong_id=loai.pk,
                 mo_ta=f"Bỏ dòng {loai.ma} khỏi bản nháp {bang}", du_lieu_truoc=truoc)
+
+
+@transaction.atomic
+def doi_ten_nhom(nhom, ten, nguoi_dung):
+    bang = _khoa_ban_nhap(nhom.bang_id)
+    ten, cu = " ".join(ten.split()), nhom.ten
+    if bang.nhom.exclude(pk=nhom.pk).filter(ten__iexact=ten).exists():
+        raise ValidationError("Đã có nhóm tên này trong danh mục.")
+    nhom.ten = ten
+    nhom.full_clean()
+    nhom.save()
+    ghi_nguoi_sua(bang, nguoi_dung)
+    nhat_ky.ghi(NhatKyHeThong.HanhDong.SUA, nguoi_dung=nguoi_dung, dia_chi_ip=lay_ip(yeu_cau_hien_tai()),
+                doi_tuong="danh_muc.NhomHoSo", doi_tuong_id=nhom.pk, mo_ta=f"Đổi tên nhóm trong bản nháp {bang}",
+                du_lieu_truoc={"ten": cu}, du_lieu_sau={"ten": ten})
 
 
 def so_sanh(bang):

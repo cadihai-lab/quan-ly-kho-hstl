@@ -109,6 +109,48 @@ class NghiepVuTest(SuaDoiCoSo):
             dm.ghi_nhan_ban_hanh(b, self.lanh_dao)
 
 
+    def test_moi_nguoi_da_sua_deu_khong_duoc_ghi_nhan(self):
+        b = self.ban_sua()
+        sua_doi.bo_dong(b.loai_ho_so.get(ma="201"), self.lanh_dao)
+        sua_doi.luu_dong(self.dong_moi(b, "103", b.nhom.first()), self.quan_tri)
+        with self.assertRaises(ValidationError):
+            dm.ghi_nhan_ban_hanh(b, self.lanh_dao)
+
+    def test_ghi_nhan_dung_ban_da_xem(self):
+        b = self.ban_sua()
+        da_xem = dm.dau_van(b)
+        sua_doi.luu_dong(self.dong_moi(b, "103", b.nhom.first()), self.quan_tri)
+        with self.assertRaises(ValidationError):
+            dm.ghi_nhan_ban_hanh(b, self.lanh_dao, da_xem)
+        dm.ghi_nhan_ban_hanh(b, self.lanh_dao, dm.dau_van(b))
+
+    def test_chuyen_cho_va_bo_dong_giu_stt_lien_tuc(self):
+        b = self.ban_sua()
+        nhom = b.nhom.get(ten="Nhóm B")
+        for ma in ("202", "203"):
+            sua_doi.luu_dong(self.dong_moi(b, ma, nhom), self.quan_tri)
+
+        def chuyen(ma, stt):
+            d = b.loai_ho_so.get(ma=ma)
+            d.stt = stt
+            sua_doi.luu_dong(d, self.quan_tri)
+            return [(x[0], x[1]) for x in self.ds(b)]
+        self.assertEqual(chuyen("203", 3), list(enumerate(["101", "102", "203", "201", "202"], 1)))
+        self.assertEqual(chuyen("203", 9999), list(enumerate(["101", "102", "201", "202", "203"], 1)))
+        self.assertEqual(chuyen("201", None), list(enumerate(["101", "102", "202", "203", "201"], 1)))
+        sua_doi.bo_dong(b.loai_ho_so.get(ma="101"), self.quan_tri)
+        self.assertEqual([x[0] for x in self.ds(b)], [1, 2, 3, 4])
+
+    def test_doi_ten_nhom_giu_thu_tu(self):
+        b = self.ban_sua()
+        sua_doi.doi_ten_nhom(b.nhom.get(ten="Nhóm A"), "Nhóm A mới", self.quan_tri)
+        self.assertEqual(self.ds(b)[0], (1, "101", "Nhóm A mới"))
+        with self.assertRaises(ValidationError):
+            sua_doi.doi_ten_nhom(b.nhom.get(ten="Nhóm B"), "nhóm a mới", self.quan_tri)
+        with self.assertRaises(ValidationError):
+            sua_doi.doi_ten_nhom(self.goc.nhom.first(), "x", self.quan_tri)
+
+
 class TrangTest(SuaDoiCoSo):
     def setUp(self):
         super().setUp()
@@ -137,7 +179,8 @@ class TrangTest(SuaDoiCoSo):
         self.assertContains(r, "Thay đổi so với QĐ 1/QĐ-CU")
         self.assertEqual([x.ma for x in r.context["so_sanh"]["bo"]], ["201"])
         self.client.force_login(self.lanh_dao)
-        self.client.post(reverse("danh_muc_ghi_nhan", args=[b.pk]), {"da_doi_chieu": "1"})
+        self.client.post(reverse("danh_muc_ghi_nhan", args=[b.pk]),
+                         {"da_doi_chieu": "1", "dau_van": r.context["dau_van"]})
         b.refresh_from_db()
         self.goc.refresh_from_db()
         self.assertEqual((b.trang_thai, self.goc.trang_thai), ("HIEU_LUC", "HET_HIEU_LUC"))
@@ -162,6 +205,20 @@ class TrangTest(SuaDoiCoSo):
         r = self.client.post(reverse("danh_muc_loai_sua", args=[d.pk]), {
             "nhom": d.nhom_id, "stt": d.stt, "ma": "102", "ten": d.ten, "thoi_han_nguyen_van": "Vĩnh viễn"})
         self.assertIn("ma", r.context["form"].errors)
+
+    def test_sua_ghi_chu_khong_doi_cach_phan_loai_thoi_han(self):
+        b = self.ban_sua()
+        d = b.loai_ho_so.get(ma="102")
+        LoaiHoSo.objects.filter(pk=d.pk).update(thoi_han_nguyen_van="5 năm kể từ khi tất toán")
+        r = self.client.post(reverse("danh_muc_loai_sua", args=[d.pk]), {
+            "nhom": d.nhom_id, "stt": d.stt, "ma": "102", "ten": d.ten, "ghi_chu": "mới",
+            "thoi_han_nguyen_van": "5 năm kể từ khi tất toán"})
+        self.assertEqual(r.status_code, 302)
+        d.refresh_from_db()
+        self.assertEqual((d.loai_thoi_han, d.so_nam, d.ghi_chu), ("SO_NAM", 5, "mới"))
+        r = self.client.post(reverse("danh_muc_nhom_sua", args=[d.nhom_id]), {"ten": "Nhóm đổi tên"})
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(b.nhom.filter(ten="Nhóm đổi tên").exists())
 
     def test_da_ban_hanh_va_khong_quyen_bi_chan(self):
         d = self.goc.loai_ho_so.first()

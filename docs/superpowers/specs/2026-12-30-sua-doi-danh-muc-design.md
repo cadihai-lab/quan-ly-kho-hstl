@@ -21,6 +21,9 @@ Bản nháp chỉ sửa được dòng có sẵn, không thêm hay bỏ dòng. V
 - Trang chi tiết có bảng "Thay đổi so với QĐ ...": thêm, sửa (cũ → mới), bỏ. So theo số ký hiệu; bỏ qua STT.
 - Vai trò Quản trị hệ thống có thêm quyền danh_muc.quan_ly. Quyền ghi nhận ban hành không đổi, người nhập không tự ghi nhận.
 - Hồ sơ đã gắn mục cũ giữ nguyên mục và thời hạn. Hồ sơ đang lập khi mở sửa thì chọn sẵn mục cùng số ký hiệu của bản mới.
+- STT luôn liền nhau khi thêm, chuyển, bỏ dòng. Đổi tên nhóm được ở bản nháp.
+- Mọi người đã nhập hoặc sửa bản nháp đều không được tự ghi nhận (cột nguoi_da_sua). Bản nháp đổi sau khi người ghi nhận mở
+  trang thì phải xem lại (mã băm nội dung).
 - Mọi thêm, sửa, bỏ vào nhật ký.
 
 Ngoài phạm vi: tự áp thời hạn mới cho hồ sơ cũ; hẹn ngày tự có hiệu lực (chỉ cảnh báo khi chưa đến ngày).

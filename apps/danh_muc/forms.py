@@ -3,7 +3,7 @@ from django.conf import settings
 
 from apps.tai_khoan.forms import FormBootstrap
 
-from .models import BangDanhMuc, LoaiHoSo
+from .models import BangDanhMuc, LoaiHoSo, NhomHoSo
 
 
 def kiem_tra_tep_pdf(tep):
@@ -110,6 +110,8 @@ class LoaiHoSoForm(FormBootstrap, forms.ModelForm):
         if self.instance.pk and "stt" not in self.changed_data and {"nhom", "nhom_moi"} & set(self.changed_data):
             cd["stt"] = None
         K = LoaiHoSo.LoaiThoiHan
+        if self.instance.pk and "thoi_han_nguyen_van" not in self.changed_data:
+            return cd  # không đụng tới thời hạn: giữ nguyên cách phân loại đã có
         loai, so_nam = phan_tich_thoi_han(cd.get("thoi_han_nguyen_van"))
         lo, hi = settings.THOI_HAN_NAM_TOI_THIEU, settings.THOI_HAN_NAM_TOI_DA
         if loai == K.SO_NAM and not lo <= so_nam <= hi:
@@ -119,3 +121,9 @@ class LoaiHoSoForm(FormBootstrap, forms.ModelForm):
             self.add_error("thoi_han_nguyen_van", "Ghi \"Vĩnh viễn\" hoặc \"N năm\". Nếu văn bản ghi khác, đánh dấu ô bên dưới.")
         self.instance.loai_thoi_han, self.instance.so_nam = loai, so_nam
         return cd
+
+
+class NhomForm(FormBootstrap, forms.ModelForm):
+    class Meta:
+        model = NhomHoSo
+        fields = ["ten"]

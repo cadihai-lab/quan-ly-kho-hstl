@@ -28,6 +28,7 @@ class BangDanhMuc(models.Model):
     tep_quyet_dinh = models.FileField("Bản quét quyết định (PDF)", upload_to="danh_muc/", blank=True)
     nguoi_nhap_cuoi = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
                                         null=True, blank=True, help_text="Người nhập hoặc sửa nội dung lần cuối.")
+    nguoi_da_sua = models.JSONField(default=list, editable=False)  # id mọi người đã nhập, sửa: không ai được tự ghi nhận
     trang_thai = models.CharField(max_length=20, choices=TrangThai.choices, default=TrangThai.NHAP)
     nguoi_tao = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
                                   null=True, blank=True)

@@ -149,7 +149,8 @@ class BanHanhTest(CoSo):
         self.client.post(reverse("danh_muc_ghi_nhan", args=[bang.pk]))
         bang.refresh_from_db()
         self.assertEqual(bang.trang_thai, "NHAP")
-        self.client.post(reverse("danh_muc_ghi_nhan", args=[bang.pk]), {"da_doi_chieu": "1"})
+        self.client.post(reverse("danh_muc_ghi_nhan", args=[bang.pk]),
+                         {"da_doi_chieu": "1", "dau_van": dm.dau_van(bang)})
         bang.refresh_from_db()
         self.assertEqual(bang.trang_thai, "HIEU_LUC")
         self.assertEqual(bang.nguoi_ghi_nhan, self.lanh_dao)

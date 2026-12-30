@@ -15,5 +15,6 @@ urlpatterns = [
     path("<int:pk>/xuat-csv/", views.bang_xuat_csv, name="danh_muc_xuat_csv"),
     path("<int:pk>/quyet-dinh.pdf", views.bang_tep, name="danh_muc_tep"),
     path("dong/<int:pk>/sua/", views.loai_sua, name="danh_muc_loai_sua"),
+    path("nhom/<int:pk>/sua/", views.nhom_sua, name="danh_muc_nhom_sua"),
     path("dong/<int:pk>/bo/", views.loai_bo, name="danh_muc_loai_bo"),
 ]
