@@ -28,6 +28,7 @@ class BangDanhMuc(models.Model):
     tep_quyet_dinh = models.FileField("Bản quét quyết định (PDF)", upload_to="danh_muc/", blank=True)
     nguoi_nhap_cuoi = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
                                         null=True, blank=True, help_text="Người nhập hoặc sửa nội dung lần cuối.")
+    nguoi_da_sua = models.JSONField(default=list, editable=False)  # id mọi người đã nhập, sửa: không ai được tự ghi nhận
     trang_thai = models.CharField(max_length=20, choices=TrangThai.choices, default=TrangThai.NHAP)
     nguoi_tao = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
                                   null=True, blank=True)
@@ -53,7 +54,7 @@ class BangDanhMuc(models.Model):
         if self.pk:
             cu = BangDanhMuc.objects.filter(pk=self.pk).values("trang_thai").first()
             if cu and cu["trang_thai"] != self.TrangThai.NHAP:
-                raise ValidationError("Danh mục đã ban hành, không sửa được. Hãy lập phiên bản mới.")
+                raise ValidationError("Danh mục đã ban hành, không sửa được. Hãy lập bản sửa đổi, bổ sung.")
         super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
@@ -138,4 +139,4 @@ class LoaiHoSo(models.Model):
         super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
-        raise ValidationError("Không xóa từng dòng. Với bản nháp, hãy nhập lại tệp để thay toàn bộ.")
+        raise ValidationError("Bỏ dòng của bản nháp bằng nút Bỏ trên trang danh mục (có ghi nhật ký).")

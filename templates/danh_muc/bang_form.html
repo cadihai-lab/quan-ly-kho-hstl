@@ -2,6 +2,7 @@
 {% block title %}{{ tieu_de }}{% endblock %}
 {% block content %}
 <h1 class="h4">{{ tieu_de }}</h1>
+{% if goc %}<p>Nhập thông tin của văn bản mới. Phần mềm chép sẵn toàn bộ dòng của QĐ {{ goc.so_quyet_dinh }} sang bản nháp; sau đó chỉ cần thêm, sửa hoặc bỏ những dòng thay đổi. QĐ {{ goc.so_quyet_dinh }} vẫn hiệu lực cho đến khi bản mới được ghi nhận ban hành.</p>{% endif %}
 <div class="col-md-7"><form method="post" enctype="multipart/form-data">{% include "_form.html" %}
 <button class="btn btn-success" type="submit">Lưu</button> <a class="btn btn-link" href="{% url 'danh_muc_ds' %}">Hủy</a></form></div>
 {% endblock %}
